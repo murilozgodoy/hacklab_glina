@@ -4,7 +4,7 @@
 
 **Regra de uso.** Quem mudar uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido na hora.
 
-Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
+Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Seção 2 conferida item a item com o Edital, seção 3 atualizada com o enunciado e os recursos do site, seção 12 atualizada, em 30/11 (v5.1). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
 
 Este arquivo junta e substitui três documentos:
 - o briefing "Prove sem mostrar" v3 do Nader (cadeado, investidor qualificado, tela sem jargão, valor em reais);
@@ -14,6 +14,7 @@ Este arquivo junta e substitui três documentos:
 Legenda de confiança:
 - **[Edital]** conferido no Edital nº 01/2026, revisado em 27/11/2026. Em caso de divergência, o Edital prevalece (item 19.7).
 - **[Catálogo]** catálogo de desafios do site.
+- **[Site]** card do D-5 e aba "Recursos" no site, colados no chat em 30/11.
 - **[Guia]** guia oficial do D-5 (`05-guia.md`), lido pelas sessões do Murilo e do Nader.
 - **[Live]** manual do participante e live de abertura de 27/11, lidos pela sessão do Murilo.
 - **[Proposta]** sugestão ainda não aprovada pelo time.
@@ -50,52 +51,67 @@ As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, 
 | Sex 04/12, 18h–21h | Mentoria coletiva online |
 | **Sex 04/12, 23h59** | Fim da entrega. A plataforma trava. Não há exceção, nem por falha de internet (item 9.3) |
 | 05 a 07/12 | A banca avalia online. Todos os links precisam funcionar até a divulgação do resultado |
-| Seg 07/12, 17h | Resultado e cerimônia no IME-USP, Bloco B (presença opcional, item 9.1) |
+| Seg 07/12, 17h | Resultado e cerimônia presencial na USP, com local exato informado na plataforma [Edital]. A live citou o IME-USP, Bloco B [Live]. Presença opcional (item 9.1) |
+| Até 2 dias após o resultado | Pedido de reconsideração, só por erro material ou vício formal (item 10.4) |
 
-### 2.2 Time [Edital, itens 5 e 7]
+As datas podem mudar com aviso (item 19.1).
 
-- 1 a 4 pessoas, com 18 anos ou mais (ou autorização do Anexo V) e residentes no Brasil.
-- Cada pessoa em um só time. A mesma pessoa em dois times desclassifica todos os envolvidos.
-- Vale o desafio e a composição registrados às 23h59 de 04/12.
+### 2.2 Time [Edital, itens 4, 5 e 7]
 
-### 2.3 O que entregar na aba "Meu projeto" [Edital, item 9.2] [Live]
+- 1 a 4 pessoas, com um líder ("Dono"). Todos residentes no Brasil e com 18 anos completos na data da inscrição. Menor só se for emancipado ou com o Anexo V enviado até o fim do prazo.
+- Não pode participar quem é sócio, administrador, empregado ou prestador de serviço da Glina, do grupo dela ou do operador do evento (item 5.3).
+- Cada pessoa em um só time. A mesma pessoa em dois times, mesmo com e-mails diferentes, desclassifica todos os envolvidos (item 5.5).
+- Time sem desafio registrado não é avaliado. O líder pode trocar o desafio até o fim do prazo (item 4.2).
+- Composição, desafio **e página do projeto** registrados às 23h59 de 04/12 são definitivos. Mudança depois não conta, nem para o +10 (item 7.3).
 
-1. Nome do projeto (é o nome do time)
-2. Resumo, até 1.500 caracteres
-3. Link público do vídeo pitch de até 3 minutos (desafio, solução, por que importa). Pode ser não listado, nunca privado. Slides ou vídeo longo não desclassificam, mas pesam em Apresentação
+### 2.3 O que entregar na aba "Meu projeto" [Edital, item 9.2]
+
+Campos exigidos pelo Edital:
+
+1. Nome do projeto
+2. Resumo
+3. Link público do vídeo pitch de até 3 minutos, que apresente o desafio, a solução e por que ela importa, **ou** link de slides. Pode ser não listado, nunca privado. Slides no lugar do vídeo, ou vídeo com mais de 3 minutos, não desclassificam, mas pesam em Apresentação
 4. Link do repositório público
 5. Link da demo, que o avaliador abre e testa no navegador
-6. Detalhes do projeto, até cerca de 15.000 caracteres: o que faz, como testar, tecnologias, testes feitos, limitações, dados fictícios, componentes de terceiros e licenças
-7. Declaração de uso de IA: quais ferramentas e para quê
+6. Detalhes do projeto: o que faz, como testar, tecnologias, testes feitos, limitações, dados fictícios, componentes de terceiros e licenças
+7. Declaração de uso de IA: quais ferramentas e para quê (ou que não foram usadas)
 
-- Textos em português ou inglês.
-- **O formulário salva por cima e não é colaborativo.** Escrever os textos num Google Docs do time e só depois colar. Uma pessoa só cola.
-- Sem link de vídeo, o selo "Projeto enviado" não aparece. Sem o selo no prazo, o time é desclassificado.
+- Qualquer integrante pode preencher, salvar e editar. **Vale a versão da página registrada no fim do prazo.**
+- Sem link no campo do vídeo, o selo "Projeto enviado" não aparece. Sem o selo no prazo, o time é desclassificado.
 
-### 2.4 Checklist eliminatório [Edital, item 9.2-A]
+Informações que **não estão no Edital** (vieram da live ou da plataforma; conferir na própria plataforma antes de escrever) [Live]:
+- nome do projeto igual ao nome do time;
+- resumo de até 1.500 caracteres e detalhes de até cerca de 15.000;
+- textos em português ou inglês;
+- o formulário salva por cima e não é colaborativo. Por isso: escrever os textos num Google Docs do time e só depois colar. Uma pessoa só cola.
 
-- [ ] Repositório público linkado
+### 2.4 Checklist eliminatório [Edital, item 9.2-A e Anexo III]
+
+- [ ] Repositório público linkado. O código não substitui a demo
 - [ ] Vídeo ou slides em link público
-- [ ] Todos os links abrem sem permissão, cadastro ou login até o resultado. Testar em aba anônima
-- [ ] Demo roda no navegador sem baixar, instalar ou criar conta. O D-5 é citado entre os desafios que exigem **acesso de teste pronto**. Para nós: botões "carteira de exemplo", nada de MetaMask
-- [ ] Nenhum palavrão ou linguagem ofensiva em texto, código, vídeo ou demo
-- [ ] Todos os campos preenchidos e selo visível
+- [ ] Todos os links abrem sem permissão, cadastro ou login, da entrega até o resultado. Testar em aba anônima
+- [ ] Demo roda no navegador **sem baixar, configurar ou instalar** programa, extensão **ou arquivo**, sem criar conta e sem informar dados pessoais. O D-5 é citado entre os desafios que exigem **acesso de teste pronto** (item 9.2-A, d). Para nós: botões "carteira de exemplo", nada de MetaMask, nada de trocar de rede. "Baixar arquivo" do comprovante só como opção; o ciclo completo precisa rodar sem download
+- [ ] Nenhum palavrão ou linguagem ofensiva, discriminatória ou imprópria em texto, código, comentários, vídeo, áudio, slides ou demo
+- [ ] Todos os campos preenchidos e selo visível no fim do prazo
 
 ### 2.5 Nota [Edital, Anexo III]
 
 | Critério | O que a banca pergunta | Pontos |
 | --- | --- | --- |
 | Impacto | Resolve problema grande? Ajuda muita gente? | 0–20 |
-| Criatividade | É novidade ou melhoria de algo que existe? | 0–20 |
-| Validação | É viável? Entrega o que promete? Funciona no mundo real? | 0–20 |
-| Relevância | Responde ao desafio? Está completa? É fácil de usar? | 0–20 |
-| Apresentação | Contou bem a história na página e no vídeo? | 0–20 |
-| Extra | Alguém do time fez check-in ao vivo na live de 27/11 | +10 |
+| Criatividade | É novidade nunca tentada ou melhoria incremental? | 0–20 |
+| Validação | É cientificamente viável? Entrega o que promete? Pode funcionar no mundo real? | 0–20 |
+| Relevância | Responde ao desafio? **Está completa** ou ainda tem longo caminho? É tecnicamente viável? É amigável e fácil de usar? | 0–20 |
+| Apresentação | Contou bem a história (desafio, solução, por que importa) na página e no vídeo? | 0–20 |
+| Extra | Alguém da composição final fez check-in ao vivo na live de 27/11 (assistir à gravação não vale) | +10 |
 
-- **Piso:** média abaixo de 12 em Validação ou em Relevância desclassifica. O +10 não conta para o piso.
-- **Ranking único** entre todos os times. Não há ranking por desafio, e a dificuldade não dá bônus.
-- **Desempate:** maior nota nos critérios, na ordem da tabela. Depois, quem recebeu primeiro o selo "Projeto enviado".
+- **Nota final** = soma das médias dos avaliadores em cada critério, mais o extra.
+- **Atenção: no Edital, completude e usabilidade estão em Relevância**, não em Validação. Extrato incompleto ou difícil derruba Relevância, que tem piso. O ZK não compensa isso.
+- **Piso:** média abaixo de 12 em Validação ou em Relevância faz a solução "não ser classificada" (item 11.2). O +10 não conta para o piso. Se menos de 3 soluções passarem do piso, as colocações restantes ficam vagas.
+- **Ranking único** entre todos os times (dedução: critérios e fórmula são os mesmos para todos; o Edital não fala em bônus por dificuldade).
+- **Desempate:** maior nota nos critérios, na ordem Impacto, Criatividade, Validação, Relevância, Apresentação. Depois, quem recebeu primeiro o selo "Projeto enviado" (item 10.3).
 - Não há pitch ao vivo. A banca avalia a página, o vídeo, a demo e o repositório.
+- **Prêmio:** R$ 15.000 só para o 1º lugar, divididos igualmente entre os integrantes. 2º e 3º recebem visita institucional. Não há promessa de contratação (item 12).
 
 ### 2.6 O que a banca valoriza [Edital] [Live]
 
@@ -103,7 +119,7 @@ As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, 
 - Objetivos do evento (item 1.2): formação técnica em blockchain e IA, problemas reais de infraestrutura, identificar talentos.
 - Recados da organização na live:
   - **Fazer mais não é fazer melhor.** Uma coisa bem feita vale mais que muitas mal feitas.
-  - **Validação é completude e demo no ar.** Código no GitHub sem publicar deixa a Validação perto de zero. Eles não garantem rodar nada localmente.
+  - **Demo no ar.** Código no GitHub sem publicar deixa a nota perto de zero. Eles não garantem rodar nada localmente. (Na live isso foi dito sobre Validação; no Edital, completude conta em Relevância. Vale para as duas.)
   - **Relevância é aderência ao desafio.** Projeto genérico adaptado perde.
   - **Pensar grande:** impactar muita gente. O site em 3 idiomas foi citado como exemplo.
   - **Vídeo:** mostrar a solução, não o rosto. Contexto rápido, a maior parte na solução, fechar com o porquê.
@@ -115,13 +131,23 @@ As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, 
 
 ### 2.7 Licenças, dados e propriedade intelectual [Edital] [Live]
 
-- Só componentes de licença permissiva, todos declarados. **Copyleft é proibido** (itens 9.5 e 13.5): nada de GPL, AGPL ou LGPL, nem como dependência indireta.
-- Conteúdo gerado por IA conta como material de terceiros (item 9.4). Declarar o uso.
-- Tudo fictício e **marcado como FICTÍCIO**. Só rede de teste. Nenhuma promessa de rentabilidade e nenhuma frase que soe como recomendação de investimento.
-- A solução precisa ser original e feita para o evento (item 9.6).
-- Não gravar nem divulgar sessões de mentoria (item 14.3).
-- Top 3 cede todos os direitos à Glina e pode ter de tornar o repositório privado. Os demais concedem licença gratuita e irrevogável (item 13).
+O que o Edital exige:
+- Só componentes de código aberto com licença permissiva, todos declarados nos detalhes do projeto. **Copyleft ("licença de reciprocidade obrigatória") é proibido** (itens 9.5 e 13.5). A Glina pode auditar as licenças do premiado.
+- Uso de IA declarado (item 9.2). Conteúdo gerado por IA é responsabilidade do time, que **garante que os termos de uso das ferramentas permitem ceder ou licenciar o resultado à Glina** (item 9.4). Conferir os termos do Claude e de qualquer outra ferramenta usada.
+- A Glina não fornece dados, arquitetura nem código. Dados fictícios são permitidos **desde que declarados na documentação** (itens 4.3 e 4.4).
+- Não vale submeter solução já desenvolvida em outro concurso, programa ou contrato, salvo com titularidade comprovada e evolução substancial declarada (item 9.6).
+- Informação falsa, incompleta ou enganosa desclassifica a qualquer momento (item 18.1, ii). Todo número publicado precisa ser real.
+- Proibido contatar avaliador para influenciar o resultado (item 18.1, vii).
+- Sigilo de 5 anos sobre informação não pública, inclusive das mentorias. Não gravar nem retransmitir mentorias sem autorização escrita (item 14).
+- Indisponibilidade de serviços de terceiros (RPC, rede de teste, Vercel, YouTube) não é responsabilidade da organização (item 19.4). Se cair durante a avaliação, o prejuízo é nosso.
+- **Top 3, inclusive 2º e 3º, que não recebem dinheiro:** cessão total, exclusiva e irrevogável de todos os direitos, inclusive patente. Depois disso, não podem publicar a solução nem levá-la a outro concurso, e o repositório pode ter de virar privado ou ser transferido (itens 13.1 a 13.3 e 13.8). **Demais times:** licença gratuita, não exclusiva, mundial e irrevogável, com exploração econômica; o autor mantém a titularidade (item 13.1-A). A cessão ou licença é individual, por integrante, e a Glina pode usar a solução sem citar o autor (itens 13.4 e 13.6).
 - Para entrar no radar de recrutamento, cada integrante manda autorização para hackathonhacklabglina@gmail.com (item 17). É opcional.
+- O Edital prevalece sobre qualquer outro material (item 19.7).
+
+Cautelas do time (não estão no Edital, mas mantemos):
+- Nada de GPL, AGPL ou LGPL, nem como dependência indireta.
+- Tudo fictício e **marcado como FICTÍCIO** na tela. Só rede de teste (esta parte vem do enunciado do D-5).
+- Nenhuma promessa de rentabilidade e nenhuma frase que soe como recomendação de investimento.
 
 ### 2.8 Concorrência (galeria pública, 30/11 às 18h40) [Live]
 
@@ -141,7 +167,19 @@ As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, 
 4. Link para a transação original
 5. Tratamento de dados ausentes ou inconsistentes
 
-### 3.2 Esperado pelo catálogo e pelo guia [Catálogo] [Guia]
+**O problema, nas palavras do Edital (Anexo I):** o investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. É a melhor âncora de Relevância para o vídeo e a página do projeto.
+
+**O card do site [Site, enunciado lido em 30/11]:**
+- Pergunta central: "Como poderíamos explicar e demonstrar, de forma visual e interativa, o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, e como o investidor confere isso sozinho?"
+- O investidor não sabe "o que o token representa, onde ele fica, quem pode mexer nele nem como conferir que é dono".
+- Missão: publicar um contrato fictício em rede de teste (ou usar um contrato público), gerar carteiras de exemplo com transações normais e anômalas, e ler os eventos como frases simples e datadas. A evidência técnica original fica a um clique.
+- A Lina pode ser quem explica cada evento.
+- Perfis indicados: front-end, Web3, dados, back-end. Tags: explorador, rede de teste, indexador, oráculo, linha do tempo.
+- **Nada no Edital, no card ou nos recursos fala em comprovante ou ZK.** O extrato é o que responde ao desafio.
+
+### 3.2 Esperado pelo enunciado e pelos recursos [Site] [Guia]
+
+Fonte: aba "Recursos" do D-5 no site (pesquisa e revisão de 28/10/2026), colada no chat em 30/11. O arquivo `05-guia.md` em si ainda não foi lido, porque o site não abriu pelas ferramentas; supõe-se o mesmo conteúdo.
 
 - Eventos de emissão, transferência, bloqueio e resgate, em ordem cronológica, com data, quantidade e contraparte
 - Dizer explicitamente o que não foi possível confirmar
@@ -150,30 +188,42 @@ As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, 
 - O resultado final usa transações reais da rede de teste. Dados inventados servem só para desenvolver a interface
 - Documentar chainId, endereço do contrato, ABI, bloco inicial e `decimals`. Contrato, rede e explorador apontam para o mesmo ambiente
 - O ERC-20 só tem `Transfer` e `Approval`. Bloqueio e resgate precisam de eventos próprios
-- Id estável de cada evento: hash da transação + índice do log. Tratar eventos repetidos
+- Id estável de cada evento: hash da transação + índice do log. **Confirmar o bloco** e tratar eventos repetidos **e reorganizações da rede (reorgs)**. Reorg é quando a rede descarta os últimos blocos e um evento já visto some. Para nós: o indexador só grava eventos com algumas confirmações (ou em bloco finalizado) e a tela mostra "aguardando confirmação" nos mais recentes [Proposta]
 - Zero e erro de consulta são respostas diferentes
-- No oráculo: mostrar preço, moeda, data e origem fictícia, e avisar quando o valor está desatualizado. Preço publicado não é prova de lastro
+- No oráculo: mostrar preço, moeda, data e origem fictícia, e avisar quando o valor está desatualizado. Preço publicado não é prova de lastro. O valor diário, com histórico e correção auditável, precisa aparecer **refletido na linha do tempo** do investidor
 - Nunca publicar chaves privadas
+- Carteiras de teste com saldo zero, recebimento, transferência e operação bloqueada. Publicar ABI, endereços públicos e instruções para reproduzir
+- **Mapa de eventos** documentado (vai para o README): nome do evento, campos, unidade, frase traduzida e link da evidência
+- Documentar `decimals` e a diferença entre unidade mínima e quantidade exibida ("1000000 com decimals 6 é 1 cota")
+- **Leitura em duas camadas, exemplo oficial do próprio guia:** a emissão aparece como "Você recebeu 100 cotas emitidas neste contrato" e, ao expandir, mostra rede, contrato, quantidade, data e transação. É o reforço da seção 4.8
+- **Mostrar quem pode mexer nas cotas:** quem pode emitir, bloquear ou mudar regras (os papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`). O guia pede para identificar isso e fixar a versão do OpenZeppelin
+- Registrar as versões das referências e bibliotecas consultadas e respeitar as licenças
+- Dados sintéticos nos protótipos. Os exemplos não descrevem produtos, taxas ou políticas reais da Glina
 
-Níveis do catálogo:
-- **Fácil:** explicador do ciclo de vida da cota, com teste de compreensão em 5 pessoas
-- **Médio:** a página "verifique sua cota" lendo o contrato em rede de teste
-- **Difícil:** indexador próprio com cache, saldo atual comparado ao histórico, detecção de inconsistências, testes de cada tipo de evento, oráculo do valor da cota com correção auditável
+Níveis do enunciado:
+- **Fácil:** explicador interativo do ciclo de vida da cota (página web ou vídeo animado), a partir de eventos já exportados, com teste de compreensão em 5 pessoas
+- **Médio:** a página "verifique sua cota" lendo saldo e eventos do contrato em rede de teste a partir do endereço da carteira, com linha do tempo em português e link para a transação original
+- **Difícil:** indexador próprio com cache, saldo atual comparado ao histórico, detecção e sinalização de inconsistências, testes automatizados da tradução de cada tipo de evento, e oráculo do valor da cota (o administrador publica o valor diário, com histórico e correção auditável, refletido na linha do tempo)
+
+**Consequência para nós:** o explicador visual do ciclo de vida (rota `/`) responde à pergunta central do card. Não é enfeite e precisa ser bom.
 
 ### 3.3 O que o registro prova e o que não prova [Guia]
 
 - **Prova:** que a carteira tem as cotas e por onde elas passaram.
 - **Não prova:** que houve pagamento, que o fundo tem lastro, nem quanto vai render.
 
-É o ponto em que o guia mais insiste. A página precisa dizer isso com clareza.
+É o ponto em que o guia mais insiste. A página precisa dizer isso com clareza. Nas palavras dos recursos: a interface não deve concluir, só a partir de uma emissão, que houve pagamento ou que os ativos de lastro foram auditados. O ERC-20 por si só não comprova lastro, direitos jurídicos nem autorização regulatória.
 
-### 3.4 Como a banca deve testar (inferência)
+### 3.4 Como a banca deve testar (inferência a partir de "Como testar sua solução")
 
 1. Abre a demo, sem login e sem instalar nada.
 2. Clica numa carteira de exemplo e lê a história.
 3. Clica em "ver prova" e confere a transação no explorador.
-4. Testa uma carteira com anomalia e um endereço inválido.
-5. Assiste ao vídeo e olha o repositório e o README.
+4. Testa uma carteira com anomalia, um endereço inválido, rede errada, carteira sem eventos e RPC fora do ar.
+5. Confere se o saldo lido do contrato bate com o reconstruído pelos eventos, se vários eventos no mesmo bloco ficam na ordem certa e se consultar de novo duplica a linha do tempo.
+6. Assiste ao vídeo e olha o repositório e o README.
+
+Teste com pessoa citado nos recursos: "peça a uma pessoa que encontre uma movimentação no explorador sem ajuda e explique o que conseguiu confirmar". É a base do teste cronometrado da seção 4.8.
 
 ---
 
@@ -802,10 +852,17 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | 30/11 | Tentativas recusadas vêm de lista gravada pelo script de setup | Proposta |
 | 30/11 | COOP/COEP só em `/provar` e `/verificar`; idiomas fora da definição de pronto (Murilo) | Proposta |
 | 30/11 | +10 do check-in garantido. Quem fez: [preencher] | Fechada |
+| 30/11 | Rede de teste: Sepolia (chainId 11155111). A Glamsterdam entrou nela em 06/10/2026 e mudou o custo de gás; usar versões atuais de Foundry e viem (Gabriel) | Fechada |
+| 30/11 | Seção 2 conferida com o Edital; seção 3 atualizada com o enunciado e os recursos do site (Gabriel) | Fechada |
+| 30/11 | Reforço "leitura em duas camadas" (seção 4.8). **Recomendado pela organização:** é o exemplo oficial dos recursos do D-5 | Proposta, falta o ok do time |
+| 30/11 | Reforço "teste cronometrado antes e depois" (seção 4.8). **Recomendado pela organização:** os recursos pedem que uma pessoa ache uma movimentação no explorador sem ajuda | Proposta, falta o ok do time |
+| 30/11 | Indexador só grava eventos confirmados (algumas confirmações ou bloco finalizado), contra reorgs; a tela mostra "aguardando confirmação" nos recentes | Proposta |
+| 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado | Proposta |
+| 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
+| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
 | — | Quem é A, B e C | Aberta |
-| — | Reforços da seção 4.8: duas camadas, conferência à vista, teste cronometrado | Aberta |
+| — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
-| — | Rede de teste | Aberta |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
