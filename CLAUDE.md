@@ -179,7 +179,7 @@ Cautelas do time (não estão no Edital, mas mantemos):
 
 ### 3.2 Esperado pelo enunciado e pelos recursos [Site] [Guia]
 
-Fonte: aba "Recursos" do D-5 no site (pesquisa e revisão de 28/10/2026), colada no chat em 30/11. O arquivo `05-guia.md` em si ainda não foi lido, porque o site não abriu pelas ferramentas; supõe-se o mesmo conteúdo.
+Fonte: aba "Recursos" do D-5 no site (pesquisa e revisão de 28/10/2026), colada no chat em 30/11. O arquivo `05-guia.md` foi lido inteiro pela sessão do Murilo em 30/11, e o conteúdo abaixo confere com ele.
 
 - Eventos de emissão, transferência, bloqueio e resgate, em ordem cronológica, com data, quantidade e contraparte
 - Dizer explicitamente o que não foi possível confirmar
@@ -218,7 +218,7 @@ Níveis do enunciado:
 
 1. Abre a demo, sem login e sem instalar nada.
 2. Clica numa carteira de exemplo e lê a história.
-3. Clica em "ver prova" e confere a transação no explorador.
+3. Clica em "ver registro original" e confere a transação no explorador.
 4. Testa uma carteira com anomalia, um endereço inválido, rede errada, carteira sem eventos e RPC fora do ar.
 5. Confere se o saldo lido do contrato bate com o reconstruído pelos eventos, se vários eventos no mesmo bloco ficam na ordem certa e se consultar de novo duplica a linha do tempo.
 6. Assiste ao vídeo e olha o repositório e o README.
@@ -687,7 +687,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 ## 8. Testes e evidências (sustentam a nota de Validação)
 
-1. **Tradução de eventos:** um teste por tipo (emissão, transferência enviada, transferência recebida, bloqueio, desbloqueio, resgate, emissão sem referência), nos três idiomas.
+1. **Tradução de eventos:** um teste por tipo (emissão, transferência enviada, transferência recebida, bloqueio, desbloqueio, resgate, emissão sem referência), em português. Inglês e espanhol entram quando os catálogos forem preenchidos (seção 7.4).
 2. **Consistência:** `balanceOf` igual ao saldo reconstruído para todas as carteiras. Uma divergência proposital precisa ser detectada.
 3. **Casos de borda:** endereço inválido; rede errada; carteira sem eventos; RPC fora do ar; metadado ausente; vários eventos no mesmo bloco; consulta repetida sem duplicar; zero diferente de erro.
 4. **Comprovante válido aceito:** N de N.

@@ -1,0 +1,29 @@
+# Segredos: nunca sobem para o repositório (Edital, FAQ do evento)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+.vercel/
+npm-debug.log*
+
+# Python (indexador)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Contratos e circuito (Foundry, Hardhat, Noir)
+cache/
+artifacts/
+target/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
