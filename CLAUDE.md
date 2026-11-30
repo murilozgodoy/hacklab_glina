@@ -4,7 +4,7 @@
 
 **Regra de uso.** Quem mudar uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido na hora.
 
-Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Seção 2 conferida item a item com o Edital, seção 3 atualizada com o enunciado e os recursos do site, seção 12 atualizada, em 30/11 (v5.1). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
+Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Seção 2 conferida item a item com o Edital, seção 3 atualizada com o enunciado e os recursos do site, seção 12 atualizada, em 30/11 (v5.1). v5.2 (Nader, 30/11 à noite): caso principal aluguel e financiamento, check-in do Murilo, idiomas com custo reduzido (4.9), núcleo único em TypeScript (5.0), rede Sepolia mantida com justificativa (11.1), COOP/COEP com carregamento completo e árvore escrita à mão com teste de vetor cruzado (5.2). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
 
 Este arquivo junta e substitui três documentos:
 - o briefing "Prove sem mostrar" v3 do Nader (cadeado, investidor qualificado, tela sem jargão, valor em reais);
@@ -26,7 +26,7 @@ Legenda de confiança:
 - **Desafio D-5, "O que é a minha cota, afinal?".** Entregável oficial [Edital, Anexo I]: página "verifique sua cota" que lê saldo e eventos de um contrato em rede de teste a partir de uma carteira fictícia e monta uma linha do tempo em português simples, com link para a transação original e tratamento de dados ausentes ou inconsistentes.
 - **O produto é o extrato claro.** Cada frase da linha do tempo tem um selo que diz o que a blockchain prova e o que ela não prova. É isso que cumpre o enunciado e é isso que a Maria, de 55 anos, usa.
 - **A continuação natural é o diferencial.** No fim do extrato, ela toca em **"Comprovar meu patrimônio sem mostrar meu extrato"** e prova, por exemplo, que tem pelo menos R$ 60 mil em cotas para alugar um imóvel, sem revelar carteira, saldo exato nem histórico. Por baixo é uma prova de conhecimento zero (ZK) gerada no navegador. **Nenhuma palavra técnica aparece na tela principal.**
-- **Três idiomas.** Português (padrão), inglês e espanhol.
+- **Três idiomas.** Português (padrão), inglês e espanhol. O português é feito por inteiro primeiro; inglês e espanhol são gerados no fim a partir do `pt.json` (seção 4.9).
 - **Não é inédito no mundo.** Exchanges provam reservas assim, e o Semaphore usa o mesmo mecanismo. O novo é levar isso a cotas tokenizadas e ao investidor comum. Não vender como invenção mundial.
 - **Regra de ouro.** A base obrigatória (linha do tempo, selos, link de prova) fica pronta e publicada até **quarta, 18h**. O ZK é a cereja. Se o ZK não fechar até **terça, 23h**, entra o plano B (seção 11).
 
@@ -252,12 +252,13 @@ O D-5 é sobre clareza para quem tem 55 anos. Se a demo ficar técnica, a banca 
 
 ### 4.3 Casos de uso do comprovante
 
-- **Casos em que alguém de fato pede extrato hoje:**
-  - **Aluguel:** provar reserva de, por exemplo, 12 meses de aluguel ("tenho pelo menos R$ 60 mil").
+**Decisão (30/11):** os casos principais são **aluguel e financiamento** (comprovar reserva ou patrimônio). Investidor qualificado é secundário. A proposta do Murilo foi aceita e substitui a decisão anterior.
+
+- **Casos principais. Abrem o vídeo e a demo; é onde alguém de fato pede extrato hoje:**
+  - **Aluguel (exemplo da demo):** provar reserva de, por exemplo, 12 meses de aluguel ("tem pelo menos R$ 60 mil").
   - **Financiamento:** provar reserva para a entrada.
-  - **Garantia de empréstimo:** provar que o patrimônio em cotas cobre a dívida.
-- **Investidor qualificado: usar com cuidado.** Pela Resolução CVM 30/2021, art. 12 (ler o texto antes do pitch), é qualificado quem tem investimentos financeiros em valor **superior a** R$ 1 milhão **e atesta isso por escrito, em termo próprio**. Ou seja, a regra pede uma autodeclaração, não um extrato. A banca pode perguntar "quem precisa disso?". Além disso, a revisão do conceito de investidor qualificado está na Agenda Regulatória da CVM para 2026. Se usarmos, o texto é "mais de R$ 1 milhão" (nunca "ou mais") e o comprovante aparece como reforço da autodeclaração.
-- **[Proposta do Murilo] Abrir o vídeo e a demo com aluguel ou financiamento** e deixar investidor qualificado como caso secundário. Muda uma decisão que o time tinha fechado. Decidir hoje.
+- **Caso complementar:** garantia de empréstimo, provando que o patrimônio em cotas cobre a dívida.
+- **Caso secundário: investidor qualificado, em uma frase no vídeo.** Pela Resolução CVM 30/2021, art. 12 (ler o texto antes do pitch), é qualificado quem tem investimentos financeiros em valor **superior a** R$ 1 milhão **e atesta isso por escrito, em termo próprio**. A regra pede uma autodeclaração, não um extrato, e a banca pode perguntar "quem precisa disso?". A revisão do conceito está na Agenda Regulatória da CVM para 2026. Texto sempre "mais de R$ 1 milhão" (nunca "ou mais"); o comprovante aparece como reforço da autodeclaração.
 - Na tela, o investidor escolhe o motivo e o valor. O verificador vê o motivo junto do resultado.
 - **Patrimônio, não renda.** O comprovante mostra que a pessoa **tem** cotas valendo pelo menos X numa data. Não mostra quanto ela ganha. Nunca escrever "comprovar renda". Renda fica como trabalho futuro.
 - **Não usar contador, IR ou herdeiro como exemplo.** A Receita e o inventário precisam do valor exato de qualquer jeito.
@@ -304,7 +305,7 @@ Todos os valores com 6 casas decimais. Exemplo ilustrativo: R$ 1.000.000, cota a
 
 ### 4.6 Fluxo do comprovante
 
-1. Quem pede (fundo, imobiliária, banco) abre `/verificar`, escolhe motivo e valor e gera um **código de pedido** (o `desafio`).
+1. Quem pede (imobiliária, banco, fundo) abre `/verificar`, escolhe motivo e valor e gera um **código de pedido** (o `desafio`).
 2. Manda o pedido ao investidor, por link.
 3. O investidor abre o extrato, toca em "Comprovar meu patrimônio sem mostrar meu extrato" e o navegador gera o comprovante.
 4. O investidor devolve o link de resposta. O verificador confere o comprovante, a raiz on-chain, o código, o mínimo recalculado e o `nullifier`.
@@ -338,7 +339,7 @@ Bloco fixo **"O que este comprovante não mostra"** (em `/verificar`, na página
 | Reforço | O que é | Critério que sobe | Esforço | Recomendação |
 | --- | --- | --- | --- | --- |
 | Leitura em duas camadas | Cada frase abre o registro bruto ao lado, com destaque palavra por palavra ("100 cotas" acende `value 100000000`) | Relevância, Criatividade | Meio dia | Entrar. Ensina a ler a prova e responde direto ao enunciado |
-| Conferência à vista | A leitura acontece no navegador, por dois RPCs públicos, e a página mostra as checagens: "as duas fontes concordam", "o saldo bate com o histórico" | Validação | Meio dia | Entrar em versão simples. Soma com os selos e com o cache |
+| Conferência à vista | A leitura acontece no navegador, por dois RPCs públicos, e a página mostra as checagens: "as duas fontes concordam", "o saldo bate com o histórico" | Validação | Poucas horas, porque reusa o `nucleo/` (seção 5.0) | Entrar em versão simples. Soma com os selos e com o cache |
 | Teste cronometrado antes e depois | As 5 pessoas tentam achar o saldo no explorador (limite de 2 min) e depois na página | Validação, Apresentação | 2 horas, sem código | Entrar. Junta com o teste das 5 pessoas e abre o vídeo |
 | Certidão da cota | Link e QR: "no bloco N, esta carteira tinha 180 cotas", reconferido ao abrir | Criatividade | Meio dia a 1 dia | Não fazer junto com o ZK. É a versão sem privacidade da mesma ideia. Vira o plano B (seção 11) |
 
@@ -350,9 +351,17 @@ A organização disse que fazer mais não é fazer melhor. Na dúvida, cortar.
 - **Nenhum texto fixo dentro de componente.** Todo texto vem de catálogos: `messages/pt.json`, `messages/en.json`, `messages/es.json`.
 - O tradutor de eventos devolve uma **chave de mensagem com parâmetros**, nunca uma frase pronta.
 - Datas, números e moeda formatados com `Intl` no idioma escolhido.
-- Tradução estática e revisada por gente.
 - Vídeo e página do projeto em português. README em português, com resumo curto em inglês e espanhol.
-- A estrutura de catálogos nasce no primeiro dia. Os textos em inglês e espanhol entram na quinta, com o português já estável. É o primeiro item a cortar se o tempo apertar.
+
+**Como os três idiomas ficam baratos [Decisão 30/11, Nader]**
+
+Os três idiomas ficam. Para não custarem a semana:
+1. Até quarta só existe o `pt.json`, completo. Ninguém escreve inglês ou espanhol antes disso.
+2. O site já nasce com o seletor e as rotas, mas `en` e `es` mostram o texto em português quando falta a chave (fallback do `next-intl`). Nada quebra enquanto os catálogos estão vazios.
+3. Quinta, até 14h: o `pt.json` congela. Uma pessoa gera `en.json` e `es.json` com IA a partir dele e do glossário abaixo, num lote só, e revisa lendo as telas no celular (cerca de 1 hora). Isso vai na declaração de uso de IA.
+4. Testes: a tradução de eventos é testada a fundo só em português. Para `en` e `es` valem o teste de paridade de chaves (seção 8, item 11) e um teste de fumaça por idioma, que renderiza o extrato de uma carteira de exemplo sem chave faltando.
+5. Texto em português mudou depois de quinta: atualizar os três na mesma hora ou não mudar.
+6. Datas, números e moeda saem do `Intl`. Não existe tradução manual de formato.
 
 Glossário [Proposta, fechar antes de traduzir]:
 
@@ -384,7 +393,7 @@ Chatbot; conexão de carteira na demo; página `/cadeado` com carteira real; ser
 ## 5. Arquitetura
 
 ```
-              Rede de teste (confirmar qual, ver seção 11)
+              Sepolia, chainId 11155111 (seção 11.1)
   CotaToken (ERC-20 + eventos próprios)     Cadeados + Raízes
   Emissao / Transfer / Bloqueio / Resgate   registrar(impressao)  -> CadeadoRegistrado
   ValorCota: preço da cota + câmbio do dia  publicarRaiz(...)     -> RaizPublicada
@@ -393,7 +402,7 @@ Chatbot; conexão de carteira na demo; página `/cadeado` com carteira real; ser
   setup (A): carteiras, transações normais e       │                   │
   anômalas, cadastro dos cadeados ─────────────────┘                   │
        │                                                               │
-  Indexador (A, Python) ─► cache.json ─► Snapshot (A+B, TypeScript) ───┘
+  Indexador (A, TS/Node) ─► cache.json ─► Snapshot (A+B, TypeScript) ──┘
     saldo por eventos x balanceOf         folha = Poseidon2(impressao, saldo)
     anomalias                             ordena por impressao, monta a árvore,
                                           publica foto.json + raiz on-chain
@@ -406,6 +415,27 @@ Chatbot; conexão de carteira na demo; página `/cadeado` com carteira real; ser
         /verificar   gera o pedido; confere comprovante, raiz, mínimo e nullifier (B)
 ```
 
+### 5.0 Uma linguagem só fora dos contratos e do circuito [Decisão 30/11, Nader]
+
+O projeto usa três linguagens: Solidity (contratos), Noir (circuito) e TypeScript (todo o resto). **Sai o Python.**
+
+Por quê:
+- A árvore precisa do Poseidon2 do `bb.js`, que é JavaScript. O snapshot já era TypeScript.
+- O site já lê os eventos ao vivo pelo RPC e monta a linha do tempo. Com o indexador em Python, a reconstrução do saldo, a detecção de anomalias e o tradutor existiriam duas vezes. As duas versões iam divergir, e a divergência apareceria na frente da banca como "saldo não bate".
+- Com um núcleo só, "o cache confere" e "a página confere sozinha" são o mesmo código, testado uma vez. A conferência à vista (seção 4.8) passa a custar quase nada.
+- Custo: quem é de Python escreve TypeScript. As funções do núcleo são puras e pequenas, e os testes vêm primeiro.
+- A alternativa (manter o indexador em Python e o site só ler o `cache.json`) foi descartada: perde a leitura ao vivo, que é o que o nível Médio pede ("lendo saldo e eventos do contrato"), e mantém o Poseidon2 em duas linguagens.
+
+Pacote `nucleo/` (TypeScript puro, sem React; roda no Node e no navegador):
+- `lerEventos(rpc, contratos, deBloco, ateBloco)`: lê em faixas, id `txHash:logIndex`, sem duplicar, só blocos confirmados
+- `reconstruirSaldos(eventos)` e `compararComBalanceOf(...)`
+- `detectarAnomalias(eventos, saldos, valores, tentativasRecusadas)`
+- `traduzir(evento) -> FraseTraduzida` (seção 6.2)
+- `arvore.ts`: `folha`, `montarArvore`, `caminho`, `raiz` (seção 5.2, Árvore)
+- `converterBRLparaCotas(...)` (seção 4.5)
+
+Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scripts/snapshot.ts`, `scripts/auditar-raiz.ts` e o site (`/cota`, `/provar`, `/verificar`). Monorepo com workspaces: `contracts/` (Foundry), `circuits/` (Noir), `nucleo/`, `scripts/`, `web/` (Next.js).
+
 ### 5.1 Componentes e donos
 
 A, B e C ainda não têm nome. Preencher na seção 12.
@@ -413,8 +443,8 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 | Peça | Dono | Tecnologia |
 | --- | --- | --- |
 | Contratos `CotaToken`, `Cadeados` + raízes, `ValorCota` | A | Solidity, OpenZeppelin 5.x, Foundry ou Hardhat |
-| Script de setup: 30 a 50 carteiras, transações normais e anômalas, cadastro dos cadeados | A | TypeScript ou Python |
-| Indexador, cache, consistência, anomalias | A | Python, web3.py |
+| Script de setup: 30 a 50 carteiras, transações normais e anômalas, cadastro dos cadeados | A | TypeScript (viem) |
+| Indexador, cache, consistência, anomalias (lógica no `nucleo/`) | A | TypeScript (viem), Node |
 | Snapshot, `foto.json`, publicação da raiz, script `auditar-raiz` | A + B | TypeScript |
 | Circuito ZK, `/provar`, `/verificar`, conversão reais para cotas | B | Noir, noir_js, bb.js (UltraHonk) |
 | Site, extrato, selos, idiomas, explicador | C | Next.js, viem |
@@ -453,10 +483,17 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 
 **Snapshot**
 - Só entram carteiras com cadeado registrado.
-- Folha = `Poseidon2(impressao, saldo)`. Folhas ordenadas por `impressao`. Árvore de profundidade 8 (até 256 cadeados), completada com folhas vazias de valor zero.
+- Folha = `Poseidon2(impressao, saldo)`. Folhas ordenadas por `impressao`. A árvore segue a especificação "Árvore" logo abaixo.
 - `foto.json` é público. **O navegador recalcula a raiz a partir da foto baixada** e compara com a raiz on-chain [Proposta do Murilo]. São 255 hashes, coisa de milissegundos. Isso substitui o `hashDaFoto`, que exigia servir o arquivo byte a byte igual e quebrava com qualquer reformatação.
 - `auditar-raiz`: qualquer pessoa recalcula a raiz com os dados públicos.
-- **A árvore usa exatamente o mesmo Poseidon2 do circuito.** Testar no primeiro dia.
+
+**Árvore: escrita à mão, sem biblioteca [Decisão 30/11, Nader]**
+- Profundidade fixa 8, ou seja, 256 posições. Folha real = `Poseidon2(impressao, saldo)`. Posição vazia = `0`, o zero do campo. As folhas reais, ordenadas por `impressao` como inteiro, ocupam as posições 0 a n−1. O resto é zero.
+- Nó interno = `Poseidon2(esquerda, direita)`. São sempre 255 hashes, com qualquer número de cadeados. **Não usar `@zk-kit/lean-imt`**: ela não completa a árvore com zeros e sobe o nó sozinho quando falta o irmão, enquanto o circuito espera um `caminho[8]` completo. As raízes não bateriam.
+- `indice` é a posição da folha (0 a 255). No nível k, o bit k do `indice` diz se o nó atual está à direita (1) ou à esquerda (0).
+- A mesma função dos dois lados. No TypeScript, `poseidon2Hash` do `@aztec/bb.js`, na versão que acompanha o `bb` usado para compilar. No Noir, o Poseidon2 na versão travada no `Nargo.toml`. As constantes `DOM_IMPRESSAO` e `DOM_NULLIFIER` ficam num arquivo único, gerado por script para os dois lados.
+- **Teste de vetor cruzado. Primeiro teste do ZK, no dia 1:** o `circuits/vetores.json` traz casos fixos: `Poseidon2(1, 2)`, a impressão de um segredo fixo, uma folha, a raiz de uma árvore com 3 folhas conhecidas e o caminho da folha 2. O teste do `nucleo/` (TypeScript) e o `nargo test` (com os mesmos valores como constantes) conferem os mesmos números. Se alguém atualizar o `bb.js` ou o `nargo`, o teste quebra antes da demo.
+- Mais de 256 cadeados não cabe. O snapshot recusa e avisa.
 
 **Circuito**
 - Comparar o saldo como inteiro (`u64`), nunca direto no campo.
@@ -467,8 +504,11 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 **Site**
 - `/cota`: campo de endereço e botões de carteiras de exemplo. Erros distintos: endereço inválido, rede errada, carteira sem eventos, RPC fora do ar.
 - `/provar`: nenhuma chamada ao servidor leva endereço ou impressão.
-- Headers COOP/COEP **só nas rotas `/provar` e `/verificar`**, para o bb.js usar várias threads. No site inteiro eles bloqueiam conteúdo de outros domínios (imagens, vídeo embutido). Testar também sem eles.
-- O comprovante tem alguns KB e não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
+- **COOP/COEP com carregamento completo da página [Decisão 30/11, Nader].** O `bb.js` só usa várias threads se a página estiver isolada (`crossOriginIsolated === true`), e isso é decidido quando o documento carrega. Os headers ficam só em `/:locale/provar` e `/:locale/verificar` no `next.config`, porque no site inteiro eles bloqueiam imagens e vídeo de outros domínios. Mas a navegação até essas páginas precisa recarregar o documento:
+  - o botão "Comprovar meu patrimônio sem mostrar meu extrato" e os links para `/verificar` são `<a href>` comuns, **nunca `next/link` nem `router.push`**. Esses trocam a página sem recarregar e herdam o documento sem isolamento, e o comprovante fica lento sem nenhum erro visível;
+  - ao abrir, a página confere `crossOriginIsolated`. Se for `false`, recarrega uma vez (`location.reload()`, com uma marcação na URL para não entrar em laço). Se ainda falhar, gera com uma thread só, com barra de progresso e aviso de que vai demorar mais;
+  - testar no Safari do iPhone (o celular da Maria) e medir também o tempo com uma thread só.
+- O comprovante UltraHonk deve passar de 10 KB (estimativa, medir no dia 1) e não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
 
 ### 5.3 Stack e licenças [conferir cada LICENSE no dia 1]
 
@@ -478,15 +518,14 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 | `@aztec/bb.js` | MIT | Permitido |
 | `@openzeppelin/contracts` 5.x | MIT | Permitido |
 | `viem`, `ethers` 6.x | MIT | Permitido |
-| `web3.py` | MIT | Permitido |
 | `next` | MIT | Permitido |
 | `next-intl` (idiomas) | conferir | [Proposta] |
-| `@zk-kit/lean-imt` | MIT | Permitido |
+| `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
 | nargo, bb (CLI), Foundry, Poseidon do Noir | conferir | Pendente |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
 | web3.js | LGPL-3.0 | **Proibido** |
 
-Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` e `pip-licenses` a cada dependência nova e colar o resultado no README.
+Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` a cada dependência nova e colar o resultado no README.
 
 O documento do Murilo sugeria Vite + React. Ficou Next.js, por causa das rotas por idioma e dos headers. [Proposta]
 
@@ -596,12 +635,12 @@ Pedido do verificador (vai no link para o investidor):
 
 ```json
 {
-  "motivo": "INVESTIDOR_QUALIFICADO",
-  "valorBRL6": "1000000000000",
+  "motivo": "ALUGUEL",
+  "valorBRL6": "60000000000",
   "snapshotId": 1,
   "versaoValor": 1,
   "aleatorio": "0x...",
-  "minimo": "19607843138",
+  "minimo": "1176470589",
   "desafio": "0x..."
 }
 ```
@@ -614,7 +653,7 @@ Pedido do verificador (vai no link para o investidor):
 Resposta do investidor (vai no link de volta):
 
 ```json
-{ "versaoCircuito": "1", "snapshotId": 1, "raiz": "0x...", "minimo": "19607843138", "desafio": "0x...", "nullifier": "0x...", "prova": "base64..." }
+{ "versaoCircuito": "1", "snapshotId": 1, "raiz": "0x...", "minimo": "1176470589", "desafio": "0x...", "nullifier": "0x...", "prova": "base64..." }
 ```
 
 Segredo de demonstração (só para as carteiras de exemplo, embutido no site):
@@ -640,7 +679,7 @@ O que o `/verificar` confere:
 4. o `minimo` é igual ao que ele recalcula com o preço e o câmbio on-chain daquele snapshot, na `versaoValor` do pedido. Se existe versão mais nova, mostra um aviso;
 5. o `nullifier` não foi visto antes para esse pedido (lista guardada no navegador de quem verifica).
 
-**Risco número 1:** o Poseidon2 da árvore em TypeScript precisa ser exatamente o do circuito. Testar isso antes de qualquer outra coisa do ZK.
+**Risco número 1:** o Poseidon2 da árvore em TypeScript precisa ser exatamente o do circuito. Testar isso antes de qualquer outra coisa do ZK, com o teste de vetor cruzado da seção 5.2. Exemplo do pedido acima: R$ 60 mil, com cota a US$ 10,20 e câmbio a R$ 5,00, dá `minimo = 1.176.470.589` unidades (1.176,47 cotas).
 
 ---
 
@@ -677,7 +716,7 @@ O que o `/verificar` confere:
 
 ### 7.4 Pronto quer dizer
 
-Funciona na demo publicada, em aba anônima, no celular, em português, com teste automatizado passando e este arquivo atualizado. Os textos já nascem nos catálogos, mas inglês e espanhol não fazem parte de "pronto": entram na quinta e são o primeiro corte.
+Funciona na demo publicada, em aba anônima, no celular, em português, com teste automatizado passando e este arquivo atualizado. Os textos já nascem nos catálogos, mas inglês e espanhol não fazem parte de "pronto" até quinta: entram nesse dia, gerados a partir do `pt.json` (seção 4.9).
 
 ### 7.5 Frase de abertura para o Claude de cada integrante
 
@@ -687,7 +726,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 ## 8. Testes e evidências (sustentam a nota de Validação)
 
-1. **Tradução de eventos:** um teste por tipo (emissão, transferência enviada, transferência recebida, bloqueio, desbloqueio, resgate, emissão sem referência), em português. Inglês e espanhol entram quando os catálogos forem preenchidos (seção 7.4).
+1. **Tradução de eventos:** um teste por tipo (emissão, transferência enviada, transferência recebida, bloqueio, desbloqueio, resgate, emissão sem referência), em português. Inglês e espanhol: paridade de chaves e teste de fumaça (seção 4.9).
 2. **Consistência:** `balanceOf` igual ao saldo reconstruído para todas as carteiras. Uma divergência proposital precisa ser detectada.
 3. **Casos de borda:** endereço inválido; rede errada; carteira sem eventos; RPC fora do ar; metadado ausente; vários eventos no mesmo bloco; consulta repetida sem duplicar; zero diferente de erro.
 4. **Comprovante válido aceito:** N de N.
@@ -728,12 +767,12 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 | Critério | O que já temos | O que falta |
 | --- | --- | --- |
-| Impacto | Caso do investidor qualificado, mais aluguel, empréstimo e financiamento; três idiomas | Conferir a regra da CVM; persona da Maria no vídeo |
+| Impacto | Aluguel e financiamento como casos principais; garantia de empréstimo; investidor qualificado (mais de R$ 1 milhão) como secundário; três idiomas | Conferir a regra da CVM; persona da Maria no vídeo |
 | Criatividade | Selos por frase; comprovante de patrimônio mínimo sem revelar a carteira; cadeado | Executar; decidir os reforços da seção 4.8 |
 | Validação | Plano de testes, `auditar-raiz`, limites declarados, plano B | Demo no ar; rodar os testes e publicar os números; teste com 5 pessoas acima de 50 anos |
 | Relevância | Os 5 itens do Anexo I no escopo; extrato como produto; tela sem jargão; carteiras de exemplo sem login | Base no ar na quarta |
 | Apresentação | Roteiro do vídeo; estrutura do README | Selo "Projeto enviado" cedo; vídeo mostrando a solução; legendas |
-| +10 | Garantido (confirmado em 30/11) | Registrar quem fez. A pessoa precisa estar na composição final do time |
+| +10 | Garantido: o Murilo fez o check-in ao vivo em 27/11 | O Murilo precisa estar na composição final do time às 23h59 de 04/12 |
 | Checklist | Demo sem login prevista | Links em aba anônima; link do comprovante durar até 07/12; relatório de licenças |
 
 ---
@@ -742,17 +781,17 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 **Seg 30/11, noite**
 - Time criado na plataforma com o D-5 e os 3 integrantes. Conferir que ninguém está em dois times
-- Registrar na seção 12 quem fez o check-in de 27/11 (o +10 está garantido)
+- Check-in de 27/11: feito pelo Murilo (+10 garantido enquanto ele estiver no time)
 - Definir quem é A, B e C e decidir as propostas da seção 12
 - Fechar as interfaces da seção 6, o glossário e os reforços da seção 4.8
-- **Confirmar a rede de teste** (faucet e explorador funcionando) e pegar fundos em mais de um faucet
+- **Sepolia (seção 11.1):** testar dois faucets, um deploy de teste verificado no Etherscan e um `eth_getLogs` no RPC público. Pegar fundos em mais de um faucet
 - Repositório público, projeto na Vercel, esqueleto do site no ar já com a estrutura de idiomas
 - Google Docs do time para os textos do formulário
-- B: instalar nargo e bb, rodar um exemplo do Noir no navegador, conferir licenças
+- B: instalar nargo e bb, rodar um exemplo do Noir no navegador, conferir licenças, montar o `vetores.json` (seção 5.2)
 
 **Ter 01/12 (sem mentoria)**
 - A: contratos publicados e verificados, incluindo `ValorCota`; script de setup rodado, com transações reais e cadeados registrados
-- B: circuito completo provando e verificando em Node, com a raiz do TypeScript igual à do circuito. Teste "sabe tudo menos o segredo" falhando como deve
+- B: circuito completo provando e verificando em Node, com a raiz do TypeScript igual à do circuito (teste de vetor cruzado, seção 5.2). Teste "sabe tudo menos o segredo" falhando como deve
 - C: `/cota` lendo eventos ao vivo e mostrando a linha do tempo, ainda sem acabamento. Demo no ar, mesmo crua
 - **23h, decisão do ZK:** se a prova não fecha, vai o plano B e B passa a ajudar A e C
 
@@ -767,7 +806,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 - Corrigir o que os testes com pessoas mostraram
 - B: testes de comprovantes inválidos, desempenho, aviso de grupo de anonimato pequeno
 - A: testes de tradução, relatório de consistência, licenças no README
-- C: reforços aprovados da seção 4.8; textos em inglês e espanhol; roteiro e gravação do vídeo
+- C: reforços aprovados da seção 4.8; 14h: congelar o `pt.json` e gerar e revisar `en` e `es` (seção 4.9); roteiro e gravação do vídeo
 - Mentoria às 19h: pedir crítica da demo
 - **22h:** limite final para o selo, se não saiu na quarta
 
@@ -785,10 +824,10 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 | Risco | O que fazer |
 | --- | --- |
-| **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta. A Base Sepolia depende dela | Confirmar hoje qual rede tem faucet e explorador funcionando antes de publicar. Perguntar na mentoria ou no grupo se houver dúvida |
-| Hash da árvore diferente do hash do circuito | Testar no dia 1, com o mesmo Poseidon2 nos dois lados |
+| **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta | Decidido: Sepolia, com Base Sepolia de reserva (seção 11.1). Testar hoje antes de publicar. Os scripts recebem chainId e RPC por variável, para trocar sem mexer no código |
+| Hash da árvore diferente do hash do circuito | Teste de vetor cruzado no dia 1; árvore escrita à mão, sem biblioteca (seção 5.2) |
 | Versões de nargo, bb.js e noir_js incompatíveis | Fixar versões, usar `bbup`, seguir o exemplo oficial da versão |
-| Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP, barra de progresso, medir e declarar |
+| Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP com carregamento completo da página e conferência de `crossOriginIsolated` (seção 5.2), barra de progresso, medir e declarar |
 | RPC público fora do ar ou com limite | Cache publicado, selo "cópia de dd/mm hh:mm", RPC alternativo, consulta em faixas |
 | Faucet sem saldo para tantas carteiras | Pegar fundos hoje, em mais de um faucet |
 | Link do comprovante longo demais para mensagens | Comprovante no fragmento da URL, com "copiar" e "baixar arquivo" como alternativas |
@@ -807,8 +846,30 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | Impressão fora do campo ou saldo comparado no campo | Gerar valores válidos; comparar como inteiro; testes de limite |
 | Promessa exagerada | Bloco fixo "o que este comprovante não mostra" |
 | ZK consumir o tempo da base | Base até quarta 18h; decisão na terça 23h |
-| Escopo grande demais | "Fazer mais não é fazer melhor". Ordem de corte: verificador on-chain, idiomas extras, reforços da seção 4.8 |
+| Escopo grande demais | "Fazer mais não é fazer melhor". Ordem de corte: verificador on-chain, reforços da seção 4.8. Os idiomas ficam; o custo deles está limitado pela seção 4.9 |
 | Datas da história | A blockchain registra a data real. A história acontece nesta semana. Declarar na documentação |
+
+### 11.1 Rede de teste: Sepolia [Decisão do Gabriel, mantida e justificada em 30/11]
+
+Escolha: **Sepolia** (chainId 11155111). Reserva: **Base Sepolia** (chainId 84532).
+
+| Critério | Sepolia | Base Sepolia |
+| --- | --- | --- |
+| Explorador e verificação de contrato | Etherscan, o mais conhecido da banca | Basescan e Blockscout, também bons |
+| Moeda de teste para 30 a 50 carteiras | Gas pago em ETH de L1 de teste. Faucets dão pouco por dia e alguns pedem saldo na mainnet. Com gas baixo, uma carteira abastecida distribui para todas | Custo quase zero por transação |
+| RPC público | Vários, com limite de uso | `sepolia.base.org`, com limite |
+| Leitura de eventos | Um bloco a cada 12 s, poucos blocos para varrer | Um bloco a cada 2 s, seis vezes mais blocos para ler em faixas |
+| Verificador UltraHonk on-chain (extra) | Milhões de gas por verificação; possível, mas consome o ETH de teste | Barato |
+| Futuro | Fim de vida anunciado; em out/2026 ainda funcionava | Depende da Sepolia por baixo, então o risco é o mesmo |
+
+Por que manter: o argumento forte da Base Sepolia é o custo, e ele pesa sobretudo no verificador on-chain, que é extra e o primeiro corte. O extrato e o setup cabem na Sepolia com folga: são algumas dezenas de milhares de gas por carteira. O Etherscan é o explorador que a banca e a Maria do vídeo reconhecem, e o link "ver registro original" é o que eles vão clicar. Como a Base Sepolia depende da Sepolia, trocar de rede não elimina o risco de fim de vida.
+
+Hoje à noite, antes de publicar qualquer coisa:
+1. dois faucets entregam ETH de Sepolia (anotar quais e quanto deram);
+2. um contrato de teste aparece verificado no Etherscan;
+3. um `eth_getLogs` no RPC público responde para uma faixa de alguns milhares de blocos.
+
+Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o chainId, o RPC e o explorador nas variáveis.
 
 **Plano B, certidão assinada.** O servidor, no papel da gestora, assina (EIP-712) o atestado "a carteira tinha pelo menos X cotas no snapshot da data D, raiz R". O link e a página `/verificar` continuam iguais. Perde-se a privacidade, porque o verificador vê a carteira, e isso precisa ser dito. O ZK vira próximo passo, com o circuito parcial no repositório.
 
@@ -835,7 +896,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | 30/11 | Desafio D-5 | Fechada |
 | 30/11 | O extrato com selos é o produto; o comprovante é a continuação | Fechada |
 | 30/11 | Posse provada pelo cadeado; código de pedido e nullifier contra reuso | Fechada |
-| 30/11 | Caso principal: investidor qualificado. Patrimônio, não renda | Fechada |
+| 30/11 | Caso principal: aluguel e financiamento (reserva ou patrimônio). Investidor qualificado ("mais de R$ 1 milhão") é secundário, em uma frase no vídeo. Patrimônio, não renda. Substitui a decisão anterior pelo investidor qualificado (proposta do Murilo, aceita pelo Nader) | Fechada |
 | 30/11 | Tela principal sem jargão; detalhes em "Como isso funciona?" | Fechada |
 | 30/11 | Valor em reais via `ValorCota` (preço e câmbio por snapshot) | Fechada |
 | 30/11 | Site em português, inglês e espanhol, com português como padrão | Fechada |
@@ -843,16 +904,18 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | 30/11 | Selo "Projeto enviado" na quarta à noite, com vídeo rascunho | Proposta |
 | 30/11 | Interfaces da seção 6 | Proposta |
 | 30/11 | Next.js em vez de Vite + React | Proposta |
-| 30/11 | Abrir vídeo e demo com aluguel ou financiamento; investidor qualificado como caso secundário (Murilo) | Proposta |
 | 30/11 | Sem servidor: pedido e nullifiers no navegador de quem verifica; comprovante no fragmento da URL (Murilo) | Proposta |
 | 30/11 | Recalcular a raiz no navegador e tirar o `hashDaFoto` (Murilo) | Proposta |
 | 30/11 | Cortar `/cadeado` com carteira real; registro por script (Murilo) | Proposta |
 | 30/11 | Selo 🟡 para tudo o que a gestora publica, mesmo on-chain (Murilo) | Proposta |
 | 30/11 | `versaoValor` no pedido, para correção de preço não derrubar comprovante honesto (Murilo) | Proposta |
 | 30/11 | Tentativas recusadas vêm de lista gravada pelo script de setup | Proposta |
-| 30/11 | COOP/COEP só em `/provar` e `/verificar`; idiomas fora da definição de pronto (Murilo) | Proposta |
-| 30/11 | +10 do check-in garantido. Quem fez: [preencher] | Fechada |
-| 30/11 | Rede de teste: Sepolia (chainId 11155111). A Glamsterdam entrou nela em 06/10/2026 e mudou o custo de gás; usar versões atuais de Foundry e viem (Gabriel) | Fechada |
+| 30/11 | COOP/COEP só em `/provar` e `/verificar`, com carregamento completo da página (`<a href>`, nunca `next/link`) e conferência de `crossOriginIsolated` (seção 5.2) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | Três idiomas mantidos: `pt` completo primeiro; `en` e `es` gerados por IA a partir do `pt.json` congelado na quinta e revisados por uma pessoa (seção 4.9) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | Núcleo único em TypeScript (`nucleo/`) para indexador, snapshot e site; sai o Python (seção 5.0) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | Árvore escrita à mão, profundidade 8 com zeros, sem `lean-imt`, com teste de vetor cruzado TS × Noir (seção 5.2) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | +10 do check-in garantido. Quem fez: Murilo | Fechada |
+| 30/11 | Rede de teste: Sepolia (chainId 11155111). A Glamsterdam entrou nela em 06/10/2026 e mudou o custo de gás; usar versões atuais de Foundry e viem (Gabriel). Comparada com a Base Sepolia e mantida; Base Sepolia é a reserva (seção 11.1) | Fechada |
 | 30/11 | Seção 2 conferida com o Edital; seção 3 atualizada com o enunciado e os recursos do site (Gabriel) | Fechada |
 | 30/11 | Reforço "leitura em duas camadas" (seção 4.8). **Recomendado pela organização:** é o exemplo oficial dos recursos do D-5 | Proposta, falta o ok do time |
 | 30/11 | Reforço "teste cronometrado antes e depois" (seção 4.8). **Recomendado pela organização:** os recursos pedem que uma pessoa ache uma movimentação no explorador sem ajuda | Proposta, falta o ok do time |
@@ -871,13 +934,13 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 20h30, por Gabriel.
+Última atualização: 30/11, 20h50, por Nader (v5.2; ainda sem commit).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
 | Papéis A, B, C | todos | A fazer | Definir hoje |
-| Rede de teste e fundos | A | A fazer | Confirmar rede, faucet e explorador |
+| Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | C | A fazer | Esqueleto com idiomas |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
 | Contratos (token, cadeados, raízes, `ValorCota`) | A | A fazer | `CotaToken` primeiro |
@@ -892,7 +955,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | Página do projeto e selo | C | A fazer | Quarta à noite |
 | Vídeo | C | A fazer | Quinta |
 
-Endereços (preencher após o deploy): rede `—`, chainId `—`, `CotaToken` `—`, `Cadeados` `—`, `ValorCota` `—`, bloco inicial `—`, URL da demo `—`, repositório `—`.
+Endereços (preencher após o deploy): rede Sepolia, chainId 11155111, `CotaToken` `—`, `Cadeados` `—`, `ValorCota` `—`, bloco inicial `—`, URL da demo `—`, repositório `—`.
 
 ---
 
@@ -900,18 +963,16 @@ Endereços (preencher após o deploy): rede `—`, chainId `—`, `CotaToken` `�
 
 | Tempo | Cena | Fala |
 | --- | --- | --- |
-| 0:00–0:20 | Maria, 55 anos (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela quis entrar num fundo para investidor qualificado. Pediram o extrato inteiro dela." |
+| 0:00–0:20 | Maria, 55 anos (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela." |
 | 0:20–0:35 | Explorador cheio de códigos; resultado do teste cronometrado | "E quando ela tenta conferir as próprias cotas na blockchain, é isto que vê." |
 | 0:35–1:20 | Demo `/cota` | Extrato em português: "você tem 150 cotas, cerca de R$ X". Linha do tempo com os três selos; abrir um evento no explorador; um bloqueio; uma anomalia |
-| 1:20–2:05 | Botão "Comprovar meu patrimônio sem mostrar meu extrato" | O fundo pede: investidor qualificado, R$ 1 milhão. Maria toca no botão e envia um link. O fundo vê "✓ Confirmado". Repetir rápido com a imobiliária (R$ 60 mil). Trocar o idioma. Nenhuma palavra técnica até aqui |
-| 2:05–2:35 | "Como isso funciona?" (os únicos 30 s técnicos) | Cadeado em uma frase; foto do dia com raiz publicada; comprovante gerado no celular em N s. Alguém que sabe a carteira e o saldo tenta no lugar dela e falha. "Qualquer pessoa pode auditar a foto do dia." O que o comprovante não mostra |
+| 1:20–2:05 | Botão "Comprovar meu patrimônio sem mostrar meu extrato" | A imobiliária pede: aluguel, pelo menos R$ 60 mil. Maria toca no botão e envia um link. A imobiliária vê "✓ Confirmado". Uma frase: "o mesmo serve para a entrada de um financiamento e, para quem se declara investidor qualificado, para mostrar mais de R$ 1 milhão". Trocar o idioma. Nenhuma palavra técnica até aqui |
+| 2:05–2:35 | "Como isso funciona?" (os únicos 30 s técnicos) | Cadeado em uma frase; em uma frase, por que não uma carta da gestora (seção 4.4); foto do dia com raiz publicada; comprovante gerado no celular em N s. Alguém que sabe a carteira e o saldo tenta no lugar dela e falha. "Qualquer pessoa pode auditar a foto do dia." O que o comprovante não mostra |
 | 2:35–2:50 | Números e fecho | "x de 5 pessoas acima de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas. Transparência que o cliente entende, privacidade que ele controla." Nome e link |
-
-**Se a proposta do Murilo for aprovada:** a abertura troca o fundo exclusivo pela imobiliária ("a Maria foi alugar um apartamento e pediram o extrato inteiro dela"), o caso de R$ 60 mil vira o principal e investidor qualificado aparece em uma frase, com o texto "mais de R$ 1 milhão". Incluir também, em uma frase, a resposta a "por que não uma carta da gestora?".
 
 Regras: mostrar a solução, não o rosto; a demo rodando de verdade, sem slides no lugar; a tecnologia só nos últimos 30 segundos; só números reais; link não listado no YouTube.
 
-**Resumo da página do projeto (até 1.500 caracteres):** problema (o registro público existe, mas ninguém consegue ler, e comprovar patrimônio hoje exige expor o extrato inteiro); solução (extrato honesto com selos e comprovante de patrimônio mínimo sem revelar a carteira); para quem (investidor que precisa comprovar ser qualificado, alugar, dar garantia ou financiar); evidência (5 pessoas acima de 50 anos, testes, contratos verificados, raiz auditável); limites declarados.
+**Resumo da página do projeto (até 1.500 caracteres):** problema (o registro público existe, mas ninguém consegue ler, e comprovar patrimônio hoje exige expor o extrato inteiro); solução (extrato honesto com selos e comprovante de patrimônio mínimo sem revelar a carteira); para quem (quem precisa comprovar reserva para alugar ou financiar, dar garantia e, em segundo plano, quem se declara investidor qualificado); evidência (5 pessoas acima de 50 anos, testes, contratos verificados, raiz auditável); limites declarados.
 
 ---
 

@@ -27,3 +27,6 @@ target/
 # Sistema e editor
 .DS_Store
 Thumbs.db
+
+# Arquivos locais do agente (não sobem)
+.claude/
