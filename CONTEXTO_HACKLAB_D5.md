@@ -1,0 +1,890 @@
+# Hacklab Glina 2026 · D-5 · "Prove sem mostrar" · Contexto único do time
+
+**Para que serve este arquivo.** É a fonte única de verdade do projeto. Todo integrante começa cada sessão de trabalho (humana ou com Claude) a partir dele. Salvem na raiz do repositório como `CLAUDE.md` (o Claude Code lê sozinho) ou colem no início de cada conversa. As sessões de Claude não conversam entre si. Este arquivo é a ponte.
+
+**Regra de uso.** Quem mudar uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido na hora.
+
+Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
+
+Este arquivo junta e substitui três documentos:
+- o briefing "Prove sem mostrar" v3 do Nader (cadeado, investidor qualificado, tela sem jargão, valor em reais);
+- o "Contexto completo" do Murilo (manual, live de abertura, guia do D-5, concorrência, diferenciais propostos);
+- a versão anterior deste arquivo (três idiomas, interfaces, regras de trabalho, estado).
+
+Legenda de confiança:
+- **[Edital]** conferido no Edital nº 01/2026, revisado em 27/11/2026. Em caso de divergência, o Edital prevalece (item 19.7).
+- **[Catálogo]** catálogo de desafios do site.
+- **[Guia]** guia oficial do D-5 (`05-guia.md`), lido pelas sessões do Murilo e do Nader.
+- **[Live]** manual do participante e live de abertura de 27/11, lidos pela sessão do Murilo.
+- **[Proposta]** sugestão ainda não aprovada pelo time.
+
+---
+
+## 1. O projeto em 30 segundos
+
+- **Desafio D-5, "O que é a minha cota, afinal?".** Entregável oficial [Edital, Anexo I]: página "verifique sua cota" que lê saldo e eventos de um contrato em rede de teste a partir de uma carteira fictícia e monta uma linha do tempo em português simples, com link para a transação original e tratamento de dados ausentes ou inconsistentes.
+- **O produto é o extrato claro.** Cada frase da linha do tempo tem um selo que diz o que a blockchain prova e o que ela não prova. É isso que cumpre o enunciado e é isso que a Maria, de 55 anos, usa.
+- **A continuação natural é o diferencial.** No fim do extrato, ela toca em **"Comprovar meu patrimônio sem mostrar meu extrato"** e prova, por exemplo, que tem pelo menos R$ 60 mil em cotas para alugar um imóvel, sem revelar carteira, saldo exato nem histórico. Por baixo é uma prova de conhecimento zero (ZK) gerada no navegador. **Nenhuma palavra técnica aparece na tela principal.**
+- **Três idiomas.** Português (padrão), inglês e espanhol.
+- **Não é inédito no mundo.** Exchanges provam reservas assim, e o Semaphore usa o mesmo mecanismo. O novo é levar isso a cotas tokenizadas e ao investidor comum. Não vender como invenção mundial.
+- **Regra de ouro.** A base obrigatória (linha do tempo, selos, link de prova) fica pronta e publicada até **quarta, 18h**. O ZK é a cereja. Se o ZK não fechar até **terça, 23h**, entra o plano B (seção 11).
+
+### Explicação simples (para qualquer pessoa)
+
+As cotas ficam anotadas num livro público, a blockchain. Qualquer um pode ler, mas está escrito em código, como `Transfer from 0x0000…0000 to 0x7a3F…91cE value 100000000`. Nosso site faz duas coisas:
+
+1. **Traduz o livro** para frases como "Você recebeu 100 cotas em 3 de maio" e marca cada frase com um selo de confiança.
+2. **Deixa provar sem mostrar.** A Maria quer alugar um apartamento e a imobiliária pede prova de reserva. Hoje ela teria que mandar o extrato inteiro. Com o comprovante, é como mostrar a foto da turma e provar que está nela, com pelo menos R$ 60 mil, sem apontar qual rosto é o dela.
+
+---
+
+## 2. Regras do evento que afetam o trabalho
+
+### 2.1 Datas [Edital, Anexo II e item 8.5]
+
+| Quando | O quê |
+| --- | --- |
+| Ter 01/12 | Sem mentoria |
+| Qua 02/12, 18h–19h | Mentoria coletiva online (link no grupo do WhatsApp) |
+| Qui 03/12, 19h–21h | Mentoria coletiva online |
+| Sex 04/12, 18h–21h | Mentoria coletiva online |
+| **Sex 04/12, 23h59** | Fim da entrega. A plataforma trava. Não há exceção, nem por falha de internet (item 9.3) |
+| 05 a 07/12 | A banca avalia online. Todos os links precisam funcionar até a divulgação do resultado |
+| Seg 07/12, 17h | Resultado e cerimônia no IME-USP, Bloco B (presença opcional, item 9.1) |
+
+### 2.2 Time [Edital, itens 5 e 7]
+
+- 1 a 4 pessoas, com 18 anos ou mais (ou autorização do Anexo V) e residentes no Brasil.
+- Cada pessoa em um só time. A mesma pessoa em dois times desclassifica todos os envolvidos.
+- Vale o desafio e a composição registrados às 23h59 de 04/12.
+
+### 2.3 O que entregar na aba "Meu projeto" [Edital, item 9.2] [Live]
+
+1. Nome do projeto (é o nome do time)
+2. Resumo, até 1.500 caracteres
+3. Link público do vídeo pitch de até 3 minutos (desafio, solução, por que importa). Pode ser não listado, nunca privado. Slides ou vídeo longo não desclassificam, mas pesam em Apresentação
+4. Link do repositório público
+5. Link da demo, que o avaliador abre e testa no navegador
+6. Detalhes do projeto, até cerca de 15.000 caracteres: o que faz, como testar, tecnologias, testes feitos, limitações, dados fictícios, componentes de terceiros e licenças
+7. Declaração de uso de IA: quais ferramentas e para quê
+
+- Textos em português ou inglês.
+- **O formulário salva por cima e não é colaborativo.** Escrever os textos num Google Docs do time e só depois colar. Uma pessoa só cola.
+- Sem link de vídeo, o selo "Projeto enviado" não aparece. Sem o selo no prazo, o time é desclassificado.
+
+### 2.4 Checklist eliminatório [Edital, item 9.2-A]
+
+- [ ] Repositório público linkado
+- [ ] Vídeo ou slides em link público
+- [ ] Todos os links abrem sem permissão, cadastro ou login até o resultado. Testar em aba anônima
+- [ ] Demo roda no navegador sem baixar, instalar ou criar conta. O D-5 é citado entre os desafios que exigem **acesso de teste pronto**. Para nós: botões "carteira de exemplo", nada de MetaMask
+- [ ] Nenhum palavrão ou linguagem ofensiva em texto, código, vídeo ou demo
+- [ ] Todos os campos preenchidos e selo visível
+
+### 2.5 Nota [Edital, Anexo III]
+
+| Critério | O que a banca pergunta | Pontos |
+| --- | --- | --- |
+| Impacto | Resolve problema grande? Ajuda muita gente? | 0–20 |
+| Criatividade | É novidade ou melhoria de algo que existe? | 0–20 |
+| Validação | É viável? Entrega o que promete? Funciona no mundo real? | 0–20 |
+| Relevância | Responde ao desafio? Está completa? É fácil de usar? | 0–20 |
+| Apresentação | Contou bem a história na página e no vídeo? | 0–20 |
+| Extra | Alguém do time fez check-in ao vivo na live de 27/11 | +10 |
+
+- **Piso:** média abaixo de 12 em Validação ou em Relevância desclassifica. O +10 não conta para o piso.
+- **Ranking único** entre todos os times. Não há ranking por desafio, e a dificuldade não dá bônus.
+- **Desempate:** maior nota nos critérios, na ordem da tabela. Depois, quem recebeu primeiro o selo "Projeto enviado".
+- Não há pitch ao vivo. A banca avalia a página, o vídeo, a demo e o repositório.
+
+### 2.6 O que a banca valoriza [Edital] [Live]
+
+- A banca inclui ao menos uma pessoa do time de tecnologia da Glina, que avalia "à luz dos interesses da Glina" (item 10.1). Joe Yoder foi confirmado como jurado na live.
+- Objetivos do evento (item 1.2): formação técnica em blockchain e IA, problemas reais de infraestrutura, identificar talentos.
+- Recados da organização na live:
+  - **Fazer mais não é fazer melhor.** Uma coisa bem feita vale mais que muitas mal feitas.
+  - **Validação é completude e demo no ar.** Código no GitHub sem publicar deixa a Validação perto de zero. Eles não garantem rodar nada localmente.
+  - **Relevância é aderência ao desafio.** Projeto genérico adaptado perde.
+  - **Pensar grande:** impactar muita gente. O site em 3 idiomas foi citado como exemplo.
+  - **Vídeo:** mostrar a solução, não o rosto. Contexto rápido, a maior parte na solução, fechar com o porquê.
+  - **IA:** "100% feito por IA" pega mal. Querem ver o nível do time. O time precisa entender e verificar o que entrega.
+  - Enviar uma versão até quinta. Conferir os links em aba anônima.
+  - Dica técnica: um arquivo JSON de textos por idioma.
+- Joe Yoder: entender o domínio antes da tecnologia; ciclos curtos de construir e validar; humano no controle das decisões da IA; verificar o que a IA gera.
+- **O negócio real da Glina (glina.tech):** software que monta e opera estruturas patrimoniais internacionais. Vende por parceiros (multi-family offices, gestoras, assessores) a clientes que buscam proteção patrimonial fora do país e planejamento sucessório. Promete que parceiro e cliente vejam a mesma posição no mesmo dia. O site não fala em tokenização. Quem puxa para blockchain é o hackathon.
+
+### 2.7 Licenças, dados e propriedade intelectual [Edital] [Live]
+
+- Só componentes de licença permissiva, todos declarados. **Copyleft é proibido** (itens 9.5 e 13.5): nada de GPL, AGPL ou LGPL, nem como dependência indireta.
+- Conteúdo gerado por IA conta como material de terceiros (item 9.4). Declarar o uso.
+- Tudo fictício e **marcado como FICTÍCIO**. Só rede de teste. Nenhuma promessa de rentabilidade e nenhuma frase que soe como recomendação de investimento.
+- A solução precisa ser original e feita para o evento (item 9.6).
+- Não gravar nem divulgar sessões de mentoria (item 14.3).
+- Top 3 cede todos os direitos à Glina e pode ter de tornar o repositório privado. Os demais concedem licença gratuita e irrevogável (item 13).
+- Para entrar no radar de recrutamento, cada integrante manda autorização para hackathonhacklabglina@gmail.com (item 17). É opcional.
+
+### 2.8 Concorrência (galeria pública, 30/11 às 18h40) [Live]
+
+96 times. O D-5 tinha 2 times, ambos de 1 pessoa: "Argos Panoptes - Cota Clara" e "VSC". Os mais cheios: D-10 (13), D-7 (11), D-8 (10). Havia 24 times sem desafio, 9 deles com 3 ou 4 pessoas, que podem cair em qualquer desafio até sexta. Só 4 times tinham o selo "Projeto enviado".
+
+**Nome do projeto:** evitar "Cota Clara". Um time do D-5 e um do D-2 já usam.
+
+---
+
+## 3. O que o desafio pede
+
+### 3.1 Obrigatório [Edital, Anexo I]
+
+1. Página "verifique sua cota"
+2. Lê saldo e eventos de um contrato em rede de teste, a partir de uma carteira fictícia
+3. Linha do tempo em português simples
+4. Link para a transação original
+5. Tratamento de dados ausentes ou inconsistentes
+
+### 3.2 Esperado pelo catálogo e pelo guia [Catálogo] [Guia]
+
+- Eventos de emissão, transferência, bloqueio e resgate, em ordem cronológica, com data, quantidade e contraparte
+- Dizer explicitamente o que não foi possível confirmar
+- Separar na tela cota, token, carteira e documento de direitos. Explicar o que o registro comprova e o que fica fora da blockchain
+- A interface não pode concluir, só por causa de uma emissão, que houve pagamento ou que o lastro foi auditado
+- O resultado final usa transações reais da rede de teste. Dados inventados servem só para desenvolver a interface
+- Documentar chainId, endereço do contrato, ABI, bloco inicial e `decimals`. Contrato, rede e explorador apontam para o mesmo ambiente
+- O ERC-20 só tem `Transfer` e `Approval`. Bloqueio e resgate precisam de eventos próprios
+- Id estável de cada evento: hash da transação + índice do log. Tratar eventos repetidos
+- Zero e erro de consulta são respostas diferentes
+- No oráculo: mostrar preço, moeda, data e origem fictícia, e avisar quando o valor está desatualizado. Preço publicado não é prova de lastro
+- Nunca publicar chaves privadas
+
+Níveis do catálogo:
+- **Fácil:** explicador do ciclo de vida da cota, com teste de compreensão em 5 pessoas
+- **Médio:** a página "verifique sua cota" lendo o contrato em rede de teste
+- **Difícil:** indexador próprio com cache, saldo atual comparado ao histórico, detecção de inconsistências, testes de cada tipo de evento, oráculo do valor da cota com correção auditável
+
+### 3.3 O que o registro prova e o que não prova [Guia]
+
+- **Prova:** que a carteira tem as cotas e por onde elas passaram.
+- **Não prova:** que houve pagamento, que o fundo tem lastro, nem quanto vai render.
+
+É o ponto em que o guia mais insiste. A página precisa dizer isso com clareza.
+
+### 3.4 Como a banca deve testar (inferência)
+
+1. Abre a demo, sem login e sem instalar nada.
+2. Clica numa carteira de exemplo e lê a história.
+3. Clica em "ver prova" e confere a transação no explorador.
+4. Testa uma carteira com anomalia e um endereço inválido.
+5. Assiste ao vídeo e olha o repositório e o README.
+
+---
+
+## 4. A solução
+
+### 4.1 Selos da linha do tempo
+
+| Código | Ícone | Português | Inglês | Espanhol | Quando usar |
+| --- | --- | --- | --- | --- | --- |
+| `COMPROVADO` | ✅ | Comprovado pela blockchain | Proven on the blockchain | Comprobado en la blockchain | O fato está num evento on-chain |
+| `INFORMADO` | 🟡 | Informado pela gestora | Reported by the manager | Informado por la gestora | A blockchain não sabe disso (ex.: se houve pagamento) |
+| `NAO_CONFIRMADO` | ⚠️ | Não foi possível confirmar | Could not be confirmed | No se pudo confirmar | Algo não bate ou ficou faltando |
+
+**Cuidado com o selo amarelo.** Estar gravado na blockchain não torna uma informação verdadeira. O que a gestora publica on-chain (preço da cota, câmbio, motivo de um bloqueio) e o que é calculado a partir disso (a posição em reais) leva o selo 🟡, com o texto "informado pela gestora e registrado na blockchain". O selo ✅ fica para o que o próprio contrato garante: saldo e movimentações.
+
+### 4.2 Regras de tela: esconder a matemática
+
+O D-5 é sobre clareza para quem tem 55 anos. Se a demo ficar técnica, a banca vai achar que fugimos do enunciado.
+
+1. **Nenhuma palavra técnica na tela principal.** Proibido: "zero-knowledge", "ZK", "Merkle", "prova", "hash", "nullifier", "circuito", "token", "wallet". Usar: "comprovante", "confirmado", "cotas".
+2. **Uma jornada só.** Ela entende o que tem (extrato com selos e valor em reais) e, no fim do extrato, encontra o botão "Comprovar meu patrimônio sem mostrar meu extrato". Escolhe o motivo e o valor mínimo em reais e recebe um link.
+3. **Quem recebe vê uma frase:** "✓ Confirmado: tem pelo menos R$ 60 mil em cotas em 30/11/2026. Motivo: aluguel." Abaixo, em letra menor, "o que este comprovante não mostra".
+4. **Detalhes técnicos só sob demanda:** um "Como isso funciona?" que abre ao clicar, com o cadeado, a foto do dia, a raiz on-chain, a conversão usada, o tempo e o link para auditar. É aqui que o avaliador técnico da Glina vai olhar.
+5. **A Lina pode narrar** o extrato e o comprovante. Ela explica e nunca recomenda. Quando não sabe, diz que não sabe.
+6. **Celular primeiro.**
+
+### 4.3 Casos de uso do comprovante
+
+- **Casos em que alguém de fato pede extrato hoje:**
+  - **Aluguel:** provar reserva de, por exemplo, 12 meses de aluguel ("tenho pelo menos R$ 60 mil").
+  - **Financiamento:** provar reserva para a entrada.
+  - **Garantia de empréstimo:** provar que o patrimônio em cotas cobre a dívida.
+- **Investidor qualificado: usar com cuidado.** Pela Resolução CVM 30/2021, art. 12 (ler o texto antes do pitch), é qualificado quem tem investimentos financeiros em valor **superior a** R$ 1 milhão **e atesta isso por escrito, em termo próprio**. Ou seja, a regra pede uma autodeclaração, não um extrato. A banca pode perguntar "quem precisa disso?". Além disso, a revisão do conceito de investidor qualificado está na Agenda Regulatória da CVM para 2026. Se usarmos, o texto é "mais de R$ 1 milhão" (nunca "ou mais") e o comprovante aparece como reforço da autodeclaração.
+- **[Proposta do Murilo] Abrir o vídeo e a demo com aluguel ou financiamento** e deixar investidor qualificado como caso secundário. Muda uma decisão que o time tinha fechado. Decidir hoje.
+- Na tela, o investidor escolhe o motivo e o valor. O verificador vê o motivo junto do resultado.
+- **Patrimônio, não renda.** O comprovante mostra que a pessoa **tem** cotas valendo pelo menos X numa data. Não mostra quanto ela ganha. Nunca escrever "comprovar renda". Renda fica como trabalho futuro.
+- **Não usar contador, IR ou herdeiro como exemplo.** A Receita e o inventário precisam do valor exato de qualquer jeito.
+- **Só cobre as cotas deste fundo.** Quem tem o patrimônio espalhado em vários bancos não prova por aqui.
+
+### 4.4 O cadeado: por que só o dono consegue comprovar
+
+Os saldos são públicos. Se o comprovante usasse só a carteira, qualquer pessoa poderia comprovar o saldo de outra. Por isso cada investidor tem um cadeado com código.
+
+1. **Maria cria o cadeado, no aparelho dela.** O site gera um número secreto, o `segredo`, e guarda no aparelho. Depois calcula a `impressao = Poseidon2(segredo)`. Pela impressão ninguém descobre o segredo.
+2. **Maria pendura o cadeado no contrato, uma vez.** Ela chama `registrar(impressao)` com a carteira dela. Só ela consegue.
+3. **A foto diária usa cadeados.** O indexador troca cada carteira pelo cadeado registrado e monta a lista "cadeado → saldo". Dessa lista sai uma árvore de Merkle, e só a raiz vai para o contrato.
+4. **Maria gera o comprovante, no aparelho.** O site baixa a foto inteira, que é pública, e acha sozinho a posição dela. O servidor nunca sabe quem está comprovando. O circuito confere: o segredo abre um cadeado que está na foto; o saldo daquela linha é o declarado; o saldo é maior ou igual ao mínimo.
+5. **Quem pediu confere.** Ele gera um código de pedido, Maria faz o comprovante para esse código, e a página dele mostra confirmado ou não.
+
+**O que o cadeado impede:** saber que um cadeado tem 100 cotas não basta. É preciso o segredo. E o comprovante é amarrado ao código de pedido, então quem recebe um comprovante não consegue reaproveitá-lo em outro pedido.
+
+**O que o cadeado não impede (dizer em voz alta):** o comprovante não é ligado à pessoa. A Maria pode, por vontade própria, gerar um comprovante para o pedido que foi feito a um amigo. Nunca escrever "não serve para outra pessoa". Num produto real, quem pede ligaria o pedido a uma sessão identificada. Aqui fica como limitação declarada.
+
+**Por que não uma carta assinada pela gestora?** É a primeira pergunta que a banca vai fazer. Três respostas: (1) o comprovante não depende de a gestora estar disponível nem disposta a emitir; (2) a gestora não fica sabendo quem pediu, para quem, nem para quê; (3) qualquer pessoa confere contra o registro público, sem precisar confiar na assinatura de ninguém.
+
+**Inspiração:** o mesmo padrão do Semaphore (compromisso de identidade, árvore de Merkle, nullifier). Citar no README.
+
+### 4.5 De reais para cotas
+
+O circuito trabalha só em cotas. A conversão acontece fora dele.
+
+- O verificador escolhe o valor em reais e a data da foto.
+- Ele lê on-chain o preço da cota em dólar e o câmbio publicados **para aquele snapshot** (contrato `ValorCota`).
+- Calcula o mínimo em unidades mínimas de cota, com aritmética inteira (`BigInt`), **arredondando para cima**:
+
+```
+minimo = teto( valorBRL6 × 10^12 ÷ (precoCotaUSD6 × cambioBRLporUSD6) )
+```
+
+Todos os valores com 6 casas decimais. Exemplo ilustrativo: R$ 1.000.000, cota a US$ 10,20, câmbio a R$ 5,00. Cada cota vale R$ 51,00. `minimo = 19.607.843.138` unidades, ou seja, 19.607,843138 cotas. Na tela: "R$ 1.000.000 = 19.608 cotas pelo preço de US$ 10,20 e câmbio de R$ 5,00 publicados em 30/11".
+
+- Arredondar para cima é o lado seguro: nunca confirma quem ficou abaixo.
+- **Quem verifica recalcula o mínimo sozinho** e só aceita se o `minimo` do comprovante for igual. O investidor não consegue escolher um mínimo menor.
+- **O pedido guarda a versão do preço.** Se a gestora corrigir o preço depois que o pedido foi feito, o mínimo recalculado mudaria e um comprovante honesto seria recusado. Por isso o pedido leva o número `versaoValor`, que entra no código de pedido. O verificador recalcula com essa versão e avisa se houve correção depois.
+- Para investidor qualificado, a regra é "superior a": somar uma unidade ao mínimo e escrever "mais de".
+- Preço e câmbio são **fictícios** e declarados assim.
+- A linha do tempo também mostra o valor da posição em reais, com a data do preço e o selo 🟡.
+
+### 4.6 Fluxo do comprovante
+
+1. Quem pede (fundo, imobiliária, banco) abre `/verificar`, escolhe motivo e valor e gera um **código de pedido** (o `desafio`).
+2. Manda o pedido ao investidor, por link.
+3. O investidor abre o extrato, toca em "Comprovar meu patrimônio sem mostrar meu extrato" e o navegador gera o comprovante.
+4. O investidor devolve o link de resposta. O verificador confere o comprovante, a raiz on-chain, o código, o mínimo recalculado e o `nullifier`.
+
+- **Modo demonstração:** botão "fazer as duas partes nesta tela", para o avaliador ver o ciclo inteiro em 30 segundos.
+- **Sem servidor próprio [Proposta do Murilo].** O pedido e a lista de nullifiers já vistos ficam no navegador de quem verifica (`localStorage`, com `try/catch`). O comprovante viaja no fragmento da URL (`#...`), que nunca é enviado a servidor. Como o link fica longo, oferecer também "copiar" e "baixar arquivo". Vantagens: nada para cair entre 05 e 07/12, e a promessa de privacidade fica literal.
+- **Cadastro do cadeado por script [Proposta do Murilo].** A página `/cadeado` com carteira real sai do escopo: exige conectar carteira, o avaliador não consegue testar e ela consome tempo do site. As carteiras de exemplo são registradas pelo script de setup e trazem o segredo de demonstração embutido. O vídeo explica o cadastro em uma frase. Declarar no README.
+
+### 4.7 Texto do comprovante
+
+Tela principal:
+
+> **✓ Confirmado: tem pelo menos R$ 60 mil em cotas em 30/11/2026. Motivo: aluguel.**
+
+Dentro de "Como isso funciona?":
+
+> Quem gerou este comprovante conhece o segredo de um cadeado registrado que tinha pelo menos X cotas na foto de dd/mm. Não revelou qual cadeado é.
+
+Mostrar também quantos cadeados tinham pelo menos X cotas naquela foto (o grupo de anonimato). Com menos de 5, aviso de privacidade fraca.
+
+Bloco fixo **"O que este comprovante não mostra"** (em `/verificar`, na página do projeto e no fim do vídeo):
+- não prova lastro, nem que os ativos por trás da cota existem ou foram auditados;
+- não prova que houve pagamento pelas cotas;
+- não prova renda, só patrimônio numa data;
+- não prova o patrimônio fora deste fundo;
+- não prova quem é a pessoa: prova que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou;
+- preço e câmbio são os publicados pela gestora para aquela data, e fictícios nesta demo.
+
+### 4.8 Reforços propostos pelo Murilo [Proposta, decidir quais entram]
+
+| Reforço | O que é | Critério que sobe | Esforço | Recomendação |
+| --- | --- | --- | --- | --- |
+| Leitura em duas camadas | Cada frase abre o registro bruto ao lado, com destaque palavra por palavra ("100 cotas" acende `value 100000000`) | Relevância, Criatividade | Meio dia | Entrar. Ensina a ler a prova e responde direto ao enunciado |
+| Conferência à vista | A leitura acontece no navegador, por dois RPCs públicos, e a página mostra as checagens: "as duas fontes concordam", "o saldo bate com o histórico" | Validação | Meio dia | Entrar em versão simples. Soma com os selos e com o cache |
+| Teste cronometrado antes e depois | As 5 pessoas tentam achar o saldo no explorador (limite de 2 min) e depois na página | Validação, Apresentação | 2 horas, sem código | Entrar. Junta com o teste das 5 pessoas e abre o vídeo |
+| Certidão da cota | Link e QR: "no bloco N, esta carteira tinha 180 cotas", reconferido ao abrir | Criatividade | Meio dia a 1 dia | Não fazer junto com o ZK. É a versão sem privacidade da mesma ideia. Vira o plano B (seção 11) |
+
+A organização disse que fazer mais não é fazer melhor. Na dúvida, cortar.
+
+### 4.9 Três idiomas
+
+- Idiomas: `pt` (padrão), `en`, `es`. Seletor visível no topo. Rotas `/pt`, `/en`, `/es`.
+- **Nenhum texto fixo dentro de componente.** Todo texto vem de catálogos: `messages/pt.json`, `messages/en.json`, `messages/es.json`.
+- O tradutor de eventos devolve uma **chave de mensagem com parâmetros**, nunca uma frase pronta.
+- Datas, números e moeda formatados com `Intl` no idioma escolhido.
+- Tradução estática e revisada por gente.
+- Vídeo e página do projeto em português. README em português, com resumo curto em inglês e espanhol.
+- A estrutura de catálogos nasce no primeiro dia. Os textos em inglês e espanhol entram na quinta, com o português já estável. É o primeiro item a cortar se o tempo apertar.
+
+Glossário [Proposta, fechar antes de traduzir]:
+
+| Português | Inglês | Espanhol |
+| --- | --- | --- |
+| cota | fund share | cuota |
+| carteira (na tela, avaliar "conta") | account | cuenta |
+| emissão | issuance | emisión |
+| resgate | redemption | rescate |
+| bloqueio (da carteira) | freeze | bloqueo |
+| gestora | fund manager | gestora |
+| comprovante | certificate | comprobante |
+| confirmado | confirmed | confirmado |
+| investidor qualificado | qualified investor | inversor calificado |
+| patrimônio | assets | patrimonio |
+
+Termos internos, que só aparecem em "Como isso funciona?": cadeado (padlock, candado), impressão (fingerprint, huella), foto (snapshot, instantánea), código de pedido (request code, código de solicitud).
+
+### 4.10 Sem IA gerando texto em tempo de execução
+
+As frases vêm de modelos fixos e testados. Nenhuma IA calcula ou escreve números na demo. Motivos: a Lina nunca inventa; a live avisou que "100% IA" pega mal; uma chave de IA no servidor pode cair ou ser abusada durante a avaliação. O uso de IA no desenvolvimento é permitido e vai declarado.
+
+### 4.11 Fora do escopo
+
+Chatbot; conexão de carteira na demo; página `/cadeado` com carteira real; servidor próprio para pedidos e comprovantes; painel do assessor; notificações; verificação de assinatura da carteira dentro do circuito; comprovação de renda.
+
+---
+
+## 5. Arquitetura
+
+```
+              Rede de teste (confirmar qual, ver seção 11)
+  CotaToken (ERC-20 + eventos próprios)     Cadeados + Raízes
+  Emissao / Transfer / Bloqueio / Resgate   registrar(impressao)  -> CadeadoRegistrado
+  ValorCota: preço da cota + câmbio do dia  publicarRaiz(...)     -> RaizPublicada
+       ▲ eventos          ▲ registro (1x, pela     ▲ publica raiz      ▲ lê raiz
+       │                  │ carteira do dono)      │                   │
+  setup (A): carteiras, transações normais e       │                   │
+  anômalas, cadastro dos cadeados ─────────────────┘                   │
+       │                                                               │
+  Indexador (A, Python) ─► cache.json ─► Snapshot (A+B, TypeScript) ───┘
+    saldo por eventos x balanceOf         folha = Poseidon2(impressao, saldo)
+    anomalias                             ordena por impressao, monta a árvore,
+                                          publica foto.json + raiz on-chain
+                                                   │
+                                                   ▼ (o navegador baixa a foto inteira)
+        Site (C, Next.js na Vercel, pt / en / es)
+        /            explicador do ciclo da cota (Lina)
+        /cota        extrato: linha do tempo + selos + valor em reais + explorador
+        /provar      acha o caminho localmente e gera o comprovante (B)
+        /verificar   gera o pedido; confere comprovante, raiz, mínimo e nullifier (B)
+```
+
+### 5.1 Componentes e donos
+
+A, B e C ainda não têm nome. Preencher na seção 12.
+
+| Peça | Dono | Tecnologia |
+| --- | --- | --- |
+| Contratos `CotaToken`, `Cadeados` + raízes, `ValorCota` | A | Solidity, OpenZeppelin 5.x, Foundry ou Hardhat |
+| Script de setup: 30 a 50 carteiras, transações normais e anômalas, cadastro dos cadeados | A | TypeScript ou Python |
+| Indexador, cache, consistência, anomalias | A | Python, web3.py |
+| Snapshot, `foto.json`, publicação da raiz, script `auditar-raiz` | A + B | TypeScript |
+| Circuito ZK, `/provar`, `/verificar`, conversão reais para cotas | B | Noir, noir_js, bb.js (UltraHonk) |
+| Site, extrato, selos, idiomas, explicador | C | Next.js, viem |
+| Página do projeto, teste com 5 pessoas, vídeo | C | — |
+
+### 5.2 Detalhes que não podem ser esquecidos
+
+**Contratos**
+- `CotaToken`: ERC-20 com `decimals = 6` e papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`. `emitir(para, qtd, refPagamento)`, `bloquear(carteira, motivo)`, `desbloquear(carteira)`, `resgatar(qtd)`. Transferência de carteira bloqueada reverte com mensagem.
+- `registrar(bytes32 impressao)`: chamado pela própria carteira. Recusa impressão zero e impressão já usada.
+- `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos.
+- O contrato não calcula Poseidon. Só guarda a impressão.
+- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve.
+- `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos.
+- Contratos verificados no explorador.
+
+**Setup**
+- Cada carteira de teste chama `registrar` com a própria chave. **Cada uma precisa de um pouco de moeda de teste.** Pegar fundos suficientes hoje e incluir a distribuição no script.
+- **Garantir grupos de anonimato:** pelo menos 5 carteiras com cadeado acima de cada valor usado na demo. Com os números ilustrativos, R$ 1 milhão são 19.608 cotas e R$ 60 mil são 1.177 cotas. Sem isso, a demo mostra o aviso de privacidade fraca.
+- Carteiras de exemplo: normal com aportes, com bloqueio, zerada, com anomalia, e uma acima de R$ 1 milhão.
+- Os segredos das carteiras de exemplo vão para a demo. Os demais ficam fora do repositório.
+
+**Indexador**
+- Lê os logs a partir do bloco de publicação do contrato, em faixas (RPC público tem limite). Id `txHash:logIndex`, ordem por bloco e `logIndex`.
+- Reconstrói o saldo pelos eventos e compara com `balanceOf`.
+- **Transações revertidas.** Tentativa de transferir com carteira bloqueada reverte e não gera evento, então a leitura de logs nunca a encontra. Fonte definida: o script de setup grava os hashes das tentativas que ele mesmo fez em `tentativasRecusadas`, dentro do cache. A página mostra essas tentativas com link para o explorador, onde a falha e o motivo aparecem. Dizer na tela e no README que a página não descobre tentativas recusadas de carteiras arbitrárias.
+- O site lê ao vivo pelo RPC e também usa o cache. Mostra "ao vivo" ou "cópia de dd/mm hh:mm".
+
+**Anomalias que a página percebe e explica**
+- emissão sem referência de pagamento
+- cotas recebidas de um endereço que não é da estrutura, ou enviadas a carteira sem cadastro
+- saldo atual que não bate com a soma do histórico
+- tentativa recusada de mexer em carteira bloqueada
+- evento duplicado
+- valor da cota desatualizado ou corrigido
+
+**Snapshot**
+- Só entram carteiras com cadeado registrado.
+- Folha = `Poseidon2(impressao, saldo)`. Folhas ordenadas por `impressao`. Árvore de profundidade 8 (até 256 cadeados), completada com folhas vazias de valor zero.
+- `foto.json` é público. **O navegador recalcula a raiz a partir da foto baixada** e compara com a raiz on-chain [Proposta do Murilo]. São 255 hashes, coisa de milissegundos. Isso substitui o `hashDaFoto`, que exigia servir o arquivo byte a byte igual e quebrava com qualquer reformatação.
+- `auditar-raiz`: qualquer pessoa recalcula a raiz com os dados públicos.
+- **A árvore usa exatamente o mesmo Poseidon2 do circuito.** Testar no primeiro dia.
+
+**Circuito**
+- Comparar o saldo como inteiro (`u64`), nunca direto no campo.
+- `segredo`, `impressao` e `desafio` precisam ser menores que o módulo do campo BN254.
+- Constantes de domínio diferentes para impressão e nullifier.
+- Extra, se sobrar tempo: verificador em Solidity gerado pelo `bb`, com mapa de nullifiers on-chain.
+
+**Site**
+- `/cota`: campo de endereço e botões de carteiras de exemplo. Erros distintos: endereço inválido, rede errada, carteira sem eventos, RPC fora do ar.
+- `/provar`: nenhuma chamada ao servidor leva endereço ou impressão.
+- Headers COOP/COEP **só nas rotas `/provar` e `/verificar`**, para o bb.js usar várias threads. No site inteiro eles bloqueiam conteúdo de outros domínios (imagens, vídeo embutido). Testar também sem eles.
+- O comprovante tem alguns KB e não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
+
+### 5.3 Stack e licenças [conferir cada LICENSE no dia 1]
+
+| Componente | Licença informada | Situação |
+| --- | --- | --- |
+| `@noir-lang/noir_js`, `noir_wasm` | MIT ou Apache-2.0 | Permitido |
+| `@aztec/bb.js` | MIT | Permitido |
+| `@openzeppelin/contracts` 5.x | MIT | Permitido |
+| `viem`, `ethers` 6.x | MIT | Permitido |
+| `web3.py` | MIT | Permitido |
+| `next` | MIT | Permitido |
+| `next-intl` (idiomas) | conferir | [Proposta] |
+| `@zk-kit/lean-imt` | MIT | Permitido |
+| nargo, bb (CLI), Foundry, Poseidon do Noir | conferir | Pendente |
+| Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
+| web3.js | LGPL-3.0 | **Proibido** |
+
+Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` e `pip-licenses` a cada dependência nova e colar o resultado no README.
+
+O documento do Murilo sugeria Vite + React. Ficou Next.js, por causa das rotas por idioma e dos headers. [Proposta]
+
+---
+
+## 6. Interfaces entre as peças [Proposta v2, fechar hoje]
+
+Estas interfaces permitem que A, B e C trabalhem em paralelo. Mudou a interface, mudou este arquivo, avisou no grupo.
+
+### 6.1 Eventos dos contratos
+
+```solidity
+// CotaToken (ERC-20, decimals = 6)
+event Transfer(address indexed from, address indexed to, uint256 value); // padrão
+event Emissao(address indexed para, uint256 qtd, bytes32 refPagamento);  // refPagamento = 0x0 se ausente
+event Bloqueio(address indexed carteira, string motivo);
+event Desbloqueio(address indexed carteira);
+event Resgate(address indexed carteira, uint256 qtd);
+
+// Cadeados e raízes
+event CadeadoRegistrado(address indexed carteira, bytes32 impressao);
+event CadeadoTrocado(address indexed carteira, bytes32 antiga, bytes32 nova);
+event RaizPublicada(uint64 indexed snapshotId, bytes32 raiz, uint64 bloco, uint32 nFolhas);
+
+// ValorCota (valores com 6 casas decimais; versao começa em 1 e sobe a cada correção)
+event ValorPublicado(uint64 indexed snapshotId, uint32 versao, string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
+event ValorCorrigido(uint64 indexed snapshotId, uint32 versao, uint256 novoPrecoCotaUSD6, uint256 novoCambioBRLporUSD6, string motivo);
+```
+
+Regras: emissão também gera `Transfer` vindo do endereço zero; resgate queima e gera `Transfer` para o endereço zero. O tradutor junta os dois logs da mesma transação em **uma** frase, sem duplicar.
+
+### 6.2 Cache do indexador (`public/cache.json`)
+
+```json
+{
+  "rede": { "chainId": 0, "nome": "", "explorador": "" },
+  "contratos": { "cotaToken": "0x...", "cadeados": "0x...", "valorCota": "0x..." },
+  "blocoInicial": 0,
+  "blocoFinal": 0,
+  "geradoEm": "2026-12-02T18:00:00Z",
+  "decimals": 6,
+  "eventos": [
+    {
+      "id": "0xTXHASH:3",
+      "tipo": "EMISSAO",
+      "bloco": 0,
+      "logIndex": 3,
+      "timestamp": 1764700000,
+      "txHash": "0x...",
+      "de": null,
+      "para": "0x...",
+      "quantidade": "100000000",
+      "extra": { "refPagamento": "0x..." }
+    }
+  ],
+  "carteiras": {
+    "0x...": { "saldoOnChain": "150000000", "saldoReconstruido": "150000000", "consistente": true, "bloqueada": false, "impressao": "0x..." }
+  },
+  "valores": {
+    "1": { "versao": 1, "dataISO": "2026-12-02", "precoCotaUSD6": "10200000", "cambioBRLporUSD6": "5000000", "corrigido": false }
+  },
+  "tentativasRecusadas": [
+    { "txHash": "0x...", "carteira": "0x...", "motivo": "CARTEIRA_BLOQUEADA", "fonte": "script de setup" }
+  ],
+  "anomalias": [
+    { "id": "A1", "tipo": "EMISSAO_SEM_REFERENCIA", "eventoId": "0xTXHASH:3", "carteira": "0x...", "detalhe": "" }
+  ]
+}
+```
+
+- `tipo`: `EMISSAO`, `TRANSFERENCIA`, `BLOQUEIO`, `DESBLOQUEIO`, `RESGATE`.
+- Quantidades e valores sempre em **texto**, em unidades mínimas. Nunca usar ponto flutuante.
+- Ordenação: `bloco`, depois `logIndex`.
+- `impressao` é `null` para carteira sem cadeado.
+- Tipos de anomalia: `EMISSAO_SEM_REFERENCIA`, `ORIGEM_DESCONHECIDA`, `DESTINO_SEM_CADASTRO`, `TENTATIVA_COM_BLOQUEIO`, `SALDO_DIVERGENTE`, `EVENTO_DUPLICADO`, `VALOR_DESATUALIZADO`.
+
+Saída do tradutor (usada pelo site, igual nos três idiomas):
+
+```ts
+type FraseTraduzida = {
+  eventoId: string;
+  chave: string;                      // ex.: "evento.emissao.recebida"
+  params: Record<string, string>;     // ex.: { quantidade: "100", data: "2026-12-01" }
+  selo: "COMPROVADO" | "INFORMADO" | "NAO_CONFIRMADO";
+  linkProva: string;                  // URL da transação no explorador
+  bruto: { campo: string; valor: string; trecho: string }[]; // para a leitura em duas camadas
+};
+```
+
+### 6.3 Foto, pedido, resposta e circuito
+
+Foto pública (`public/fotos/<snapshotId>.json`):
+
+```json
+{
+  "snapshotId": 1,
+  "bloco": 0,
+  "dataISO": "2026-12-02",
+  "profundidade": 8,
+  "folhas": [["0xIMPRESSAO", "150000000"], ["0xIMPRESSAO", "30000000"]]
+}
+```
+
+`folhas` vem ordenada por `impressao`. O navegador recalcula a raiz a partir de `folhas` e só segue se ela for igual à raiz on-chain daquele `snapshotId`.
+
+Pedido do verificador (vai no link para o investidor):
+
+```json
+{
+  "motivo": "INVESTIDOR_QUALIFICADO",
+  "valorBRL6": "1000000000000",
+  "snapshotId": 1,
+  "versaoValor": 1,
+  "aleatorio": "0x...",
+  "minimo": "19607843138",
+  "desafio": "0x..."
+}
+```
+
+- `motivo`: `ALUGUEL`, `FINANCIAMENTO`, `EMPRESTIMO`, `INVESTIDOR_QUALIFICADO`.
+- `minimo` segue a fórmula da seção 4.5, com o preço e o câmbio da `versaoValor`.
+- `desafio = Poseidon2(motivo, valorBRL6, snapshotId, versaoValor, aleatorio)`. Assim o motivo, o valor e a versão do preço ficam amarrados ao comprovante.
+- O pedido fica guardado no navegador de quem verifica. Não há servidor.
+
+Resposta do investidor (vai no link de volta):
+
+```json
+{ "versaoCircuito": "1", "snapshotId": 1, "raiz": "0x...", "minimo": "19607843138", "desafio": "0x...", "nullifier": "0x...", "prova": "base64..." }
+```
+
+Segredo de demonstração (só para as carteiras de exemplo, embutido no site):
+
+```json
+{ "carteira": "0x...", "segredo": "0x..." }
+```
+
+Circuito (Noir):
+- **Privado:** `segredo`, `saldo`, `indice`, `caminho[8]`
+- **Público:** `raiz`, `minimo`, `desafio`
+- **Saída pública:** `nullifier`
+- **Restrições:**
+  1. `impressao = Poseidon2(DOM_IMPRESSAO, segredo)`
+  2. `folha = Poseidon2(impressao, saldo)`, e a folha com `caminho` e `indice` chega na `raiz`
+  3. `saldo >= minimo`, comparado como inteiro
+  4. `nullifier = Poseidon2(DOM_NULLIFIER, segredo, desafio)`
+
+O que o `/verificar` confere:
+1. a prova é válida;
+2. a `raiz` foi publicada on-chain para aquele `snapshotId`;
+3. o `desafio` é o que ele gerou;
+4. o `minimo` é igual ao que ele recalcula com o preço e o câmbio on-chain daquele snapshot, na `versaoValor` do pedido. Se existe versão mais nova, mostra um aviso;
+5. o `nullifier` não foi visto antes para esse pedido (lista guardada no navegador de quem verifica).
+
+**Risco número 1:** o Poseidon2 da árvore em TypeScript precisa ser exatamente o do circuito. Testar isso antes de qualquer outra coisa do ZK.
+
+---
+
+## 7. Como trabalhamos (regras para pessoas e para o Claude)
+
+### 7.1 Início e fim de cada sessão
+
+1. `git pull` e ler a seção 13 (estado atual).
+2. Trabalhar numa branch curta, com commits pequenos.
+3. Ao terminar: atualizar a seção 13 e, se tomou uma decisão, a seção 12. Commit junto com o código.
+4. Ponto de controle diário de 15 minutos entre os três.
+
+### 7.2 Regras de código
+
+- Termos de domínio em português, como nas interfaces (`Emissao`, `Bloqueio`, `Resgate`, `cota`, `cadeado`, `impressao`). O resto segue o padrão da linguagem.
+- **Testes primeiro.** Pedir os testes antes da implementação.
+- **Nunca** colocar chave privada, `.env` ou segredo no repositório. Usar `.env.example`. A única exceção são os segredos de demonstração das carteiras de exemplo, declarados no README.
+- Dependência nova: conferir a licença antes de instalar. Copyleft desclassifica.
+- Nenhum texto fixo em componente (seção 4.9).
+- Valores monetários e quantidades sempre em inteiro (`BigInt`), nunca ponto flutuante.
+- Dado inventado só durante o desenvolvimento da interface. A demo final lê transações reais da rede de teste.
+- Não mudar interface da seção 6 sem atualizar este arquivo e avisar o time.
+- Antes de cada merge em contrato ou circuito: revisão por uma sessão nova do Claude, sem o histórico de quem escreveu, com a instrução de tentar quebrar.
+- **Cada um precisa conseguir explicar o que entregou.** A live avisou que "100% feito por IA" pega mal. Anotar no README, conforme usar, quais ferramentas de IA foram usadas e para quê.
+
+### 7.3 Regras de conteúdo
+
+- Nenhuma promessa de retorno, nenhuma recomendação de investimento.
+- Dados marcados como FICTÍCIO.
+- A Lina explica e não recomenda. Quando não sabe, diz que não sabe. Manter proporções e cores do kit.
+- Nunca afirmar que o comprovante mostra lastro, pagamento, renda ou dono legal.
+- Tela principal sem as palavras da lista proibida (seção 4.2).
+- Reportar resultados com numerador e denominador ("5 de 5"), nunca porcentagem solta. Só números reais.
+
+### 7.4 Pronto quer dizer
+
+Funciona na demo publicada, em aba anônima, no celular, em português, com teste automatizado passando e este arquivo atualizado. Os textos já nascem nos catálogos, mas inglês e espanhol não fazem parte de "pronto": entram na quinta e são o primeiro corte.
+
+### 7.5 Frase de abertura para o Claude de cada integrante
+
+> Leia o `CLAUDE.md` inteiro. Eu sou a pessoa **[A / B / C]**. Trabalhe só no meu escopo (seção 5.1), respeite as interfaces da seção 6 e as regras da seção 7. Comece pelo próximo item da seção 13 que é meu. Escreva os testes primeiro e me explique o que fez em linguagem simples. Ao terminar, me diga o que mudar nas seções 12 e 13.
+
+---
+
+## 8. Testes e evidências (sustentam a nota de Validação)
+
+1. **Tradução de eventos:** um teste por tipo (emissão, transferência enviada, transferência recebida, bloqueio, desbloqueio, resgate, emissão sem referência), nos três idiomas.
+2. **Consistência:** `balanceOf` igual ao saldo reconstruído para todas as carteiras. Uma divergência proposital precisa ser detectada.
+3. **Casos de borda:** endereço inválido; rede errada; carteira sem eventos; RPC fora do ar; metadado ausente; vários eventos no mesmo bloco; consulta repetida sem duplicar; zero diferente de erro.
+4. **Comprovante válido aceito:** N de N.
+5. **Comprovantes que precisam ser recusados:**
+   - quem sabe a carteira, a impressão e o saldo, mas não o segredo. **É o teste principal do cadeado**
+   - segredo errado
+   - saldo menor que o mínimo, inclusive no limite exato (igual e uma unidade abaixo)
+   - saldo "negativo" que dá a volta no módulo do campo
+   - raiz não publicada on-chain ou de outra data
+   - caminho ou índice adulterado
+   - prova alterada em 1 byte
+   - comprovante reapresentado com outro código de pedido
+   - `minimo` menor que o recalculado pelo verificador
+   - nullifier repetido no mesmo pedido é sinalizado
+6. **Determinismo do nullifier:** mesmo segredo e mesmo código geram o mesmo nullifier; códigos diferentes geram nullifiers diferentes.
+7. **Conversão de reais para cotas:** resultado exato; resultado com fração (arredonda para cima); preço ou câmbio ausente para a data (o verificador recusa e explica); correção publicada depois do pedido (o verificador usa a versão do pedido, aceita o comprovante honesto e avisa da correção).
+8. **Cadeado e foto:**
+   - `registrar` recusa impressão zero, repetida e fora do campo
+   - `trocarCadeado` tira a impressão antiga da foto seguinte
+   - carteira sem cadeado não aparece na foto
+   - `auditar-raiz` recalcula a raiz on-chain a partir dos dados públicos: N de N
+   - `foto.json` adulterada (um saldo trocado) é recusada: a raiz recalculada no navegador não bate com a on-chain
+   - o log do servidor durante `/provar` não contém endereço nem impressão (mostrar no README)
+9. **Desempenho:** tempo mediano para gerar no notebook e no celular, tempo de verificação, tamanho.
+10. **Teste com 5 pessoas com mais de 50 anos, de fora do time** (fichas anônimas P01 a P05). Pesa mais em Validação do que qualquer teste técnico.
+    - Sem ajuda, com a carteira de exemplo no celular.
+    - **Antes e depois, cronometrado [Proposta]:** primeiro tentar descobrir no explorador quantas cotas a carteira tem (limite de 2 min); depois na página.
+    - **Compreensão do extrato:** "quanto você tem?", "o que mudou?", "o que a blockchain confirma e o que não confirma?". Medir x de 5.
+    - **Conclusão do comprovante:** "mostre a uma imobiliária que você tem pelo menos R$ 60 mil, sem mandar seu extrato". Medir x de 5 e o tempo.
+    - **Entendimento do resultado:** "a imobiliária sabe quanto você tem?" e "outra pessoa conseguiria fazer isso no seu lugar?".
+    - Registrar onde cada pessoa travou e o que mudou na tela por causa disso, com print de antes e depois.
+11. **Idiomas:** nenhuma chave faltando em `en` e `es` (teste automático que compara os catálogos).
+12. **Licenças:** saída do verificador, sem GPL, AGPL ou LGPL.
+
+---
+
+## 9. Mapa dos critérios
+
+| Critério | O que já temos | O que falta |
+| --- | --- | --- |
+| Impacto | Caso do investidor qualificado, mais aluguel, empréstimo e financiamento; três idiomas | Conferir a regra da CVM; persona da Maria no vídeo |
+| Criatividade | Selos por frase; comprovante de patrimônio mínimo sem revelar a carteira; cadeado | Executar; decidir os reforços da seção 4.8 |
+| Validação | Plano de testes, `auditar-raiz`, limites declarados, plano B | Demo no ar; rodar os testes e publicar os números; teste com 5 pessoas acima de 50 anos |
+| Relevância | Os 5 itens do Anexo I no escopo; extrato como produto; tela sem jargão; carteiras de exemplo sem login | Base no ar na quarta |
+| Apresentação | Roteiro do vídeo; estrutura do README | Selo "Projeto enviado" cedo; vídeo mostrando a solução; legendas |
+| +10 | Garantido (confirmado em 30/11) | Registrar quem fez. A pessoa precisa estar na composição final do time |
+| Checklist | Demo sem login prevista | Links em aba anônima; link do comprovante durar até 07/12; relatório de licenças |
+
+---
+
+## 10. Cronograma
+
+**Seg 30/11, noite**
+- Time criado na plataforma com o D-5 e os 3 integrantes. Conferir que ninguém está em dois times
+- Registrar na seção 12 quem fez o check-in de 27/11 (o +10 está garantido)
+- Definir quem é A, B e C e decidir as propostas da seção 12
+- Fechar as interfaces da seção 6, o glossário e os reforços da seção 4.8
+- **Confirmar a rede de teste** (faucet e explorador funcionando) e pegar fundos em mais de um faucet
+- Repositório público, projeto na Vercel, esqueleto do site no ar já com a estrutura de idiomas
+- Google Docs do time para os textos do formulário
+- B: instalar nargo e bb, rodar um exemplo do Noir no navegador, conferir licenças
+
+**Ter 01/12 (sem mentoria)**
+- A: contratos publicados e verificados, incluindo `ValorCota`; script de setup rodado, com transações reais e cadeados registrados
+- B: circuito completo provando e verificando em Node, com a raiz do TypeScript igual à do circuito. Teste "sabe tudo menos o segredo" falhando como deve
+- C: `/cota` lendo eventos ao vivo e mostrando a linha do tempo, ainda sem acabamento. Demo no ar, mesmo crua
+- **23h, decisão do ZK:** se a prova não fecha, vai o plano B e B passa a ajudar A e C
+
+**Qua 02/12**
+- A: indexador, cache, consistência, anomalias; snapshot, `foto.json`, raiz e `auditar-raiz` publicados
+- B: comprovante gerado no navegador; `/verificar` com pedido, conversão e nullifier
+- C: selos, valor em reais, carteiras de exemplo, erros distintos, explicador
+- **18h:** base publicada. Mostrar na mentoria
+- **Noite:** preencher todos os campos da página do projeto com um vídeo rascunho não listado, para garantir o selo cedo. Começar os testes com pessoas
+
+**Qui 03/12**
+- Corrigir o que os testes com pessoas mostraram
+- B: testes de comprovantes inválidos, desempenho, aviso de grupo de anonimato pequeno
+- A: testes de tradução, relatório de consistência, licenças no README
+- C: reforços aprovados da seção 4.8; textos em inglês e espanhol; roteiro e gravação do vídeo
+- Mentoria às 19h: pedir crítica da demo
+- **22h:** limite final para o selo, se não saiu na quarta
+
+**Sex 04/12**
+- Só polimento. Verificador on-chain apenas se todo o resto estiver pronto
+- **20h:** congelar o deploy. Abrir todos os links em aba anônima e no celular
+- Trocar o vídeo rascunho pelo final. Revisar declaração de IA, licenças e a marcação FICTÍCIO
+- **23h:** última versão salva. Ninguém mexe depois
+
+**05 a 07/12:** não fazer deploy. Monitorar site e RPC.
+
+---
+
+## 11. Riscos e plano B
+
+| Risco | O que fazer |
+| --- | --- |
+| **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta. A Base Sepolia depende dela | Confirmar hoje qual rede tem faucet e explorador funcionando antes de publicar. Perguntar na mentoria ou no grupo se houver dúvida |
+| Hash da árvore diferente do hash do circuito | Testar no dia 1, com o mesmo Poseidon2 nos dois lados |
+| Versões de nargo, bb.js e noir_js incompatíveis | Fixar versões, usar `bbup`, seguir o exemplo oficial da versão |
+| Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP, barra de progresso, medir e declarar |
+| RPC público fora do ar ou com limite | Cache publicado, selo "cópia de dd/mm hh:mm", RPC alternativo, consulta em faixas |
+| Faucet sem saldo para tantas carteiras | Pegar fundos hoje, em mais de um faucet |
+| Link do comprovante longo demais para mensagens | Comprovante no fragmento da URL, com "copiar" e "baixar arquivo" como alternativas |
+| Comprovante emprestado (alguém gera para o pedido de outra pessoa) | Não há defesa técnica nesta versão. Declarar como limitação e nunca dizer "não serve para outra pessoa" |
+| Banca perguntar "por que não uma carta da gestora?" | Resposta pronta na seção 4.4, também no vídeo e na página do projeto |
+| Chave privada no repositório | `.gitignore`, chave só de testnet, revisão antes de cada push |
+| Dependência copyleft escondida | Verificador de licenças a cada dependência nova |
+| Demo ficar técnica e parecer fuga do enunciado | O extrato é o produto; ZK só em "Como isso funciona?"; teste com pessoas acima de 50 anos |
+| Banca não entender o comprovante | Tela sem jargão; foto da turma e cadeado; mostrar o fundo conferindo em segundos |
+| Conversão de reais para cotas errada | Aritmética inteira, arredondar para cima, verificador recalcula, testes de limite |
+| Chamarem de "comprovante de renda" | Falar sempre "patrimônio" ou "reserva" |
+| Grupo de anonimato pequeno na demo | Setup com pelo menos 5 carteiras acima de cada valor usado |
+| Alguém comprovar o saldo de outra pessoa | Teste "sabe tudo menos o segredo"; mostrar no vídeo |
+| Comprovante repassado e reaproveitado | Código de pedido e nullifier; teste de reuso |
+| Servidor descobrir quem está comprovando | Navegador baixa a foto inteira; nenhum endpoint recebe endereço ou impressão |
+| Impressão fora do campo ou saldo comparado no campo | Gerar valores válidos; comparar como inteiro; testes de limite |
+| Promessa exagerada | Bloco fixo "o que este comprovante não mostra" |
+| ZK consumir o tempo da base | Base até quarta 18h; decisão na terça 23h |
+| Escopo grande demais | "Fazer mais não é fazer melhor". Ordem de corte: verificador on-chain, idiomas extras, reforços da seção 4.8 |
+| Datas da história | A blockchain registra a data real. A história acontece nesta semana. Declarar na documentação |
+
+**Plano B, certidão assinada.** O servidor, no papel da gestora, assina (EIP-712) o atestado "a carteira tinha pelo menos X cotas no snapshot da data D, raiz R". O link e a página `/verificar` continuam iguais. Perde-se a privacidade, porque o verificador vê a carteira, e isso precisa ser dito. O ZK vira próximo passo, com o circuito parcial no repositório.
+
+**Limitações a declarar mesmo com o ZK funcionando:**
+- **O cadastro é público.** `registrar` liga a carteira ao cadeado. O comprovante não revela qual cadeado foi usado, mas qualquer um sabe quais carteiras têm cadeado.
+- **O anonimato depende do tamanho do grupo.** Um valor muito alto pode apontar uma única pessoa.
+- **Posse é conhecer o segredo.** Quem roubar o segredo do aparelho comprova no lugar do dono, até ele trocar o cadeado.
+- **Na demo, os segredos das carteiras de exemplo vêm embutidos no site.**
+- **A foto é feita pela gestora**, mas qualquer pessoa recalcula a raiz com os dados públicos. O comprovante vale para a data da foto, não para agora.
+- **O valor em reais depende do preço e do câmbio publicados pela gestora** para a data da foto. São fictícios na demo.
+- **Só cobre o patrimônio em cotas deste fundo.**
+- **Patrimônio, não renda.**
+- **O nullifier só detecta repetição dentro do mesmo pedido.** Não é um sistema de identidade.
+- **O comprovante não é ligado à pessoa.** Quem tem o segredo pode gerar um comprovante para o pedido feito a outra pessoa.
+- **A página não descobre sozinha tentativas recusadas.** Elas vêm de uma lista publicada pelo script de setup.
+- Rede de teste e dados fictícios. Nada é investimento real nem prova de lastro.
+
+---
+
+## 12. Decisões
+
+| Data | Decisão | Situação |
+| --- | --- | --- |
+| 30/11 | Desafio D-5 | Fechada |
+| 30/11 | O extrato com selos é o produto; o comprovante é a continuação | Fechada |
+| 30/11 | Posse provada pelo cadeado; código de pedido e nullifier contra reuso | Fechada |
+| 30/11 | Caso principal: investidor qualificado. Patrimônio, não renda | Fechada |
+| 30/11 | Tela principal sem jargão; detalhes em "Como isso funciona?" | Fechada |
+| 30/11 | Valor em reais via `ValorCota` (preço e câmbio por snapshot) | Fechada |
+| 30/11 | Site em português, inglês e espanhol, com português como padrão | Fechada |
+| 30/11 | Sem IA gerando texto em tempo de execução | Proposta |
+| 30/11 | Selo "Projeto enviado" na quarta à noite, com vídeo rascunho | Proposta |
+| 30/11 | Interfaces da seção 6 | Proposta |
+| 30/11 | Next.js em vez de Vite + React | Proposta |
+| 30/11 | Abrir vídeo e demo com aluguel ou financiamento; investidor qualificado como caso secundário (Murilo) | Proposta |
+| 30/11 | Sem servidor: pedido e nullifiers no navegador de quem verifica; comprovante no fragmento da URL (Murilo) | Proposta |
+| 30/11 | Recalcular a raiz no navegador e tirar o `hashDaFoto` (Murilo) | Proposta |
+| 30/11 | Cortar `/cadeado` com carteira real; registro por script (Murilo) | Proposta |
+| 30/11 | Selo 🟡 para tudo o que a gestora publica, mesmo on-chain (Murilo) | Proposta |
+| 30/11 | `versaoValor` no pedido, para correção de preço não derrubar comprovante honesto (Murilo) | Proposta |
+| 30/11 | Tentativas recusadas vêm de lista gravada pelo script de setup | Proposta |
+| 30/11 | COOP/COEP só em `/provar` e `/verificar`; idiomas fora da definição de pronto (Murilo) | Proposta |
+| 30/11 | +10 do check-in garantido. Quem fez: [preencher] | Fechada |
+| — | Quem é A, B e C | Aberta |
+| — | Reforços da seção 4.8: duas camadas, conferência à vista, teste cronometrado | Aberta |
+| — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
+| — | Rede de teste | Aberta |
+| — | Carteira bloqueada entra na foto? | Aberta |
+| — | Na tela: "carteira" ou "conta"? | Aberta |
+| — | Glossário em inglês e espanhol | Aberta |
+
+---
+
+## 13. Estado atual (atualizar ao fim de cada sessão)
+
+Última atualização: 30/11, 20h30, por Gabriel.
+
+| Peça | Dono | Estado | Próximo passo |
+| --- | --- | --- | --- |
+| Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
+| Papéis A, B, C | todos | A fazer | Definir hoje |
+| Rede de teste e fundos | A | A fazer | Confirmar rede, faucet e explorador |
+| Repositório e Vercel | C | A fazer | Esqueleto com idiomas |
+| Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | A fazer | `CotaToken` primeiro |
+| Script de setup com cadeados | A | A fazer | Depois dos contratos |
+| Indexador e cache | A | A fazer | Quarta |
+| Snapshot, `foto.json`, `auditar-raiz` | A + B | A fazer | Quarta |
+| Circuito ZK | B | A fazer | Teste de hash compatível |
+| `/provar`, `/verificar`, conversão | B | A fazer | Quarta |
+| `/cota`, selos, valor em reais | C | A fazer | Linha do tempo com dados falsos no formato 6.2 |
+| Catálogos `en` e `es` | C | A fazer | Quinta |
+| Teste com 5 pessoas acima de 50 anos | C | A fazer | Quarta à noite |
+| Página do projeto e selo | C | A fazer | Quarta à noite |
+| Vídeo | C | A fazer | Quinta |
+
+Endereços (preencher após o deploy): rede `—`, chainId `—`, `CotaToken` `—`, `Cadeados` `—`, `ValorCota` `—`, bloco inicial `—`, URL da demo `—`, repositório `—`.
+
+---
+
+## 14. Roteiro do vídeo (mirar 2min40, com legendas)
+
+| Tempo | Cena | Fala |
+| --- | --- | --- |
+| 0:00–0:20 | Maria, 55 anos (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela quis entrar num fundo para investidor qualificado. Pediram o extrato inteiro dela." |
+| 0:20–0:35 | Explorador cheio de códigos; resultado do teste cronometrado | "E quando ela tenta conferir as próprias cotas na blockchain, é isto que vê." |
+| 0:35–1:20 | Demo `/cota` | Extrato em português: "você tem 150 cotas, cerca de R$ X". Linha do tempo com os três selos; abrir um evento no explorador; um bloqueio; uma anomalia |
+| 1:20–2:05 | Botão "Comprovar meu patrimônio sem mostrar meu extrato" | O fundo pede: investidor qualificado, R$ 1 milhão. Maria toca no botão e envia um link. O fundo vê "✓ Confirmado". Repetir rápido com a imobiliária (R$ 60 mil). Trocar o idioma. Nenhuma palavra técnica até aqui |
+| 2:05–2:35 | "Como isso funciona?" (os únicos 30 s técnicos) | Cadeado em uma frase; foto do dia com raiz publicada; comprovante gerado no celular em N s. Alguém que sabe a carteira e o saldo tenta no lugar dela e falha. "Qualquer pessoa pode auditar a foto do dia." O que o comprovante não mostra |
+| 2:35–2:50 | Números e fecho | "x de 5 pessoas acima de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas. Transparência que o cliente entende, privacidade que ele controla." Nome e link |
+
+**Se a proposta do Murilo for aprovada:** a abertura troca o fundo exclusivo pela imobiliária ("a Maria foi alugar um apartamento e pediram o extrato inteiro dela"), o caso de R$ 60 mil vira o principal e investidor qualificado aparece em uma frase, com o texto "mais de R$ 1 milhão". Incluir também, em uma frase, a resposta a "por que não uma carta da gestora?".
+
+Regras: mostrar a solução, não o rosto; a demo rodando de verdade, sem slides no lugar; a tecnologia só nos últimos 30 segundos; só números reais; link não listado no YouTube.
+
+**Resumo da página do projeto (até 1.500 caracteres):** problema (o registro público existe, mas ninguém consegue ler, e comprovar patrimônio hoje exige expor o extrato inteiro); solução (extrato honesto com selos e comprovante de patrimônio mínimo sem revelar a carteira); para quem (investidor que precisa comprovar ser qualificado, alugar, dar garantia ou financiar); evidência (5 pessoas acima de 50 anos, testes, contratos verificados, raiz auditável); limites declarados.
+
+---
+
+## 15. Seções do README
+
+1. O que é, em 2 linhas, e link da demo (com resumo em inglês e espanhol)
+2. Como testar em 1 minuto
+3. Arquitetura
+4. Rede, chainId, endereços, ABI, bloco inicial, `decimals`, links do explorador
+5. Como reproduzir (setup, indexador, snapshot, circuito), com `.env.example`
+6. Testes e resultados, com números
+7. Limitações e "o que o comprovante não mostra"
+8. Dados fictícios: o que foi inventado, incluindo preço, câmbio e segredos de demonstração
+9. Componentes de terceiros e licenças, com a saída do verificador
+10. Uso de IA: ferramentas e para quê
+11. Créditos, incluindo a Lina como personagem da Glina e o Semaphore como inspiração
+
+---
+
+## 16. Fontes
+
+- Edital nº 01/2026 (revisado em 27/11/2026): https://www.hacklabglina.com/assets/docs/Edital_Hacklab_Glina_2026.pdf
+- Site e enunciados: https://www.hacklabglina.com/#desafios
+- Catálogo dos desafios: https://www.hacklabglina.com/assets/docs/desafios-v3.pdf?v=2
+- Guia do D-5: https://www.hacklabglina.com/assets/recursos/05-guia.md
+- Vídeo do D-5: https://www.hacklabglina.com/assets/video/desafios/desafio-05-br.mp4
+- Kit da Lina: https://www.hacklabglina.com/assets/img/lina/Lina_kit_Hacklab_Glina.zip
+- Área de times e entrega: https://www.hacklabglina.com/times
+- Live de abertura (27/11): https://www.youtube.com/watch?v=yF94j4iYmbs
+- Glina: https://glina.tech/
+- Análise de escolha do desafio (Murilo): https://claude.ai/artifact/C7zpiynq8vZzU9xZ465KHK
+- Redes de teste do Ethereum: https://blog.ethereum.org/2025/03/18/hoodi-holesky e https://blog.ethereum.org/category/protocol
+- Referências técnicas do guia: https://eips.ethereum.org/EIPS/eip-20 e https://docs.openzeppelin.com/contracts/5.x/access-control
