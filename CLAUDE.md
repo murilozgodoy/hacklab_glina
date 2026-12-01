@@ -578,6 +578,7 @@ event RoleGranted(bytes32 indexed role, address indexed account, address indexed
 event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
 event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
 error CarteiraBloqueada(address carteira); // seletor 0xb68e07ad: transferência, emissão ou resgate com carteira bloqueada (envio ou recebimento)
+error QuantidadeZero();                     // qualquer movimentação de valor zero: o contrato nunca emite Transfer de valor 0
 ```
 
 Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), sem varrer blocos; os eventos continuam para o histórico e o indexador:
@@ -985,9 +986,10 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
-| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; emitir ou resgatar zero recusado; bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
+| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
+| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
 | 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Decidida pelo Nader, falta o ok do time |
 | 30/11 | Licença dos arquivos do CRS (sem licença escrita): manter e declarar, ou voltar à CDN (ADR 0024) | Aberta |
 | 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Decidida pelo Nader, falta o ok do time |
@@ -999,7 +1001,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h25, por Nader (núcleo do comprovante pronto, motor rodando no navegador com CRS próprio; telas em andamento). Antes: Gabriel, 22h10 (ADR 0023, contratos em branches).
+Última atualização: 30/11, 22h11, por Gabriel (`CotaToken`: zero recusado e correções da revisão em andamento; proposta de filtro de saldo no snapshot). Antes: Nader (commit `8c6bc0f`: núcleo do comprovante, motor no navegador e CRS).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1009,7 +1011,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken` pronto na branch `contratos/cota-token`**, ainda fora da main: 34 de 34 testes, ciclo inteiro conferido no Anvil, escolhas confirmadas pelo Gabriel (ADR 0023). Em revisão por sessão nova (seção 7.2). **`Cadeados` e `ValorCota` começando agora** (30/11, 22h), em branches próprias, com as funções de consulta do ADR 0023 | `CotaToken`: aplicar a revisão e fixar o compilador; depois merge. `Cadeados` e `ValorCota`: testes, Anvil, revisão |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`** na branch `contratos/cota-token`, ainda fora da main: 34 de 34 testes, ciclo conferido no Anvil, revisão independente feita. A revisão achou 1 defeito (qualquer um gravava `Transfer` de valor zero no histórico de outra carteira) e 1 teste invariante fraco; **correções sendo aplicadas** (30/11, 22h11): zero recusado em tudo, invariante que reconstrói saldos pelos eventos, testes de papéis, compilador fixado (solc 0.8.39, evm cancun). **`Cadeados`** (branch `contratos/cadeados`, com `ultimoSnapshot`) e **`ValorCota`** (branch `contratos/valor-cota`) **em andamento**, testes primeiro e Anvil | Terminar as correções do `CotaToken` e conferir; revisão de `Cadeados` e `ValorCota`; merge dos três; depois o script de setup |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |

@@ -19,7 +19,7 @@ O `CotaToken` ficou pronto na branch `contratos/cota-token`: 34 de 34 testes e o
    - `ADMIN` é o `DEFAULT_ADMIN_ROLE` do OpenZeppelin (`0x00`) e administra `EMISSOR` e `COMPLIANCE`;
    - `EMISSOR = keccak256("EMISSOR")` e `COMPLIANCE = keccak256("COMPLIANCE")`;
    - o construtor recusa o endereço zero.
-4. **Emitir ou resgatar zero é recusado.** A transferência de zero fica como no ERC-20 padrão.
+4. **Nenhuma movimentação de valor zero é aceita:** emissão, resgate, `transfer` e `transferFrom` de zero revertem com `QuantidadeZero()`. A regra fica num ponto só, o `_update`. **É um desvio consciente do padrão ERC-20**, que manda tratar a transferência de zero como normal (ver "Por que recusar o zero", abaixo).
 5. **Bloquear o que já está bloqueado é recusado**, e desbloquear o que não está também. Assim a linha do tempo nunca mostra "bloqueada" duas vezes seguidas.
 6. **Motivo de bloqueio e referência de pagamento podem vir vazios.** São os casos "metadado ausente" e "emissão sem referência" da página.
 7. Leitura pública do estado: `bloqueada(address) → bool`.
@@ -41,7 +41,20 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 - `registrar` e `trocarCadeado` recusam a impressão zero, a impressão já usada por qualquer carteira (inclusive uma impressão antiga já trocada) e a impressão maior ou igual ao módulo do BN254.
 - Cada carteira tem um cadeado. Para mudar, usa `trocarCadeado`.
 
+### Por que recusar o zero
+A pergunta que guiou a decisão: **o que um desconhecido consegue escrever nos nossos contratos públicos entre 05 e 07/12, enquanto a banca avalia?**
+
+- **No `CotaToken`:** quem não tem cotas não consegue mover cotas. Mas o ERC-20 padrão aceita movimentar zero sem saldo e sem autorização. Com isso, qualquer pessoa gravaria `Transfer(maria, X, 0)` com `transferFrom`, ou `Transfer(estranho, maria, 0)` com `transfer`. A página mostraria "Você enviou 0 cotas" com o selo ✅, e o explorador mostraria a mesma coisa no link "ver registro original". É o golpe conhecido como envenenamento de endereço.
+- **Zero é o único caminho aberto a estranhos.** As cotas só nascem pelo `EMISSOR`, e as chaves das carteiras de exemplo ficam fora do repositório. Ninguém de fora tem saldo para mandar nem uma fração.
+- **Filtrar só no indexador não basta.** O registro falso continuaria no explorador, que é a "evidência a um clique" do enunciado. O indexador também ignora `Transfer` de valor zero, como segunda barreira.
+- **Custo do desvio:** contratos de terceiros que mandam transferências de zero deixariam de funcionar com esta cota. Para uma cota de fundo com carteiras controladas, em rede de teste, isso não tira nada. Fica declarado no README.
+
+### Os outros caminhos de escrita abertos
+- **`ValorCota`:** só o `ADMIN` escreve.
+- **`Cadeados.registrar`:** qualquer carteira pode registrar um cadeado, e a árvore só tem 256 posições. Com 257 carteiras novas, um desconhecido travaria todas as fotos seguintes. **Proposta para o snapshot (C decide):** só entram na foto as carteiras com cadeado **e saldo maior que zero**. Um desconhecido não consegue cotas, então não ocupa posição. Uma folha de saldo zero não comprova nada mesmo. A regra é pública, e o `auditar-raiz` aplica a mesma.
+
 ## Alternativas descartadas
+- **Recusar só o `transferFrom` de zero sem autorização:** não fecha o `transfer(maria, 0)` vindo de um estranho, que suja o lado "você recebeu".
 - **Só eventos:** o navegador dependeria do `eth_getLogs` no RPC público, que tem limite de faixa e às vezes falha. Seria justamente na hora da avaliação.
 - **Só funções de consulta:** perde a trilha auditável que o enunciado pede para o oráculo (valor diário com histórico e correção).
 - **Bloqueio só para enviar:** deixa entrar cotas numa carteira que a gestora bloqueou, o que contraria a ideia do bloqueio.
