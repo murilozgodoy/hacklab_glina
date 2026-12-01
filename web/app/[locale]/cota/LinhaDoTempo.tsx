@@ -55,38 +55,51 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     )}
                   </p>
                 </div>
-                {/* O fato primeiro, com o selo dele (ADR 0014). */}
-                <div className={s.movSelo}>
-                  <Selo selo={f.selo} />
-                  {!f.confirmada && (
-                    <span className={s.pendente} title={te("linha.aguardandoExplica")}>
-                      {te("linha.aguardando")}
-                    </span>
-                  )}
-                </div>
-                {/* Depois, os complementos: o que a gestora informou ou o que faltou, cada parte com o seu selo. */}
-                {f.complementos?.map((c) => (
-                  <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
-                    <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
-                  </p>
-                ))}
-                <div className={s.movPe}>
-                  {/* A evidência original fica a um clique (enunciado do D-5). */}
-                  {f.linkProva && (
-                    <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                      {te("linha.verRegistro")}
-                      <span aria-hidden="true">&nbsp;↗</span>
-                    </a>
-                  )}
-                  {f.anomalias.map((id) => (
-                    <a key={id} href={`#atencao-${id}`} className={s.alerta}>
-                      {te("linha.verAtencao")}
-                    </a>
-                  ))}
-                </div>
-                {/* O resto (explicações e o registro bruto) abre no toque. */}
+                {/* À vista só o que muda a leitura: ainda sem confirmação, ou um ponto de atenção. */}
+                {(!f.confirmada || f.anomalias.length > 0) && (
+                  <div className={s.movPe}>
+                    {!f.confirmada && (
+                      <span className={s.pendente} title={te("linha.aguardandoExplica")}>
+                        {te("linha.aguardando")}
+                      </span>
+                    )}
+                    {f.anomalias.map((id) => (
+                      <a key={id} href={`#atencao-${id}`} className={s.alerta}>
+                        {te("linha.verAtencao")}
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {/* O resto abre no toque (pedido do Nader, 01/12): selo, complementos, registro original e bruto. */}
                 <details className={s.detalhesMov}>
                   <summary>{te("verDetalhes")}</summary>
+                  {/* O fato primeiro, com o selo dele (ADR 0014); depois os complementos, na mesma linha.
+                      O texto de cada complemento aparece ao passar o mouse, ao tocar ou ao chegar pelo teclado. */}
+                  <div className={s.movSelo}>
+                    <Selo selo={f.selo} />
+                    {f.complementos?.map((c, i) => {
+                      const id = `dica-${f.eventoId.replace(/[^a-zA-Z0-9]/g, "")}-${i}`;
+                      return (
+                        <span key={c.chave} className={s.dica} data-complemento={c.selo}>
+                          <button type="button" className={s.dicaBotao} aria-describedby={id}>
+                            <Selo selo={c.selo} />
+                          </button>
+                          <span id={id} role="tooltip" className={s.dicaTexto}>
+                            {t(c.chave, paramsDaFrase(c.params, idioma))}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {/* A evidência original, logo depois do selo. */}
+                  {f.linkProva && (
+                    <div className={s.movPe}>
+                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                        {te("linha.verRegistro")}
+                        <span aria-hidden="true">&nbsp;↗</span>
+                      </a>
+                    </div>
+                  )}
                   {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
                   {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
                   <p className={s.movNota}>{te("bruto.explica")}</p>
