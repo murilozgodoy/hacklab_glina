@@ -11,7 +11,8 @@ import {CotaToken} from "../src/CotaToken.sol";
 ///
 /// Local (Anvil):
 ///   forge script script/DeployCotaToken.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
-/// Sepolia: só com o ok do time (seção 11.1), com --rpc-url sepolia --verify.
+/// Sepolia: só com o ok do time (seção 11.1), com --rpc-url sepolia --verify. O comando completo, com as
+/// variáveis do .env da raiz, está no contracts/README.md.
 contract DeployCotaToken is Script {
     function run() external returns (CotaToken cota) {
         uint256 chave = vm.envUint("DEPLOYER_PRIVATE_KEY");
@@ -25,6 +26,10 @@ contract DeployCotaToken is Script {
         vm.stopBroadcast();
 
         console.log("CotaToken:", address(cota));
-        console.log("bloco:", block.number);
+        // block.number aqui é o topo da rede na hora da simulação, NÃO o bloco em que o contrato foi publicado:
+        // a transação entra num bloco seguinte. Por ser anterior à publicação, serve como bloco inicial do
+        // indexador (nenhum evento fica de fora). O bloco real da publicação está no recibo, em
+        // broadcast/DeployCotaToken.s.sol/<chainId>/run-latest.json (.receipts[0].blockNumber, em hexadecimal).
+        console.log(unicode"bloco antes da publicação (seguro como bloco inicial do indexador):", block.number);
     }
 }
