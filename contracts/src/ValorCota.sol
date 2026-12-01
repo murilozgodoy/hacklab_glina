@@ -27,6 +27,8 @@ contract ValorCota is AccessControl {
     mapping(uint64 snapshotId => uint32) private _versaoAtual;
     /// Todas as versões, a partir de 1. Nenhuma é apagada nem reescrita.
     mapping(uint64 snapshotId => mapping(uint32 versao => Valor)) private _valores;
+    /// Motivo da correção que criou cada versão, a partir da 2. A versão 1 é a publicação e não tem motivo.
+    mapping(uint64 snapshotId => mapping(uint32 versao => string)) private _motivos;
 
     // Eventos da seção 6.1. A versão começa em 1 e sobe a cada correção.
     event ValorPublicado(
@@ -76,7 +78,8 @@ contract ValorCota is AccessControl {
     }
 
     /// @notice Corrige o valor de um snapshot já publicado. Cria uma versão nova; as anteriores continuam
-    ///         legíveis em `valorDe`. A data da foto não muda. O motivo é obrigatório (correção auditável).
+    ///         legíveis em `valorDe`. A data da foto não muda. O motivo é obrigatório (correção auditável)
+    ///         e fica legível em `motivoDe`.
     function corrigir(
         uint64 snapshotId,
         uint256 novoPrecoCotaUSD6,
@@ -95,6 +98,7 @@ contract ValorCota is AccessControl {
         uint32 nova = atual + 1;
         _versaoAtual[snapshotId] = nova;
         _valores[snapshotId][nova] = Valor(novoPrecoCotaUSD6, novoCambioBRLporUSD6);
+        _motivos[snapshotId][nova] = motivo;
         emit ValorCorrigido(snapshotId, nova, novoPrecoCotaUSD6, novoCambioBRLporUSD6, motivo);
     }
 
@@ -113,6 +117,15 @@ contract ValorCota is AccessControl {
         if (versao == 0 || versao > _versaoAtual[snapshotId]) return ("", 0, 0);
         Valor storage v = _valores[snapshotId][versao];
         return (_dataISO[snapshotId], v.precoCotaUSD6, v.cambioBRLporUSD6);
+    }
+
+    /// @notice Motivo da correção que criou esta versão, igual ao do evento `ValorCorrigido`.
+    ///         Devolve texto vazio para a versão 1 (a publicação original não é correção), para a versão 0 e
+    ///         para versão ou snapshot que não existe. Nunca reverte.
+    function motivoDe(uint64 snapshotId, uint32 versao) external view returns (string memory) {
+        // Só o `corrigir` grava aqui, e sempre na versão nova (2 em diante) com motivo não vazio.
+        // O que nunca foi gravado lê como texto vazio.
+        return _motivos[snapshotId][versao];
     }
 
     /// @dev Exatamente "YYYY-MM-DD", só dígitos ASCII e hífens, e a data existe no calendário gregoriano
