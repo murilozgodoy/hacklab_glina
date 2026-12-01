@@ -34,5 +34,5 @@ fechadas com teste novo. O circuito não mudou (`main.nr` igual; só `testes.nr`
 ## Números
 
 - Circuito: 40 de 40 no `nargo test` (eram 39; +1 da árvore cheia).
-- Núcleo: os dois arquivos novos, 6 de 6. Suíte inteira em 01/12, com as tarefas 2 e 3 da mesma sessão: 630 de 630.
+- Núcleo: os dois arquivos novos, 6 de 6. Suíte inteira em 01/12, com as tarefas 2 e 3 da mesma sessão e o "comprovante incompleto": 634 de 634.
 - Recompilado para conferir: `bytecode` e ABI iguais aos de `circuits/compilado/` (só `hash`, `debug_symbols` e `file_map` mudam, porque o compilado guarda o texto de `testes.nr`). O compilado versionado não foi trocado.

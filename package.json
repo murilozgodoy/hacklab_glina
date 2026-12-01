@@ -16,8 +16,8 @@
   "scripts": {
     "dev": "npm run dev -w web",
     "build": "npm run build -w web",
-    "test": "npm test -w nucleo && npm run test:contratos && npm run test:circuito",
-    "test:nucleo": "npm test -w nucleo",
+    "test": "npm run test:contratos && npm test -w nucleo && npm run test:circuito",
+    "test:nucleo": "cd contracts && forge build && cd .. && npm test -w nucleo",
     "test:contratos": "cd contracts && forge test",
     "test:circuito": "cd circuits && nargo test",
     "typecheck": "npm run typecheck --workspaces --if-present",

@@ -13,7 +13,7 @@ const no = (caminho: string): string | Arvore | undefined =>
   caminho.split(".").reduce<string | Arvore | undefined>((atual, parte) => (typeof atual === "object" ? atual[parte] : undefined), pt);
 
 const FALHAS = {
-  PEDIDO_MALFORMADO: 1, RESPOSTA_MALFORMADA: 1, ERRO_INESPERADO: 1, PROVA_INVALIDA: 1, PROVA_NAO_CONFERIDA: 1,
+  PEDIDO_MALFORMADO: 1, RESPOSTA_MALFORMADA: 1, COMPROVANTE_INCOMPLETO: 1, ERRO_INESPERADO: 1, PROVA_INVALIDA: 1, PROVA_NAO_CONFERIDA: 1,
   SNAPSHOT_DIFERENTE: 1, RAIZ_NAO_PUBLICADA: 1, RAIZ_DIFERENTE: 1, PEDIDO_ADULTERADO: 1, DESAFIO_DIFERENTE: 1,
   VALOR_AUSENTE: 1, VALOR_INVALIDO: 1, MINIMO_DO_PEDIDO_DIFERENTE: 1, MINIMO_DIFERENTE: 1, FONTE_INDISPONIVEL: 1,
 } satisfies Record<CodigoFalha, 1>;

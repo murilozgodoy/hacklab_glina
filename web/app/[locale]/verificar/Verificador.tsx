@@ -37,7 +37,7 @@ type FalhaDaTela =
   | "VALOR_BAIXO_PARA_QUALIFICADO"
   | "E_UM_PEDIDO";
 /** Falhas que não dizem nada sobre o comprovante: só que não deu para conferir. */
-const SEM_VEREDITO: ReadonlySet<string> = new Set(["FONTE_INDISPONIVEL", "PROVA_NAO_CONFERIDA", "ERRO_INESPERADO"]);
+const SEM_VEREDITO: ReadonlySet<string> = new Set(["FONTE_INDISPONIVEL", "PROVA_NAO_CONFERIDA", "ERRO_INESPERADO", "COMPROVANTE_INCOMPLETO"]);
 /** Avisos que fazem sentido mesmo quando o comprovante não foi confirmado. */
 const AVISOS_SEMPRE: ReadonlySet<Aviso> = new Set<Aviso>(["VALOR_CORRIGIDO_DEPOIS", "VERSAO_ATUAL_INDISPONIVEL"]);
 
@@ -173,8 +173,14 @@ export function Verificador({ locale }: { locale: string }) {
       let resposta;
       try {
         resposta = nucleo.decodificarResposta(achado.codigo);
-      } catch {
-        setFalhaDaConferencia({ veredito: "nao", codigo: "RESPOSTA_MALFORMADA" });
+      } catch (erro) {
+        // Cortado no caminho (o núcleo confere o tamanho da prova antes de decodificar): não dá para
+        // conferir, e isso não diz que o comprovante é falso.
+        if (erro instanceof nucleo.ErroDeFormato && erro.codigo === "COMPROVANTE_INCOMPLETO") {
+          setFalhaDaConferencia({ veredito: "indeterminado", codigo: "COMPROVANTE_INCOMPLETO" });
+        } else {
+          setFalhaDaConferencia({ veredito: "nao", codigo: "RESPOSTA_MALFORMADA" });
+        }
         return;
       }
 

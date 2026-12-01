@@ -17,7 +17,9 @@ export type CodigoErroFormato =
   | "TIPO_ERRADO"
   | "MOTIVO_DESCONHECIDO"
   | "FORA_DO_CAMPO"
-  | "FORA_DE_U64";
+  | "FORA_DE_U64"
+  /** A prova é mais curta que a do circuito: o comprovante foi cortado no caminho (link, mensagem, cópia). */
+  | "COMPROVANTE_INCOMPLETO";
 
 /** Pedido, resposta ou texto de link malformado. `campo` diz onde, quando dá para saber. */
 export class ErroDeFormato extends Error {
@@ -34,13 +36,19 @@ export class ErroDeFormato extends Error {
 /** Versão do circuito que este núcleo sabe conferir (campo versaoCircuito da resposta). */
 export const VERSAO_CIRCUITO = "1";
 
-/** Maior prova aceita, em bytes. A do circuito atual tem 14.656 (medida em 30/11). */
-export const MAX_BYTES_PROVA = 65_536;
+/**
+ * Tamanho da prova do circuito da versão VERSAO_CIRCUITO, em bytes. É fixo: o UltraHonk com
+ * conhecimento zero gera sempre o mesmo tamanho para o mesmo circuito (medido em 30/11 e conferido
+ * com prova real em test/comprovante-invalido.test.ts). Mudou o circuito, muda este número.
+ */
+export const TAMANHO_PROVA = 14_656;
+/** A mesma prova em base64url, sem preenchimento: 19.542 caracteres. */
+export const TAMANHO_PROVA_BASE64 = Math.ceil((TAMANHO_PROVA * 4) / 3);
 
 const VERSAO_TEXTO_PEDIDO = "p1";
 const VERSAO_TEXTO_RESPOSTA = "r1";
 const MAX_TEXTO_PEDIDO = 512;
-const MAX_TEXTO_RESPOSTA = 90_000; // cabe a maior prova aceita em base64url, mais os campos públicos
+const MAX_TEXTO_RESPOSTA = 90_000; // folga larga: a resposta tem cerca de 19.700 caracteres
 
 const MOTIVOS = Object.keys(CODIGO_MOTIVO) as Motivo[];
 const MAX_VERSAO_VALOR = 2 ** 32 - 1; // uint32 no contrato ValorCota
@@ -155,13 +163,20 @@ function lerCampo(n: bigint, campo: string): bigint {
   return n;
 }
 
+const SO_BASE64URL = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * O tamanho é conferido ANTES de decodificar. Só com caracteres de base64url e mais curta que a
+ * prova do circuito: o comprovante foi cortado (COMPROVANTE_INCOMPLETO). Com outro caractere, ou
+ * mais longa: ilegível (TIPO_ERRADO).
+ */
 function lerProva(v: unknown): Uint8Array {
   exigir(v, "prova");
-  if (typeof v !== "string" || v.length === 0) throw new ErroDeFormato("TIPO_ERRADO", "prova");
+  if (typeof v !== "string" || v.length === 0 || !SO_BASE64URL.test(v)) throw new ErroDeFormato("TIPO_ERRADO", "prova");
+  if (v.length < TAMANHO_PROVA_BASE64) throw new ErroDeFormato("COMPROVANTE_INCOMPLETO", "prova");
+  if (v.length > TAMANHO_PROVA_BASE64) throw new ErroDeFormato("TIPO_ERRADO", "prova");
   const bytes = deBase64Url(v);
-  if (bytes === null || bytes.length === 0 || bytes.length > MAX_BYTES_PROVA) {
-    throw new ErroDeFormato("TIPO_ERRADO", "prova");
-  }
+  if (bytes === null || bytes.length !== TAMANHO_PROVA) throw new ErroDeFormato("TIPO_ERRADO", "prova");
   return bytes;
 }
 
@@ -328,7 +343,7 @@ export function validarResposta(resposta: unknown): Resposta {
 export function montarResposta(comprovante: Comprovante, snapshotId: number): Resposta {
   const c = objeto(comprovante, "comprovante");
   const publicos = objeto(c.publicos, "publicos") as Comprovante["publicos"];
-  if (!(c.prova instanceof Uint8Array) || c.prova.length === 0 || c.prova.length > MAX_BYTES_PROVA) {
+  if (!(c.prova instanceof Uint8Array) || c.prova.length !== TAMANHO_PROVA) {
     throw new ErroDeFormato("TIPO_ERRADO", "prova");
   }
   const minimo = lerCampo(publicos.minimo, "minimo");
@@ -439,6 +454,10 @@ export function codificarResposta(resposta: Resposta): string {
 
 /** O inverso de codificarResposta, com as mesmas garantias de decodificarPedido. */
 export function decodificarResposta(texto: string): Resposta {
+  // Começa como resposta, mas faltam campos: foi cortado no caminho (o fim do texto é a prova e o mínimo).
+  if (typeof texto === "string" && texto.length <= MAX_TEXTO_RESPOSTA && texto.startsWith(VERSAO_TEXTO_RESPOSTA + ".")) {
+    if (texto.split(".").length < 8) throw new ErroDeFormato("COMPROVANTE_INCOMPLETO");
+  }
   const p = separar(texto, VERSAO_TEXTO_RESPOSTA, 8, MAX_TEXTO_RESPOSTA) as [
     string, string, string, string, string, string, string, string,
   ];
