@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 09h29: 15.649 caracteres com os 17 marcadores `[PENDENTE]`; 14.628 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 372 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 12h05: 15.584 caracteres com os 15 marcadores `[PENDENTE]`; 14.700 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 300 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -97,7 +97,6 @@ O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e
 A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica.
 
 COMO O COMPROVANTE FUNCIONA (na demo, fica atrás de "Como isso funciona?")
-[PENDENTE P5: contratos e cadeados já estão na rede de teste. Falta a primeira foto.]
 - Cadeado. Os saldos são públicos: se bastasse a carteira, qualquer pessoa comprovaria o saldo de outra. Por isso cada investidor guarda um segredo no aparelho e registra no contrato a "impressão" dele, um número do qual ninguém volta ao segredo.
 - Foto do dia. A gestora publica a lista "cadeado e saldo" de uma data, e só o resumo dela, a raiz, vai para o contrato. O navegador baixa a lista inteira, refaz a conta e só segue se der o mesmo resultado. Como ele acha sozinho a linha do investidor, nenhum servidor fica sabendo quem está comprovando.
 - O comprovante é uma prova de conhecimento zero. Mostra quatro coisas sem revelar o segredo, o saldo nem a posição na lista: quem gerou conhece o segredo de um cadeado; esse cadeado está na foto com aquele saldo; o saldo é maior ou igual ao mínimo; e o comprovante foi feito para aquele pedido.
@@ -144,7 +143,7 @@ Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: med
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
 - [PENDENTE P7: nada foi medido em celular.]
 - [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
-- Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras. [PENDENTE P5: auditoria da raiz na rede de teste.]
+- Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria da foto 1 refez a raiz publicada: 28 de 28 linhas iguais.
 
 LIMITAÇÕES
 
@@ -238,6 +237,11 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 ---
 
 ## 6. O que ainda falta para este texto ficar verdadeiro
+
+### Atualização de 01/12/2026, 12h05 (Murilo)
+
+- **P5 (foto e auditoria): resolvida.** O Gabriel publicou a foto 1 na Sepolia (bloco 12249980, 28 cadeados, 18 e 9 nos grupos) e corrigiu o preço de US$ 10,02 para US$ 10,20 com motivo. A auditoria, refeita só lendo em outra máquina, aprovou com 28 de 28 linhas iguais. Os dois marcadores da P5 saíram do texto.
+- **P3 (extrato):** o `cache.json` real está na `main`, agora com o `historicoValor`. Falta só o site publicado (P6, Vercel, com o Murilo).
 
 ### Atualização de 01/12/2026, 09h28 (Murilo)
 
