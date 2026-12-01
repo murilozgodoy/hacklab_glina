@@ -239,6 +239,22 @@ export function paramsParaTela(params: Readonly<Record<string, string>>, idioma:
   return saida;
 }
 
+/** Tamanho máximo do texto livre da gestora (motivo de bloqueio ou de correção) na tela. */
+export const LIMITE_DO_MOTIVO = 140;
+
+/**
+ * Texto livre da gestora (motivo de um bloqueio ou de uma correção do valor) -> texto para a frase:
+ * quebras de linha e espaços sobrando viram um espaço só, e o que passa de `LIMITE_DO_MOTIVO`
+ * é cortado com "…". Sem texto, `null`. É a mesma limpeza do bloco "Histórico do valor" da /cota;
+ * o registro bruto continua mostrando o texto do log como está. Quem mostra escapa o resto.
+ */
+export function limparMotivo(motivo: unknown): string | null {
+  if (typeof motivo !== "string") return null;
+  const limpo = motivo.replace(/\s+/g, " ").trim();
+  if (limpo === "") return null;
+  return limpo.length > LIMITE_DO_MOTIVO ? `${limpo.slice(0, LIMITE_DO_MOTIVO - 1)}…` : limpo;
+}
+
 type Bruto = FraseTraduzida["bruto"][number];
 
 /** Campos do log, com o nome que têm no contrato, e o trecho da frase que cada um explica. */
@@ -325,7 +341,7 @@ function escolher(m: Movimento, voce: Endereco): Escolha {
         ? { chave: CHAVES.TRANSFERENCIA_ENVIADA, selo: "COMPROVADO", params: { contraparte: m.para ?? ENDERECO_ZERO } }
         : { chave: CHAVES.TRANSFERENCIA_RECEBIDA, selo: "COMPROVADO", params: { contraparte: m.de ?? ENDERECO_ZERO } };
     case "BLOQUEIO": {
-      const motivo = m.extra["motivo"]?.trim() ?? "";
+      const motivo = limparMotivo(m.extra["motivo"]) ?? "";
       // O bloqueio o contrato garante (✅). O motivo é o que a gestora escreveu (🟡), ou falta (⚠️).
       return motivo === ""
         ? {
@@ -442,7 +458,7 @@ function fraseDoValor(
   variacao: ComplementoDaFrase | null,
 ): FraseTraduzida {
   const corrigido = v.tipo === "CORRIGIDO";
-  const motivo = typeof v.motivo === "string" ? v.motivo.trim() : "";
+  const motivo = limparMotivo(v.motivo) ?? "";
   const params: Record<string, string> = {
     ...datas(v.timestamp),
     dataFoto: v.dataISO,

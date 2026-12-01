@@ -2,7 +2,7 @@
 // A frase em português sai do catálogo de apoio (test/apoio/pt-eventos.json), que é a
 // proposta de bloco "evento" para o web/messages/pt.json.
 import { describe, expect, it } from "vitest";
-import { CHAVES, CHAVES_DE_COMPLEMENTO, formatarCotas, paramsParaTela, traduzir } from "../src/tradutor";
+import { CHAVES, CHAVES_DE_COMPLEMENTO, formatarCotas, LIMITE_DO_MOTIVO, limparMotivo, paramsParaTela, traduzir } from "../src/tradutor";
 import type { Endereco, FraseTraduzida } from "../src/tipos";
 import {
   ANA,
@@ -218,6 +218,26 @@ describe("traduzir: bloqueio, desbloqueio e resgate", () => {
     expect(frasePt(frase.complementos![0]!)).toBe("Motivo informado pela gestora: revisão cadastral.");
     expect(campo(frase, "Bloqueio.motivo")?.trecho).toBe("motivo");
     expect(campo(frase, "Bloqueio.carteira")?.trecho).toBe("voce");
+  });
+
+  it("motivo do bloqueio longo ou com quebras de linha sai limpo e cortado (revisão de 01/12)", () => {
+    const bruto = `revisão\r\n\tcadastral ${"y".repeat(400)}`;
+    const frase = unica(traduzir([bloqueio({ tx: 1, bloco: 10, logIndex: 0, carteira: MARIA, motivo: bruto })], daMaria));
+    const motivo = frase.complementos![0]!.params["motivo"]!;
+    expect(motivo).toBe(limparMotivo(bruto));
+    expect(motivo).toHaveLength(LIMITE_DO_MOTIVO);
+    expect(motivo.startsWith("revisão cadastral yyy")).toBe(true);
+    expect(motivo).not.toMatch(/[\r\n\t]/);
+    expect(frase.params["motivo"]).toBe(motivo);
+    // O registro bruto continua com o texto do log.
+    expect(campo(frase, "Bloqueio.motivo")?.valor).toBe(bruto);
+  });
+
+  it("limparMotivo: sem texto, null; texto curto, só sem os espaços sobrando", () => {
+    for (const vazio of [undefined, null, 7, "", "  \n "]) expect(limparMotivo(vazio)).toBeNull();
+    expect(limparMotivo("  revisão \n cadastral ")).toBe("revisão cadastral");
+    expect(limparMotivo("a".repeat(LIMITE_DO_MOTIVO))).toBe("a".repeat(LIMITE_DO_MOTIVO));
+    expect(limparMotivo("a".repeat(LIMITE_DO_MOTIVO + 1))).toBe(`${"a".repeat(LIMITE_DO_MOTIVO - 1)}…`);
   });
 
   it("bloqueio sem motivo (metadado ausente)", () => {

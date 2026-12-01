@@ -5,6 +5,7 @@ import { getAddress } from "viem";
 import {
   detectarAnomalias,
   eventoDeValorLegivel,
+  limparMotivo,
   lerDetalhe,
   normalizarEndereco,
   precoECambio,
@@ -277,16 +278,6 @@ function variacaoNoResumo(
     snapshotIdAnterior,
     versaoAnterior: v.versao,
   };
-}
-
-const LIMITE_MOTIVO = 140;
-
-/** Texto livre da gestora: sem espaços sobrando e cortado. O React escapa o resto ao mostrar. */
-function limparMotivo(motivo: unknown): string | null {
-  if (typeof motivo !== "string") return null;
-  const limpo = motivo.replace(/\s+/g, " ").trim();
-  if (limpo === "") return null;
-  return limpo.length > LIMITE_MOTIVO ? `${limpo.slice(0, LIMITE_MOTIVO - 1)}…` : limpo;
 }
 
 function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string): Valor {

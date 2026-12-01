@@ -7,6 +7,8 @@ import {
   CHAVES_DE_COMPLEMENTO,
   formatarDataLonga,
   formatarMoeda6,
+  LIMITE_DO_MOTIVO,
+  limparMotivo,
   paramsParaTela,
   traduzir,
 } from "../src/tradutor";
@@ -202,6 +204,25 @@ describe("traduzir: correção do valor da cota", () => {
       expect(f.params["motivo"]).toBeUndefined();
       expect(f.complementos).toEqual([{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }]);
     }
+  });
+
+  it("motivo longo ou com quebras de linha sai limpo e cortado, como no Histórico do valor (revisão de 01/12)", () => {
+    const bruto = `números\n\n   trocados  ${"x".repeat(300)}`;
+    const f = traduzir(aporte, daMaria([errado, { ...correcao, motivo: bruto }]))[2]!;
+    const motivo = f.complementos![0]!.params["motivo"]!;
+    expect(motivo).toBe(limparMotivo(bruto));
+    expect(motivo).toHaveLength(LIMITE_DO_MOTIVO);
+    expect(motivo.startsWith("números trocados xxx")).toBe(true);
+    expect(motivo.endsWith("…")).toBe(true);
+    expect(motivo).not.toMatch(/\n/);
+    expect(f.params["motivo"]).toBe(motivo);
+    // O registro bruto continua mostrando o que está no log, como está.
+    expect(f.bruto.find((b) => b.campo === "ValorCorrigido.motivo")?.valor).toBe(bruto);
+  });
+
+  it("motivo curto não muda, só perde os espaços sobrando", () => {
+    const f = traduzir(aporte, daMaria([errado, { ...correcao, motivo: "  erro\nde digitação " }]))[2]!;
+    expect(f.complementos![0]!.params["motivo"]).toBe("erro de digitação");
   });
 
   it("correção também só aparece para quem tinha cotas naquele bloco", () => {
