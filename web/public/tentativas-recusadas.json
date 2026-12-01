@@ -1,0 +1,57 @@
+[
+  {
+    "txHash": "0x5cc065274d27e86fc461023fe083736f053628300d7fc0b56b25797e2386e633",
+    "bloco": 12249926,
+    "timestamp": 1796124480,
+    "de": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+    "quantidade": "10000000",
+    "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "motivo": "CARTEIRA_BLOQUEADA",
+    "fonte": "script de setup"
+  },
+  {
+    "txHash": "0xef01a9ed94e4955226873811e7a1f79d378b6691a0cc885ee9e3b0108481858f",
+    "bloco": 12249929,
+    "timestamp": 1796124516,
+    "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+    "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "quantidade": "10000000",
+    "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "motivo": "CARTEIRA_BLOQUEADA",
+    "fonte": "script de setup"
+  },
+  {
+    "txHash": "0x8f7946eeafd49176c02f28186de882a0cf232997616a9adcdfee01ac1c901710",
+    "bloco": 12249931,
+    "timestamp": 1796124540,
+    "de": null,
+    "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "quantidade": "100000000",
+    "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "motivo": "CARTEIRA_BLOQUEADA",
+    "fonte": "script de setup"
+  },
+  {
+    "txHash": "0x5c0ec92ac85929ba0b96919662a8f08fca11ec7067ac2a8e91edca5565e4f009",
+    "bloco": 12249933,
+    "timestamp": 1796124564,
+    "de": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "para": null,
+    "quantidade": "50000000",
+    "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+    "motivo": "CARTEIRA_BLOQUEADA",
+    "fonte": "script de setup"
+  },
+  {
+    "txHash": "0x7765c3b879264a9dcfe1e3f2cc34b2f0c648b40616374f83ced7a076ea28a206",
+    "bloco": 12249935,
+    "timestamp": 1796124588,
+    "de": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+    "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+    "quantidade": "5000000",
+    "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+    "motivo": "CARTEIRA_BLOQUEADA",
+    "fonte": "script de setup"
+  }
+]

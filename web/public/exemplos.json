@@ -1,5 +1,55 @@
 {
-  "semDados": true,
-  "aviso": "Marcador: o script de setup ainda não gravou as carteiras de exemplo da Sepolia aqui (mesmo formato de web/public/dev/exemplos.json).",
-  "exemplos": []
+  "aviso": "DADOS FICTÍCIOS, só rede de teste. Nada aqui é investimento real. Os segredos abaixo são de demonstração e vão embutidos no site.",
+  "chainId": 11155111,
+  "bloco": 12249952,
+  "exemplos": [
+    {
+      "rotulo": "aportes",
+      "carteira": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "segredo": "0x0bafa7db560b207357e7331d983a31cb2d6c5342e6ee2b33cc663cef022136c4",
+      "saldo": "1500000000",
+      "rotulosComprovante": [
+        "passa-60-mil"
+      ]
+    },
+    {
+      "rotulo": "bloqueio",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "segredo": "0x1578953e9d188f3d6d6dce6558399d3d86cc944f96ad304e2abb24d6a50765d0",
+      "saldo": "2000000000",
+      "rotulosComprovante": []
+    },
+    {
+      "rotulo": "sem-movimentacao",
+      "carteira": "0xe8b546b5922139d1d9fb29f7464a5169c08bab9e",
+      "segredo": null,
+      "saldo": "0",
+      "rotulosComprovante": []
+    },
+    {
+      "rotulo": "zerada",
+      "carteira": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "segredo": "0x20c4e05998f1235659fc100272852c48c4542405a81c2921d24d38408354f6c7",
+      "saldo": "0",
+      "rotulosComprovante": []
+    },
+    {
+      "rotulo": "atencao",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "segredo": "0x049e8d5d10886b3a2ff7a9dd8405330565ac7c3236ccfefcdbb0217d5dd8bb12",
+      "saldo": "165000000",
+      "rotulosComprovante": [
+        "nao-passa"
+      ]
+    },
+    {
+      "rotulo": "acima-de-1-milhao",
+      "carteira": "0x828596b39af028f4ddc334cba46d39d049dab0f0",
+      "segredo": "0x1a1f51ca84f89ddf12aff4cf6fc90e9ad94f8ef985f9cb95937616164528daa5",
+      "saldo": "25000000000",
+      "rotulosComprovante": [
+        "passa-1-milhao"
+      ]
+    }
+  ]
 }

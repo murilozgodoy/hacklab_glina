@@ -1,0 +1,13 @@
+{
+  "rede": {
+    "chainId": 11155111,
+    "nome": "Sepolia",
+    "explorador": "https://sepolia.etherscan.io"
+  },
+  "contratos": {
+    "cotaToken": "0xbd22b28d7c385d2beff628c93584759f0abee8b4",
+    "cadeados": "0x76e7269f982f2a831fd6edaeab3e512d6bc24a71",
+    "valorCota": "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004"
+  },
+  "blocoInicial": 12249860
+}
