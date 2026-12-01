@@ -78,13 +78,39 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     )}
                   </p>
                 </div>
-                {/* À vista só o que muda a leitura: ainda sem confirmação, ou um ponto de atenção. */}
-                {(!f.confirmada || f.anomalias.length > 0) && (
+                {/* À vista: o selo do fato, com as dicas dos complementos, e a evidência original a um clique
+                    (card do D-5: "a evidência técnica original fica a um clique"; o selo em cada frase é o produto,
+                    seção 1). O texto de cada dica aparece ao passar o mouse, ao tocar ou ao chegar pelo teclado. */}
+                <div className={s.movSelo}>
+                  <Selo selo={f.selo} />
+                  {f.complementos
+                    ?.filter((c) => c.selo !== f.selo)
+                    .map((c, i) => {
+                      const id = `dica-${f.eventoId.replace(/[^a-zA-Z0-9]/g, "")}-${i}`;
+                      return (
+                        <span key={c.chave} className={s.dica} data-complemento={c.selo}>
+                          <button type="button" className={s.dicaBotao} aria-describedby={id}>
+                            <Selo selo={c.selo} />
+                          </button>
+                          <span id={id} role="tooltip" className={s.dicaTexto}>
+                            {t(c.chave, paramsDaFrase(c.params, idioma))}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  {!f.confirmada && (
+                    <span className={s.pendente} title={te("linha.aguardandoExplica")}>
+                      {te("linha.aguardando")}
+                    </span>
+                  )}
+                </div>
+                {(f.linkProva || f.anomalias.length > 0) && (
                   <div className={s.movPe}>
-                    {!f.confirmada && (
-                      <span className={s.pendente} title={te("linha.aguardandoExplica")}>
-                        {te("linha.aguardando")}
-                      </span>
+                    {f.linkProva && (
+                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                        {te("linha.verRegistro")}
+                        <span aria-hidden="true">&nbsp;↗</span>
+                      </a>
                     )}
                     {f.anomalias.map((id) => (
                       <a key={id} href={`#atencao-${id}`} className={s.alerta}>
@@ -93,31 +119,10 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     ))}
                   </div>
                 )}
-                {/* O resto abre no toque (pedido do Nader, 01/12): selo, complementos, registro original e bruto. */}
+                {/* O resto abre no toque (pedido do Nader, 01/12, para menos texto à vista): complementos com o
+                    mesmo selo da frase (o selo não se repete, Gabriel), notas, a Lina e o registro bruto. */}
                 <details className={s.detalhesMov}>
                   <summary>{te("verDetalhes")}</summary>
-                  {/* O fato primeiro, com o selo dele (ADR 0014); depois os complementos, na mesma linha.
-                      O texto de cada complemento aparece ao passar o mouse, ao tocar ou ao chegar pelo teclado. */}
-                  <div className={s.movSelo}>
-                    <Selo selo={f.selo} />
-                    {f.complementos
-                      ?.filter((c) => c.selo !== f.selo)
-                      .map((c, i) => {
-                        const id = `dica-${f.eventoId.replace(/[^a-zA-Z0-9]/g, "")}-${i}`;
-                        return (
-                          <span key={c.chave} className={s.dica} data-complemento={c.selo}>
-                            <button type="button" className={s.dicaBotao} aria-describedby={id}>
-                              <Selo selo={c.selo} />
-                            </button>
-                            <span id={id} role="tooltip" className={s.dicaTexto}>
-                              {t(c.chave, paramsDaFrase(c.params, idioma))}
-                            </span>
-                          </span>
-                        );
-                      })}
-                  </div>
-                  {/* Complemento com o mesmo selo da frase (ex.: correção 🟡 com motivo 🟡): o selo não se repete
-                      (Gabriel, 01/12), e o texto fica à vista dentro dos detalhes, sem dica. */}
                   {f.complementos
                     ?.filter((c) => c.selo === f.selo)
                     .map((c) => (
@@ -125,15 +130,6 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                         {t(c.chave, paramsDaFrase(c.params, idioma))}
                       </p>
                     ))}
-                  {/* A evidência original, logo depois do selo. */}
-                  {f.linkProva && (
-                    <div className={s.movPe}>
-                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                        {te("linha.verRegistro")}
-                        <span aria-hidden="true">&nbsp;↗</span>
-                      </a>
-                    </div>
-                  )}
                   {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
                   {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
                   {/* A Lina explica o tipo da frase (Gabriel, 01/12), antes do registro bruto. */}
