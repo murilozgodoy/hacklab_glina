@@ -185,7 +185,7 @@ describe("lerEventos", () => {
       [0n, 1999n],
       [2000n, 2915n],
     ]);
-    expect(leitura).toMatchObject({ deBloco: 0, ateBloco: 2915, blocoAtual: 3000, blocoSeguro: 2915 });
+    expect(leitura).toMatchObject({ deBloco: 0, ateBloco: 2915, blocoAtual: 3000, blocoSeguro: 2915, origemDoBlocoSeguro: "FINALIZADO" });
     // o bloqueio do bloco 2995 ainda não está finalizado: fica de fora
     expect(leitura.eventos.map((e) => e.id)).toEqual([`${tx(1)}:0`, `${tx(1)}:1`, `${tx(2)}:4`]);
   });
@@ -193,13 +193,14 @@ describe("lerEventos", () => {
   it("RPC que não informa o bloco finalizado: margem fixa de 96 blocos", async () => {
     const { cliente } = clienteFalso(logs, 3000, undefined, true);
     const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
-    expect(leitura).toMatchObject({ ateBloco: 2904, blocoSeguro: 2904 });
+    // e diz que o limite veio da margem, não do bloco final da rede (o indexador avisa no terminal)
+    expect(leitura).toMatchObject({ ateBloco: 2904, blocoSeguro: 2904, origemDoBlocoSeguro: "MARGEM" });
   });
 
   it("com confirmacoes: 0 lê até a ponta e diz qual bloco já é seguro", async () => {
     const { cliente } = clienteFalso(logs, 3000);
     const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n, undefined, { confirmacoes: 0 });
-    expect(leitura).toMatchObject({ ateBloco: 3000, blocoSeguro: 2915 });
+    expect(leitura).toMatchObject({ ateBloco: 3000, blocoSeguro: 2915, origemDoBlocoSeguro: "FINALIZADO" });
     const aguardando = leitura.eventos.filter((e) => e.bloco > leitura.blocoSeguro);
     expect(aguardando.map((e) => e.id)).toEqual([`${tx(3)}:0`]);
   });
@@ -208,7 +209,7 @@ describe("lerEventos", () => {
     const { cliente, faixas } = clienteFalso(logs, 40, undefined, true);
     const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
     expect(faixas).toEqual([]);
-    expect(leitura).toMatchObject({ eventos: [], ateBloco: -1, blocoSeguro: -1 });
+    expect(leitura).toMatchObject({ eventos: [], ateBloco: -1, blocoSeguro: -1, origemDoBlocoSeguro: "MARGEM" });
   });
 
   it("com número de confirmações, lê em faixas até a ponta menos esse número", async () => {

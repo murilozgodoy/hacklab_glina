@@ -2,7 +2,7 @@
 
 Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
 
-> Projeto em construção. Os contratos ainda não foram publicados na rede de teste: os endereços, o link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
+> Projeto em construção. Os contratos estão publicados na rede de teste desde 01/12 (endereços abaixo). O link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
 
 ## Estrutura
 
@@ -134,9 +134,13 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 | Rede | Sepolia (rede de teste), chainId 11155111 |
 | Explorador | https://sepolia.etherscan.io |
 | `decimals` da cota | 6 |
-| `CotaToken`, `Cadeados`, `ValorCota` | **Ainda não publicados na Sepolia** (30/11/2026). Os endereços e o bloco inicial entram aqui depois da publicação |
+| `CotaToken` | [`0xbd22b28d7c385d2beff628c93584759f0abee8b4`](https://sepolia.etherscan.io/address/0xbd22b28d7c385d2beff628c93584759f0abee8b4) |
+| `Cadeados` (cadeados e raízes das fotos) | [`0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`](https://sepolia.etherscan.io/address/0x76e7269f982f2a831fd6edaeab3e512d6bc24a71) |
+| `ValorCota` (preço da cota e câmbio de cada foto) | [`0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`](https://sepolia.etherscan.io/address/0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004) |
+| Bloco inicial (publicação do `CotaToken`) | 12249860 |
+| ABI | `nucleo/src/abis.ts` (`abiCotaToken`, `abiCadeados`, `abiValorCota`), gerado a partir do `forge build` por `npm run gerar-abis -w scripts` |
 
-Até a publicação, tudo foi testado numa rede local (Anvil, do Foundry), com os contratos deste repositório.
+Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código verificado no Etherscan (dá para conferir pelos links). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
 ## Como reproduzir o extrato, a foto e a auditoria
 
@@ -160,24 +164,25 @@ Sem contratos publicados, dá para ver o formato dos dados com os arquivos de de
 
 ## Testes e resultados
 
-Núcleo e site conferidos em 01/12/2026, depois das correções da revisão do indexador e do snapshot. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
+Tudo conferido em 01/12/2026, por volta das 09h20. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 596 de 596 |
-| Site (TypeScript) | `npm test -w web` | 98 de 98 |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 597 de 597 |
+| Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 249 de 249 |
+| Site (TypeScript) | `npm test -w web` | 132 passam e 17 pulados. Os 17 rodam só com uma rede local preparada (5, que passaram 5 de 5 em 01/12) ou depois dos textos em inglês e espanhol (12) |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
 | Circuito (Noir) | `cd circuits && nargo test` | 39 de 39 |
 
-Dos 596 testes do núcleo, 198 são do motor de dados:
+Dos 597 testes do núcleo, 199 são do motor de dados:
 
 | Arquivo | O que confere | Resultado |
 | --- | --- | --- |
 | `saldos.test.ts` | saldo pelos eventos; zero diferente de carteira sem eventos; evento repetido; vários eventos no mesmo bloco | 20 de 20 |
 | `tradutor.test.ts` | uma frase por tipo de evento, em português; um selo para cada parte; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 36 de 36 |
 | `anomalias.test.ts` | cada tipo de anomalia, e a história normal sem nenhuma | 16 de 16 |
-| `eventos.test.ts` | faixas de blocos, bloco finalizado, sem duplicar, RPC fora do ar como erro | 25 de 25 |
-| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato, endereço de outro contrato e consulta que falha como erros distintos; histórico que não fecha com o contrato (bloco inicial errado, lista de eventos incompleta, cache anterior furado, bloqueio ou papel diferente) não vira cache | 19 de 19 |
+| `eventos.test.ts` | faixas de blocos, bloco finalizado (e se ele veio da rede ou da margem fixa), sem duplicar, RPC fora do ar como erro | 25 de 25 |
+| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato, endereço de outro contrato e consulta que falha como erros distintos; histórico que não fecha com o contrato (bloco inicial errado, lista de eventos incompleta, cache anterior furado, bloqueio ou papel diferente) não vira cache; aviso de até onde leu | 20 de 20 |
 | `cache.test.ts` e `dev-cache.test.ts` | formato do `cache.json`; divergência proposital detectada | 13 de 13 |
 | `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada; carteira bloqueada fora; arquivo com número, bloco, linhas ou data diferentes do contrato reprovado; saldo divergente em qualquer carteira recusa a foto | 23 de 23 |
 | `conferir-cache.test.ts` | o cache relido da rede no bloco da foto: carteira com cotas que não está no cache, saldo, cadeado ou bloqueio diferentes; consulta que falha não vira "está igual" | 4 de 4 |
@@ -189,7 +194,7 @@ Dos 596 testes do núcleo, 198 são do motor de dados:
 
 **Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e o preço, corrige o preço e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
 
-**Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada; 9 corrigidos por inteiro, entre eles os 3 graves, e 2 em parte). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Estes comandos ainda não rodaram na Sepolia.
+**Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada, todos corrigidos: 9 no mesmo dia e os 2 que tinham ficado em parte, a leitura da lista de carteiras da estrutura e dois testes fracos, logo depois). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Na Sepolia, o indexador já rodou, só lendo (abaixo); o snapshot e a auditoria ainda não.
 
 **O ciclo do comprovante num navegador de verdade.** Dois roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`):
 
@@ -203,7 +208,9 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 **Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta). No mesmo dia, uma consulta de estado em bloco antigo (`totalSupply` de um contrato público) foi respondida pelo publicnode no bloco final e em 200 blocos atrás, e recusada em 1.000 blocos atrás; o thirdweb respondeu até 100.000 blocos atrás. O indexador e o snapshot leem o estado no bloco final, que os dois RPCs respondem.
 
-**O que ainda não foi testado:** os contratos deste projeto ainda não foram publicados na Sepolia, então o extrato e o comprovante não rodaram lá. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
+**O indexador com os contratos deste projeto na Sepolia, só lendo (01/12).** Rodado logo depois do setup, sem chave e sem gravar nada no site: 87 eventos, 35 carteiras com saldo igual ao do contrato (35 de 35), soma dos saldos igual ao total de cotas, 30 cadeados, 5 de 5 tentativas recusadas, 3 de 3 papéis iguais aos do setup. Com o preço e o câmbio fictícios da demo, 28 carteiras entram na foto, 18 delas com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão, os mesmos números da conferência do setup. O ensaio mostrou um defeito, já corrigido: o RPC de reserva (thirdweb) recusa chamadas seguidas (HTTP 429, depois de umas 36 chamadas em 3,5 segundos, pedindo nova tentativa "em 0 segundos"), e o indexador e a releitura do snapshot falhavam com ele. Agora os três comandos esperam e repetem só nesse caso (`scripts/rpc.ts`, testado com um servidor local que imita o thirdweb), e com ele passaram 2 de 2 vezes cada, mais devagar (cerca de 40 segundos, contra 8 no publicnode). O terminal do indexador também diz se parou no bloco final informado pela rede ou na margem fixa.
+
+**O que ainda não foi testado:** a primeira foto ainda não foi publicada na Sepolia, então o extrato e o comprovante ainda não rodaram lá, e a demo ainda não está no ar. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
 ## Limitações do extrato e da foto
 
@@ -227,7 +234,7 @@ A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem c
 
 ## Dados fictícios
 
-Tudo é fictício e roda só em rede de teste. Enquanto os contratos não têm endereço, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios. O arquivo `web/public/dev/cache.json` (gerado por `scripts/dev-cache.ts`) traz um histórico inventado para as mesmas carteiras de exemplo, com transações, endereços de contrato e hashes que não existem na rede.
+Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepolia, com os segredos de demonstração de cada uma, estão em `web/public/exemplos.json`: esses segredos vão embutidos no site de propósito, para a banca gerar um comprovante sem instalar nada, e só foram publicados depois de os cadeados estarem registrados na rede. Enquanto o site não aponta para os contratos publicados, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios. O arquivo `web/public/dev/cache.json` (gerado por `scripts/dev-cache.ts`) traz um histórico inventado para as mesmas carteiras de exemplo, com transações, endereços de contrato e hashes que não existem na rede.
 
 ## Licenças: saída do verificador
 

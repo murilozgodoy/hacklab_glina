@@ -36,7 +36,7 @@ npm run conferir-leitura -w scripts
 
 Só leitura, sem chave. Tem de mostrar os dois RPCs na rede 11155111 e "as duas fontes CONCORDAM".
 
-O RPC de reserva (thirdweb) limita as chamadas: em 01/12 ele recusou (HTTP 429) depois de umas 36 chamadas em 3,5 segundos e voltou a responder 1,2 segundo depois. O indexador, o snapshot e a auditoria esperam e repetem sozinhos quando isso acontece, então ele serve de reserva, só que mais devagar: o indexador só com ele levou de 37 a 42 segundos, contra 8 no publicnode.
+O RPC de reserva (thirdweb) limita as chamadas: em 01/12 ele recusou (HTTP 429) depois de umas 36 chamadas em 3,5 segundos e voltou a responder 1,2 segundo depois. O indexador, o snapshot e a auditoria esperam e repetem sozinhos quando isso acontece, então ele serve de reserva, só que mais devagar: o indexador só com ele levou de 37 a 42 segundos, contra 8 no publicnode. Com ele, `TAMANHO_FAIXA=1000` poupa uma chamada, porque ele recusa consulta de mais de 1.000 blocos e o indexador teria de dividir a faixa.
 
 ### Passo 2. Indexador
 
