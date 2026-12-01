@@ -310,7 +310,70 @@
   gap: var(--e2) var(--e3);
   margin-top: var(--e2);
 }
-/* complemento (ADR 0014): nota recuada, com o próprio selo, depois do fato */
+/* complemento (ADR 0014) ao lado do selo do fato; o texto abre como dica (mouse, toque ou teclado) */
+.dica {
+  position: relative;
+  display: inline-flex;
+}
+.dicaBotao {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  border-radius: 999px;
+}
+.dicaBotao:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.dicaTexto {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 48px));
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra-alta);
+  font-size: var(--t-apoio);
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s;
+}
+.dica:hover .dicaTexto,
+.dica:focus-within .dicaTexto {
+  opacity: 1;
+  visibility: visible;
+}
+/* no celular a dica se apoia na linha inteira dos selos, para nunca sair da tela pela direita */
+@media (max-width: 640px) {
+  .movSelo {
+    position: relative;
+  }
+  .dica {
+    position: static;
+  }
+  .dicaTexto {
+    right: 0;
+    max-width: none;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dicaTexto {
+    transition: none;
+  }
+}
+/* complemento antigo (nota recuada): fica para quem ainda usa a classe */
 .movComplemento {
   margin: var(--e2) 0 0 var(--e5);
   color: var(--suave);
@@ -349,7 +412,10 @@
   margin-top: var(--e1);
 }
 .bruto summary,
-.glossario summary {
+.glossario summary,
+.entenda summary,
+.detalhesMov > summary,
+.recolhido > summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -624,6 +690,52 @@
   }
 }
 
+/* Protótipo "menos texto à vista" (Nader, 01/12): explicações abrem no toque. */
+.entenda {
+  margin-top: var(--e1);
+}
+.entenda .nota {
+  margin-top: 0;
+}
+.pessoa {
+  margin: 0 0 var(--e4);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+.pessoa p {
+  margin: 0;
+}
+.pessoaNome {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pessoaSituacao {
+  color: var(--suave);
+}
+.pessoaAviso {
+  margin-top: var(--e1) !important;
+  font-size: var(--t-apoio);
+  color: var(--suave);
+}
+.dicaComprovar {
+  margin: var(--e2) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.detalhesMov {
+  margin-top: var(--e1);
+}
+.recolhido {
+  margin: var(--e5) 0;
+  border-top: var(--linha);
+  padding-top: var(--e2);
+}
+.recolhido > summary {
+  font-size: 1rem;
+  font-weight: 650;
+}
 /* ---------- a Lina explica (camada expandida de cada frase) ---------- */
 .linaExplica {
   display: grid;

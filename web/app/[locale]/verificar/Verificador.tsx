@@ -13,7 +13,7 @@ import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@
 import { CampoDeCodigo, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
+import { extrairCodigo, formatarCotasInteiras, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
@@ -37,7 +37,10 @@ type FalhaDaTela =
   | "SEM_FOTO"
   | "VALOR_DO_PEDIDO_INVALIDO"
   | "VALOR_BAIXO_PARA_QUALIFICADO"
-  | "E_UM_PEDIDO";
+  | "E_UM_PEDIDO"
+  /** Fluxo "pedido de comprovação": o pedido vale 24 horas e aceita um comprovante só. */
+  | "PEDIDO_VENCIDO"
+  | "PEDIDO_JA_USADO";
 /** Falhas que não dizem nada sobre o comprovante: só que não deu para conferir. */
 const SEM_VEREDITO: ReadonlySet<string> = new Set(["FONTE_INDISPONIVEL", "PROVA_NAO_CONFERIDA", "ERRO_INESPERADO", "COMPROVANTE_INCOMPLETO"]);
 /** Avisos que fazem sentido mesmo quando o comprovante não foi confirmado. */
@@ -230,7 +233,21 @@ export function Verificador({ locale }: { locale: string }) {
       const motor = await obterMotor({ aoProgredir: setEtapa });
       const resultado = await nucleo.conferirResposta({ pedido, resposta, motor, fontes: dados.fontes, nullifiers: registro });
       const ms = Math.round(performance.now() - inicio);
-      const { veredito, codigo } = julgar(resultado);
+      let julgado = julgar(resultado);
+      // Pedido de uso único e com validade: o comprovante já aceito continua aceito; outro, não.
+      // Pedido sem validade guardada (feito antes, ou aqui em /verificar) não vence.
+      if (julgado.veredito === "sim") {
+        const situacao = nucleo.situacaoDoPedido({
+          validoAte: registro.validadeDe(pedido.desafio),
+          usadoCom: registro.usoDe(pedido.desafio),
+          nullifier: resposta.nullifier,
+          agoraS: Math.floor(Date.now() / 1000),
+        });
+        if (situacao === "VENCIDO") julgado = { veredito: "nao", codigo: "PEDIDO_VENCIDO" };
+        else if (situacao === "JA_USADO") julgado = { veredito: "nao", codigo: "PEDIDO_JA_USADO" };
+        else registro.marcarUsado(pedido.desafio, resposta.nullifier);
+      }
+      const { veredito, codigo } = julgado;
 
       // Avisos: fora do "confirmado", só os que falam do preço. E a repetição não conta quando
       // é esta mesma aba conferindo de novo (recarregar, trocar o idioma).
@@ -650,7 +667,7 @@ export function Verificador({ locale }: { locale: string }) {
                     <p data-campo="frase">
                       {t("comoFunciona.frase", {
                         comparacao: comparacao(dados.estrito),
-                        cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
+                        cotas: formatarCotasInteiras(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
                         data: formatarData(dados.dataISO, locale),
                       })}
                     </p>
@@ -688,7 +705,7 @@ export function Verificador({ locale }: { locale: string }) {
                       );
                     })}
                   </ul>
-                  <p className={estilos.suave}>{t("comoFunciona.tempo", { ms: conferido.ms })}</p>
+                  <p className={estilos.suave}>{t("comoFunciona.tempo", { tempo: formatarSegundos(conferido.ms, locale) })}</p>
                   {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
                 </div>
               </details>

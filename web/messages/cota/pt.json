@@ -54,12 +54,12 @@
       "escolhaExemplo": "Escolha uma conta de exemplo (fictícia)",
       "ouDigite": "Ou digite o endereço de uma carteira",
       "exemplo": {
-        "aportes": "Com aportes",
-        "bloqueio": "Que já foi bloqueada",
-        "atencao": "Com pontos de atenção",
-        "zerada": "Que resgatou tudo",
-        "sem-movimentacao": "Sem nenhuma movimentação",
-        "acima-de-1-milhao": "Com mais de R$ 1 milhão"
+        "aportes": "Maria: investe todo mês",
+        "bloqueio": "João: conta bloqueada",
+        "atencao": "Ana: pontos de atenção",
+        "zerada": "Carlos: resgatou tudo",
+        "sem-movimentacao": "Lúcia: sem movimentação",
+        "acima-de-1-milhao": "Roberto: mais de R$ 1 milhão"
       }
     },
     "erro": {
@@ -139,7 +139,7 @@
     },
     "linha": {
       "titulo": "Movimentações",
-      "intro": "Da mais antiga para a mais recente. O selo de cada linha diz quem garante a informação.",
+      "intro": "Da mais antiga para a mais recente.",
       "saldoDepois": "Saldo: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}",
       "aguardando": "Aguardando confirmação",
       "aguardandoExplica": "Esta movimentação é muito recente. Em alguns minutos a rede confirma que ela não volta atrás.",
@@ -263,7 +263,8 @@
       "semSaldo": "Esta carteira não tem cotas agora, então não há patrimônio para comprovar.",
       "naoConfere": "O saldo desta carteira não foi confirmado. Enquanto isso não for resolvido, o comprovante não é oferecido.",
       "semCadeado": "Esta carteira ainda não foi preparada para emitir comprovantes. A preparação é feita uma vez, pela própria carteira.",
-      "bloqueada": "Esta carteira está bloqueada. Enquanto o bloqueio durar, o comprovante não é oferecido."
+      "bloqueada": "Esta carteira está bloqueada. Enquanto o bloqueio durar, o comprovante não é oferecido.",
+      "dica": "Quem recebe vê só a confirmação. Seu extrato fica com você."
     },
     "aoVivo": {
       "conferindo": "Conferindo agora na rede…",
@@ -281,6 +282,37 @@
       "copiaSemSaldo": "A cópia não tinha o saldo desta carteira. Agora, lido do contrato: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}.",
       "discordamBloqueio": "As duas fontes da rede discordam sobre o bloqueio desta carteira. Não dá para confirmar agora: o extrato abaixo é a cópia.",
       "aguardandoSaldo": "Aguardando confirmação da rede"
-    }
+    },
+    "exemplo": {
+      "conta": "Conta de {nome}",
+      "aviso": "Exemplo com dados fictícios",
+      "aportes": {
+        "nome": "Maria",
+        "situacao": "Investe todo mês. Pode comprovar o patrimônio."
+      },
+      "bloqueio": {
+        "nome": "João",
+        "situacao": "Teve a conta bloqueada pela gestora."
+      },
+      "atencao": {
+        "nome": "Ana",
+        "situacao": "Tem movimentações que pedem atenção."
+      },
+      "zerada": {
+        "nome": "Carlos",
+        "situacao": "Resgatou todas as cotas."
+      },
+      "sem-movimentacao": {
+        "nome": "Lúcia",
+        "situacao": "Ainda não tem nenhuma movimentação."
+      },
+      "acima-de-1-milhao": {
+        "nome": "Roberto",
+        "situacao": "Tem mais de R$ 1 milhão em cotas."
+      }
+    },
+    "entenda": "Entenda este número",
+    "verDetalhes": "Ver detalhes",
+    "sobre": "Sobre estes dados"
   }
 }

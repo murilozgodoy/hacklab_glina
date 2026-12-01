@@ -99,6 +99,10 @@ html {
   /* a linha fixa do FICTÍCIO no pé nunca cobre o campo ou o botão em foco (teclado aberto) */
   scroll-padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
 }
+/* O Chrome rola o textarea até o cursor, não até a borda de baixo: a margem garante a caixa inteira. */
+textarea {
+  scroll-margin-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
+}
 
 body {
   margin: 0;

@@ -195,6 +195,7 @@ async function Resultado({
               : t("origem.aoVivo", { dataHora: quando })
           }
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
+          pessoa={carga.exemplos.find((e) => e.carteira === consulta.extrato.carteira)?.chave ?? null}
           busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
@@ -232,6 +233,7 @@ async function ExtratoNaTela({
   papeis,
   aoVivo,
   busca,
+  pessoa,
 }: {
   extrato: Extrato;
   locale: string;
@@ -242,6 +244,8 @@ async function ExtratoNaTela({
   papeis: ReactNode;
   aoVivo: ReactNode;
   busca: ReactNode;
+  /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
+  pessoa: string | null;
 }) {
   const t = await getTranslations("extrato");
   const semComprovante = {
@@ -252,47 +256,59 @@ async function ExtratoNaTela({
   } as const;
   return (
     <div className={s.extrato}>
-      {/* A resposta primeiro: saldo e valor. A carteira consultada vem logo abaixo, secundária. */}
+      {/* Conta de exemplo com nome: a pessoa sabe de quem são os números que está vendo. */}
+      {pessoa && (
+        <div className={s.pessoa} data-campo="pessoa">
+          <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
+          <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
+          <p className={s.pessoaAviso}>{t("exemplo.aviso")}</p>
+        </div>
+      )}
+      {/* A resposta primeiro: saldo e valor. */}
       <Resumo extrato={extrato} idioma={idioma} />
       {extrato.podeComprovar && (
-        // Atalho: o próximo passo sem precisar rolar o extrato inteiro. <a> comum (ADR 0011);
+        // O próximo passo, à vista, sem precisar rolar o extrato inteiro. <a> comum (ADR 0011);
         // a carteira vai no fragmento e sem Referer (seção 5.2).
-        <p className={s.atalhoComprovar}>
+        <div className={s.atalhoComprovar}>
           <a
-            className="botao botao-secundario"
+            className="botao botao-primario"
             href={`/${locale}/provar#carteira=${extrato.carteira}`}
             referrerPolicy="no-referrer"
             rel="noreferrer"
           >
-            {t("comprovar.atalho")}
+            {t("comprovar.botao")}
           </a>
-        </p>
+          <p className={s.dicaComprovar}>{t("comprovar.dica")}</p>
+        </div>
       )}
-      <div className={s.cabecalho}>
-        <p className={s.conta}>
-          <span className={s.rotulo}>{t("carteira.rotulo")}</span>
-          <span className={s.mono} title={extrato.carteira}>
-            {encurtarEndereco(extrato.carteira)}
-          </span>
-          {explorador && (
-            <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
-              {t("carteira.link")}
-              <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-          )}
-        </p>
-        <p className={s.origem} title={explicaOrigem ?? undefined}>
-          {origem}
-        </p>
-      </div>
       {aoVivo}
       {busca}
-
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
       {/* Só existe quando o cache traz o histórico do valor (seção 6.2, historicoValor). */}
       {extrato.historicoValor && <HistoricoDoValor fotos={extrato.historicoValor} idioma={idioma} />}
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
-      {papeis}
+      {/* Endereço, origem dos dados e quem pode mexer nas cotas: para quem quer auditar. */}
+      <details className={s.recolhido}>
+        <summary>{t("sobre")}</summary>
+        <div className={s.cabecalho}>
+          <p className={s.conta}>
+            <span className={s.rotulo}>{t("carteira.rotulo")}</span>
+            <span className={s.mono} title={extrato.carteira}>
+              {encurtarEndereco(extrato.carteira)}
+            </span>
+            {explorador && (
+              <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
+                {t("carteira.link")}
+                <span aria-hidden="true">&nbsp;↗</span>
+              </a>
+            )}
+          </p>
+          <p className={s.origem} title={explicaOrigem ?? undefined}>
+            {origem}
+          </p>
+        </div>
+        {papeis}
+      </details>
 
       <section className={s.comprovar} aria-labelledby="titulo-comprovar">
         <h2 id="titulo-comprovar">{t("comprovar.titulo")}</h2>
@@ -325,10 +341,8 @@ async function Limites() {
   const t = await getTranslations("extrato");
   return (
     <>
-      <section className={s.secao} aria-labelledby="titulo-limites">
-        <h2 id="titulo-limites" className={s.secaoTitulo}>
-          {t("limites.titulo")}
-        </h2>
+      <details className={s.recolhido}>
+        <summary id="titulo-limites">{t("limites.titulo")}</summary>
         <div className={s.limites}>
           <div className={s.sim}>
             <h3 className={s.rotulo}>{t("limites.sim.titulo")}</h3>
@@ -348,7 +362,7 @@ async function Limites() {
             </ul>
           </div>
         </div>
-      </section>
+      </details>
       <details className={s.glossario}>
         <summary>{t("glossario.titulo")}</summary>
         <ul>

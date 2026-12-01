@@ -1,12 +1,12 @@
 {
   "explicador": {
     "titulo": "What is my fund share, really?",
-    "subtitulo": "See, step by step, how your fund share is born, changes hands and is redeemed, and how to check it all yourself in the public record.",
-    "verExtrato": "See the statement of an account",
+    "subtitulo": "See how a share is born, changes hands and is redeemed, and how to check it all yourself.",
+    "verExtrato": "See Maria's sample statement",
     "verificar": "Check a certificate",
     "ciclo": {
       "titulo": "The life of a fund share, in five steps",
-      "intro": "Each step is written down in a public ledger, the blockchain, with the date and the amount. No one can erase or change what has already been written. The examples come from the sample accounts in this demo, which are fictitious.",
+      "intro": "Everything is written in a public ledger, the blockchain, that nobody can erase. The examples are fictitious.",
       "lina": "Lina",
       "noExtrato": "How it shows on the statement",
       "noRegistro": "How it is written in the record",
@@ -35,7 +35,8 @@
           "titulo": "You check it yourself",
           "texto": "Every sentence on the statement has a “See the original record” link. It opens the movement on a public website that shows the record as it is. Anyone can open it and check, without asking anyone for anything."
         }
-      }
+      },
+      "verExemplo": "See how it shows on the statement"
     },
     "selos": {
       "titulo": "How to read the statement labels",

@@ -44,7 +44,29 @@ export function formatarReais(valorBRL6: bigint, locale: string): string {
 export function formatarData(dataISO: string, locale: string): string {
   const instante = new Date(`${dataISO}T00:00:00Z`);
   if (Number.isNaN(instante.getTime())) return dataISO;
-  return new Intl.DateTimeFormat(idiomaIntl(locale), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(instante);
+  // Mês por extenso nos três idiomas: "30 de novembro de 2026" e "November 30, 2026" não se confundem
+  // entre dia/mês e mês/dia, como "11/30/2026" num vídeo brasileiro.
+  return new Intl.DateTimeFormat(idiomaIntl(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(instante);
+}
+
+/** Milissegundos -> "1,3 segundo" / "1.3 seconds" / "1,3 segundos": uma casa, palavra do próprio Intl. */
+export function formatarSegundos(ms: number, locale: string): string {
+  return new Intl.NumberFormat(idiomaIntl(locale), {
+    style: "unit",
+    unit: "second",
+    unitDisplay: "long",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(ms / 1000);
+}
+
+/**
+ * Cotas com 6 casas -> número inteiro para a frase "pelo menos N cotas" / "mais de N cotas".
+ * Arredonda para baixo: é um piso, então o número menor continua verdadeiro (quem tem pelo menos
+ * 1.176,47 cotas tem pelo menos 1.176). O valor exato fica na linha da conversão.
+ */
+export function formatarCotasInteiras(unidades: bigint, locale: string): string {
+  return new Intl.NumberFormat(idiomaIntl(locale)).format(unidades / 1_000_000n);
 }
 
 /**
@@ -72,9 +94,15 @@ export type CodigoColado = { tipo: "PEDIDO" | "RESPOSTA"; codigo: string };
  * que o código acaba. Devolve `null` quando o texto não tem código nenhum (ex.: "#conteudo").
  */
 export function extrairCodigo(texto: string): CodigoColado | null {
-  const inicio = texto.search(/(?:^|[\s#])[pr]1\./);
+  const inicio = texto.search(/(?:^|[\s#])(?:[pr][12])\./);
   if (inicio < 0) return null;
   const resto = texto.slice(inicio).replace(/^[\s#]/, "").replace(/\s+/g, "");
+  // p2: o pedido só com algarismos e pontos, do link enviado por WhatsApp ou e-mail (núcleo, codificarPedidoParaLink).
+  const p2 = resto.match(/^p2(?:\.\d+){7}/);
+  if (p2) return { tipo: "PEDIDO", codigo: p2[0] };
+  // r2: o comprovante só com letras maiúsculas e algarismos, do link de volta (núcleo, codificarRespostaParaLink).
+  const r2 = resto.match(/^r2(?:\.\d+){5}\.[A-Z2-7]*\.\d+/);
+  if (r2) return { tipo: "RESPOSTA", codigo: r2[0] };
   const m = resto.match(/^([pr])1\.[A-Za-z0-9_\-.]*\.\d+/);
   if (!m) return null;
   return { tipo: m[1] === "p" ? "PEDIDO" : "RESPOSTA", codigo: m[0] };

@@ -21,16 +21,22 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
             <>
               <p className={s.numero}>{t("saldo.cotas", paramsParaTela({ quantidade: saldo.cotas }, idioma))}</p>
               <Selo selo={saldo.selo} />
-              <p className={s.nota}>
-                {saldo.confereHistorico
-                  ? t("saldo.confere")
-                  : t("saldo.naoConfere", {
-                      contrato: formatarCotas(saldo.cotas, idioma),
-                      nContrato: Number(saldo.cotas),
-                      historico: formatarCotas(saldo.reconstruidoCotas, idioma),
-                      nHistorico: Number(saldo.reconstruidoCotas),
-                    })}
-              </p>
+              {/* Quando bate, a explicação fica recolhida; quando não bate, o aviso fica à vista. */}
+              {saldo.confereHistorico ? (
+                <details className={s.entenda}>
+                  <summary>{t("entenda")}</summary>
+                  <p className={s.nota}>{t("saldo.confere")}</p>
+                </details>
+              ) : (
+                <p className={`${s.nota} ${s.alerta}`}>
+                  {t("saldo.naoConfere", {
+                    contrato: formatarCotas(saldo.cotas, idioma),
+                    nContrato: Number(saldo.cotas),
+                    historico: formatarCotas(saldo.reconstruidoCotas, idioma),
+                    nHistorico: Number(saldo.reconstruidoCotas),
+                  })}
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -49,24 +55,28 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
             <>
               <p className={s.numero}>{moeda6(valor.brl6, "BRL", idioma)}</p>
               <Selo selo={valor.selo} />
-              <p className={s.nota}>
-                {t("valor.texto", {
-                  preco: moeda6(valor.precoCotaUSD6, "USD", idioma),
-                  cambio: moeda6(valor.cambioBRLporUSD6, "BRL", idioma),
-                  data: dataCurta(valor.dataISO, idioma),
-                })}{" "}
-                {t("valor.naoGarante")}
-              </p>
+              {/* Preço atrasado é aviso: fica à vista. O resto (preço, câmbio, correção) abre no toque. */}
               {valor.diasDeAtraso > 1 && (
                 <p className={`${s.nota} ${s.alerta}`}>{t("valor.atrasado", { dias: valor.diasDeAtraso })}</p>
               )}
-              {valor.corrigido && (
+              <details className={s.entenda}>
+                <summary>{t("entenda")}</summary>
                 <p className={s.nota}>
-                  {valor.motivoCorrecao
-                    ? t("valor.corrigidoComMotivo", { motivo: valor.motivoCorrecao })
-                    : t("valor.corrigido")}
+                  {t("valor.texto", {
+                    preco: moeda6(valor.precoCotaUSD6, "USD", idioma),
+                    cambio: moeda6(valor.cambioBRLporUSD6, "BRL", idioma),
+                    data: dataCurta(valor.dataISO, idioma),
+                  })}{" "}
+                  {t("valor.naoGarante")}
                 </p>
-              )}
+                {valor.corrigido && (
+                  <p className={s.nota}>
+                    {valor.motivoCorrecao
+                      ? t("valor.corrigidoComMotivo", { motivo: valor.motivoCorrecao })
+                      : t("valor.corrigido")}
+                  </p>
+                )}
+              </details>
             </>
           ) : (
             <>

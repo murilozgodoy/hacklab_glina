@@ -147,10 +147,8 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
         </dl>
       </section>
 
-      <section className={c.secao} aria-labelledby="titulo-limites">
-        <h2 id="titulo-limites" className={c.secaoTitulo}>
-          {te("limites.titulo")}
-        </h2>
+      <details className={c.recolhido}>
+        <summary id="titulo-limites">{te("limites.titulo")}</summary>
         <div className={c.limites}>
           <div className={c.sim}>
             <h3 className={c.rotulo}>{te("limites.sim.titulo")}</h3>
@@ -170,7 +168,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
             </ul>
           </div>
         </div>
-      </section>
+      </details>
 
       <section className={c.comprovar} aria-labelledby="titulo-comprovar">
         <h2 id="titulo-comprovar">{t("comprovar.titulo")}</h2>
@@ -225,8 +223,9 @@ async function PassoDoCiclo({
         </figure>
 
         {f && exemplo ? (
-          <div className={s.camadas}>
-            <p className={c.rotulo}>{t("noExtrato")}</p>
+          // Recolhido: a fala da Lina já explica o passo; o exemplo do extrato abre no toque.
+          <details className={`${s.camadas} ${c.recolhido}`}>
+            <summary>{t("verExemplo")}</summary>
             <div className={s.linhaExtrato}>
               {f.params["dataHora"] && (
                 <p className={c.movData}>
@@ -261,7 +260,7 @@ async function PassoDoCiclo({
                 </a>
               )}
             </div>
-          </div>
+          </details>
         ) : (
           <p className={c.nota}>{t("semExemplo")}</p>
         )}
