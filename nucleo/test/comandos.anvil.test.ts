@@ -239,6 +239,18 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(parou.saida).not.toMatch(/NÃO publicou nada/);
     expect(existsSync(arquivoDaFoto(1))).toBe(true);
 
+    // Rodar de novo com a raiz ainda a caminho: o contrato recusaria (RaizJaPublicada, no estado pendente).
+    // Nada é enviado nesta rodada, mas a mensagem NÃO diz "NÃO publicou nada" (que mandaria resolver o
+    // motivo, talvez rodando o indexador): diz o nome da recusa, manda esperar e não rodar o indexador.
+    const pendente = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave, ESPERA_RECIBO_SEGUNDOS: "3" });
+    expect(pendente.codigo, pendente.saida).toBe(1);
+    expect(pendente.saida).toMatch(/PAROU NO MEIO/);
+    expect(pendente.saida).toMatch(/RaizJaPublicada\(1\)/);
+    expect(pendente.saida).toMatch(/nada foi enviado nesta rodada/);
+    expect(pendente.saida).toMatch(/NÃO rode o indexador/);
+    expect(pendente.saida).not.toMatch(/NÃO publicou nada|não dá para saber|0x6bc26213/);
+    expect(existsSync(arquivoDaFoto(1))).toBe(true);
+
     // A transação entra num bloco depois que o comando desistiu de esperar.
     await rpc("evm_mine");
     await rpc("evm_setAutomine", [true]);

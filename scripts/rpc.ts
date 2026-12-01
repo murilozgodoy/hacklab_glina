@@ -9,7 +9,7 @@
 // (15,5 s no total, dentro dos 30 s de tempo-limite de cada chamada). Um Retry-After maior que a espera da
 // vez manda, até 8 s. Depois disso, a recusa volta ao viem, que decide como sempre. Os outros erros (rede
 // fora do ar, 5xx, tempo esgotado) não mudam: um RPC caído continua caindo rápido para o de reserva.
-import { http, type HttpTransport } from "viem";
+import { BaseError, ContractFunctionRevertedError, http, type HttpTransport } from "viem";
 
 type Fetch = (entrada: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -51,4 +51,20 @@ export function fetchQueEsperaOLimite(opcoes: OpcoesDeEspera = {}): Fetch {
 export function transporteDosComandos(url: string, opcoes: OpcoesDeEspera & { timeout?: number } = {}): HttpTransport {
   const { timeout = 30_000, ...espera } = opcoes;
   return http(url, { timeout, fetchFn: fetchQueEsperaOLimite(espera) });
+}
+
+/**
+ * O nome da recusa do contrato, com os argumentos (por exemplo `RaizJaPublicada(1)`), procurado em toda a
+ * cadeia de causas do erro do viem. Sem o erro na ABI usada, sai ao menos o seletor (`0x6bc26213`).
+ * Erro que não é recusa do contrato (rede fora do ar, tempo esgotado) não tem nome: `undefined`.
+ */
+export function nomeDaRecusa(erro: unknown): string | undefined {
+  if (!(erro instanceof BaseError)) return undefined;
+  const recusa = erro.walk((e) => e instanceof ContractFunctionRevertedError);
+  if (!(recusa instanceof ContractFunctionRevertedError)) return undefined;
+  if (recusa.data?.errorName) {
+    const args = (recusa.data.args ?? []).map((a) => (typeof a === "bigint" ? a.toString() : String(a)));
+    return `${recusa.data.errorName}(${args.join(", ")})`;
+  }
+  return recusa.signature ?? recusa.reason ?? undefined;
 }

@@ -39,7 +39,8 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, formatEther, type Hex } from "viem";
-import { transporteDosComandos } from "./rpc";
+import { nomeDaRecusa, transporteDosComandos } from "./rpc";
+import { limiteComMargem } from "./setup/orcamento";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   ABI_CADEADOS,
@@ -293,9 +294,26 @@ async function principal(): Promise<void> {
     publico.readContract({ address: cadeados, abi: ABI_CADEADOS, functionName: "raizDe", args: [snapshotId] }) as Promise<readonly [Hex, bigint, number]>;
 
   if (pedidoDaRaiz) {
+    // Gás estimado aqui, com a ABI inteira (o pedido que volta do simulateContract só traz a função, e a
+    // recusa sairia sem nome) e com a margem do setup (25%, ADR 0026). Recusa nesta estimativa: nada foi enviado NESTA rodada.
+    let gasDaRaiz: bigint;
+    try {
+      gasDaRaiz = limiteComMargem(await publico.estimateContractGas({ ...pedidoDaRaiz, abi: ABI_CADEADOS, account: conta }));
+    } catch (erro) {
+      if (fotoNoDisco) {
+        // Uma rodada anterior gravou esta mesma foto e pode ter enviado a raiz, que ainda não entrou num
+        // bloco (o contrato a enxerga no estado pendente). Não é "NÃO publicou nada": rodar o indexador
+        // agora faria a foto do disco deixar de bater com a raiz que vai entrar.
+        situacao = `nada foi enviado nesta rodada, porque o contrato recusaria a raiz${entreParenteses(nomeDaRecusa(erro))}. Uma rodada anterior gravou esta mesma foto em ${arquivoDaFoto} e pode ter enviado a transação da raiz, que ainda não entrou num bloco`;
+      } else {
+        desfazerFoto();
+        desfazerCopia();
+      }
+      throw erro;
+    }
     let hash: Hex;
     try {
-      hash = await carteira.writeContract({ ...pedidoDaRaiz, chain: null });
+      hash = await carteira.writeContract({ ...pedidoDaRaiz, abi: ABI_CADEADOS, gas: gasDaRaiz, chain: null });
     } catch (erro) {
       // O envio pode ter chegado à rede mesmo com erro na resposta: não dá para afirmar que não foi.
       situacao = `o envio da transação da RAIZ da foto ${snapshotId} falhou, e não dá para saber se ela chegou à rede. A foto ficou em ${arquivoDaFoto}`;
@@ -331,9 +349,16 @@ async function principal(): Promise<void> {
     }
     return;
   }
+  let gasDoValor: bigint;
+  try {
+    gasDoValor = limiteComMargem(await publico.estimateContractGas({ ...pedidoDoValor, abi: ABI_VALOR_COTA_LEITURA, account: conta }));
+  } catch (erro) {
+    situacao += `. A transação do VALOR não foi enviada nesta rodada, porque o contrato a recusaria${entreParenteses(nomeDaRecusa(erro))}; se uma rodada anterior a enviou, ela ainda pode entrar num bloco`;
+    throw erro;
+  }
   let hashDoValor: Hex;
   try {
-    hashDoValor = await carteira.writeContract({ ...pedidoDoValor, chain: null });
+    hashDoValor = await carteira.writeContract({ ...pedidoDoValor, abi: ABI_VALOR_COTA_LEITURA, gas: gasDoValor, chain: null });
   } catch (erro) {
     situacao += `. O envio da transação do VALOR falhou, e não dá para saber se ela chegou à rede`;
     throw erro;
@@ -381,10 +406,17 @@ function gravarComVolta(arquivo: string, conteudo: string, jaEstavaCerto: boolea
   };
 }
 
+function entreParenteses(texto: string | undefined): string {
+  return texto ? ` (${texto})` : "";
+}
+
 principal().catch((erro: unknown) => {
-  // Erro do viem vem com várias linhas técnicas: fica só a primeira, que diz o motivo.
+  // Erro do viem vem com várias linhas técnicas: fica só a primeira, que diz o motivo, mais o nome da
+  // recusa do contrato, quando houver (ela não aparece na primeira linha).
   const curto = (erro as { shortMessage?: unknown }).shortMessage;
-  const mensagem = typeof curto === "string" ? curto : erro instanceof Error ? erro.message.split("\n")[0] : String(erro);
+  const primeira = typeof curto === "string" ? curto : erro instanceof Error ? (erro.message.split("\n")[0] ?? "") : String(erro);
+  const recusa = nomeDaRecusa(erro);
+  const mensagem = recusa && !primeira.includes(recusa) ? `${primeira} O contrato recusou: ${recusa}.` : primeira;
   if (situacao === null) {
     console.error(`snapshot: NÃO publicou nada. ${mensagem}`);
   } else {
