@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { NoRegistro } from "@/components/NoRegistro";
 import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
 import { tipoParaALina, type FraseNaTela } from "./extrato";
 import { dataHoraLonga, encurtarEndereco } from "./formatar";
@@ -106,12 +107,7 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                 </div>
                 {(f.linkProva || f.anomalias.length > 0) && (
                   <div className={s.movPe}>
-                    {f.linkProva && (
-                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                        {te("linha.verRegistro")}
-                        <span aria-hidden="true">&nbsp;↗</span>
-                      </a>
-                    )}
+                    <NoRegistro href={f.linkProva} rotulo={te("linha.verRegistro")} />
                     {f.anomalias.map((id) => (
                       <a key={id} href={`#atencao-${id}`} className={s.alerta}>
                         {te("linha.verAtencao")}

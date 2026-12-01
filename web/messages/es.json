@@ -131,7 +131,8 @@
       "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
       "passou": "revisado",
       "falhou": "falló",
-      "naoLido": "no se pudo revisar"
+      "naoLido": "no se pudo revisar",
+      "verFoto": "Ver la instantánea pública"
     },
     "naoConferido": "Todavía no se pudo revisar.",
     "ultimoPedido": "Tu última solicitud",
@@ -192,12 +193,12 @@
     "duasPartes": "Probar: abrir la pantalla de quien comprueba en este navegador",
     "mensagem": {
       "assunto": "Solicitud de comprobación de patrimonio",
-      "texto": "¡Hola! Para {motivo}, necesito confirmar que tienes {comparacao} {valor} en cuotas.\n\nAbre el enlace y toca “Generar comprobante”. Tu extracto no se muestra: yo recibo solo la confirmación.\n\nEl enlace nunca pide contraseña, frase secreta ni conectar una billetera. Válido hasta {validade}.\n\n{link}"
+      "texto": "¡Hola! Para {motivo}, necesito confirmar que tienes {comparacao} {valor} en cuotas.\n\nAbre el enlace y toca “Generar comprobante”. Tu extracto no se muestra: yo recibo solo la confirmación.\n\nEl enlace nunca pide contraseña, frase secreta ni conectar ninguna aplicación ni cuenta. Válido hasta {validade}.\n\n{link}"
     },
     "seguro": {
       "titulo": "Por qué este enlace es seguro",
       "senha": "Nunca pide contraseña, frase secreta ni un código recibido por mensaje.",
-      "carteira": "Nunca pide conectar una billetera ni transferir nada.",
+      "carteira": "Nunca pide conectar ninguna aplicación ni cuenta, ni transferir nada.",
       "instalar": "No hay que instalar nada ni crear una cuenta.",
       "extrato": "El cálculo se hace en el dispositivo de quien comprueba. El extracto no sale de allí.",
       "golpe": "Si alguien pide contraseña o frase secreta en nombre de este sitio, es una estafa."
@@ -307,6 +308,17 @@
       "REGISTRO_INDISPONIVEL": "Este navegador no permitió guardar el historial. No se puede saber si este comprobante ya se presentó antes."
     },
     "semDados": "Los datos de esta demostración todavía no se publicaron en la red de prueba. En cuanto se publiquen, esta pantalla empezará a funcionar.",
-    "naoQuerDizerFalso": "Esto no quiere decir que el comprobante sea falso."
+    "naoQuerDizerFalso": "Esto no quiere decir que el comprobante sea falso.",
+    "noRegistro": {
+      "data": "Comprobar la fecha en el registro público",
+      "preco": "Comprobar el precio en el registro público",
+      "precoCambio": "Comprobar en el registro público el precio y el tipo de cambio (versión {versao})",
+      "dataUsada": "Comprobar en el registro público la fecha usada: {data}",
+      "listaPublica": "Ver la lista pública de esa fecha"
+    },
+    "conversao": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}).",
+    "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
+    "conversaoTela": "{valor} equivalen a unas {cotas} cuotas, al precio de US$ {preco} y el dólar a R$ {cambio}, publicados para el {data}.",
+    "conversaoTelaEstrita": "Más de {valor} equivale a más de unas {cotas} cuotas, al precio de US$ {preco} y el dólar a R$ {cambio}, publicados para el {data}."
   }
 }

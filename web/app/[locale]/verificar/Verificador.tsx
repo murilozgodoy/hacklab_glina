@@ -9,15 +9,16 @@
 // Consulta que falha não é comprovante falso.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@hacklab/nucleo";
-import { CampoDeCodigo, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
+import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia, ValorPublicado } from "@hacklab/nucleo";
+import { AtalhosDoPedido, CampoDeCodigo, ConversaoDoPedido, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
+import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarCotasInteiras, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
-import { linksDoRegistro, txDaFotoPublica } from "./registro";
+import { linksDaTela, txDaFotoPublica } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -47,7 +48,16 @@ const SEM_VEREDITO: ReadonlySet<string> = new Set(["FONTE_INDISPONIVEL", "PROVA_
 const AVISOS_SEMPRE: ReadonlySet<Aviso> = new Set<Aviso>(["VALOR_CORRIGIDO_DEPOIS", "VERSAO_ATUAL_INDISPONIVEL"]);
 
 type Veredito = "sim" | "nao" | "indeterminado";
-type PedidoFeito = { pedido: Pedido; codigo: string; guardado: boolean; dataISO: string | null };
+type PedidoFeito = {
+  pedido: Pedido;
+  codigo: string;
+  guardado: boolean;
+  dataISO: string | null;
+  /** Preço e câmbio usados no pedido; null no último pedido lembrado deste navegador. */
+  valor: ValorPublicado | null;
+  /** Hash da transação que publicou a raiz da foto do pedido, da foto pública conferida (seção 6.3). */
+  txDaFoto?: string | undefined;
+};
 type Conferido = {
   resultado: ResultadoConferencia;
   veredito: Veredito;
@@ -171,7 +181,18 @@ export function Verificador({ locale }: { locale: string }) {
         return;
       }
       const guardado = nucleo.criarRegistroLocal(armazenamentoLocal()).guardarPedido(pedido);
-      setFeito({ pedido, codigo: nucleo.codificarPedido(pedido), guardado, dataISO: publicado.dataISO });
+      // Atalho direto para a transação da foto: só da foto pública conferida contra a raiz
+      // publicada. Se não der, o atalho cai na lista de eventos do contrato; o pedido não depende disso.
+      let txDaFoto: string | undefined;
+      if (dados.origem === "rede") {
+        try {
+          const fotoBaixada = await dados.foto(foto);
+          if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(foto))) txDaFoto = txDaFotoPublica(fotoBaixada);
+        } catch {
+          txDaFoto = undefined;
+        }
+      }
+      setFeito({ pedido, codigo: nucleo.codificarPedido(pedido), guardado, dataISO: publicado.dataISO, valor: publicado, txDaFoto });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalhaDoPedido("FONTE_INDISPONIVEL");
@@ -301,7 +322,7 @@ export function Verificador({ locale }: { locale: string }) {
       }
       const nucleo = await import("@hacklab/nucleo");
       const ultimo = nucleo.criarRegistroLocal(armazenamentoLocal()).pedidos()[0];
-      if (ultimo !== undefined) setFeito({ pedido: ultimo, codigo: nucleo.codificarPedido(ultimo), guardado: true, dataISO: null });
+      if (ultimo !== undefined) setFeito({ pedido: ultimo, codigo: nucleo.codificarPedido(ultimo), guardado: true, dataISO: null, valor: null });
       const doLink = extrairCodigo(window.location.hash);
       if (doLink !== null) {
         setColado(doLink.codigo);
@@ -338,16 +359,10 @@ export function Verificador({ locale }: { locale: string }) {
 
   const linkDoPedido = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/provar#${feito.codigo}` : "";
   const dados = conferido?.resultado.dados ?? null;
-  // "Confira você mesmo no registro público": links para a fonte do resultado (só com dados da rede).
-  const registro = linksDoRegistro({
-    origem,
-    chainId: process.env.NEXT_PUBLIC_CHAIN_ID,
-    explorador: process.env.NEXT_PUBLIC_EXPLORADOR_URL,
-    cadeados: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
-    valorCota: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
-    snapshotId: dados?.snapshotId,
-    txDaFoto: conferido?.txDaFoto,
-  });
+  // Cada dado mostrado leva à sua fonte no registro público (só com dados da rede): o do pedido
+  // feito aqui e o do resultado da conferência.
+  const registroDoPedido = linksDaTela(origem, feito?.pedido.snapshotId, feito?.txDaFoto);
+  const registro = linksDaTela(origem, dados?.snapshotId, conferido?.txDaFoto);
   const fim = conferido ? { veredito: conferido.veredito, codigo: conferido.codigo } : falhaDaConferencia;
   const semRegistro = conferido?.resultado.avisos.includes("REGISTRO_INDISPONIVEL") ?? false;
 
@@ -489,6 +504,20 @@ export function Verificador({ locale }: { locale: string }) {
                     motivo: tc(`motivo.${feito.pedido.motivo}`),
                   })}
             </p>
+            {feito.valor && feito.dataISO && (
+              <ConversaoDoPedido
+                valorBRL6={BigInt(feito.pedido.valorBRL6)}
+                minimo={BigInt(feito.pedido.minimo)}
+                estrito={feito.pedido.motivo === "INVESTIDOR_QUALIFICADO"}
+                precoCotaUSD6={BigInt(feito.valor.precoCotaUSD6)}
+                cambioBRLporUSD6={BigInt(feito.valor.cambioBRLporUSD6)}
+                dataISO={feito.dataISO}
+                versao={feito.pedido.versaoValor}
+                locale={locale}
+                linkDoPreco={registroDoPedido?.preco}
+              />
+            )}
+            <AtalhosDoPedido foto={registroDoPedido?.foto} preco={registroDoPedido?.preco} />
             <p>{t("enviar")}</p>
             <CampoDeCodigo id="link-do-pedido" rotulo={t("linkDoPedido")} valor={linkDoPedido} />
             {feito.guardado ? (
@@ -593,7 +622,9 @@ export function Verificador({ locale }: { locale: string }) {
                   {dados.dataISO && (
                     <div>
                       <dt>{t("certidao.data")}</dt>
-                      <dd>{formatarData(dados.dataISO, locale)}</dd>
+                      <dd>
+                        {formatarData(dados.dataISO, locale)} <NoRegistro compacto href={registro?.foto} rotulo={tc("noRegistro.data")} />
+                      </dd>
                     </div>
                   )}
                   <div>
@@ -631,23 +662,19 @@ export function Verificador({ locale }: { locale: string }) {
                 <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
                 <p className={estilos.suave}>{t("registro.explicacao")}</p>
                 <ul className={estilos.lista}>
-                  <li>
-                    <a href={registro.foto} target="_blank" rel="noopener noreferrer" data-link="foto">
-                      {t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
-                    </a>
-                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  {/* O mesmo atalho de toda a tela (ícone da lupa com ✓), com o texto longo que quebra a linha. */}
+                  <li data-link="foto">
+                    <NoRegistro
+                      href={registro.foto}
+                      rotulo={t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                      className={estilos.registroLongo}
+                    />
                   </li>
-                  <li>
-                    <a href={registro.preco} target="_blank" rel="noopener noreferrer" data-link="preco">
-                      {t("registro.preco")}
-                    </a>
-                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  <li data-link="preco">
+                    <NoRegistro href={registro.preco} rotulo={t("registro.preco")} className={estilos.registroLongo} />
                   </li>
-                  <li>
-                    <a href={registro.codigo} target="_blank" rel="noopener noreferrer" data-link="codigo">
-                      {t("registro.codigo")}
-                    </a>
-                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  <li data-link="codigo">
+                    <NoRegistro href={registro.codigo} rotulo={t("registro.codigo")} className={estilos.registroLongo} />
                   </li>
                   <li>
                     <a href={registro.arquivoDaFoto} download data-link="arquivo">
@@ -682,13 +709,24 @@ export function Verificador({ locale }: { locale: string }) {
                         cambio: formatarUnidades(dados.cambioBRLporUSD6, locale, 6, 2),
                         data: formatarData(dados.dataISO, locale),
                         versao: dados.versaoValor,
-                      })}
+                      })}{" "}
+                      <NoRegistro compacto href={registro?.preco} rotulo={tc("noRegistro.precoCambio", { versao: dados.versaoValor })} />
                     </p>
                   )}
                   {conferido.grupo !== null && (
                     <p data-campo="grupo" data-tamanho={conferido.grupo}>
                       {t("comoFunciona.grupo", { n: conferido.grupo })}
                       {conferido.grupo < 5 && <strong> {t("comoFunciona.grupoPequeno")}</strong>}
+                      {/* A foto pública é do próprio site, não do explorador: link comum. */}
+                      {registro && (
+                        <>
+                          {" "}
+                          <a href={registro.arquivoDaFoto} target="_blank" rel="noopener noreferrer" data-link="foto-do-grupo">
+                            {t("comoFunciona.verFoto")}
+                            <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                          </a>
+                        </>
+                      )}
                     </p>
                   )}
                   <h3>{t("comoFunciona.checagens")}</h3>

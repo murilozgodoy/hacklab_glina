@@ -1,16 +1,17 @@
 import { getTranslations } from "next-intl/server";
 import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
+import { NoRegistro } from "@/components/NoRegistro";
 import type { Extrato } from "./extrato";
-import { dataCurta, moeda6 } from "./formatar";
+import { dataCurta, moeda6, paramsDaVariacao } from "./formatar";
 import { Selo } from "./Selo";
 import s from "./cota.module.css";
 
 // Saldo (o que o contrato garante) e valor em reais (o que a gestora informa), lado a lado
 // mas com selos diferentes: é a diferença que a Maria precisa enxergar. É a primeira coisa da tela;
-// o aviso de bloqueio vem logo depois.
+// o aviso de bloqueio vem logo depois. Cada número leva ao registro público (NoRegistro).
 export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: string }) {
   const t = await getTranslations("extrato");
-  const { saldo, valor, bloqueio } = extrato;
+  const { saldo, valor, bloqueio, links } = extrato;
 
   return (
     <>
@@ -21,6 +22,7 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
             <>
               <p className={s.numero}>{t("saldo.cotas", paramsParaTela({ quantidade: saldo.cotas }, idioma))}</p>
               <Selo selo={saldo.selo} />
+              <NoRegistro href={links.saldo} rotulo={t("links.saldo")} className={s.atalho} />
               {/* Quando bate, a explicação fica recolhida; quando não bate, o aviso fica à vista. */}
               {saldo.confereHistorico ? (
                 <details className={s.entenda}>
@@ -56,6 +58,20 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
               <p className={s.numero}>{moeda6(valor.brl6, "BRL", idioma)}</p>
               <Selo selo={valor.selo} />
               {/* Preço atrasado é aviso: fica à vista. O resto (preço, câmbio, correção) abre no toque. */}
+              <NoRegistro href={links.valor} rotulo={t("links.valor")} className={s.atalho} />
+              {valor.variacao && (
+                // Variação desde a foto anterior, só pelo preço e pelo câmbio da gestora (🟡).
+                <p className={`${s.nota} ${s.variacao}`} data-variacao={valor.variacao.chave}>
+                  <Selo selo={valor.variacao.selo} />{" "}
+                  {t(`valor.variacao.${valor.variacao.chave}`, paramsDaVariacao(valor.variacao, valor.dataISO, idioma))}{" "}
+                  {t("valor.variacao.naoPromete")}{" "}
+                  <NoRegistro
+                    href={links.valorAnterior}
+                    rotulo={t("valor.variacao.linkAnterior", { dataAnterior: dataCurta(valor.variacao.dataISOAnterior, idioma) })}
+                    compacto
+                  />
+                </p>
+              )}
               {valor.diasDeAtraso > 1 && (
                 <p className={`${s.nota} ${s.alerta}`}>{t("valor.atrasado", { dias: valor.diasDeAtraso })}</p>
               )}
@@ -97,6 +113,9 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
           <p className={s.acaoAviso}>
             <Selo selo="INFORMADO" />
           </p>
+          {links.bloqueio?.tipo === "BLOQUEIO" && (
+            <NoRegistro href={links.bloqueio.href} rotulo={t("links.bloqueio")} className={s.atalho} />
+          )}
         </div>
       )}
     </>

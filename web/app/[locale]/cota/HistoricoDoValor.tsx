@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { NoRegistro } from "@/components/NoRegistro";
 import { formatarMoeda6 } from "@hacklab/nucleo";
 import type { FotoDoValor, RegistroDoValor } from "./extrato";
 import { dataCurta, dataHoraLonga } from "./formatar";
@@ -48,12 +49,7 @@ export async function HistoricoDoValor({ fotos, idioma }: { fotos: FotoDoValor[]
                     })}
                   </span>
                   {!r.confirmada && <span className={s.pendente}>{te("linha.aguardando")}</span>}
-                  {r.linkProva && (
-                    <a href={r.linkProva} target="_blank" rel="noopener noreferrer">
-                      {t("verRegistro")}
-                      <span aria-hidden="true">&nbsp;↗</span>
-                    </a>
-                  )}
+                  <NoRegistro href={r.linkProva} rotulo={t("verRegistro")} />
                 </li>
               ))}
             </ul>

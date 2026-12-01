@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Selo } from "@hacklab/nucleo";
+import { NoRegistro } from "@/components/NoRegistro";
 import { formatarCotas, paramsParaTela, unidadesParaCotas } from "@hacklab/nucleo/tradutor";
 import type { Conferencia, FraseNova } from "./aoVivo";
 import { dataHoraLonga, encurtarEndereco } from "./formatar";
@@ -21,8 +22,11 @@ function SeloCliente({ selo }: { selo: Selo }) {
   );
 }
 
-export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
+/** `linkDoSaldo`: o saldo de agora no registro público (a página do contrato filtrada pela carteira). */
+export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string; linkDoSaldo: string | null }) {
   const t = useTranslations("extrato.aoVivo");
+  const tl = useTranslations("extrato.links");
+  const saldoAgora = <NoRegistro href={p.linkDoSaldo} rotulo={tl("saldoAgora")} compacto />;
   const raiz = useTranslations();
   const [r, setR] = useState<Conferencia<FraseNova[]> | null>(null);
 
@@ -53,13 +57,16 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
     case "IGUAL":
       return (
         <p className={`${s.aoVivo} ${s.aoVivoOk}`} role="status">
-          {t("igual", { fontes: r.fontes, de: r.de })}
+          {t("igual", { fontes: r.fontes, de: r.de })} {saldoAgora}
         </p>
       );
     case "COPIA_SEM_SALDO":
       return (
         <div className={`caixa-aviso ${s.aviso}`} role="status">
-          <p>{t("copiaSemSaldo", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
+          <p>
+            {t("copiaSemSaldo", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}{" "}
+            {saldoAgora}
+          </p>
           <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
         </div>
       );
@@ -84,7 +91,10 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
       return (
         <section className={`caixa-aviso ${s.aviso}`} aria-labelledby="titulo-ao-vivo" role="status">
           <h2 id="titulo-ao-vivo">{t("mudouTitulo")}</h2>
-          <p>{t("saldoAgora", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
+          <p>
+            {t("saldoAgora", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}{" "}
+            {saldoAgora}
+          </p>
           <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
           <p className={s.acaoAviso}>
             {confirmado ? <SeloCliente selo="COMPROVADO" /> : <span className={s.pendente}>{t("aguardandoSaldo")}</span>}
@@ -106,12 +116,7 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
                     <div className={s.movPe}>
                       <SeloCliente selo={f.selo} />
                       {!f.confirmada && <span className={s.pendente}>{raiz("extrato.linha.aguardando")}</span>}
-                      {f.linkProva && (
-                        <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                          {raiz("extrato.linha.verRegistro")}
-                          <span aria-hidden="true">&nbsp;↗</span>
-                        </a>
-                      )}
+                      <NoRegistro href={f.linkProva} rotulo={raiz("extrato.linha.verRegistro")} />
                     </div>
                   </li>
                 );

@@ -28,7 +28,7 @@ Tudo o que está abaixo é gosto ou dúvida. Para cada item: mude no catálogo d
 5. **"fund shares" e só "shares".** "share" também é ação e o verbo "compartilhar". Sugestão: "fund shares" pelo menos nos títulos e na primeira menção de cada tela.
 6. **"mortgage" para financiamento** (`comprovante.motivo.FINANCIAMENTO`). "mortgage" é só o imobiliário. Se a ideia for qualquer financiamento, use "financing".
 7. **A frase do resultado, que a banca lê:** hoje é "Confirmed: has {comparacao} {valor} in fund shares on {data}." Sugestão: "Confirmed: holds {comparacao} {valor} in fund shares as of {data}." (`verificar.confirmado`).
-8. **"wallet" em `pedir.mensagem.texto` e `pedir.seguro.carteira`.** No resto do site, carteira é "account". Aqui é aviso contra golpe, e golpista fala em "connect your wallet". Talvez valha manter.
+8. ~~**"wallet" em `pedir.mensagem.texto`**~~ (resolvido pelo Gabriel em 01/12: "connect any app or account"; confira `pedir.seguro.carteira`). No resto do site, carteira é "account". Aqui é aviso contra golpe, e golpista fala em "connect your wallet". Talvez valha manter.
 9. **"snapshot" fora do "How does this work?"** (`verificar.registro.foto` e `verificar.registro.arquivo`). Sugestão: "The public record of {data} in the contract (no. {foto})".
 10. **Menores:**
     - `verificar.valorIlegivel` e `comprovante.falha.VALOR_DO_PEDIDO_INVALIDO`: o campo só aceita o formato brasileiro. Sugestão: "like 60000 (Brazilian format: 60.000,00)".

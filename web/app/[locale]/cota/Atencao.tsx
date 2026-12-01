@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { NoRegistro } from "@/components/NoRegistro";
 import { formatarCotas } from "@hacklab/nucleo";
 import type { AnomaliaNaTela } from "./extrato";
 import { encurtarEndereco } from "./formatar";
@@ -34,12 +35,7 @@ export async function Atencao({ anomalias, idioma }: { anomalias: AnomaliaNaTela
               <li key={a.id} id={`atencao-${a.id}`} className={s.atencaoItem}>
                 <p>{t(`tipo.${a.tipo}`, paramsDaAnomalia(a, idioma))}</p>
                 <div className={s.movPe}>
-                  {a.linkProva && (
-                    <a href={a.linkProva} target="_blank" rel="noopener noreferrer">
-                      {t("verRegistro")}
-                      <span aria-hidden="true">&nbsp;↗</span>
-                    </a>
-                  )}
+                  <NoRegistro href={a.linkProva} rotulo={t("verRegistro")} />
                   {a.ancora && <a href={`#${a.ancora}`}>{t("verNaLinha")}</a>}
                 </div>
               </li>

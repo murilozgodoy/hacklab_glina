@@ -36,7 +36,8 @@
           "texto": "Cada frase del extracto tiene el enlace “Ver registro original”. Abre el movimiento en un sitio público que muestra el registro tal como es. Cualquier persona puede abrirlo y revisarlo, sin pedirle nada a nadie."
         }
       },
-      "verExemplo": "Ver cómo aparece en el extracto"
+      "verExemplo": "Ver cómo aparece en el extracto",
+      "contaNoRegistro": "Ver estos números en el registro original"
     },
     "selos": {
       "titulo": "Cómo leer los sellos del extracto",
@@ -85,7 +86,8 @@
       "fecho": {
         "texto": "Tu cuota es una línea de un libro público. Aquí está.",
         "link": "Ver la cuota de una cuenta de ejemplo (ficticia)"
-      }
+      },
+      "regras": "Ver las reglas del contrato"
     },
     "comprovar": {
       "titulo": "¿Necesitas comprobar una reserva para alquilar o financiar?",

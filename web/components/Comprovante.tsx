@@ -3,6 +3,8 @@
 // Peças comuns das telas /provar e /verificar. Dono: C (Murilo).
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { cotasInteirasParaCima, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
+import { NoRegistro } from "./NoRegistro";
 import estilos from "./comprovante.module.css";
 
 /** Bloco fixo da seção 4.7: aparece junto de todo resultado. */
@@ -102,5 +104,59 @@ export function CampoDeCodigo({ id, rotulo, valor }: { id: string; rotulo: strin
       />
       <BotaoCopiar texto={valor} />
     </div>
+  );
+}
+
+/**
+ * A conversão de reais para cotas de um pedido, com o preço e o câmbio usados (seção 4.5), e o
+ * atalho para o preço publicado no registro público (pedido do Gabriel, 01/12).
+ * "Mais de": a igualdade é com o piso; o comprovante exige uma unidade acima.
+ */
+export function ConversaoDoPedido({
+  valorBRL6,
+  minimo,
+  estrito,
+  precoCotaUSD6,
+  cambioBRLporUSD6,
+  dataISO,
+  versao,
+  locale,
+  linkDoPreco,
+}: {
+  valorBRL6: bigint;
+  minimo: bigint;
+  estrito: boolean;
+  precoCotaUSD6: bigint;
+  cambioBRLporUSD6: bigint;
+  dataISO: string;
+  versao: number;
+  locale: string;
+  linkDoPreco: string | null | undefined;
+}) {
+  const t = useTranslations("comprovante");
+  return (
+    <p className={estilos.suave} data-campo="conversao-do-pedido">
+      {/* Na tela principal, cotas inteiras ("cerca de 1.177"): as 6 casas exatas ficam em "Como isso funciona?". */}
+      {t(estrito ? "conversaoTelaEstrita" : "conversaoTela", {
+        valor: formatarReais(valorBRL6, locale),
+        cotas: formatarUnidades(cotasInteirasParaCima(estrito ? minimo - 1n : minimo), locale),
+        preco: formatarUnidades(precoCotaUSD6, locale, 6, 2),
+        cambio: formatarUnidades(cambioBRLporUSD6, locale, 6, 2),
+        data: formatarData(dataISO, locale),
+      })}{" "}
+      <NoRegistro compacto href={linkDoPreco} rotulo={t("noRegistro.precoCambio", { versao })} />
+    </p>
+  );
+}
+
+/** Atalhos do pedido para o registro público: a data da foto (a transação) e o preço publicado. */
+export function AtalhosDoPedido({ foto, preco }: { foto: string | null | undefined; preco: string | null | undefined }) {
+  const t = useTranslations("comprovante.noRegistro");
+  if (!foto && !preco) return null;
+  return (
+    <p className={estilos.linha} data-campo="atalhos-do-pedido">
+      <NoRegistro href={foto} rotulo={t("data")} className={estilos.registroLongo} />
+      <NoRegistro href={preco} rotulo={t("preco")} className={estilos.registroLongo} />
+    </p>
   );
 }

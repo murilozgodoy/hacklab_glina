@@ -131,7 +131,8 @@
       "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
       "passou": "checked",
       "falhou": "failed",
-      "naoLido": "could not be checked"
+      "naoLido": "could not be checked",
+      "verFoto": "See the public snapshot"
     },
     "naoConferido": "It could not be checked yet.",
     "ultimoPedido": "Your last request",
@@ -192,12 +193,12 @@
     "duasPartes": "Test: open the screen of the person proving, in this browser",
     "mensagem": {
       "assunto": "Request to confirm assets",
-      "texto": "Hello! I need to confirm that you have {comparacao} {valor} in fund shares (reason: {motivo}).\n\nOpen the link and tap “Create certificate”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect a wallet. Valid until {validade}.\n\n{link}"
+      "texto": "Hello! I need to confirm that you have {comparacao} {valor} in fund shares (reason: {motivo}).\n\nOpen the link and tap “Create certificate”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect any app or account. Valid until {validade}.\n\n{link}"
     },
     "seguro": {
       "titulo": "Why this link is safe",
       "senha": "It never asks for a password, a secret phrase or a code you received by message.",
-      "carteira": "It never asks you to connect a wallet or to transfer anything.",
+      "carteira": "It never asks you to connect any app or account, or to transfer anything.",
       "instalar": "Nothing to install and no account to create.",
       "extrato": "The math runs on the device of the person proving. The statement never leaves it.",
       "golpe": "If anyone asks for a password or a secret phrase on behalf of this site, it is a scam."
@@ -307,6 +308,17 @@
       "REGISTRO_INDISPONIVEL": "This browser did not allow the history to be saved. We cannot tell whether this certificate was presented before."
     },
     "semDados": "The data for this demo has not been published on the test network yet. As soon as it is, this screen will start working.",
-    "naoQuerDizerFalso": "This does not mean the certificate is fake."
+    "naoQuerDizerFalso": "This does not mean the certificate is fake.",
+    "noRegistro": {
+      "data": "Check the date on the public record",
+      "preco": "Check the price on the public record",
+      "precoCambio": "Check the price and exchange rate (version {versao}) on the public record",
+      "dataUsada": "Check the date used on the public record: {data}",
+      "listaPublica": "See the public list for that date"
+    },
+    "conversao": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}).",
+    "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
+    "conversaoTela": "{valor} is about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}.",
+    "conversaoTelaEstrita": "More than {valor} is more than about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}."
   }
 }
