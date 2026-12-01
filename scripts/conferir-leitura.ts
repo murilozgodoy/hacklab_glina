@@ -4,14 +4,29 @@
 // finalizado fica atrás da ponta, e se as duas fontes devolvem os mesmos eventos.
 //
 // Uso: npm run conferir-leitura -w scripts -- [endereço do contrato] [quantos blocos]
-//   Sem endereço, usa COTA_TOKEN_ADDRESS do .env. Para testar antes de publicar os contratos,
+//   Sem endereço, usa COTA_TOKEN_ADDRESS do .env e, sem ele, o CotaToken de web/public/enderecos.json
+//   (ou de ENDERECOS_ARQUIVO), que o setup grava. Para testar antes de publicar os contratos,
 //   passe o endereço de qualquer ERC-20 público da rede (só os eventos Transfer aparecem).
 //   Padrão: os últimos 3.000 blocos.
 // Variáveis: SEPOLIA_RPC_URL e, se houver, SEPOLIA_RPC_URL_RESERVA.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createPublicClient, http } from "viem";
 import { ErroDeLeitura, lerEventos, type Endereco } from "@hacklab/nucleo";
 
-const endereco = (process.argv[2] ?? process.env["COTA_TOKEN_ADDRESS"] ?? "").trim().toLowerCase();
+/** O CotaToken do enderecos.json do setup, quando não veio por argumento nem pelo .env. */
+function doArquivoDeEnderecos(): string {
+  const arquivo = process.env["ENDERECOS_ARQUIVO"]?.trim() || fileURLToPath(new URL("../web/public/enderecos.json", import.meta.url));
+  if (!existsSync(arquivo)) return "";
+  try {
+    const lido = JSON.parse(readFileSync(arquivo, "utf8")) as { contratos?: { cotaToken?: unknown } };
+    return typeof lido.contratos?.cotaToken === "string" ? lido.contratos.cotaToken : "";
+  } catch {
+    return "";
+  }
+}
+
+const endereco = (process.argv[2] || process.env["COTA_TOKEN_ADDRESS"]?.trim() || doArquivoDeEnderecos()).trim().toLowerCase();
 const textoQuantos = (process.argv[3] ?? "3000").trim();
 if (!/^[1-9]\d{0,8}$/.test(textoQuantos)) {
   console.error("conferir-leitura: a quantidade de blocos precisa ser um número inteiro maior que zero");
@@ -21,7 +36,7 @@ const quantos = BigInt(textoQuantos);
 // Se o .env diz a rede, um RPC de outra rede é erro (os mesmos endereços podem existir lá).
 const redeEsperada = process.env["CHAIN_ID"]?.trim() ? Number(process.env["CHAIN_ID"]) : undefined;
 if (!/^0x[0-9a-f]{40}$/.test(endereco)) {
-  console.error("conferir-leitura: informe o endereço do contrato (ou COTA_TOKEN_ADDRESS no .env)");
+  console.error("conferir-leitura: informe o endereço do contrato (ou COTA_TOKEN_ADDRESS no .env, ou um web/public/enderecos.json)");
   process.exit(1);
 }
 const urls = [process.env["SEPOLIA_RPC_URL"], process.env["SEPOLIA_RPC_URL_RESERVA"]].map((u) => u?.trim()).filter((u): u is string => !!u);
