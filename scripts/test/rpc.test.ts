@@ -4,8 +4,8 @@
 // Aqui: a espera da recusa, sem rede (relógio de mentira), e um servidor local que imita o thirdweb.
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createPublicClient, http } from "viem";
-import { fetchQueEsperaOLimite, transporteDosComandos } from "../rpc";
+import { BaseError, ContractFunctionRevertedError, createPublicClient, encodeErrorResult, http, parseAbi } from "viem";
+import { fetchQueEsperaOLimite, nomeDaRecusa, transporteDosComandos } from "../rpc";
 
 /** Um fetch de mentira que devolve, em ordem, as respostas dadas (a última se repete). */
 function respostas(...lista: { status: number; retryAfter?: string }[]) {
@@ -143,4 +143,27 @@ describe("com um RPC que limita rajadas como o thirdweb (servidor local)", () =>
     expect(await rajada(transporteDosComandos(url, { timeout: 10_000, esperaInicialMs: 100 }))).toBe(0);
     expect(contagem.recusados).toBeGreaterThan(antes); // houve recusa, e a espera resolveu
   }, 30_000);
+});
+
+describe("nome da recusa do contrato, para a mensagem de erro", () => {
+  const ABI = parseAbi(["function publicarRaiz(uint64,bytes32,uint64,uint32)", "error RaizJaPublicada(uint64 snapshotId)"]);
+  const dados = encodeErrorResult({ abi: ABI, errorName: "RaizJaPublicada", args: [1n] });
+
+  it("com a ABI que tem o erro: nome e argumentos, mesmo embrulhado em outros erros", () => {
+    const recusa = new ContractFunctionRevertedError({ abi: ABI, data: dados, functionName: "publicarRaiz" });
+    expect(nomeDaRecusa(recusa)).toBe("RaizJaPublicada(1)");
+    expect(nomeDaRecusa(new BaseError("a estimativa falhou", { cause: recusa }))).toBe("RaizJaPublicada(1)");
+  });
+
+  it("sem o erro na ABI (o defeito visto no ensaio): ao menos o seletor", () => {
+    const soAFuncao = parseAbi(["function publicarRaiz(uint64,bytes32,uint64,uint32)"]);
+    const recusa = new ContractFunctionRevertedError({ abi: soAFuncao, data: dados, functionName: "publicarRaiz" });
+    expect(nomeDaRecusa(recusa)).toBe("0x6bc26213");
+  });
+
+  it("erro que não é recusa do contrato não tem nome", () => {
+    expect(nomeDaRecusa(new Error("rede fora do ar"))).toBeUndefined();
+    expect(nomeDaRecusa(new BaseError("tempo esgotado"))).toBeUndefined();
+    expect(nomeDaRecusa("texto")).toBeUndefined();
+  });
 });
