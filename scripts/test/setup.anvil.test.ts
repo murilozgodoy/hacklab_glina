@@ -35,7 +35,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { lerArtefatos } from "../setup/contratos";
 import type { Estado } from "../setup/estado";
 import { executarSetup, FONTE_DAS_TENTATIVAS, type OpcoesDoSetup, type Relatorio } from "../setup/executar";
-import { montarPlano, ROTULOS, type CarteiraDoPlano } from "../setup/plano";
+import { montarPlano, MOTIVO_DA_CORRECAO, ROTULOS, type CarteiraDoPlano } from "../setup/plano";
 import { dadosDoRevert } from "../setup/rede";
 import { derivarSegredo } from "../setup/segredos";
 
@@ -821,7 +821,16 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
         opcoesLeitura: { confirmacoes: 0 },
         opcoesAnomalias: { cadastradas: plano.cadastradas },
       });
-      expect(cache.valores["2"]).toEqual({ versao: 2, dataISO: dataDaFoto, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: true });
+      // o motivo da correção, como o setup escreveu no contrato, chega ao cache
+      expect(cache.valores["2"]).toEqual({
+        versao: 2,
+        dataISO: dataDaFoto,
+        precoCotaUSD6: "10200000",
+        cambioBRLporUSD6: "5000000",
+        corrigido: true,
+        motivo: MOTIVO_DA_CORRECAO,
+      });
+      expect(await ler<string>("ValorCota", "motivoDe", [2n, 2])).toBe(MOTIVO_DA_CORRECAO);
       const chave = (a: { tipo: string; carteira?: string | null | undefined }) => `${a.tipo}|${a.carteira ?? ""}`;
       expect(cache.anomalias.map(chave).sort()).toEqual(esperado.anomalias.map(chave).sort());
       expect(cache.anomalias.filter((a) => a.tipo === "VALOR_DESATUALIZADO")).toHaveLength(1);
