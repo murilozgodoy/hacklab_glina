@@ -18,6 +18,7 @@ Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no c
 4. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a "Carteira com aportes", toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 5. Repita com a "Carteira com pontos de atenção", que tem menos que isso: a página explica que nada foi gerado. O mesmo caminho começa no fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
 6. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
+7. Abra `/pt/auditar` (https://hacklab-glina.vercel.app/pt/auditar): toque em "Auditar a foto" para refazer no seu aparelho a conta da foto do dia e comparar com o contrato; depois gere um comprovante de verdade e tente fraudá-lo de quatro jeitos, um toque cada.
 
 Para trocar o idioma, use o seletor no topo.
 
@@ -187,7 +188,16 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 
 Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código-fonte verificado no Etherscan na publicação (dá para conferir pelos links). Num segundo explorador, independente, o Blockscout da Sepolia (`eth-sepolia.blockscout.com`), os três aparecem verificados com os nomes certos (conferido em 01/12). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
-## Audite a foto você mesmo
+## Audite e tente fraudar, no navegador
+
+A página `/auditar` deixa qualquer pessoa conferir o que este README afirma, sem instalar nada:
+
+- **Audite a foto do dia.** Um toque baixa a lista pública (cadeado e saldo), refaz a raiz no aparelho e mostra, lado a lado, a raiz refeita e a que o contrato guarda, com o link da transação. É a mesma função do comando `auditar-raiz`.
+- **Tente fraudar.** A página gera um comprovante de verdade (aluguel, pelo menos R$ 60.000, com uma carteira de exemplo) e oferece quatro tentativas: gerar sem o segredo, com a linha, o saldo e a raiz verdadeiros; trocar um bit do comprovante; apresentar o comprovante em outro pedido; aumentar um saldo na lista pública. Cada resultado vem da conferência de verdade (`nucleo/src/fraudes.ts`): se uma fraude passasse, a tela diria que passou. O teste `fraudes.test.ts` (8 de 8, com prova real) inclui esse caso, com um motor que aceita tudo.
+
+Conferido em 01/12 num navegador de 390 px (`web/testes-navegador/auditar-e-fraudar.mjs`, 15 de 15): a raiz refeita é a publicada, as 4 tentativas são barradas, nenhum pedido de rede leva carteira ou segredo, e com a fonte fora do ar a página não diz "iguais". Acessibilidade (axe-core) em pt, en e es: 0 problemas.
+
+## Audite a foto você mesmo, no terminal
 
 Qualquer pessoa confere, só com dados públicos, que a raiz publicada no contrato é a da foto que o site usa. Não precisa de chave, de carteira nem de Foundry, só de Node 22 ou mais novo:
 
