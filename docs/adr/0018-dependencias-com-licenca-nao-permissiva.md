@@ -13,6 +13,8 @@ O Edital proíbe licença de reciprocidade obrigatória (itens 9.5 e 13.5). O ti
 | `@img/sharp-libvips-darwin-arm64` | LGPL-3.0-or-later | `next` → `sharp` (otimização de imagem) | Sim, instalado com o Next. O projeto não usa `next/image` |
 | `lightningcss` | MPL-2.0 | `vitest` → `vite` | Não, só desenvolvimento |
 
+**O pacote muda conforme o sistema (conferido no Linux em 30/11).** O `darwin-arm64` acima é o binário do Mac. No Linux, inclusive na Vercel, o npm instala o `@img/sharp-libvips-linux-x64@1.3.5`, também LGPL-3.0-or-later, e o `lightningcss-linux-x64-gnu@1.33.0`, MPL-2.0. A decisão precisa valer para todos os sistemas, sobretudo para o build da Vercel.
+
 ## Opções
 1. Tirar o `sharp` da instalação, já que não usamos `next/image`, e conferir que o build e a Vercel continuam funcionando.
 2. Manter e declarar: o `sharp` é Apache-2.0, e a libvips é um binário opcional ligado dinamicamente.

@@ -268,7 +268,7 @@ O D-5 é sobre clareza para quem tem 55 anos. Se a demo ficar técnica, a banca 
 
 Os saldos são públicos. Se o comprovante usasse só a carteira, qualquer pessoa poderia comprovar o saldo de outra. Por isso cada investidor tem um cadeado com código.
 
-1. **Maria cria o cadeado, no aparelho dela.** O site gera um número secreto, o `segredo`, e guarda no aparelho. Depois calcula a `impressao = Poseidon2(segredo)`. Pela impressão ninguém descobre o segredo.
+1. **Maria cria o cadeado, no aparelho dela.** O site gera um número secreto, o `segredo`, e guarda no aparelho. Depois calcula a `impressao = Poseidon2(DOM_IMPRESSAO, segredo)` (a constante de domínio separa este uso do nullifier; seção 6.3 e ADR 0004). Pela impressão ninguém descobre o segredo.
 2. **Maria pendura o cadeado no contrato, uma vez.** Ela chama `registrar(impressao)` com a carteira dela. Só ela consegue.
 3. **A foto diária usa cadeados.** O indexador troca cada carteira pelo cadeado registrado e monta a lista "cadeado → saldo". Dessa lista sai uma árvore de Merkle, e só a raiz vai para o contrato.
 4. **Maria gera o comprovante, no aparelho.** O site baixa a foto inteira, que é pública, e acha sozinho a posição dela. O servidor nunca sabe quem está comprovando. O circuito confere: o segredo abre um cadeado que está na foto; o saldo daquela linha é o declarado; o saldo é maior ou igual ao mínimo.
@@ -515,7 +515,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
   - o botão "Comprovar meu patrimônio sem mostrar meu extrato" e os links para `/verificar` são `<a href>` comuns, **nunca `next/link` nem `router.push`**. Esses trocam a página sem recarregar e herdam o documento sem isolamento, e o comprovante fica lento sem nenhum erro visível;
   - ao abrir, a página confere `crossOriginIsolated`. Se for `false`, recarrega uma vez (`location.reload()`, com uma marcação na URL para não entrar em laço). Se ainda falhar, gera com uma thread só, com barra de progresso e aviso de que vai demorar mais;
   - testar no Safari do iPhone (o celular da Maria) e medir também o tempo com uma thread só.
-- O comprovante UltraHonk deve passar de 10 KB (estimativa, medir no dia 1) e não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
+- O comprovante UltraHonk passa de 10 KB: **medido em 30/11, 14.656 bytes** num circuito mínimo de teste (bb 6.0.0), ou cerca de 20 mil caracteres em base64. Medir de novo com o circuito real. Não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
 - **Testar o link longo onde ele vai ser enviado [Proposta do Murilo].** A Maria mandaria o link pelo WhatsApp, e não sabemos se um link de mais de 10 KB chega inteiro e clicável. No dia 1, assim que existir um comprovante de verdade: enviar o link pelo WhatsApp e por e-mail, abrir no celular e no computador e conferir se o comprovante é aceito. Se o link for cortado ou deixar de ser clicável, o caminho principal passa a ser "copiar" o texto do comprovante e "colar" em `/verificar`. Baixar arquivo fica só como opção, porque o ciclo completo precisa rodar sem download (seção 2.4).
 
 ### 5.3 Stack e licenças [conferir cada LICENSE no dia 1]
@@ -531,6 +531,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
+| `noir-lang/poseidon` (só se o Poseidon2 não estiver na biblioteca padrão do Noir 1.0.0) | Apache-2.0 (GitHub, 30/11) | Permitido |
 | `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
 | `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
@@ -538,7 +539,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 
 Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` a cada dependência nova e colar o resultado no README.
 
-**Ambiente do Noir no Windows [Proposta do Murilo, confirmar hoje].** Até onde sabemos, o `nargo` e o `bb` não rodam direto no Windows: precisam do WSL (o Linux dentro do Windows) ou de um Mac ou Linux. Isso pode ter mudado; conferir na documentação de instalação do Noir. Se quem ficar com o ZK usa Windows, instalar o WSL é o primeiro passo, antes do exemplo do Noir. O site e o `bb.js` no navegador não dependem disso. O Foundry no Windows também costuma ser instalado pelo WSL ou pelo Git Bash.
+**Ambiente do Noir no Windows [Proposta do Murilo, confirmada em 30/11 pelo Gabriel].** O `nargo` e o `bb` não rodam direto no Windows: precisam do WSL (o Linux dentro do Windows) ou de um Mac ou Linux. Conferido na fonte: o nargo 1.0.0 só publica versões para Linux e macOS, e o `bbup` recusa outros sistemas. O ambiente do Gabriel (Ubuntu 24.04 no WSL 2) está pronto e testado (ADR 0017). Se quem ficar com o ZK usa Windows, instalar o WSL é o primeiro passo, antes do exemplo do Noir. O site e o `bb.js` no navegador não dependem disso. O Foundry no Windows também costuma ser instalado pelo WSL ou pelo Git Bash.
 
 O documento do Murilo sugeria Vite + React. Ficou Next.js, por causa das rotas por idioma e dos headers. [Proposta]
 
@@ -841,7 +842,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta | Decidido: Sepolia, com Base Sepolia de reserva (seção 11.1). Testar hoje antes de publicar. Os scripts recebem chainId e RPC por variável, para trocar sem mexer no código |
 | Hash da árvore diferente do hash do circuito | Teste de vetor cruzado no dia 1; árvore escrita à mão, sem biblioteca (seção 5.2) |
 | Versões de nargo, bb.js e noir_js incompatíveis | Fixar versões, usar `bbup`, seguir o exemplo oficial da versão |
-| `nargo` e `bb` não instalam no Windows de quem faz o ZK | Confirmar hoje na documentação do Noir; se precisar, instalar o WSL antes de tudo (seção 5.3) |
+| `nargo` e `bb` não instalam no Windows de quem faz o ZK | Confirmado em 30/11: não instalam. Quem usa Windows instala o WSL antes de tudo (seção 5.3 e ADR 0017) |
 | Link do comprovante cortado ou não clicável no WhatsApp | Testar no dia 1 com um comprovante de verdade; reserva: copiar e colar o comprovante em `/verificar` (seção 5.2) |
 | Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP com carregamento completo da página e conferência de `crossOriginIsolated` (seção 5.2), barra de progresso, medir e declarar |
 | RPC público fora do ar ou com limite | Cache publicado, selo "cópia de dd/mm hh:mm", RPC alternativo, consulta em faixas |
@@ -956,12 +957,13 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 21h30, por Nader (v5.2 + esqueleto do monorepo).
+Última atualização: 30/11, 21h40, por Gabriel (ambiente conferido, ADR 0021, versões). Antes: 21h30, Nader (papéis definidos, ADR 0020).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
 | Papéis A, B, C | todos | Feito: A = Gabriel, B = Nader, C = Murilo | — |
+| Ambiente do Gabriel (WSL, Node, Foundry, nargo, bb) | A (Gabriel) | Pronto. Esqueleto da main conferido no Linux: núcleo 2 de 2, `forge build`, `nargo test`, typecheck e build do site (12 páginas) | Murilo e Nader conferem as versões do ADR 0017 nas máquinas deles |
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
