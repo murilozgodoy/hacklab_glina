@@ -282,6 +282,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 ## Limitações do extrato e da foto
 
+- **O servidor vê o endereço consultado no extrato.** A tela `/cota` é montada no servidor, e a carteira vai no endereço da página, então fica nos registros de acesso da hospedagem (Vercel). A tela do comprovante não manda carteira nem segredo a servidor nenhum, mas quem lê esses registros poderia ligar os dois acessos do mesmo aparelho pelo IP.
 - **A página não descobre sozinha as transações recusadas.** Uma tentativa recusada por bloqueio não deixa evento. Elas vêm de uma lista publicada pelo script de setup, com link para a transação no explorador, e por isso levam o selo 🟡.
 - **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
 - **"Carteira cadastrada" é uma regra nossa:** a que já recebeu emissão direta. O contrato não tem um cadastro de investidores.
