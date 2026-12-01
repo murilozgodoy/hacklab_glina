@@ -692,3 +692,41 @@
   align-items: center;
   min-height: 44px;
 }
+
+/* ---------- atalhos para o registro público (components/NoRegistro.tsx) ---------- */
+/* Em linha própria, logo abaixo do dado que confere; no celular o texto pode quebrar a linha. */
+.atalho:global(.no-registro) {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  white-space: normal;
+}
+.movPe :global(.no-registro),
+.registroAtalho :global(.no-registro) {
+  min-height: 44px;
+  white-space: normal;
+  font-weight: 550;
+}
+/* variação do valor desde a foto anterior */
+.variacao :global(.selo) {
+  margin-right: var(--e1);
+}
+.variacao :global(.no-registro) {
+  vertical-align: middle;
+}
+.contrato {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--e2);
+}
+.origem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0 var(--e1);
+}
+.papelCarteira {
+  display: inline-flex;
+  align-items: center;
+}

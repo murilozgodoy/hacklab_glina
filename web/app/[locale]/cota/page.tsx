@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NoRegistro } from "@/components/NoRegistro";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
@@ -9,6 +10,7 @@ import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento
 import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { HistoricoDoValor } from "./HistoricoDoValor";
+import { linkDaCarteira, linkDoBloco, linkDoSaldo } from "./links";
 import { LinhaDoTempo } from "./LinhaDoTempo";
 import { Papeis } from "./Papeis";
 import { Resumo } from "./Resumo";
@@ -157,7 +159,10 @@ async function Resultado({
       return (
         <section className={s.vazio} role="status" aria-labelledby="titulo-vazio">
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
-          <p>{t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}</p>
+          <p>
+            {t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}{" "}
+            <NoRegistro href={linkDoBloco(explorador, cache.blocoFinal)} rotulo={t("links.copia")} compacto />
+          </p>
           <p className={s.nota}>{t("semEventos.naoEErro")}</p>
           {conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" && (
             // A carteira pode ter recebido cotas depois da cópia.
@@ -171,14 +176,10 @@ async function Resultado({
               copia={{ saldo: "0", bloqueada: false, blocoFinal: cache.blocoFinal }}
               daCopia={[]}
               idioma={idioma}
+              linkDoSaldo={linkDoSaldo(explorador, cache.contratos.cotaToken, consulta.carteira)}
             />
           )}
-          {explorador && (
-            <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
-              {t("semEventos.link")}
-              <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-          )}
+          <NoRegistro href={linkDaCarteira(explorador, consulta.carteira)} rotulo={t("semEventos.link")} className={s.atalho} />
           {busca}
         </section>
       );
@@ -195,6 +196,8 @@ async function Resultado({
               : t("origem.aoVivo", { dataHora: quando })
           }
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
+          rede={cache.rede.nome}
+          contrato={cache.contratos.cotaToken}
           busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
@@ -214,6 +217,7 @@ async function Resultado({
                 }}
                 daCopia={eventosDaCarteira(cache.eventos, consulta.extrato.carteira)}
                 idioma={idioma}
+                linkDoSaldo={consulta.extrato.links.saldo}
               />
             ) : null
           }
@@ -229,6 +233,8 @@ async function ExtratoNaTela({
   explorador,
   origem,
   explicaOrigem,
+  rede,
+  contrato,
   papeis,
   aoVivo,
   busca,
@@ -239,6 +245,8 @@ async function ExtratoNaTela({
   explorador: string;
   origem: string;
   explicaOrigem: string | null;
+  rede: string;
+  contrato: string;
   papeis: ReactNode;
   aoVivo: ReactNode;
   busca: ReactNode;
@@ -274,15 +282,16 @@ async function ExtratoNaTela({
           <span className={s.mono} title={extrato.carteira}>
             {encurtarEndereco(extrato.carteira)}
           </span>
-          {explorador && (
-            <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
-              {t("carteira.link")}
-              <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-          )}
+          <NoRegistro href={extrato.links.carteira} rotulo={t("carteira.link")} />
         </p>
         <p className={s.origem} title={explicaOrigem ?? undefined}>
           {origem}
+          {/* A cópia leu até este bloco: o atalho mostra o bloco no registro público. */}
+          <NoRegistro href={extrato.links.copia} rotulo={t("links.copia")} compacto />
+        </p>
+        <p className={s.contrato}>
+          {t("contrato.texto", { contrato: encurtarEndereco(contrato), rede })}
+          <NoRegistro href={extrato.links.contrato} rotulo={t("contrato.link")} compacto />
         </p>
       </div>
       {aoVivo}
