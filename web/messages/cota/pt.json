@@ -105,7 +105,7 @@
     },
     "origem": {
       "copia": "Cópia de {dataHora}",
-      "aoVivo": "Ao vivo: lido às {dataHora}",
+      "aoVivo": "Ao vivo: lido em {dataHora}",
       "explicaCopia": "Os dados vêm de uma cópia do registro público feita nesse horário. O que aconteceu depois ainda não aparece aqui."
     },
     "carteira": {

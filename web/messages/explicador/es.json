@@ -61,7 +61,7 @@
         },
         "quem": {
           "pergunta": "Quién puede revisarla",
-          "sempre": "Solo la gestora y a quien ella elija mostrar.",
+          "sempre": "Solo la gestora y las personas a quienes ella decida mostrárselo.",
           "registro": "Cualquier persona, a cualquier hora, sin pedir permiso."
         },
         "como": {

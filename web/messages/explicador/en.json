@@ -17,7 +17,7 @@
       "passo": {
         "nasce": {
           "titulo": "The share is born",
-          "texto": "When you invest, the fund manager issues new shares and they appear in your account. In the record, this is written as shares leaving the zero address and arriving to you."
+          "texto": "When you invest, the fund manager issues new shares and they appear in your account. In the record, this is written as shares leaving the zero address and reaching your account."
         },
         "muda": {
           "titulo": "The share changes hands",
@@ -61,7 +61,7 @@
         },
         "quem": {
           "pergunta": "Who can check it",
-          "sempre": "Only the fund manager and whoever it chooses to show.",
+          "sempre": "Only the fund manager and whoever it chooses to show it to.",
           "registro": "Anyone, at any time, without asking for permission."
         },
         "como": {

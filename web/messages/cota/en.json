@@ -105,7 +105,7 @@
     },
     "origem": {
       "copia": "Copy from {dataHora}",
-      "aoVivo": "Live: read at {dataHora}",
+      "aoVivo": "Live: read on {dataHora}",
       "explicaCopia": "The data comes from a copy of the public record made at that time. Anything that happened later does not show here yet."
     },
     "carteira": {
