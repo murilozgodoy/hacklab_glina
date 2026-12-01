@@ -2,7 +2,7 @@
 
 Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
 
-> Projeto em construção. Já estão aqui o motor de dados, os testes, as licenças e o uso de IA; as partes do comprovante, do site e os endereços na rede de teste entram até sexta, 04/12.
+> Projeto em construção. Os contratos ainda não foram publicados na rede de teste: os endereços, o link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
 
 ## Estrutura
 
@@ -93,6 +93,40 @@ Quantidades são gravadas em unidades mínimas. O contrato tem `decimals = 6`, e
 | `EVENTO_DUPLICADO` | O mesmo evento apareceu mais de uma vez nos dados |
 | `VALOR_DESATUALIZADO` | O valor da cota foi corrigido, está atrasado ou não foi publicado |
 
+## O comprovante: provar sem mostrar
+
+No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas, sem mostrar a carteira, o saldo exato nem o histórico. Quem pediu vê uma frase só: "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30/11/2026. Motivo: aluguel."
+
+**Como funciona, sem a matemática**
+1. **Quem pede** (uma imobiliária, um banco) abre `/verificar`, escolhe o motivo e o valor em reais e recebe um link para enviar.
+2. **Quem comprova** abre o link em `/provar`. O aparelho dela baixa a foto pública do dia, acha sozinho a linha dela e gera o comprovante. Nenhum pedido de rede leva a carteira, o saldo ou o cadeado dela.
+3. **Quem pediu** recebe um link de volta. A tela dele confere cinco coisas, todas no próprio aparelho: o comprovante é válido; a foto é a publicada no contrato; o comprovante foi feito para este pedido; o mínimo em cotas é o recalculado ali, com o preço e o câmbio publicados; e se o comprovante já foi apresentado antes.
+
+**Por que só o dono consegue comprovar.** Os saldos são públicos. Por isso cada carteira registra no contrato um cadeado, cujo segredo fica só com o dono. A foto diária guarda "cadeado → saldo". O comprovante mostra que quem o gerou conhece o segredo de um cadeado que tinha pelo menos aquele saldo na foto, sem dizer qual cadeado é. Saber a carteira e o saldo de alguém não basta: sem o segredo, não sai comprovante.
+
+**De reais para cotas.** O mínimo em cotas sai do preço da cota e do câmbio publicados pela gestora para a data da foto, com aritmética inteira e arredondando para cima. Quem confere recalcula o mínimo sozinho; o pedido guarda a versão do preço, para uma correção posterior não derrubar um comprovante honesto.
+
+**Por que não uma carta da gestora?** O comprovante não depende de a gestora estar disponível; a gestora não fica sabendo quem pediu, para quem, nem para quê; e qualquer pessoa confere contra o registro público.
+
+**O que este comprovante não mostra**
+- Não mostra que os ativos por trás da cota existem ou foram auditados.
+- Não mostra que houve pagamento pelas cotas.
+- Não mostra renda. Mostra só o patrimônio em cotas numa data.
+- Não mostra o patrimônio fora deste fundo.
+- Não mostra quem é a pessoa: mostra que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou.
+- O preço da cota e o câmbio são os publicados pela gestora para aquela data. Nesta demonstração, são fictícios.
+
+**Limitações do comprovante**
+- **O cadastro do cadeado é público.** O comprovante não diz qual cadeado foi usado, mas qualquer um vê quais carteiras têm cadeado.
+- **A privacidade depende do tamanho do grupo.** A tela de conferência mostra quantos cadeados tinham aquele mínimo na foto e avisa quando são menos de 5.
+- **Posse é conhecer o segredo.** Quem roubar o segredo do aparelho comprova no lugar do dono, até ele trocar o cadeado.
+- **Na demonstração, as carteiras de exemplo já trazem o segredo embutido no site.** Não há conexão de carteira, de propósito: a demo roda sem instalar nada.
+- **O comprovante não é ligado à pessoa.** Quem tem o segredo pode gerar um comprovante para o pedido feito a outra pessoa.
+- **A repetição só é percebida no navegador de quem conferiu,** e só dentro do mesmo pedido.
+- **Vale para a data da foto,** não para agora. Carteira bloqueada não entra na foto.
+
+A ideia de compromisso de identidade, árvore de Merkle e marca de repetição segue o padrão do [Semaphore](https://semaphore.pse.dev/). Não é inédita no mundo; o que este projeto faz é levá-la a cotas tokenizadas e ao investidor comum.
+
 ## Rede e endereços
 
 | Item | Valor |
@@ -116,6 +150,8 @@ npm run snapshot -w scripts -- --publicar     # grava web/public/fotos/<id>.json
 npm run auditar-raiz -w scripts -- 1          # recalcula a raiz da foto 1 e compara com o contrato
 ```
 
+A ordem completa, depois de publicar os contratos e criar as carteiras: `indexador`, `snapshot` (ensaio), `snapshot -- --publicar`, `indexador` de novo (para o cache trazer o preço da foto) e `auditar-raiz`. Numa rede local, o indexador lê só até o bloco confirmado: use `CONFIRMACOES=1` e espere um bloco entre cada passo.
+
 - **O indexador** tenta o RPC principal e depois o de reserva. Se a leitura falha, não grava nada. Rodar de novo continua de onde parou.
 - **O snapshot** só publica com `--publicar`, porque uma foto publicada não se corrige. Entram na foto as carteiras com cadeado registrado e saldo maior que zero, até 256.
 - **A auditoria** pode ser feita por qualquer pessoa, só com dados públicos. Com `CACHE_ARQUIVO=web/public/cache.json`, ela também refaz a foto a partir dos saldos e dos cadeados e compara linha a linha.
@@ -124,30 +160,42 @@ Sem contratos publicados, dá para ver o formato dos dados com os arquivos de de
 
 ## Testes e resultados
 
-Conferidos em 30/11/2026, no commit `53f665a`:
+Conferidos em 01/12/2026, no commit `9e19c08`. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `npm test -w nucleo` | 495 de 495 |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 559 de 559 |
+| Site (TypeScript) | `npm test -w web` | 93 de 93 |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
 | Circuito (Noir) | `cd circuits && nargo test` | 39 de 39 |
 
-Dos 495 testes do núcleo, 141 são do motor de dados:
+Dos 559 testes do núcleo, 161 são do motor de dados:
 
 | Arquivo | O que confere | Resultado |
 | --- | --- | --- |
 | `saldos.test.ts` | saldo pelos eventos; zero diferente de carteira sem eventos; evento repetido; vários eventos no mesmo bloco | 20 de 20 |
-| `tradutor.test.ts` | uma frase por tipo de evento, em português; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 35 de 35 |
+| `tradutor.test.ts` | uma frase por tipo de evento, em português; um selo para cada parte; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 36 de 36 |
 | `anomalias.test.ts` | cada tipo de anomalia, e a história normal sem nenhuma | 16 de 16 |
-| `eventos.test.ts` | faixas de blocos, bloco finalizado, sem duplicar, RPC fora do ar como erro | 24 de 24 |
-| `indexar.test.ts` | saldo lido no mesmo bloco; rede errada, endereço sem contrato e consulta que falha como erros distintos | 9 de 9 |
+| `eventos.test.ts` | faixas de blocos, bloco finalizado, sem duplicar, RPC fora do ar como erro | 25 de 25 |
+| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato e consulta que falha como erros distintos | 9 de 9 |
 | `cache.test.ts` e `dev-cache.test.ts` | formato do `cache.json`; divergência proposital detectada | 13 de 13 |
-| `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada | 15 de 15 |
-| `eventos.anvil.test.ts` | os contratos de verdade numa rede local (abaixo) | 9 de 9 |
+| `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada; carteira bloqueada fora | 16 de 16 |
+| `papeis.test.ts` | quem pode emitir, bloquear e administrar, pelos eventos de papéis | 4 de 4 |
+| `registro-local.test.ts` e `catalogo-comprovante.test.ts` | memória de quem verifica; textos das telas do comprovante completos e sem jargão | 12 de 12 |
+| `eventos.anvil.test.ts` | os três contratos de verdade numa rede local (abaixo) | 10 de 10 |
 
-**Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz no `Cadeados` e o preço e o câmbio no `ValorCota`, e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
+**Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e o preço, corrige o preço e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
 
-**O que ainda não foi testado:** nada rodou na Sepolia, porque os contratos não foram publicados lá. O teste com pessoas ainda não foi feito.
+**O ciclo do comprovante num navegador de verdade.** Dois roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`):
+
+| Roteiro | O que faz | Resultado |
+| --- | --- | --- |
+| `ciclo-comprovante.mjs` | pedido, comprovante e conferência com os dados de desenvolvimento; comprovante com um caractere trocado; comprovante colado em vez de link; saldo abaixo do pedido; "mais de R$ 1.000.000"; outro navegador sem o pedido; pedido com o valor trocado; nenhum pedido de rede com carteira ou segredo | 24 de 24 |
+| `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
+
+Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
+
+**O que ainda não foi testado:** nada rodou na Sepolia, porque os contratos não foram publicados lá. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
 ## Limitações do extrato e da foto
 
@@ -206,4 +254,5 @@ Não há GPL nem AGPL.
 
 O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na demo: as frases vêm de modelos fixos e testados.
 
+- **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.

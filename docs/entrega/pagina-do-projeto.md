@@ -239,6 +239,22 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 
 ## 6. O que ainda falta para este texto ficar verdadeiro
 
+### Atualização de 01/12/2026, 02h (Murilo)
+
+O Nader parou em 30/11 à noite, e o Murilo (C) assumiu este texto e as telas do comprovante. **Os blocos de texto acima ainda não foram reescritos:** continuam valendo os marcadores `[PENDENTE Pn]`. O que mudou em cada pendência, conferido na `main` no commit `9e19c08`:
+
+- **P2 (contratos):** os três contratos estão na `main`, com 192 de 192 testes. **Ainda não publicados na Sepolia.** O script de preparação do Gabriel passou numa rede local e está em revisão.
+- **P3 (extrato e motor):** a tela `/cota` e o explicador da página inicial estão na `main`. O motor de dados, o indexador e o cache estão prontos e testados com os três contratos de verdade numa rede local. Falta rodar na Sepolia.
+- **P4 (telas do comprovante): feitas.** `/provar` e `/verificar` estão na `main`, com o modo "fazer as duas partes nesta tela", o "Como isso funciona?", o bloco "O que este comprovante não mostra" e o aviso de grupo pequeno. O ciclo foi clicado num navegador de verdade: 24 de 24 com dados de desenvolvimento e 13 de 13 com as telas lendo os contratos numa rede local. **Não testado:** Safari do iPhone, Android (P7) e o link no WhatsApp (P15).
+- **P5 (foto e auditoria): scripts feitos.** `snapshot` e `auditar-raiz` rodaram de ponta a ponta numa rede local, com a raiz e o preço publicados nos contratos. Falta a primeira raiz na Sepolia.
+- **P13 (só citar o que existe):** a leitura em duas camadas e "quem pode emitir, bloquear e administrar" agora existem na tela `/cota`. A conferência à vista continua sem decisão: não citar.
+- **P14 (números dos testes):** núcleo 559 de 559, site 93 de 93, contratos 192 de 192, circuito 39 de 39. Trocar os números dos blocos de texto por estes, e conferir de novo no commit final.
+- **P18 (decisões):** cada parte da frase tem o próprio selo (`complementos`, fechado em 30/11): o fato sai ✅ e o motivo de um bloqueio sai 🟡. Carteira bloqueada não entra na foto (01/12).
+- **P6 a P12, P15 a P17 e P19:** sem mudança.
+
+O README já tem a parte do comprovante, os testes com números e a saída do verificador de licenças, e pode servir de fonte para reescrever os blocos.
+
+
 Estado conferido no repositório em 30/11/2026, às 22h35 (`main`, commit `d93ad12`, e seção 13 do `CLAUDE.md`). Donos conforme o ADR 0020: A = Gabriel, B = Nader, C = Murilo.
 
 O que impede publicar hoje:

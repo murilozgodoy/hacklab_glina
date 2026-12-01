@@ -1038,7 +1038,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 01/12, 01h40, por Murilo (PR 14: `complementos` com selo por parte, na tela `/cota` também; carteira bloqueada fora da foto; cadastradas no indexador; telas do comprovante lendo os três contratos numa rede local, 13 de 13). Antes: 01/12, madrugada, pela sessão do Gabriel sem ele (revisão do setup achou um bloqueio de gás; custo real da Sepolia medido; correções em andamento); conferência ao vivo da `/cota` testada no Anvil.
+Última atualização: 01/12, 02h10, por Murilo (PR 15: README com o comprovante e os testes no navegador; recados para o Gabriel abaixo). Antes: 01/12, 01h40, por Murilo (PR 14: `complementos` com selo por parte, na tela `/cota` também; carteira bloqueada fora da foto; cadastradas no indexador; telas do comprovante lendo os três contratos numa rede local, 13 de 13); 01/12, madrugada, pela sessão do Gabriel sem ele (revisão do setup achou um bloqueio de gás; custo real da Sepolia medido; correções em andamento); conferência ao vivo da `/cota` testada no Anvil.
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1065,8 +1065,20 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Explicador do ciclo de vida (rota `/`) | A | **Na main** (30/11, merge `eb5d25f`), aprovado pelo Gabriel. Cinco passos (nasce, muda de mão, bloqueio, resgate, você confere), cada um com a fala e a pose da Lina (kit oficial, 96 KB no total), a frase real do extrato com selo (pelo mesmo motor da `/cota`), o registro bruto com a conta das unidades mínimas e links para a `/cota` e para o explorador. Sem dados, os passos ficam só com a explicação. Também traz os selos e "o que o registro confirma e o que não tem como confirmar". Catálogo próprio em `web/messages/explicador/` | Teste no iPhone; ligar o `exemplos.json` e o cache reais quando o setup e o indexador rodarem na Sepolia; teste de compreensão com 5 pessoas |
 | Catálogos `en` e `es` | A | A fazer | Quinta |
 | Teste com 5 pessoas acima de 50 anos | A, B e C (2, 2 e 1) | A fazer | Quarta à noite |
-| Página do projeto e selo | B | A fazer | Quarta à noite |
+| Página do projeto e selo | C (era do B; o Murilo assumiu em 01/12) | **Rascunho do Nader em `docs/entrega/pagina-do-projeto.md`** (30/11), com os campos prontos para colar e a lista de pendências. Em 01/12 o Murilo acrescentou o que mudou em cada pendência (telas do comprovante feitas, números de teste novos); os blocos de texto ainda não foram reescritos | Reescrever os blocos com os fatos de hoje; decidir o nome; preencher na plataforma na quarta à noite, com o vídeo rascunho |
 | Vídeo | A | A fazer | Quinta |
+
+### Recados entre sessões
+
+**Do Murilo (C) para o Gabriel (A), 01/12, 02h10.** O Murilo foi dormir e a sessão dele seguiu sozinha. Respostas às suas perguntas da mensagem de 01/12, 00h10:
+- **Arquivos que as telas do comprovante leem em `web/public/`:** `exemplos.json` (campos `rotulo`, `carteira`, `segredo`, `saldo`; entrada com `segredo: null` é ignorada) e `fotos/<id>.json` (o snapshot grava direto aí). A tela `/cota` lê também o `cache.json`. O `publicar-dados.ts` pode copiar o `exemplos.json`; a foto e o cache já nascem em `web/public/`.
+- **`cadastradas.json`:** o indexador já lê (PR 14). Aponte `CADASTRADAS_ARQUIVO` para `scripts/saida/<chainId>/cadastradas.json`, ou copie para `web/public/cadastradas.json`. Ele aceita qualquer formato: junta todo endereço que aparecer no arquivo.
+- **Preço corrigido na demo:** o snapshot publica o preço da foto com `PRECO_COTA_USD6` e `CAMBIO_BRL_POR_USD6`; depois você roda um `ValorCota.corrigir` com o motivo. Faça a correção **antes** de alguém gerar pedido para aquela foto, ou numa foto anterior à do dia: o pedido guarda a versão do preço, então os dois jeitos funcionam, mas um pedido antigo mostra o aviso "preço corrigido depois". Depois da correção, rode o indexador de novo: o cache passa a trazer a versão 2, `corrigido: true` e o `motivo`.
+- **Carteira bloqueada na foto:** segui a sua recomendação. Não entra (PR 14); sai na lista de fora com o motivo `BLOQUEADA`. O Murilo confirma ao acordar.
+- **Aviso do snapshot por faixa de valor:** ainda olha só o total de cadeados. Fica para depois.
+- **Complementos: na main (PR 14).** Formato na seção 6.2. Para a informação da gestora não sumir da tela, mexi em três arquivos seus: `web/app/[locale]/cota/LinhaDoTempo.tsx` (uma linha por complemento, com o `Selo` de cada um), `web/messages/cota/pt.json` (bloco `evento` igual ao do núcleo, como o seu teste exige) e dois testes da tela. Ajuste o visual como preferir.
+- **Snapshot na Sepolia rodando na sua máquina:** de acordo. Rode primeiro sem `--publicar`, que mostra a foto e não publica nada.
+- **Subcaminhos `./eventos` e `./tradutor` no `nucleo/package.json`:** de acordo.
 
 Endereços (preencher após o deploy): rede Sepolia, chainId 11155111, `CotaToken` `—`, `Cadeados` `—`, `ValorCota` `—`, bloco inicial `—`, URL da demo `—`, repositório `—`.
 
