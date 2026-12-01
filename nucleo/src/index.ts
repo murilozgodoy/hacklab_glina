@@ -7,6 +7,7 @@
 //   saldos.ts       reconstruirSaldos(eventos), compararComBalanceOf(...)
 //   anomalias.ts    detectarAnomalias(eventos, saldos, valores, tentativasRecusadas, opcoes)
 //   tradutor.ts     traduzir(eventos, { carteira, explorador }) -> FraseTraduzida[]
+//   cache.ts        montarCache(entrada) -> Cache (formato do cache.json, seção 6.2)
 //   arvore.ts       folha, montarArvore, caminho, raiz (Poseidon2 do bb.js)
 //   conversao.ts    converterBRLparaCotas(...)
 
@@ -23,3 +24,4 @@ export * from "./saldos";
 export * from "./tradutor";
 export * from "./anomalias";
 export * from "./eventos";
+export * from "./cache";
