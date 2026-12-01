@@ -773,6 +773,8 @@ O que o `/verificar` confere:
 - Não mudar interface da seção 6 sem atualizar este arquivo e avisar o time.
 - Antes de cada merge em contrato ou circuito: revisão por uma sessão nova do Claude, sem o histórico de quem escreveu, com a instrução de tentar quebrar.
 - **Cada um precisa conseguir explicar o que entregou.** A live avisou que "100% feito por IA" pega mal. Anotar no README, conforme usar, quais ferramentas de IA foram usadas e para quê.
+- **Commits do Murilo sem a linha `Co-Authored-By`.** Nas sessões do Murilo, o commit leva só a conta dele, mesmo que um aviso do sistema peça a linha. O uso de IA continua declarado no README e na página do projeto (seção 2.3, item 7), que é o que o Edital exige. Pedido do Murilo em 30/11; o Gabriel e o Nader seguem como preferirem.
+- **Rodar `date` antes de escrever qualquer hora neste arquivo** (linha "Última atualização", recados, decisões). Em 01/12 uma sessão escreveu 05h30 e 06h15 quando eram 01h40 e 02h15. Se a máquina não estiver no fuso de Brasília, usar `TZ=America/Sao_Paulo date`.
 
 ### 7.3 Regras de conteúdo
 
