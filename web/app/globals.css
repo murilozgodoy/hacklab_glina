@@ -357,7 +357,7 @@ body {
   gap: var(--e3);
   min-height: var(--toque);
   color: var(--suave);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.3;
   text-align: center;
   cursor: pointer;
@@ -433,10 +433,10 @@ body {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--e3);
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -477,7 +477,7 @@ main {
   background: var(--superficie-2);
   margin-top: var(--e6);
   color: var(--suave);
-  font-size: 15px;
+  font-size: 16px;
 }
 .rodape-dentro {
   max-width: var(--largura);
@@ -573,7 +573,7 @@ main {
   padding: 4px 12px 4px 5px;
   border-radius: 999px;
   border: 1px solid currentColor;
-  font-size: 0.875rem; /* 15,75px: 18 x 0,875 */
+  font-size: 1rem; /* 16px: o selo é a estrela e nunca é o menor texto da linha */
   font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;

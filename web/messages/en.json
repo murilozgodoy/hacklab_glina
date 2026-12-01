@@ -19,7 +19,14 @@
   "provar": {
     "titulo": "Prove my assets without showing my statement",
     "explicacao": "You prove that you have at least a certain amount in fund shares. The person who asked does not see your account, your exact balance or your history. Everything is calculated on this device.",
+    "simular": {
+      "titulo": "Haven't received a request yet?",
+      "texto": "See how it works with a sample request: a rental agency asking you to show at least R$ 60,000 in fund shares to rent a home.",
+      "botao": "Use a sample request",
+      "abrindo": "Preparing the sample request…"
+    },
     "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
+    "jaRecebeu": "Already received a request?",
     "colarPedido": "Request link or code",
     "abrirPedido": "Open request",
     "criarPedido": "Don't have a request? Create one to try it out.",
@@ -52,6 +59,7 @@
     "seCortar": "If the link gets cut off in the messaging app, copy the whole certificate below and ask them to paste it on the checking screen.",
     "comprovante": "Certificate (full text)",
     "duasPartes": "Open as the person who asked, on this screen",
+    "enviar": "Send by message (certificate link and text)",
     "tempo": "Created in {ms} ms, on this device.",
     "semExemplos": "No sample accounts are available.",
     "pedidosDaqui": "Requests made in this browser",
