@@ -44,6 +44,9 @@ export const CHAVES = {
   // Valor da cota publicado ou corrigido pela gestora (ValorCota; vem de `cache.historicoValor`)
   VALOR_PUBLICADO: "evento.valor.publicado",
   VALOR_CORRIGIDO: "evento.valor.corrigido",
+  // A posição valia menos de R$ 1: a frase diz "menos de R$ 1", e não "cerca de R$ 0".
+  VALOR_PUBLICADO_MENOS_DE_UM_REAL: "evento.valor.publicadoMenosDeUmReal",
+  VALOR_CORRIGIDO_MENOS_DE_UM_REAL: "evento.valor.corrigidoMenosDeUmReal",
 } as const;
 
 /**
@@ -239,6 +242,22 @@ export function paramsParaTela(params: Readonly<Record<string, string>>, idioma:
   return saida;
 }
 
+/** Tamanho máximo do texto livre da gestora (motivo de bloqueio ou de correção) na tela. */
+export const LIMITE_DO_MOTIVO = 140;
+
+/**
+ * Texto livre da gestora (motivo de um bloqueio ou de uma correção do valor) -> texto para a frase:
+ * quebras de linha e espaços sobrando viram um espaço só, e o que passa de `LIMITE_DO_MOTIVO`
+ * é cortado com "…". Sem texto, `null`. É a mesma limpeza do bloco "Histórico do valor" da /cota;
+ * o registro bruto continua mostrando o texto do log como está. Quem mostra escapa o resto.
+ */
+export function limparMotivo(motivo: unknown): string | null {
+  if (typeof motivo !== "string") return null;
+  const limpo = motivo.replace(/\s+/g, " ").trim();
+  if (limpo === "") return null;
+  return limpo.length > LIMITE_DO_MOTIVO ? `${limpo.slice(0, LIMITE_DO_MOTIVO - 1)}…` : limpo;
+}
+
 type Bruto = FraseTraduzida["bruto"][number];
 
 /** Campos do log, com o nome que têm no contrato, e o trecho da frase que cada um explica. */
@@ -325,7 +344,7 @@ function escolher(m: Movimento, voce: Endereco): Escolha {
         ? { chave: CHAVES.TRANSFERENCIA_ENVIADA, selo: "COMPROVADO", params: { contraparte: m.para ?? ENDERECO_ZERO } }
         : { chave: CHAVES.TRANSFERENCIA_RECEBIDA, selo: "COMPROVADO", params: { contraparte: m.de ?? ENDERECO_ZERO } };
     case "BLOQUEIO": {
-      const motivo = m.extra["motivo"]?.trim() ?? "";
+      const motivo = limparMotivo(m.extra["motivo"]) ?? "";
       // O bloqueio o contrato garante (✅). O motivo é o que a gestora escreveu (🟡), ou falta (⚠️).
       return motivo === ""
         ? {
@@ -432,7 +451,8 @@ export function eventoDeValorLegivel(v: EventoDeValor): boolean {
 /**
  * Frase de uma publicação ou correção do valor da cota, vista por quem tinha `saldo` cotas
  * naquele ponto. Tudo nela é o que a gestora informou: selo INFORMADO, inclusive a posição em
- * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1).
+ * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1). Posição de menos de
+ * R$ 1 usa as chaves `...MenosDeUmReal`, como a variação: a frase não diz "cerca de R$ 0".
  */
 function fraseDoValor(
   v: EventoDeValor,
@@ -442,17 +462,17 @@ function fraseDoValor(
   variacao: ComplementoDaFrase | null,
 ): FraseTraduzida {
   const corrigido = v.tipo === "CORRIGIDO";
-  const motivo = typeof v.motivo === "string" ? v.motivo.trim() : "";
+  const motivo = limparMotivo(v.motivo) ?? "";
+  // A cota tem `decimals` casas e o preço e o câmbio têm 6: o valor em reais sai com 6 casas.
+  const valorPosicao =
+    (valorEmBRL6(saldo, BigInt(v.precoCotaUSD6), BigInt(v.cambioBRLporUSD6)) * 10n ** 6n) / 10n ** BigInt(decimals);
+  const menosDeUmReal = valorPosicao < 1_000_000n;
   const params: Record<string, string> = {
     ...datas(v.timestamp),
     dataFoto: v.dataISO,
     preco: v.precoCotaUSD6,
     cambio: v.cambioBRLporUSD6,
-    // A cota tem `decimals` casas e o preço e o câmbio têm 6: o valor em reais sai com 6 casas.
-    valorPosicao: (
-      (valorEmBRL6(saldo, BigInt(v.precoCotaUSD6), BigInt(v.cambioBRLporUSD6)) * 10n ** 6n) /
-      10n ** BigInt(decimals)
-    ).toString(),
+    valorPosicao: valorPosicao.toString(),
     quantidade: unidadesParaCotas(saldo, decimals),
     saldoDepois: unidadesParaCotas(saldo, decimals),
     ...(corrigido && motivo !== "" ? { motivo } : {}),
@@ -483,7 +503,13 @@ function fraseDoValor(
       : [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO, params: { motivo }, selo: "INFORMADO" }];
   return {
     eventoId: v.id,
-    chave: corrigido ? CHAVES.VALOR_CORRIGIDO : CHAVES.VALOR_PUBLICADO,
+    chave: corrigido
+      ? menosDeUmReal
+        ? CHAVES.VALOR_CORRIGIDO_MENOS_DE_UM_REAL
+        : CHAVES.VALOR_CORRIGIDO
+      : menosDeUmReal
+        ? CHAVES.VALOR_PUBLICADO_MENOS_DE_UM_REAL
+        : CHAVES.VALOR_PUBLICADO,
     params,
     selo: "INFORMADO",
     linkProva: `${explorador}/tx/${v.txHash}`,

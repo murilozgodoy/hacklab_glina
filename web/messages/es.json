@@ -141,7 +141,7 @@
     "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
     "prefixoReais": "R$",
     "valorLido": "Valor de la solicitud: {valor}",
-    "valorIlegivel": "Escribe solo el número, como 60000 o 60.000,00.",
+    "valorIlegivel": "Escribe solo el número, como 60000 o 60.000,00 (punto para los miles, coma para los centavos).",
     "dica": {
       "valorVazio": "Escribe el valor en reales para continuar.",
       "colarVazio": "Pega el enlace o el comprobante para revisarlo."
@@ -294,7 +294,7 @@
       "SEM_PEDIDO": "Este comprobante no responde a una solicitud hecha en este navegador. Ábrelo en el mismo navegador donde se creó la solicitud. Si el navegador no guarda datos, mantén abierta la pestaña de la solicitud y pega el comprobante en ella.",
       "SEM_FOTO": "Todavía no hay una fecha con registro público para comprobar.",
       "FOTO_NAO_CONFERE": "El registro público descargado no coincide con lo publicado. No se generó nada.",
-      "VALOR_DO_PEDIDO_INVALIDO": "Escribe un valor en reales mayor que cero, como 60000 o 60.000,00.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Escribe un valor en reales mayor que cero, como 60000 o 60.000,00 (punto para los miles, coma para los centavos).",
       "VALOR_BAIXO_PARA_QUALIFICADO": "Para inversor calificado, escribe al menos R$ 1.000.000. El comprobante confirma más que ese valor.",
       "E_UM_PEDIDO": "Esto es una solicitud, no un comprobante. Quien comprueba abre este enlace; aquí va lo que recibiste de vuelta.",
       "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud.",

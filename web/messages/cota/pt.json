@@ -31,7 +31,9 @@
     },
     "valor": {
       "publicado": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
-      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}."
+      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
+      "publicadoMenosDeUmReal": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} menos de R$ 1.",
+      "corrigidoMenosDeUmReal": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} menos de R$ 1."
     },
     "complemento": {
       "referenciaInformada": "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",
@@ -141,6 +143,7 @@
         "igual": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais ficou igual: o preço e o dólar publicados pela gestora para {data} não mudaram o valor delas.",
         "menosDeUmReal": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais mudou menos de R$ 1, só pela mudança do preço e do dólar publicados pela gestora para {data}.",
         "naoPromete": "A conta não inclui as suas movimentações e não é promessa de nada: é só a diferença entre dois preços informados pela gestora.",
+        "comValorCorrigido": "Esta comparação usa o valor de {dataAnterior} já corrigido pela gestora, numa correção feita depois de ela publicar o valor de {data}. Por isso, a linha do tempo, que mostra o que valia naquele dia, pode trazer outra diferença.",
         "linkAnterior": "Ver o valor de {dataAnterior} no registro público"
       }
     },
@@ -220,7 +223,8 @@
         "TENTATIVA_COM_BLOQUEIO": "Houve uma tentativa de mexer nas cotas enquanto a sua carteira estava bloqueada. A rede recusou e nada foi movido.",
         "SALDO_DIVERGENTE": "O saldo do contrato não bate com a soma do histórico (contrato: {onChain}; histórico: {reconstruido}, em cotas).",
         "EVENTO_DUPLICADO": "Uma movimentação apareceu repetida na leitura. Ela foi contada uma vez só.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {A gestora corrigiu um preço da cota que já tinha publicado.} ATRASADO {O último preço da cota publicado pela gestora tem {dias} dias.} AUSENTE {A gestora não publicou o preço da cota.} other {O preço da cota publicado pela gestora tem uma data inválida.}}"
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {A gestora corrigiu um preço da cota que já tinha publicado.} ATRASADO {O último preço da cota publicado pela gestora tem {dias} dias.} AUSENTE {A gestora não publicou o preço da cota.} other {O preço da cota publicado pela gestora tem uma data inválida.}}",
+        "HISTORICO_VALOR_ILEGIVEL": "Parte do histórico do valor da cota não pôde ser lida. A linha do tempo e o histórico mostram só o que foi lido."
       }
     },
     "papeis": {

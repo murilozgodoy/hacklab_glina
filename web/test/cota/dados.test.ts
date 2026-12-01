@@ -67,6 +67,50 @@ describe("simulação de falhas (só desenvolvimento)", () => {
   });
 });
 
+// Revisão de 01/12: o cache fictício traz o explorador de verdade, e a /cota abria o Etherscan com
+// endereços e transações inventados. Com a fonte de desenvolvimento, nenhum link é montado.
+describe("dados de desenvolvimento não levam ao explorador", () => {
+  const CARTEIRAS = [
+    "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+    "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+    "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+    "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+  ];
+
+  it("a fonte de desenvolvimento chega à tela sem explorador, também com a simulação", async () => {
+    const { fonteSimulada } = await import("../../app/[locale]/cota/dados");
+    for (const f of [fonteDeDesenvolvimento, fonteSimulada(null, fonteDeDesenvolvimento)]) {
+      const carga = await carregarDados(f, SEPOLIA);
+      if (!carga.ok) throw new Error(carga.erro);
+      expect(carga.dados.cache.rede.explorador).toBe("");
+    }
+    // O arquivo continua como está: só a tela deixa de montar os links.
+    expect(cacheDev.rede.explorador).toMatch(/^https:\/\//);
+  });
+
+  it("nenhum atalho NoRegistro nem \"Ver registro original\" da /cota aponta para o explorador", async () => {
+    const { consultarCarteira } = await import("../../app/[locale]/cota/extrato");
+    const carga = await carregarDados(fonteDeDesenvolvimento, SEPOLIA);
+    if (!carga.ok) throw new Error(carga.erro);
+    for (const carteira of CARTEIRAS) {
+      const r = consultarCarteira(carga.dados, carteira, "2026-12-01");
+      if (r.tipo !== "EXTRATO") throw new Error(`esperava extrato, veio ${r.tipo}`);
+      const e = r.extrato;
+      expect(Object.values(e.links).every((l) => l === null), carteira).toBe(true);
+      expect(e.frases.every((f) => f.linkProva === ""), carteira).toBe(true);
+      expect(e.anomalias.every((a) => a.linkProva === null), carteira).toBe(true);
+      expect((e.historicoValor ?? []).flatMap((h) => h.registros).every((reg) => reg.linkProva === ""), carteira).toBe(true);
+      expect(JSON.stringify(e), carteira).not.toMatch(/https?:\/\//);
+    }
+  });
+
+  it("uma fonte com dados da rede continua com o explorador", async () => {
+    const carga = await carregarDados(fonte(async () => structuredClone(cacheDev)), SEPOLIA);
+    if (!carga.ok) throw new Error(carga.erro);
+    expect(carga.dados.cache.rede.explorador).toBe("https://sepolia.etherscan.io");
+  });
+});
+
 describe("carteiras de exemplo do script de setup (exemplos.json)", () => {
   it("lê os rótulos combinados, na ordem da tela, e ignora os desconhecidos", async () => {
     const { exemplosDoSetup } = await import("../../app/[locale]/cota/dados");

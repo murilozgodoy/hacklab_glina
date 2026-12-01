@@ -133,6 +133,16 @@ describe("bloco Histórico do valor da cota", () => {
     expect(motivo.length).toBe(140);
   });
 
+  it("a linha do tempo mostra o mesmo motivo limpo e cortado do Histórico do valor (revisão de 01/12)", () => {
+    const cache = copiaDoCache();
+    cache.historicoValor![2] = { ...cache.historicoValor![2]!, motivo: `  preço\n   errado ${"x".repeat(300)}` };
+    const e = extratoDe(NORMAL, dados(cache));
+    const doHistorico = e.historicoValor![1]!.atual.motivo!;
+    const correcao = e.frases.find((f) => f.chave === CHAVES.VALOR_CORRIGIDO)!;
+    expect(correcao.complementos![0]!.params["motivo"]).toBe(doHistorico);
+    expect(correcao.params["motivo"]).toBe(doHistorico);
+  });
+
   it("todos os textos do bloco existem e não usam as palavras proibidas", () => {
     const t = tradutor();
     const params = { data: "1", preco: "US$ 1", cambio: "R$ 1", versao: 2, motivo: "m", dataHora: "1" };

@@ -14,7 +14,7 @@ import { AtalhosDoPedido, CampoDeCodigo, ConversaoDoPedido, IconeDoResultado, Na
 import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarCotasInteiras, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
+import { cotasInteirasDoPedido, extrairCodigo, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
@@ -147,7 +147,7 @@ export function Verificador({ locale }: { locale: string }) {
     setFalhaDoPedido(null);
     setFeito(null);
     // Sempre lerReais (via valorDoPedido), nunca o eco mostrado na tela.
-    const valorBRL6 = valorDoPedido(exemplo?.valor ?? valor);
+    const valorBRL6 = valorDoPedido(exemplo?.valor ?? valor, locale);
     if (valorBRL6 === null) {
       setFalhaDoPedido("VALOR_DO_PEDIDO_INVALIDO");
       return;
@@ -512,9 +512,7 @@ export function Verificador({ locale }: { locale: string }) {
                 precoCotaUSD6={BigInt(feito.valor.precoCotaUSD6)}
                 cambioBRLporUSD6={BigInt(feito.valor.cambioBRLporUSD6)}
                 dataISO={feito.dataISO}
-                versao={feito.pedido.versaoValor}
                 locale={locale}
-                linkDoPreco={registroDoPedido?.preco}
               />
             )}
             <AtalhosDoPedido foto={registroDoPedido?.foto} preco={registroDoPedido?.preco} />
@@ -694,7 +692,7 @@ export function Verificador({ locale }: { locale: string }) {
                     <p data-campo="frase">
                       {t("comoFunciona.frase", {
                         comparacao: comparacao(dados.estrito),
-                        cotas: formatarCotasInteiras(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
+                        cotas: cotasInteirasDoPedido(dados.minimo, dados.estrito, locale),
                         data: formatarData(dados.dataISO, locale),
                       })}
                     </p>

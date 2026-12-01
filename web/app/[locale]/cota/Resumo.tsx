@@ -64,6 +64,10 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
                 <p className={`${s.nota} ${s.variacao}`} data-variacao={valor.variacao.chave}>
                   <Selo selo={valor.variacao.selo} />{" "}
                   {t(`valor.variacao.${valor.variacao.chave}`, paramsDaVariacao(valor.variacao, valor.dataISO, idioma))}{" "}
+                  {/* O resumo fala de agora; a linha do tempo, daquele dia. Se a foto anterior foi corrigida depois, avisa. */}
+                  {valor.variacao.comparadoComCorrecaoPosterior && (
+                    <>{t("valor.variacao.comValorCorrigido", paramsDaVariacao(valor.variacao, valor.dataISO, idioma))} </>
+                  )}
                   {t("valor.variacao.naoPromete")}{" "}
                   <NoRegistro
                     href={links.valorAnterior}

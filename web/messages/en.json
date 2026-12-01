@@ -141,7 +141,7 @@
     "estadoPronto": "Ready. The check happens on this device.",
     "prefixoReais": "R$",
     "valorLido": "Request amount: {valor}",
-    "valorIlegivel": "Type only the number, like 60000 or 60.000,00.",
+    "valorIlegivel": "Type only the number, like 60000 or 60,000.00 (comma for thousands, period for cents).",
     "dica": {
       "valorVazio": "Type the amount in reais to continue.",
       "colarVazio": "Paste the link or the certificate to check it."
@@ -294,7 +294,7 @@
       "SEM_PEDIDO": "This certificate does not answer a request made in this browser. Open it in the same browser where the request was created. If the browser does not save data, keep the request tab open and paste the certificate there.",
       "SEM_FOTO": "There is no date with a public record to prove yet.",
       "FOTO_NAO_CONFERE": "The downloaded public record does not match what is published. Nothing was created.",
-      "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60.000,00.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60,000.00 (comma for thousands, period for cents).",
       "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, enter at least R$ 1,000,000. The certificate confirms more than that amount.",
       "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
       "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request.",

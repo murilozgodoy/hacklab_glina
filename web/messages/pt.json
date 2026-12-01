@@ -141,7 +141,7 @@
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
     "prefixoReais": "R$",
     "valorLido": "Valor do pedido: {valor}",
-    "valorIlegivel": "Escreva só o número, como 60000 ou 60.000,00.",
+    "valorIlegivel": "Escreva só o número, como 60000 ou 60.000,00 (ponto no milhar, vírgula nos centavos).",
     "dica": {
       "valorVazio": "Escreva o valor em reais para continuar.",
       "colarVazio": "Cole o link ou o comprovante para conferir."
@@ -294,7 +294,7 @@
       "SEM_PEDIDO": "Este comprovante não responde a um pedido feito neste navegador. Abra-o no mesmo navegador em que o pedido foi criado. Se o navegador não guarda dados, mantenha aberta a aba do pedido e cole o comprovante nela.",
       "SEM_FOTO": "Ainda não há uma data com registro público para comprovar.",
       "FOTO_NAO_CONFERE": "O registro público baixado não bate com o que está publicado. Nada foi gerado.",
-      "VALOR_DO_PEDIDO_INVALIDO": "Digite um valor em reais maior que zero, como 60000 ou 60.000,00.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Digite um valor em reais maior que zero, como 60000 ou 60.000,00 (ponto no milhar, vírgula nos centavos).",
       "VALOR_BAIXO_PARA_QUALIFICADO": "Para investidor qualificado, escreva pelo menos R$ 1.000.000. O comprovante confirma mais do que esse valor.",
       "E_UM_PEDIDO": "Isto é um pedido, não um comprovante. Quem comprova abre este link; aqui entra o que você recebeu de volta.",
       "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido.",

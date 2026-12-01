@@ -7,6 +7,8 @@ import {
   CHAVES_DE_COMPLEMENTO,
   formatarDataLonga,
   formatarMoeda6,
+  LIMITE_DO_MOTIVO,
+  limparMotivo,
   paramsParaTela,
   traduzir,
 } from "../src/tradutor";
@@ -62,6 +64,32 @@ describe("traduzir: publicação do valor da cota", () => {
       "A gestora publicou o valor da cota de 1 de dezembro de 2026: US$ 10,20 por cota, com o dólar a R$ 5,00. " +
         "Nesse valor, as suas 1.500 cotas valiam cerca de R$ 76.500.",
     );
+  });
+
+  it("posição de menos de R$ 1 diz \"menos de R$ 1\", e não \"cerca de R$ 0\" (revisão de 01/12)", () => {
+    // 0,01 cota x US$ 10,20 x R$ 5,00 = R$ 0,51
+    const migalha = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: "10000", ref: REF });
+    const f = traduzir(migalha, daMaria([publicacao]))[1]!;
+    expect(f.chave).toBe(CHAVES.VALOR_PUBLICADO_MENOS_DE_UM_REAL);
+    expect(f.selo).toBe("INFORMADO");
+    expect(f.params["valorPosicao"]).toBe("510000");
+    expect(texto(f)).toBe(
+      "A gestora publicou o valor da cota de 1 de dezembro de 2026: US$ 10,20 por cota, com o dólar a R$ 5,00. " +
+        "Nesse valor, a sua 0,01 cota valia menos de R$ 1.",
+    );
+    const correcao = valorDaCota({ tx: 3, bloco: 25, logIndex: 0, versao: 2, preco: "10300000", motivo: "erro" });
+    const c = traduzir(migalha, daMaria([publicacao, correcao]))[2]!;
+    expect(c.chave).toBe(CHAVES.VALOR_CORRIGIDO_MENOS_DE_UM_REAL);
+    expect(texto(c)).toMatch(/Com a correção, a sua 0,01 cota valia menos de R\$ 1\.$/);
+    expect(c.complementos!.map((x) => x.chave)).toEqual([CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO]);
+  });
+
+  it("a partir de R$ 1, a frase continua \"cerca de\"", () => {
+    // Com a cota a US$ 1,00 e o dólar a R$ 1,00, 1 cota vale exatamente R$ 1: o limite fica em "cerca de".
+    const umaCota = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(1), ref: REF });
+    const f = traduzir(umaCota, daMaria([{ ...publicacao, precoCotaUSD6: "1000000", cambioBRLporUSD6: "1000000" }]))[1]!;
+    expect(f.chave).toBe(CHAVES.VALOR_PUBLICADO);
+    expect(texto(f)).toMatch(/a sua 1 cota valia cerca de R\$ 1\.$/);
   });
 
   it("carteira sem cotas naquele bloco não recebe linha de preço", () => {
@@ -202,6 +230,25 @@ describe("traduzir: correção do valor da cota", () => {
       expect(f.params["motivo"]).toBeUndefined();
       expect(f.complementos).toEqual([{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }]);
     }
+  });
+
+  it("motivo longo ou com quebras de linha sai limpo e cortado, como no Histórico do valor (revisão de 01/12)", () => {
+    const bruto = `números\n\n   trocados  ${"x".repeat(300)}`;
+    const f = traduzir(aporte, daMaria([errado, { ...correcao, motivo: bruto }]))[2]!;
+    const motivo = f.complementos![0]!.params["motivo"]!;
+    expect(motivo).toBe(limparMotivo(bruto));
+    expect(motivo).toHaveLength(LIMITE_DO_MOTIVO);
+    expect(motivo.startsWith("números trocados xxx")).toBe(true);
+    expect(motivo.endsWith("…")).toBe(true);
+    expect(motivo).not.toMatch(/\n/);
+    expect(f.params["motivo"]).toBe(motivo);
+    // O registro bruto continua mostrando o que está no log, como está.
+    expect(f.bruto.find((b) => b.campo === "ValorCorrigido.motivo")?.valor).toBe(bruto);
+  });
+
+  it("motivo curto não muda, só perde os espaços sobrando", () => {
+    const f = traduzir(aporte, daMaria([errado, { ...correcao, motivo: "  erro\nde digitação " }]))[2]!;
+    expect(f.complementos![0]!.params["motivo"]).toBe("erro de digitação");
   });
 
   it("correção também só aparece para quem tinha cotas naquele bloco", () => {
