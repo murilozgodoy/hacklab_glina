@@ -1,1 +1,80 @@
-{ "_comentario": "Vetores de teste cruzado TS x Noir (seção 5.2). Preencher no dia 1.", "casos": [] }
+{
+  "_comentario": "GERADO por scripts/gerar-vetores.ts. Não editar à mão: edite o script e rode de novo. Segredos de TESTE, públicos de propósito.",
+  "versoes": {
+    "@aztec-foundation/bb.js": "6.0.0",
+    "nargo (compiler_version)": "=1.0.0",
+    "noir-lang/poseidon": "v0.4.0"
+  },
+  "casos": {
+    "poseidon2_1_2": {
+      "entradas": [
+        "1",
+        "2"
+      ],
+      "saida": "0x038682aa1cb5ae4e0a3f13da432a95c77c5c111f6f030faf9cad641ce1ed7383"
+    },
+    "poseidon2_5_entradas": {
+      "_comentario": "Forma do desafio: motivo, valorBRL6, snapshotId, versaoValor, aleatorio (seção 6.3).",
+      "entradas": [
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000000000000000000000df8475800",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee"
+      ],
+      "saida": "0x273c4789e0cca39767dffd956cf9c29fb0d28832e63af554ef6611503100249c"
+    },
+    "impressao": {
+      "segredo": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "saida": "0x165d7ce5dc2ff8c4632b343b1bfd8c36808e0a648ec9a99eac917a54f8289115"
+    },
+    "folha": {
+      "impressao": "0x165d7ce5dc2ff8c4632b343b1bfd8c36808e0a648ec9a99eac917a54f8289115",
+      "saldo": "150000000",
+      "saida": "0x1df7c5509cb62247ea0b70c0e76bd9e56792195e4e56401bc17b43a38e8faed7"
+    },
+    "nullifier": {
+      "segredo": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "desafio": "0x273c4789e0cca39767dffd956cf9c29fb0d28832e63af554ef6611503100249c",
+      "saida": "0x1f66c580a4dfb07cb6f73e53c8b38d3f2285ac146a5ba1622d04836fda6050a7"
+    },
+    "arvore_vazia": {
+      "raiz": "0x067243231eddf4222f3911defbba7705aff06ed45960b27f6f91319196ef97e1"
+    },
+    "arvore_3_folhas": {
+      "_comentario": "Folhas na ordem das posições (impressao crescente).",
+      "folhas": [
+        {
+          "segredo": "0x0333333333333333333333333333333333333333333333333333333333333333",
+          "impressao": "0x0298d12839dc5610acec74a00b12780b66031554ac092f617a29975918672bed",
+          "saldo": "1200000000"
+        },
+        {
+          "segredo": "0x2222222222222222222222222222222222222222222222222222222222222222",
+          "impressao": "0x10c48e277648f518d5e066fadb2a0253f76b361a716e4e18851d73297ecd5e27",
+          "saldo": "30000000"
+        },
+        {
+          "segredo": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "impressao": "0x21c2f92f0a33e5b8a14e1a616ac3dbd4798a051cfb85ba6c01fa8946a95cce24",
+          "saldo": "150000000"
+        }
+      ],
+      "raiz": "0x1d52c0a8809e932dd9430e58bba1f5575c9371c907e67f5a3115c184a14ac4af",
+      "folha_2": {
+        "indice": 2,
+        "folha": "0x2e010ee919db23ead60de2236a5e4a23744c9886f834955de8b4b6328c048ecc",
+        "caminho": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x1a9f822b7283f6420a294de6965df1d3726effd503e8707abd7c506de7762fa8",
+          "0x0e34ac2c09f45a503d2908bcb12f1cbae5fa4065759c88d501c097506a8b2290",
+          "0x21f9172d72fdcdafc312eee05cf5092980dda821da5b760a9fb8dbdf607c8a20",
+          "0x2373ea368857ec7af97e7b470d705848e2bf93ed7bef142a490f2119bcf82d8e",
+          "0x120157cfaaa49ce3da30f8b47879114977c24b266d58b0ac18b325d878aafddf",
+          "0x01c28fe1059ae0237b72334700697bdf465e03df03986fe05200cadeda66bd76",
+          "0x2d78ed82f93b61ba718b17c2dfe5b52375b4d37cbbed6f1fc98b47614b0cf21b"
+        ]
+      }
+    }
+  }
+}
