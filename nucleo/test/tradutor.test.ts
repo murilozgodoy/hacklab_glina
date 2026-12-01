@@ -1,0 +1,308 @@
+// traduzir: um teste por tipo de evento, em português (seção 8, item 1).
+// A frase em português sai do catálogo de apoio (test/apoio/pt-eventos.json), que é a
+// proposta de bloco "evento" para o web/messages/pt.json.
+import { describe, expect, it } from "vitest";
+import { CHAVES, traduzir } from "../src/tradutor";
+import type { Endereco, FraseTraduzida } from "../src/tipos";
+import {
+  ANA,
+  EXPLORADOR,
+  JOAO,
+  MARIA,
+  REF,
+  bloqueio,
+  cotas,
+  desbloqueio,
+  embaralhar,
+  emissao,
+  logEmissao,
+  logResgate,
+  logTransfer,
+  resgate,
+  transferencia,
+  tx,
+} from "./apoio/fabrica";
+import { frasePt, textoDaChave, todasAsChaves } from "./apoio/renderizar";
+
+const daMaria = { carteira: MARIA, explorador: EXPLORADOR };
+const doJoao = { carteira: JOAO, explorador: EXPLORADOR };
+
+function unica(frases: FraseTraduzida[]): FraseTraduzida {
+  expect(frases).toHaveLength(1);
+  return frases[0]!;
+}
+
+function campo(frase: FraseTraduzida, nome: string) {
+  return frase.bruto.find((b) => b.campo === nome);
+}
+
+describe("traduzir: emissão", () => {
+  it("com referência de pagamento: os dois logs viram uma frase só", () => {
+    const eventos = emissao({ tx: 1, bloco: 10, logIndex: 4, para: MARIA, quantidade: cotas(100), ref: REF });
+    const frase = unica(traduzir(eventos, daMaria));
+
+    expect(frase.chave).toBe("evento.emissao.recebida");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.eventoId).toBe(`${tx(1)}:5`); // o id é o do log Emissao
+    expect(frase.linkProva).toBe(`${EXPLORADOR}/tx/${tx(1)}`);
+    expect(frase.params).toMatchObject({
+      quantidade: "100",
+      saldoDepois: "100",
+      refPagamento: REF,
+      data: "2026-12-01",
+      dataHora: "2026-12-01T00:02:00Z",
+    });
+    expect(frasePt(frase)).toBe("Você recebeu 100 cotas emitidas neste contrato.");
+  });
+
+  it("leitura em duas camadas: cada campo bruto aponta o trecho da frase", () => {
+    const eventos = emissao({ tx: 1, bloco: 10, logIndex: 4, para: MARIA, quantidade: cotas(100), ref: REF });
+    const frase = unica(traduzir(eventos, daMaria));
+
+    expect(campo(frase, "Transfer.from")).toEqual({
+      campo: "Transfer.from",
+      valor: "0x0000000000000000000000000000000000000000",
+      trecho: "",
+    });
+    expect(campo(frase, "Transfer.to")).toEqual({ campo: "Transfer.to", valor: MARIA, trecho: "voce" });
+    expect(campo(frase, "Transfer.value")).toEqual({
+      campo: "Transfer.value",
+      valor: "100000000",
+      trecho: "quantidade",
+    });
+    expect(campo(frase, "Emissao.qtd")?.trecho).toBe("quantidade");
+    expect(campo(frase, "Emissao.refPagamento")).toEqual({
+      campo: "Emissao.refPagamento",
+      valor: REF,
+      trecho: "refPagamento",
+    });
+    expect(campo(frase, "timestamp")).toEqual({
+      campo: "timestamp",
+      valor: String(1796083200 + 120),
+      trecho: "data",
+    });
+    expect(campo(frase, "txHash")?.valor).toBe(tx(1));
+    expect(campo(frase, "bloco")?.valor).toBe("10");
+    // todo trecho aponta um parâmetro que existe, "voce" ou nada
+    for (const b of frase.bruto) {
+      expect(["", "voce", ...Object.keys(frase.params)]).toContain(b.trecho);
+    }
+  });
+
+  it("sem referência de pagamento: frase própria e selo de não confirmado", () => {
+    const eventos = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100) });
+    const frase = unica(traduzir(eventos, daMaria));
+
+    expect(frase.chave).toBe("evento.emissao.semReferencia");
+    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frase.params["refPagamento"]).toBeUndefined();
+    expect(frasePt(frase)).toBe(
+      "Você recebeu 100 cotas emitidas neste contrato. A emissão veio sem referência de pagamento.",
+    );
+  });
+
+  it("cotas criadas sem o registro de emissão contam como emissão sem referência", () => {
+    const eventos = [logTransfer({ tx: 1, bloco: 10, logIndex: 0, de: null, para: MARIA, quantidade: cotas(7) })];
+    const frase = unica(traduzir(eventos, daMaria));
+    expect(frase.chave).toBe("evento.emissao.semReferencia");
+    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frase.params["saldoDepois"]).toBe("7");
+  });
+
+  it("registro de emissão sem o Transfer vizinho: avisa e não soma no saldo", () => {
+    const eventos = [
+      ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+      logEmissao({ tx: 2, bloco: 11, logIndex: 0, para: MARIA, quantidade: cotas(50), ref: REF }),
+    ];
+    const frases = traduzir(eventos, daMaria);
+    expect(frases).toHaveLength(2);
+    expect(frases[1]!.chave).toBe("evento.emissao.semMovimentacao");
+    expect(frases[1]!.selo).toBe("NAO_CONFIRMADO");
+    expect(frases[1]!.params["saldoDepois"]).toBe("100");
+  });
+
+  it("Transfer e Emissao da mesma transação que não são vizinhos não viram uma frase só", () => {
+    const eventos = [
+      logTransfer({ tx: 1, bloco: 10, logIndex: 0, de: null, para: MARIA, quantidade: cotas(100) }),
+      logEmissao({ tx: 1, bloco: 10, logIndex: 2, para: MARIA, quantidade: cotas(100), ref: REF }),
+    ];
+    expect(traduzir(eventos, daMaria).map((f) => f.chave)).toEqual([
+      "evento.emissao.semReferencia",
+      "evento.emissao.semMovimentacao",
+    ]);
+  });
+
+  it("uma cota fica no singular e a fração continua exata", () => {
+    const uma = unica(
+      traduzir(emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(1), ref: REF }), daMaria),
+    );
+    expect(frasePt(uma)).toBe("Você recebeu 1 cota emitida neste contrato.");
+
+    const fracao = unica(
+      traduzir(emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: "1176470589", ref: REF }), daMaria),
+    );
+    expect(fracao.params["quantidade"]).toBe("1176.470589");
+    expect(frasePt(fracao)).toBe("Você recebeu 1.176,470589 cotas emitidas neste contrato.");
+  });
+});
+
+describe("traduzir: transferência", () => {
+  const eventos = [
+    ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+    transferencia({ tx: 2, bloco: 11, logIndex: 0, de: MARIA, para: JOAO, quantidade: cotas(30) }),
+  ];
+
+  it("enviada, vista por quem enviou", () => {
+    const frase = traduzir(eventos, daMaria)[1]!;
+    expect(frase.chave).toBe("evento.transferencia.enviada");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.eventoId).toBe(`${tx(2)}:0`);
+    expect(frase.params).toMatchObject({ quantidade: "30", contraparte: JOAO, saldoDepois: "70" });
+    expect(frasePt(frase)).toBe(`Você enviou 30 cotas para a carteira ${JOAO}.`);
+    expect(campo(frase, "Transfer.from")?.trecho).toBe("voce");
+    expect(campo(frase, "Transfer.to")).toEqual({ campo: "Transfer.to", valor: JOAO, trecho: "contraparte" });
+  });
+
+  it("recebida, vista por quem recebeu", () => {
+    const frase = unica(traduzir(eventos, doJoao));
+    expect(frase.chave).toBe("evento.transferencia.recebida");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.params).toMatchObject({ quantidade: "30", contraparte: MARIA, saldoDepois: "30" });
+    expect(frasePt(frase)).toBe(`Você recebeu 30 cotas da carteira ${MARIA}.`);
+  });
+
+  it("para si mesma: uma frase e o saldo não muda", () => {
+    const frases = traduzir(
+      [
+        ...eventos,
+        transferencia({ tx: 3, bloco: 12, logIndex: 0, de: MARIA, para: MARIA, quantidade: cotas(5) }),
+      ],
+      daMaria,
+    );
+    expect(frases).toHaveLength(3);
+    expect(frases[2]!.chave).toBe("evento.transferencia.paraSiMesma");
+    expect(frases[2]!.params["saldoDepois"]).toBe("70");
+    expect(frasePt(frases[2]!)).toBe("Você enviou 5 cotas para a sua própria carteira. O saldo não mudou.");
+  });
+
+  it("Transfer de valor zero não entra na linha do tempo", () => {
+    const frases = traduzir(
+      [...eventos, transferencia({ tx: 3, bloco: 12, logIndex: 0, de: MARIA, para: ANA, quantidade: "0" })],
+      daMaria,
+    );
+    expect(frases).toHaveLength(2);
+  });
+});
+
+describe("traduzir: bloqueio, desbloqueio e resgate", () => {
+  it("bloqueio com motivo", () => {
+    const frase = unica(
+      traduzir([bloqueio({ tx: 1, bloco: 10, logIndex: 0, carteira: MARIA, motivo: "revisão cadastral" })], daMaria),
+    );
+    expect(frase.chave).toBe("evento.bloqueio.comMotivo");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.params["motivo"]).toBe("revisão cadastral");
+    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral.");
+    expect(campo(frase, "Bloqueio.motivo")?.trecho).toBe("motivo");
+    expect(campo(frase, "Bloqueio.carteira")?.trecho).toBe("voce");
+  });
+
+  it("bloqueio sem motivo (metadado ausente)", () => {
+    const frase = unica(traduzir([bloqueio({ tx: 1, bloco: 10, logIndex: 0, carteira: MARIA })], daMaria));
+    expect(frase.chave).toBe("evento.bloqueio.semMotivo");
+    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada. O motivo não foi informado.");
+  });
+
+  it("desbloqueio", () => {
+    const frase = unica(traduzir([desbloqueio({ tx: 1, bloco: 10, logIndex: 0, carteira: MARIA })], daMaria));
+    expect(frase.chave).toBe("evento.desbloqueio.feito");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frasePt(frase)).toBe("Sua carteira foi desbloqueada.");
+  });
+
+  it("resgate: os dois logs viram uma frase só", () => {
+    const eventos = [
+      ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+      ...resgate({ tx: 2, bloco: 11, logIndex: 0, de: MARIA, quantidade: cotas(40) }),
+    ];
+    const frases = traduzir(eventos, daMaria);
+    expect(frases).toHaveLength(2);
+    const frase = frases[1]!;
+    expect(frase.chave).toBe("evento.resgate.feito");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.eventoId).toBe(`${tx(2)}:1`);
+    expect(frase.params).toMatchObject({ quantidade: "40", saldoDepois: "60" });
+    expect(frasePt(frase)).toBe("Você resgatou 40 cotas.");
+    expect(campo(frase, "Resgate.qtd")?.trecho).toBe("quantidade");
+    expect(campo(frase, "Transfer.to")?.valor).toBe("0x0000000000000000000000000000000000000000");
+  });
+
+  it("registro de resgate sem o Transfer vizinho: avisa e não tira do saldo", () => {
+    const eventos = [
+      ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+      logResgate({ tx: 2, bloco: 11, logIndex: 0, de: MARIA, quantidade: cotas(40) }),
+    ];
+    const frase = traduzir(eventos, daMaria)[1]!;
+    expect(frase.chave).toBe("evento.resgate.semMovimentacao");
+    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frase.params["saldoDepois"]).toBe("100");
+  });
+});
+
+describe("traduzir: ordem, repetição e carteira", () => {
+  const historia = [
+    ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+    transferencia({ tx: 2, bloco: 10, logIndex: 2, de: MARIA, para: JOAO, quantidade: cotas(60) }),
+    transferencia({ tx: 3, bloco: 10, logIndex: 3, de: JOAO, para: MARIA, quantidade: cotas(10) }),
+    ...resgate({ tx: 4, bloco: 10, logIndex: 4, de: MARIA, quantidade: cotas(5) }),
+    bloqueio({ tx: 5, bloco: 10, logIndex: 6, carteira: MARIA, motivo: "revisão cadastral" }),
+  ];
+  const esperado = [
+    ["evento.emissao.recebida", "100"],
+    ["evento.transferencia.enviada", "40"],
+    ["evento.transferencia.recebida", "50"],
+    ["evento.resgate.feito", "45"],
+    ["evento.bloqueio.comMotivo", undefined],
+  ];
+
+  it("vários eventos no mesmo bloco saem na ordem do logIndex, com o saldo certo depois de cada um", () => {
+    const frases = traduzir(historia, daMaria);
+    expect(frases.map((f) => [f.chave, f.params["saldoDepois"]])).toEqual(esperado);
+  });
+
+  it("a ordem de entrada não muda a linha do tempo", () => {
+    expect(traduzir(embaralhar(historia), daMaria)).toEqual(traduzir(historia, daMaria));
+  });
+
+  it("evento duplicado aparece uma vez só (consultar de novo não duplica)", () => {
+    expect(traduzir([...historia, ...historia], daMaria)).toEqual(traduzir(historia, daMaria));
+  });
+
+  it("só entram os eventos da carteira consultada", () => {
+    expect(traduzir(historia, doJoao).map((f) => f.chave)).toEqual([
+      "evento.transferencia.recebida",
+      "evento.transferencia.enviada",
+    ]);
+    expect(traduzir(historia, { carteira: ANA, explorador: EXPLORADOR })).toEqual([]);
+  });
+
+  it("aceita a carteira com maiúsculas e o explorador com barra no fim", () => {
+    const maiuscula = `0x${MARIA.slice(2).toUpperCase()}` as Endereco;
+    const frases = traduzir(historia, { carteira: maiuscula, explorador: `${EXPLORADOR}/` });
+    expect(frases).toEqual(traduzir(historia, daMaria));
+  });
+});
+
+describe("catálogo em português", () => {
+  it("toda chave que o tradutor usa tem texto, e o catálogo não tem chave sobrando", () => {
+    const usadas = Object.values(CHAVES).sort();
+    expect(todasAsChaves().sort()).toEqual(usadas);
+    for (const chave of usadas) expect(textoDaChave(chave)).not.toBe("");
+  });
+
+  it("nenhuma frase usa as palavras proibidas na tela principal (seção 4.2)", () => {
+    const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
+    for (const chave of todasAsChaves()) expect(textoDaChave(chave), chave).not.toMatch(proibidas);
+  });
+});
