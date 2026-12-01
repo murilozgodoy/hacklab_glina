@@ -465,7 +465,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos. Mesmas recusas do `registrar` (ADR 0023).
 - O contrato não calcula Poseidon. Só guarda a impressão.
 - `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. As fotos são sequenciais a partir de 1: só aceita `snapshotId == ultimoSnapshot() + 1`. Consultas: `raizDe(snapshotId)` e `ultimoSnapshot()` (seção 6.1, ADR 0023).
-- `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos.
+- `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos. As fotos são sequenciais a partir de 1, como no `Cadeados`. A `data` é o dia em Brasília do bloco da foto, no formato `AAAA-MM-DD`, e não muda nas correções. Toda correção exige motivo, legível por `motivoDe` (ADR 0023).
 - Contratos verificados no explorador.
 
 **Setup**
@@ -594,6 +594,10 @@ function impressaoUsada(bytes32 impressao) external view returns (bool);  // usa
 // ValorCota: versaoAtual zero = nada publicado; valorDe devolve zeros se a versão não existe e nunca reverte
 function versaoAtual(uint64 snapshotId) external view returns (uint32);
 function valorDe(uint64 snapshotId, uint32 versao) external view returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
+// motivo da correção que criou aquela versão; vazio para a versão 1 e para versão que não existe; nunca reverte
+function motivoDe(uint64 snapshotId, uint32 versao) external view returns (string memory);
+// última foto com valor publicado; zero = nenhuma. Sequencial como no Cadeados: publicar só aceita ultimoSnapshot() + 1
+function ultimoSnapshot() external view returns (uint64);
 ```
 
 ### 6.2 Cache do indexador (`public/cache.json`)
@@ -992,6 +996,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
 | 30/11 | `ValorCota`: motivo obrigatório na correção; correção sem mudança recusada; data `AAAA-MM-DD` válida no calendário; foto 0 recusada; preço e câmbio zero recusados (ADR 0023) (Gabriel) | Fechada |
+| 30/11 | `ValorCota`: consulta `motivoDe(snapshotId, versao)`, para o motivo da correção ser lido sem buscar eventos; fotos sequenciais a partir de 1, como no `Cadeados` (`ultimoSnapshot()`, erro `SnapshotForaDeOrdem`); a `dataISO` é o dia em Brasília do bloco da foto (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | `Cadeados`: raiz fora do campo recusada; `nFolhas` de 1 a 256; bloco de cada foto maior ou igual ao da anterior; consultas `impressaoDe` e `impressaoUsada` (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
 | 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
@@ -1006,7 +1011,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h35, por Gabriel (`CotaToken` na main, `d598376`; regras do `ValorCota` e do `Cadeados` aprovadas). Antes: Murilo (`d93ad12`, motor de dados na main); Nader (`7ef729b`).
+Última atualização: 30/11, 22h30, por Gabriel (`ValorCota`: revisão sem defeito sério; `motivoDe` e fotos sequenciais aprovados e em implementação). Antes: 22h35, Gabriel (`CotaToken` na main, `d598376`).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
