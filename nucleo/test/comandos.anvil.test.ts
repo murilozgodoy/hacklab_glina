@@ -221,6 +221,46 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(await ultimaFoto(cadeados)).toBe(0n);
   }, 180_000);
 
+  it("snapshot: RPC de OUTRA rede é descartado (revisão de 01/12): reserva de outra rede não responde, e principal de outra rede não envia", async () => {
+    // Um segundo Anvil, com outro chainId, no papel do RPC errado.
+    const PORTA_OUTRA = PORTA + 9;
+    const outra = spawn("anvil", ["--port", String(PORTA_OUTRA), "--chain-id", "31337"], { stdio: ["ignore", "pipe", "ignore"] });
+    try {
+      const daOutra = createPublicClient({ transport: http(`http://127.0.0.1:${PORTA_OUTRA}`) });
+      for (let t = 0; ; t++) {
+        try {
+          await daOutra.getBlockNumber();
+          break;
+        } catch (erro) {
+          if (t > 100) throw erro;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+      }
+      const URL_OUTRA = `http://127.0.0.1:${PORTA_OUTRA}`;
+      // Principal fora do ar e reserva de outra rede: antes, o snapshot lia o bloco da foto da reserva.
+      const soOutra = rodar("snapshot.ts", [], { ...PRECO, ADMIN_PRIVATE_KEY: chave, SEPOLIA_RPC_URL: "http://127.0.0.1:9", SEPOLIA_RPC_URL_RESERVA: URL_OUTRA });
+      expect(soOutra.codigo, soOutra.saida).toBe(1);
+      expect(soOutra.saida).toMatch(/descartado: está na rede 31337, e a esperada é a 84532/);
+      expect(soOutra.saida).toMatch(/NÃO publicou nada/);
+
+      // Principal de outra rede e reserva certa: o ensaio lê da reserva, mas publicar é recusado,
+      // porque a transação iria para o principal.
+      const principalErrado = { ...PRECO, ADMIN_PRIVATE_KEY: chave, SEPOLIA_RPC_URL: URL_OUTRA, SEPOLIA_RPC_URL_RESERVA: URL_RPC };
+      const ensaio = rodar("snapshot.ts", [], principalErrado);
+      expect(ensaio.codigo, ensaio.saida).toBe(0);
+      expect(ensaio.saida).toMatch(/descartado: está na rede 31337/);
+      expect(ensaio.saida).toMatch(/ENSAIO/);
+      const publicar = rodar("snapshot.ts", ["--publicar"], principalErrado);
+      expect(publicar.codigo, publicar.saida).toBe(1);
+      expect(publicar.saida).toMatch(/NÃO publicou nada.*o RPC de envio \(SEPOLIA_RPC_URL\) está na rede 31337/s);
+      expect(await daOutra.getBlockNumber()).toBe(0n); // nada foi enviado à outra rede
+    } finally {
+      outra.kill();
+    }
+    expect(existsSync(arquivoDaFoto(1))).toBe(false);
+    expect(await ultimaFoto(cadeados)).toBe(0n);
+  }, 180_000);
+
   it("snapshot: cache que não é o retrato do bloco (saldo trocado à mão) é recusado antes de qualquer coisa", () => {
     const cache = lerCache();
     const [carteira, estado] = Object.entries(cache.carteiras)[0]!;

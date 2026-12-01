@@ -113,7 +113,11 @@ async function principal(): Promise<void> {
   // Enviar: um RPC só, com a espera no 429 (scripts/rpc.ts). Ler: principal e reserva, com novas tentativas
   // também para os erros passageiros que não são 429 (scripts/rpc-tolerante.ts). Falha em tudo continua erro.
   const transporte = transporteDosComandos(variavel("SEPOLIA_RPC_URL"));
-  const leitura = transporteTolerante([variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim() ?? ""]);
+  // O transporte de leitura confere o chainId de cada RPC antes de usá-lo e descarta o de outra rede
+  // (revisão de 01/12: um getBlock vindo de uma reserva de outra rede daria a data errada no ValorCota).
+  const leitura = transporteTolerante([variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim() ?? ""], chainId, {
+    avisar: (texto) => console.log(`snapshot: AVISO: ${texto}`),
+  });
   const publico = createPublicClient({ transport: leitura, cacheTime: 0 });
   if ((await publico.getChainId()) !== chainId) throw new Error(`o RPC não está na rede ${chainId}`);
 
@@ -268,6 +272,11 @@ async function principal(): Promise<void> {
     throw new Error("sem preço e câmbio, a foto ficaria sem valor em reais: informe PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6, ou use --sem-valor para publicar só a raiz");
   }
   if (!conta) throw new Error("falta a variável ADMIN_PRIVATE_KEY (ou DEPLOYER_PRIVATE_KEY) no .env");
+  // As transações vão SÓ pelo principal: a leitura pode ter descartado o principal e seguido pela reserva.
+  const redeDoEnvio = await createPublicClient({ transport: transporte }).getChainId();
+  if (redeDoEnvio !== chainId) {
+    throw new Error(`o RPC de envio (SEPOLIA_RPC_URL) está na rede ${redeDoEnvio}, e a esperada é a ${chainId}: confira CHAIN_ID e SEPOLIA_RPC_URL`);
+  }
   const carteira = createWalletClient({ account: conta, transport: transporte });
   const esperar = (hash: Hex) => publico.waitForTransactionReceipt({ hash, timeout: esperaSegundos * 1000 });
 
