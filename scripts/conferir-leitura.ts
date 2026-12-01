@@ -12,7 +12,14 @@ import { createPublicClient, http } from "viem";
 import { ErroDeLeitura, lerEventos, type Endereco } from "@hacklab/nucleo";
 
 const endereco = (process.argv[2] ?? process.env["COTA_TOKEN_ADDRESS"] ?? "").trim().toLowerCase();
-const quantos = BigInt(process.argv[3] ?? "3000");
+const textoQuantos = (process.argv[3] ?? "3000").trim();
+if (!/^[1-9]\d{0,8}$/.test(textoQuantos)) {
+  console.error("conferir-leitura: a quantidade de blocos precisa ser um número inteiro maior que zero");
+  process.exit(1);
+}
+const quantos = BigInt(textoQuantos);
+// Se o .env diz a rede, um RPC de outra rede é erro (os mesmos endereços podem existir lá).
+const redeEsperada = process.env["CHAIN_ID"]?.trim() ? Number(process.env["CHAIN_ID"]) : undefined;
 if (!/^0x[0-9a-f]{40}$/.test(endereco)) {
   console.error("conferir-leitura: informe o endereço do contrato (ou COTA_TOKEN_ADDRESS no .env)");
   process.exit(1);
@@ -29,6 +36,14 @@ for (const url of urls) {
   const cliente = createPublicClient({ transport: http(url, { timeout: 20_000, retryCount: 0 }), cacheTime: 0 });
   try {
     const chainId = await cliente.getChainId();
+    if (redeEsperada !== undefined && chainId !== redeEsperada) {
+      throw new ErroDeLeitura(`o RPC está na rede ${chainId}, e o CHAIN_ID do .env é ${redeEsperada}`, { codigo: "REDE_ERRADA" });
+    }
+    // Endereço sem contrato responde "nenhum evento" sem erro: confere antes.
+    const codigoDoContrato = await cliente.getCode({ address: endereco as Endereco });
+    if (codigoDoContrato === undefined || codigoDoContrato === "0x") {
+      throw new ErroDeLeitura(`não há contrato no endereço ${endereco} nesta rede`, { codigo: "SEM_CONTRATO" });
+    }
     const ponta = await cliente.getBlockNumber();
     const inicio = performance.now();
     const leitura = await lerEventos(cliente, { cotaToken: endereco as Endereco }, ponta > quantos ? ponta - quantos : 0n);

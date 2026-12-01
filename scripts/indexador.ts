@@ -12,22 +12,27 @@
 //      { "rede": { "chainId", "nome", "explorador" },
 //        "contratos": { "cotaToken", "cadeados", "valorCota" }, "blocoInicial" }
 // Tentativas recusadas: lidas de web/public/tentativas-recusadas.json (lista no formato da
-//   seção 6.2, gravada pelo setup), somadas às do cache anterior, sem repetir transação.
+//   seção 6.2, gravada pelo setup) e conferidas campo a campo. O arquivo é a lista inteira: o que
+//   sai dele sai do cache. Sem o arquivo, ficam as do cache anterior.
 // Carteiras cadastradas: lidas de web/public/cadastradas.json, se existir (o setup grava a lista
 //   das carteiras da estrutura). Sem ela, vale só a regra "já recebeu emissão direta", que acusa
 //   "destino sem cadastro" numa transferência entre duas carteiras da estrutura.
 // Opcionais: TAMANHO_FAIXA (blocos por consulta; padrão 2000. Com o thirdweb, que aceita 1.000 e
 //   limita as chamadas seguidas, use 1000 para não gastar chamada com faixa recusada);
-//   CONFIRMACOES (número; sem ela, lê só até o bloco finalizado; no Anvil use 0);
+//   CONFIRMACOES (número; sem ela, lê só até o bloco finalizado; no Anvil use 0). NÃO use em
+//   rede de verdade: o cache passaria do bloco final, e o snapshot recusa foto de bloco que não é final;
 //   CACHE_SAIDA, ENDERECOS_ARQUIVO, TENTATIVAS_ARQUIVO e CADASTRADAS_ARQUIVO (outros caminhos).
 //
 // Se o arquivo já existe para a mesma rede e os mesmos contratos, a leitura continua de onde
 // parou e nada é duplicado. Se a leitura falhar, o arquivo antigo fica como estava.
+// O histórico lido é conferido com o contrato (total de cotas, bloqueios, papéis). Se a
+// continuação não fechar (cache anterior com evento a menos, ou com evento que a rede descartou),
+// o indexador lê tudo de novo, do bloco inicial; se ainda assim não fechar, não grava nada.
 // Cadeados e valores são lidos dos contratos a cada rodada, no mesmo bloco dos saldos.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, http } from "viem";
-import { ErroDeLeitura, indexar, type Cache, type Endereco, type TentativaRecusada } from "@hacklab/nucleo";
+import { ErroDeLeitura, indexar, lerTentativasRecusadas, type Cache, type Endereco, type TentativaRecusada } from "@hacklab/nucleo";
 
 function variavel(nome: string): string {
   const valor = process.env[nome]?.trim();
@@ -87,17 +92,15 @@ function lerImplantacao(): Implantacao {
   };
 }
 
-/** Tentativas recusadas gravadas pelo setup, somadas às do cache anterior, uma por transação. */
+/** Tentativas recusadas gravadas pelo setup, conferidas campo a campo. Sem o arquivo, valem as do cache anterior. */
 function lerTentativas(anteriores: readonly TentativaRecusada[]): TentativaRecusada[] {
   const arquivo = process.env["TENTATIVAS_ARQUIVO"]?.trim() || publico("tentativas-recusadas.json");
-  const doArquivo: unknown = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, "utf8")) : [];
-  if (!Array.isArray(doArquivo)) throw new Error(`o arquivo ${arquivo} precisa ser uma lista (seção 6.2)`);
-  const porTransacao = new Map<string, TentativaRecusada>();
-  for (const t of [...anteriores, ...(doArquivo as TentativaRecusada[])]) {
-    if (typeof t?.txHash !== "string" || typeof t.carteira !== "string") throw new Error(`tentativa malformada em ${arquivo}`);
-    porTransacao.set(t.txHash.toLowerCase(), t);
+  if (!existsSync(arquivo)) return lerTentativasRecusadas([...anteriores]);
+  try {
+    return lerTentativasRecusadas(JSON.parse(readFileSync(arquivo, "utf8")));
+  } catch (erro) {
+    throw new Error(`arquivo ${arquivo}: ${erro instanceof Error ? erro.message : String(erro)}`);
   }
-  return [...porTransacao.values()].sort((a, b) => (a.bloco ?? 0) - (b.bloco ?? 0) || (a.txHash < b.txHash ? -1 : 1));
 }
 
 /** Todo endereço que aparece no arquivo de cadastradas, em qualquer formato (lista, objeto, com rótulos). */
@@ -141,36 +144,55 @@ async function principal(): Promise<void> {
   }
 
   const tentativasRecusadas = lerTentativas(anterior?.tentativasRecusadas ?? []);
+  if (confirmacoes !== "finalizado" && rede.chainId !== 31337 && rede.chainId !== 1337) {
+    console.log(`indexador: AVISO: CONFIRMACOES=${confirmacoes} numa rede de verdade. O cache vai passar do bloco final, e o snapshot recusa foto de bloco que não é final.`);
+  }
 
   let ultimoErro: unknown;
   for (const [i, url] of urls.entries()) {
     try {
       // cacheTime 0: o viem guarda o número do bloco por 4 s, e o indexador pode rodar logo depois do setup.
       const cliente = createPublicClient({ transport: http(url, { timeout: 30_000 }), cacheTime: 0 });
-      const cache = await indexar({
-        cliente,
-        rede,
-        contratos,
-        blocoInicial,
-        geradoEm: new Date().toISOString().slice(0, 19) + "Z",
-        ...(anterior ? { anterior } : {}),
-        tentativasRecusadas,
-        opcoesLeitura: { confirmacoes, ...(tamanhoFaixa === undefined ? {} : { tamanhoFaixa }) },
-        opcoesAnomalias: { cadastradas },
-      });
+      const ler = (partida: Cache | undefined) =>
+        indexar({
+          cliente,
+          rede,
+          contratos,
+          blocoInicial,
+          geradoEm: new Date().toISOString().slice(0, 19) + "Z",
+          ...(partida ? { anterior: partida } : {}),
+          tentativasRecusadas,
+          opcoesLeitura: { confirmacoes, ...(tamanhoFaixa === undefined ? {} : { tamanhoFaixa }) },
+          opcoesAnomalias: { cadastradas },
+        });
+      const naoFecha = (c: Cache) => Object.values(c.carteiras).some((carteira) => !carteira.consistente);
+      let cache: Cache;
+      try {
+        cache = await ler(anterior);
+        if (anterior && naoFecha(cache)) throw new ErroDeLeitura("a continuação do cache anterior deixou saldo divergente", { codigo: "HISTORICO_INCOMPLETO" });
+      } catch (erro) {
+        // O cache anterior pode ter evento a menos ou evento que a rede descartou: lê tudo de novo antes de desistir.
+        if (!anterior || !(erro instanceof ErroDeLeitura) || erro.codigo !== "HISTORICO_INCOMPLETO") throw erro;
+        console.log(`indexador: a continuação do cache anterior não fechou com o contrato (${erro.message.split(". ")[0]}); lendo tudo de novo, do bloco ${blocoInicial}`);
+        cache = await ler(undefined);
+      }
       writeFileSync(saida, JSON.stringify(cache, null, 2) + "\n");
       const divergentes = Object.values(cache.carteiras).filter((c) => !c.consistente).length;
       console.log(`indexador: blocos ${cache.blocoInicial} a ${cache.blocoFinal}, ${cache.eventos.length} eventos, ${Object.keys(cache.carteiras).length} carteiras`);
       console.log(`indexador: ${divergentes} carteiras com saldo divergente, ${cache.anomalias.length} anomalias, ${cache.tentativasRecusadas.length} tentativas recusadas`);
       console.log(`indexador: ${cadastradas.length} carteiras cadastradas informadas pelo setup`);
       console.log(`indexador: arquivo em ${saida}`);
+      if (divergentes > 0) {
+        console.log("indexador: ATENÇÃO: há saldo que não bate com o histórico. Num contrato de verdade isso quer dizer evento faltando ou sobrando. O snapshot recusa este cache.");
+      }
       return;
     } catch (erro) {
       ultimoErro = erro;
       const codigo = erro instanceof ErroDeLeitura ? erro.codigo : "ERRO";
       console.error(`indexador: RPC ${i + 1} de ${urls.length} falhou (${codigo}): ${erro instanceof Error ? erro.message : String(erro)}`);
-      // Rede errada ou endereço sem contrato é configuração: outro RPC da mesma rede não resolve o segundo caso.
-      if (erro instanceof ErroDeLeitura && erro.codigo === "SEM_CONTRATO") break;
+      // Endereço sem contrato ou com outro contrato é configuração: outro RPC da mesma rede não resolve.
+      // (Histórico que não fecha pode ser um RPC atrasado, que devolveu lista incompleta: aí vale tentar o outro.)
+      if (erro instanceof ErroDeLeitura && (erro.codigo === "SEM_CONTRATO" || erro.codigo === "CONTRATO_ERRADO")) break;
     }
   }
   throw ultimoErro;
