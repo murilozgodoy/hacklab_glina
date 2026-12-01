@@ -1,6 +1,6 @@
 # ADR 0024: Parâmetros de criptografia (CRS) servidos pelo próprio site
 
-- **Situação:** Decidida pelo Nader, falta o ok do time. A licença dos arquivos está **aberta**
+- **Situação:** Aceita. O Nader decidiu pelo time em 30/11, inclusive a questão da licença
 - **Data:** 30/11/2026
 - **Quem:** Nader (B)
 - **No CLAUDE.md:** seções 5.2 (Site), 8 (item 9), 11 e 12
@@ -27,7 +27,12 @@ Medido em 30/11: o circuito (3.790 portas) precisa de exatamente 8.192 pontos; c
 - A primeira carga do motor transfere cerca de 5,7 MB (WASM do `bb.js`, do `noir_js` e o CRS). Em 4G isso pesa: a tela de `/provar` começa a carregar o motor assim que abre.
 - **Não medido:** Safari do iPhone, Android, Firefox e a Vercel.
 
-## Em aberto: licença dos arquivos
-Não há licença escrita para os `.dat`. São parâmetros públicos de uma cerimônia (a Aztec descreve o CRS da Ignition como um bem criptográfico público), e são os mesmos bytes que o `bb.js` (MIT) baixa sozinho. O time decide:
-1. manter no repositório e declarar no README como componente de terceiros, com origem e sha256; ou
-2. apagar `web/public/crs/` e voltar a depender da CDN na hora da demo.
+## Licença dos arquivos: manter no repositório e declarar
+Não há licença escrita para os `.dat`. São parâmetros públicos de uma cerimônia (a Aztec descreve o CRS da Ignition como um bem criptográfico público), e são os mesmos bytes que o `bb.js` (MIT) baixa sozinho em qualquer navegador.
+
+**Decisão (Nader, pelo time, 30/11):** manter os dois arquivos em `web/public/crs/` e declarar no README e nos detalhes do projeto como componente de terceiros, com origem, tamanho e sha256, dizendo que não há licença escrita. Motivos:
+- não é código: são números públicos, que não trazem licença de reciprocidade (o que o Edital proíbe nos itens 9.5 e 13.5);
+- a alternativa é depender de uma CDN de terceiros durante a avaliação, e o Edital põe esse risco na nossa conta (item 19.4);
+- declarar tudo é o que protege o time (item 18.1, informação incompleta).
+
+**Se a organização ou a Glina questionar:** apagar `web/public/crs/`. O motor cai sozinho na CDN da Aztec e a demo continua funcionando, com a requisição externa de volta.

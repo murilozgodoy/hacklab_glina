@@ -990,9 +990,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
 | 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
-| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Decidida pelo Nader, falta o ok do time |
-| 30/11 | Licença dos arquivos do CRS (sem licença escrita): manter e declarar, ou voltar à CDN (ADR 0024) | Aberta |
-| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
+| 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) | Fechada (Nader, pelo time) |
+| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Fechada (Nader, pelo time) |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |

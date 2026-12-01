@@ -1,6 +1,6 @@
 # ADR 0025: Pedido, resposta e conferência do comprovante
 
-- **Situação:** Decidida pelo Nader, falta o ok do time
+- **Situação:** Aceita. O Nader decidiu pelo time em 30/11
 - **Data:** 30/11/2026
 - **Quem:** Nader (B)
 - **No CLAUDE.md:** seções 4.5, 4.6 e 6.3
