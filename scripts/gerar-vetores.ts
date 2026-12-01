@@ -11,7 +11,7 @@
 // sozinho a partir das entradas (circuits/src/vetor_cruzado.nr), com as funções do main.nr.
 // nucleo/test/vetores.test.ts falha se alguém editar o vetores.nr à mão.
 //
-// Uso: npm run gerar-vetores -w scripts
+// Uso: cd scripts && npx tsx gerar-vetores.ts   (o scripts/package.json é do Nader até o commit dele; o atalho npm entra depois)
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

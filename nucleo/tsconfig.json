@@ -1,9 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    // Sem tipos do Node: o código de src/ também roda no navegador (seção 5.0).
-    // Os testes têm o próprio tsconfig (test/tsconfig.json), com os tipos do Node.
-    "types": []
-  },
-  "include": ["src"]
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src", "test"]
 }
