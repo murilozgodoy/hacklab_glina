@@ -1,61 +1,108 @@
-// lerTentativasRecusadas: a lista que o setup grava (seção 6.2) entra no cache e na linha do tempo.
-// Um campo errado ali ia parar na tela dos avaliadores, então a lista é conferida campo a campo.
-import { describe, expect, it } from "vitest";
-import { lerTentativasRecusadas } from "../src/tentativas";
-import { JOAO, MARIA, tx } from "./apoio/fabrica";
+// "Tente fraudar": as quatro tentativas que a página /auditar deixa a banca fazer, com prova real.
+// Dono: C (Murilo). Cada resultado sai de uma conferência de verdade (o circuito, as 5 checagens ou a
+// raiz recalculada), nunca de um texto fixo: com um motor que aceita tudo, a tentativa aparece como
+// NÃO barrada, e é isso que o último teste garante.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { criarMotor, type Motor } from "../src/comprovante";
+import type { Fontes } from "../src/conferencia";
+import { campoParaHex, raizDaFoto, validarFoto } from "../src/foto";
+import { impressao } from "../src/poseidon";
+import {
+  prepararCenario,
+  tentarEmOutroPedido,
+  tentarSemOSegredo,
+  tentarTrocarSaldoNaFoto,
+  tentarTrocarUmaLetra,
+  type Cenario,
+} from "../src/tentativas";
+import type { Foto, ValorPublicado } from "../src/tipos";
 
-const boa = {
-  txHash: tx(7),
-  bloco: 120,
-  timestamp: 1_764_700_000,
-  de: JOAO,
-  para: MARIA,
-  quantidade: "1000000",
-  carteira: JOAO,
-  motivo: "CARTEIRA_BLOQUEADA",
-  fonte: "script de setup",
-};
+const circuito = JSON.parse(readFileSync(new URL("../../circuits/compilado/comprovante.json", import.meta.url), "utf8"));
 
-describe("lerTentativasRecusadas", () => {
-  it("aceita a lista no formato da seção 6.2, põe em minúsculas, em ordem de bloco e sem repetir transação", () => {
-    const maiuscula = (h: string) => `0x${h.slice(2).toUpperCase()}`;
-    const lista = lerTentativasRecusadas([
-      { ...boa, txHash: tx(9), bloco: 300 },
-      { ...boa, txHash: maiuscula(tx(7)), de: maiuscula(JOAO), carteira: maiuscula(JOAO) },
-      boa,
-      { ...boa, txHash: tx(8), bloco: 200, de: null, para: JOAO }, // emissão recusada: não há quem envia
-    ]);
-    expect(lista.map((t) => [t.txHash, t.bloco])).toEqual([[tx(7), 120], [tx(8), 200], [tx(9), 300]]);
-    expect(lista[0]).toEqual(boa);
-    expect(lista[1]?.de).toBeNull();
+const COTA = 1_000_000n;
+const SEGREDOS = [1001n, 1002n, 1003n, 1004n, 1005n, 1006n];
+const COTAS = [1_500n, 150n, 25_000n, 2_300n, 20_000n, 1_200n];
+const MARIA = 0; // 1.500 cotas: passa em R$ 60 mil
+const PEQUENA = 1; // 150 cotas: não passa
+const V1: ValorPublicado = { versao: 1, dataISO: "2026-12-01", precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false };
+
+describe("tente fraudar, com prova real", () => {
+  let motor: Motor;
+  let foto: Foto;
+  let fontes: Fontes;
+  let cenario: Cenario;
+
+  beforeAll(async () => {
+    motor = await criarMotor(circuito);
+    const pares = await Promise.all(SEGREDOS.map(async (s, i) => [await impressao(s), COTAS[i]! * COTA] as const));
+    pares.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    foto = validarFoto({ snapshotId: 1, bloco: 1001, dataISO: "2026-12-01", profundidade: 8, folhas: pares.map(([i, s]) => [campoParaHex(i), s.toString()]) });
+    const raiz = await raizDaFoto(foto);
+    fontes = {
+      raizPublicada: async (id) => (id === 1 ? raiz : null),
+      valor: async (id, versao) => (id === 1 && versao === 1 ? V1 : null),
+      versaoAtual: async (id) => (id === 1 ? 1 : null),
+    };
+    const preparado = await prepararCenario({ foto, segredo: SEGREDOS[MARIA]!, fontes, motor });
+    if (!preparado.ok) throw new Error(`o cenário honesto não fechou: ${preparado.motivo}`);
+    cenario = preparado.cenario;
+  }, 120_000);
+
+  afterAll(async () => {
+    await motor.destruir();
   });
 
-  it("lista vazia é lista vazia; o que não é lista é recusado", () => {
-    expect(lerTentativasRecusadas([])).toEqual([]);
-    for (const ruim of [null, {}, "[]", 3]) expect(() => lerTentativasRecusadas(ruim)).toThrow(/lista/);
+  it("controle: o comprovante honesto é confirmado, com as 5 checagens", () => {
+    expect(cenario.honesto.confirmado).toBe(true);
+    expect(cenario.honesto.checagens.map((c) => c.ok)).toEqual([true, true, true, true, true]);
+    expect(cenario.pedido.motivo).toBe("ALUGUEL");
+    expect(cenario.pedido.valorBRL6).toBe("60000000000");
   });
 
-  it("recusa cada campo fora do formato e diz qual item e qual campo", () => {
-    const casos: [string, Record<string, unknown>][] = [
-      ["txHash", { txHash: "0x1234" }],
-      ["bloco", { bloco: "abc" }],
-      ["bloco", { bloco: -1 }],
-      ["timestamp", { timestamp: 1.5 }],
-      ["de", { de: "nao-e-endereco" }],
-      ["para", { para: 5 }],
-      ["quantidade", { quantidade: 1.5 }], // número de ponto flutuante: quantidade é sempre texto
-      ["quantidade", { quantidade: "1.5" }],
-      ["quantidade", { quantidade: "-3" }],
-      ["carteira", { carteira: "nao-e-endereco" }],
-      ["carteira", { carteira: `0x${"99".repeat(20)}` }], // a carteira bloqueada tem de ser quem envia ou quem receberia
-      ["motivo", { motivo: "OUTRO" }],
-      ["fonte", { fonte: "" }],
-    ];
-    for (const [campo, mudanca] of casos) {
-      expect(() => lerTentativasRecusadas([boa, { ...boa, ...mudanca }]), JSON.stringify(mudanca)).toThrow(new RegExp(`item 2.*${campo}`));
-    }
-    // campo faltando (o formato antigo, só com txHash, carteira, motivo e fonte)
-    expect(() => lerTentativasRecusadas([{ txHash: tx(7), carteira: JOAO, motivo: "CARTEIRA_BLOQUEADA", fonte: "x" }])).toThrow(/item 1.*bloco/);
-    expect(() => lerTentativasRecusadas([null])).toThrow(/item 1/);
+  it("1. sem o segredo: com a linha, o saldo, o caminho e a raiz verdadeiros, o comprovante nem é gerado", async () => {
+    const r = await tentarSemOSegredo(cenario, { motor, fontes });
+    expect(r).toMatchObject({ tentativa: "SEM_O_SEGREDO", barrada: true, onde: "NAO_GEROU" });
+  }, 60_000);
+
+  it("2. um caractere trocado no comprovante: a conferência recusa na prova", async () => {
+    const r = await tentarTrocarUmaLetra(cenario, { motor, fontes });
+    expect(r).toMatchObject({ tentativa: "UMA_LETRA_TROCADA", barrada: true, onde: "PROVA" });
+    expect(["PROVA_INVALIDA", "PROVA_NAO_CONFERIDA"]).toContain(r.codigo);
+  }, 60_000);
+
+  it("3. o mesmo comprovante em outro pedido: recusado pelo código do pedido", async () => {
+    const r = await tentarEmOutroPedido(cenario, { motor, fontes });
+    expect(r).toMatchObject({ tentativa: "OUTRO_PEDIDO", barrada: true, onde: "DESAFIO", codigo: "DESAFIO_DIFERENTE" });
+  }, 60_000);
+
+  it("4. um saldo trocado na foto pública: a raiz refeita não é a publicada", async () => {
+    const r = await tentarTrocarSaldoNaFoto(cenario, { fontes });
+    expect(r).toMatchObject({ tentativa: "SALDO_TROCADO_NA_FOTO", barrada: true, onde: "RAIZ" });
+    expect(r.raizCalculada).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(r.raizPublicada).toBe(campoParaHex(await raizDaFoto(foto)));
+    expect(r.raizCalculada).not.toBe(r.raizPublicada);
   });
+
+  it("as tentativas não mexem no cenário: o comprovante honesto continua confirmado depois delas", async () => {
+    const depois = await prepararCenario({ foto, segredo: SEGREDOS[MARIA]!, fontes, motor });
+    expect(depois.ok).toBe(true);
+  }, 60_000);
+
+  it("carteira que não alcança o valor não monta cenário (e diz por quê)", async () => {
+    const r = await prepararCenario({ foto, segredo: SEGREDOS[PEQUENA]!, fontes, motor });
+    expect(r).toEqual({ ok: false, motivo: "SALDO_INSUFICIENTE" });
+    const semRaiz = await prepararCenario({ foto, segredo: SEGREDOS[MARIA]!, fontes: { ...fontes, raizPublicada: async () => null }, motor });
+    expect(semRaiz).toEqual({ ok: false, motivo: "FOTO_NAO_CONFERE" });
+  });
+
+  it("o resultado vem da conferência, não de um texto fixo: com um motor que aceita tudo, a troca de um caractere PASSA e é acusada", async () => {
+    const aceitaTudo = { ...motor, verificarComprovante: async () => true };
+    const r = await tentarTrocarUmaLetra(cenario, { motor: aceitaTudo, fontes });
+    expect(r.barrada).toBe(false);
+    // e com uma fonte que devolve a raiz adulterada como se fosse a publicada, a foto trocada passaria
+    const trocada = await tentarTrocarSaldoNaFoto(cenario, { fontes });
+    const fonteEnganada: Fontes = { ...fontes, raizPublicada: async () => BigInt(trocada.raizCalculada!) };
+    expect((await tentarTrocarSaldoNaFoto(cenario, { fontes: fonteEnganada })).barrada).toBe(false);
+  }, 60_000);
 });
