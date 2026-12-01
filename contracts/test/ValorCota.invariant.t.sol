@@ -2,11 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
+import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
 import {ValorCota} from "../src/ValorCota.sol";
 
 /// Faz publicações e correções aleatórias, às vezes válidas e às vezes não, em poucos snapshots.
-/// Guarda o histórico que a regra manda ter e anota toda "surpresa": o contrato aceitou o que devia recusar,
-/// recusou o que devia aceitar, ou subiu a versão em outro passo que não 1.
+/// Antes de cada chamada, prevê pela regra se o contrato aceita ou com qual erro recusa. Anota toda "surpresa":
+/// o contrato aceitou o que devia recusar, recusou o que devia aceitar, recusou com outro erro, ou a versão
+/// andou em outro passo que não 1. Guarda o histórico que a regra manda ter.
 /// Em paralelo, monta um segundo histórico só com os eventos emitidos, como o indexador faz, sem olhar o que
 /// foi pedido ao contrato.
 contract Gestora is Test {
@@ -14,8 +16,11 @@ contract Gestora is Test {
     address internal admin;
     address internal intruso;
 
-    /// Snapshots 0 a 3. O 0 é sempre recusado.
-    uint64 public constant N_FOTOS = 4;
+    /// O operador publica até a foto 4. Depois disso só tenta a foto 0, as já publicadas e fotos com buraco,
+    /// para a fila de fotos não crescer sem fim e as invariantes continuarem baratas.
+    uint64 public constant MAX_FOTOS = 4;
+    /// As invariantes olham as fotos de 0 até N_IDS - 1: todas as que o operador pode tentar (0 a MAX_FOTOS + 3).
+    uint64 public constant N_IDS = MAX_FOTOS + 4;
 
     /// `motivo` fica vazio na publicação (versão 1) e guarda o motivo pedido em cada correção.
     struct Par {
@@ -26,9 +31,14 @@ contract Gestora is Test {
 
     mapping(uint64 snapshotId => Par[]) internal esperado;
     mapping(uint64 snapshotId => string) public dataEsperada;
+    /// Última foto publicada, pela regra: as fotos entram em fila, 1, 2, 3...
+    uint64 public ultimoEsperado;
 
     uint256 public surpresas;
     string public ultimaSurpresa;
+    /// Vezes em que `ultimoSnapshot()` não andou como devia: fica igual em toda chamada, menos numa publicação
+    /// aceita, em que sobe exatamente 1.
+    uint256 public passosErradosDoUltimo;
 
     // ---- histórico montado só com os eventos (ValorPublicado e ValorCorrigido)
 
@@ -46,6 +56,9 @@ contract Gestora is Test {
     mapping(uint64 snapshotId => uint256) public publicacoesPorEvento;
     mapping(uint64 snapshotId => uint32) public maiorVersaoPorEvento;
     mapping(uint64 snapshotId => string) public dataPorEvento;
+    /// Quantos `ValorPublicado` já saíram, e quantos vieram com um número de foto diferente do seguinte da fila.
+    uint64 public publicacoesNosEventos;
+    uint256 public publicacoesForaDaFila;
     /// Log de outro contrato, com outro formato, de outro snapshot que não o da chamada, numa chamada recusada,
     /// ou mais de um log numa chamada aceita.
     uint256 public logsInesperados;
@@ -65,11 +78,13 @@ contract Gestora is Test {
         return (par.preco, par.cambio);
     }
 
-    /// Zero, o maior uint256 ou um valor de 1 a 3 (repetições frequentes, para exercitar a correção sem mudança).
     function motivoEsperado(uint64 id, uint256 i) external view returns (string memory) {
         return esperado[id][i].motivo;
     }
 
+    // ------------------------------------------------------------------ sorteios
+
+    /// Zero, o maior uint256 ou um valor de 1 a 3 (repetições frequentes, para exercitar a correção sem mudança).
     function _quantia(uint256 x) internal pure returns (uint256) {
         uint256 k = x % 8;
         if (k == 0) return 0;
@@ -96,6 +111,63 @@ contract Gestora is Test {
         return string.concat("FICTICIO: correcao ", vm.toString((x >> 8) % 1000));
     }
 
+    /// Foto para publicar: a próxima da fila (enquanto couber em MAX_FOTOS), uma com buraco (pula 1 ou 2),
+    /// ou a foto 0 e as já publicadas.
+    function _fotoParaPublicar(uint256 x) internal view returns (uint64) {
+        uint256 k = x % 8;
+        uint64 proxima = ultimoEsperado + 1;
+        if (k < 3 && proxima <= MAX_FOTOS) return proxima;
+        if (k == 3) return proxima + 1 + uint64((x >> 8) % 2);
+        return uint64((x >> 8) % proxima);
+    }
+
+    /// Foto para corrigir: a 0, qualquer uma já publicada ou a seguinte, que ainda não existe.
+    function _fotoParaCorrigir(uint256 x) internal view returns (uint64) {
+        return uint64(x % (uint256(ultimoEsperado) + 2));
+    }
+
+    function _quem(uint256 x) internal view returns (address) {
+        return x % 8 == 0 ? intruso : admin;
+    }
+
+    // ------------------------------------------------------------------ chamada e livros
+
+    function _surpresa(string memory o_que) internal {
+        surpresas++;
+        ultimaSurpresa = o_que;
+    }
+
+    /// Chama o contrato como `quem` e compara a resposta com a prevista. `erroEsperado` vazio = deve aceitar.
+    /// Devolve verdadeiro só quando o contrato aceitou e era para aceitar.
+    function _chamar(string memory nome, address quem, uint64 id, bytes memory dados, bytes memory erroEsperado)
+        internal
+        returns (bool)
+    {
+        uint64 ultimoAntes = valor.ultimoSnapshot();
+        uint32 versaoAntes = valor.versaoAtual(id);
+
+        vm.recordLogs();
+        vm.prank(quem);
+        (bool aceitou, bytes memory resposta) = address(valor).call(dados);
+        _reproduzir(vm.getRecordedLogs(), id, aceitou);
+
+        bool publicou = aceitou && bytes4(dados) == ValorCota.publicar.selector;
+        if (valor.ultimoSnapshot() != ultimoAntes + (publicou ? 1 : 0)) passosErradosDoUltimo++;
+        if (valor.versaoAtual(id) != versaoAntes + (aceitou ? 1 : 0)) {
+            _surpresa(string.concat(nome, ": a versao nao andou como devia"));
+        }
+
+        if (aceitou) {
+            if (erroEsperado.length == 0) return true;
+            _surpresa(string.concat(nome, " aceitou o que devia recusar"));
+        } else if (erroEsperado.length == 0) {
+            _surpresa(string.concat(nome, " recusou o que devia aceitar"));
+        } else if (keccak256(resposta) != keccak256(erroEsperado)) {
+            _surpresa(string.concat(nome, " recusou com outro erro"));
+        }
+        return false;
+    }
+
     /// Lê os logs de uma chamada como o indexador: só o endereço do contrato, os tópicos e os dados.
     function _reproduzir(Vm.Log[] memory logs, uint64 idDaChamada, bool aceitou) internal {
         if (logs.length != (aceitou ? 1 : 0)) logsInesperados++;
@@ -116,6 +188,8 @@ contract Gestora is Test {
                 linha.publicacao = true;
                 publicacoesPorEvento[id]++;
                 dataPorEvento[id] = data;
+                publicacoesNosEventos++;
+                if (id != publicacoesNosEventos) publicacoesForaDaFila++;
             } else if (log.topics[0] == ValorCota.ValorCorrigido.selector) {
                 (versao, linha.preco, linha.cambio, linha.motivo) =
                     abi.decode(log.data, (uint32, uint256, uint256, string));
@@ -130,66 +204,64 @@ contract Gestora is Test {
         }
     }
 
-    function _surpresa(string memory o_que) internal {
-        surpresas++;
-        ultimaSurpresa = o_que;
+    function _semPapel(address quem) internal pure returns (bytes memory) {
+        return abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, quem, bytes32(0));
     }
 
+    // ------------------------------------------------------------------ ações
+
     function publicar(uint256 semente, uint256 p, uint256 c, uint256 d) external {
-        uint64 id = uint64(semente % N_FOTOS);
-        address quem = (semente >> 64) % 8 == 0 ? intruso : admin;
+        uint64 id = _fotoParaPublicar(semente);
+        address quem = _quem(semente >> 64);
         uint256 preco = _quantia(p);
         uint256 cambio = _quantia(c);
         (string memory data, bool dataValida) = _data(d);
 
-        bool deveAceitar =
-            quem == admin && id != 0 && esperado[id].length == 0 && preco != 0 && cambio != 0 && dataValida;
-        uint32 antes = valor.versaoAtual(id);
-
-        bool aceitou;
-        vm.recordLogs();
-        vm.prank(quem);
-        try valor.publicar(id, data, preco, cambio) {
-            aceitou = true;
-        } catch {}
-        _reproduzir(vm.getRecordedLogs(), id, aceitou);
-
-        if (!aceitou) {
-            if (deveAceitar) _surpresa("publicar recusou o que devia aceitar");
-            return;
+        // A ordem das conferências é parte da regra: papel, foto já publicada, foto fora da fila, valor, data.
+        bytes memory erroEsperado;
+        if (quem != admin) {
+            erroEsperado = _semPapel(quem);
+        } else if (esperado[id].length != 0) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, id);
+        } else if (id != ultimoEsperado + 1) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.SnapshotForaDeOrdem.selector, id, ultimoEsperado + 1);
+        } else if (preco == 0 || cambio == 0) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.ValorZero.selector);
+        } else if (!dataValida) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.DataInvalida.selector, data);
         }
-        if (!deveAceitar) return _surpresa("publicar aceitou o que devia recusar");
-        if (valor.versaoAtual(id) != antes + 1) return _surpresa("publicar nao subiu a versao em 1");
+
+        bytes memory dados = abi.encodeCall(valor.publicar, (id, data, preco, cambio));
+        if (!_chamar("publicar", quem, id, dados, erroEsperado)) return;
         esperado[id].push(Par(preco, cambio, ""));
         dataEsperada[id] = data;
+        ultimoEsperado = id;
     }
 
     function corrigir(uint256 semente, uint256 p, uint256 c) external {
-        uint64 id = uint64(semente % N_FOTOS);
-        address quem = (semente >> 64) % 8 == 0 ? intruso : admin;
+        uint64 id = _fotoParaCorrigir(semente);
+        address quem = _quem(semente >> 64);
         string memory motivo = _motivo(semente >> 128);
         uint256 preco = _quantia(p);
         uint256 cambio = _quantia(c);
 
+        // Ordem das conferências: papel, foto não publicada, valor, motivo, correção que não muda nada.
         uint256 n = esperado[id].length;
-        bool mudou = n == 0 || esperado[id][n - 1].preco != preco || esperado[id][n - 1].cambio != cambio;
-        bool deveAceitar = quem == admin && n > 0 && preco != 0 && cambio != 0 && bytes(motivo).length > 0 && mudou;
-        uint32 antes = valor.versaoAtual(id);
-
-        bool aceitou;
-        vm.recordLogs();
-        vm.prank(quem);
-        try valor.corrigir(id, preco, cambio, motivo) {
-            aceitou = true;
-        } catch {}
-        _reproduzir(vm.getRecordedLogs(), id, aceitou);
-
-        if (!aceitou) {
-            if (deveAceitar) _surpresa("corrigir recusou o que devia aceitar");
-            return;
+        bytes memory erroEsperado;
+        if (quem != admin) {
+            erroEsperado = _semPapel(quem);
+        } else if (n == 0) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.SnapshotNaoPublicado.selector, id);
+        } else if (preco == 0 || cambio == 0) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.ValorZero.selector);
+        } else if (bytes(motivo).length == 0) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.MotivoVazio.selector);
+        } else if (esperado[id][n - 1].preco == preco && esperado[id][n - 1].cambio == cambio) {
+            erroEsperado = abi.encodeWithSelector(ValorCota.CorrecaoSemMudanca.selector, id);
         }
-        if (!deveAceitar) return _surpresa("corrigir aceitou o que devia recusar");
-        if (valor.versaoAtual(id) != antes + 1) return _surpresa("corrigir nao subiu a versao em 1");
+
+        bytes memory dados = abi.encodeCall(valor.corrigir, (id, preco, cambio, motivo));
+        if (!_chamar("corrigir", quem, id, dados, erroEsperado)) return;
         esperado[id].push(Par(preco, cambio, motivo));
     }
 }
@@ -197,11 +269,15 @@ contract Gestora is Test {
 contract ValorCotaInvariantTest is Test {
     ValorCota internal valor;
     Gestora internal gestora;
+    uint64 internal nIds;
+    uint64 internal maxFotos;
 
     function setUp() public {
         address admin = makeAddr("admin");
         valor = new ValorCota(admin);
         gestora = new Gestora(valor, admin);
+        nIds = gestora.N_IDS();
+        maxFotos = gestora.MAX_FOTOS();
 
         bytes4[] memory acoes = new bytes4[](2);
         acoes[0] = Gestora.publicar.selector;
@@ -210,27 +286,48 @@ contract ValorCotaInvariantTest is Test {
         targetSelector(FuzzSelector({addr: address(gestora), selectors: acoes}));
     }
 
-    /// O contrato aceita exatamente o que a regra manda, e cada chamada aceita sobe a versão em 1.
+    /// O contrato aceita exatamente o que a regra manda, recusa com o erro que a regra manda, e cada chamada
+    /// aceita sobe a versão em 1.
     function invariant_so_aceita_o_que_a_regra_manda() public view {
         assertEq(gestora.surpresas(), 0, gestora.ultimaSurpresa());
     }
 
     /// A versão atual é o número de publicações e correções aceitas: só cresce, de 1 em 1.
     function invariant_versao_atual_igual_ao_historico() public view {
-        for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
+        for (uint64 id = 0; id < nIds; id++) {
             assertEq(valor.versaoAtual(id), gestora.versoesEsperadas(id));
         }
+    }
+
+    /// As fotos com valor publicado são exatamente as de 1 até `ultimoSnapshot`, sem buracos: nem a foto 0, nem
+    /// nenhuma depois da última. Os eventos contam a mesma história: os `ValorPublicado` saíram na fila 1, 2, 3...
+    function invariant_fotos_publicadas_sao_de_1_ate_ultimoSnapshot_sem_buracos() public view {
+        uint64 ultimo = valor.ultimoSnapshot();
+        assertEq(ultimo, gestora.ultimoEsperado(), "ultimoSnapshot != fotos publicadas pela regra");
+        assertLe(ultimo, maxFotos, "publicou foto alem do limite do operador");
+        for (uint64 id = 0; id < nIds; id++) {
+            assertEq(valor.versaoAtual(id) != 0, id >= 1 && id <= ultimo, "foto publicada fora de 1..ultimoSnapshot");
+        }
+        assertEq(gestora.publicacoesNosEventos(), ultimo, "ValorPublicado emitidos != ultimoSnapshot");
+        assertEq(gestora.publicacoesForaDaFila(), 0, "ValorPublicado fora da fila");
+    }
+
+    /// `ultimoSnapshot` nunca desce nem pula: fica igual em toda chamada, menos numa publicação aceita, em que
+    /// sobe exatamente 1. O operador mede antes e depois de cada chamada.
+    function invariant_ultimoSnapshot_so_cresce_de_1_em_1() public view {
+        assertEq(gestora.passosErradosDoUltimo(), 0);
     }
 
     /// Nenhuma versão antiga muda depois de gravada (valor e motivo), e a data é a da publicação original.
     /// A versão 0 e a seguinte à atual devolvem zeros e motivo vazio.
     function invariant_versoes_antigas_nunca_mudam() public view {
-        for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
+        for (uint64 id = 0; id < nIds; id++) {
             uint256 n = gestora.versoesEsperadas(id);
+            string memory dataEsperada = gestora.dataEsperada(id);
             for (uint256 i = 0; i < n; i++) {
                 (string memory data, uint256 preco, uint256 cambio) = valor.valorDe(id, uint32(i + 1));
                 (uint256 precoEsperado, uint256 cambioEsperado) = gestora.valorEsperado(id, i);
-                assertEq(data, gestora.dataEsperada(id));
+                assertEq(data, dataEsperada);
                 assertEq(preco, precoEsperado);
                 assertEq(cambio, cambioEsperado);
                 assertEq(valor.motivoDe(id, uint32(i + 1)), gestora.motivoEsperado(id, i), "motivo mudou");
@@ -246,7 +343,7 @@ contract ValorCotaInvariantTest is Test {
     /// É o que garante que o indexador (eventos) e o verificador (consulta) veem o mesmo.
     function invariant_eventos_reconstroem_o_valorDe() public view {
         assertEq(gestora.logsInesperados(), 0, "log inesperado");
-        for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
+        for (uint64 id = 0; id < nIds; id++) {
             uint32 n = valor.versaoAtual(id);
             assertEq(gestora.eventosDoSnapshot(id), n, "eventos do snapshot != versao atual");
             assertEq(gestora.maiorVersaoPorEvento(id), n, "maior versao nos eventos != versao atual");

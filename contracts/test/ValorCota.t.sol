@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test, Vm} from "forge-std/Test.sol";
+import {Test, Vm, stdStorage, StdStorage} from "forge-std/Test.sol";
 import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
 import {ValorCota} from "../src/ValorCota.sol";
 
@@ -14,11 +14,14 @@ interface IValorCotaConsulta {
         view
         returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
     function motivoDe(uint64 snapshotId, uint32 versao) external view returns (string memory);
+    function ultimoSnapshot() external view returns (uint64);
 }
 
 /// Testes do ValorCota (seções 3.2, 4.5, 5.2, 6.1, 6.3 e 8 item 7 do CLAUDE.md). Escritos antes do contrato.
 /// Valores com 6 casas decimais: US$ 10,20 = 10_200_000 e R$ 5,00 por dólar = 5_000_000. Tudo FICTÍCIO.
 contract ValorCotaTest is Test {
+    using stdStorage for StdStorage;
+
     ValorCota internal valor;
     IValorCotaConsulta internal consulta;
 
@@ -59,6 +62,21 @@ contract ValorCotaTest is Test {
         _confere(id, versao, "", 0, 0);
     }
 
+    function _foraDeOrdem(uint64 id, uint64 esperado) internal pure returns (bytes memory) {
+        return abi.encodeWithSelector(ValorCota.SnapshotForaDeOrdem.selector, id, esperado);
+    }
+
+    function _semPapel(address quem) internal pure returns (bytes memory) {
+        return abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, quem, bytes32(0));
+    }
+
+    /// Faz de conta que as fotos de 1 até `ultimo` já foram publicadas, escrevendo direto no armazenamento.
+    /// Só serve para testar números de foto grandes, que na fila de verdade levariam bilhões de publicações.
+    function _pularFilaAte(uint64 ultimo) internal {
+        stdstore.target(address(valor)).sig("ultimoSnapshot()").checked_write(uint256(ultimo));
+        assertEq(consulta.ultimoSnapshot(), ultimo);
+    }
+
     function _confereMotivo(uint64 id, uint32 versao, string memory motivo) internal view {
         assertEq(consulta.motivoDe(id, versao), motivo, "motivoDe");
     }
@@ -87,13 +105,21 @@ contract ValorCotaTest is Test {
         assertEq(ValorCota.versaoAtual.selector, bytes4(keccak256("versaoAtual(uint64)")));
         assertEq(ValorCota.valorDe.selector, bytes4(keccak256("valorDe(uint64,uint32)")));
         assertEq(ValorCota.motivoDe.selector, bytes4(keccak256("motivoDe(uint64,uint32)")));
+        assertEq(ValorCota.ultimoSnapshot.selector, bytes4(keccak256("ultimoSnapshot()")));
         assertEq(ValorCota.publicar.selector, bytes4(keccak256("publicar(uint64,string,uint256,uint256)")));
         assertEq(ValorCota.corrigir.selector, bytes4(keccak256("corrigir(uint64,uint256,uint256,string)")));
         assertEq(ValorCota.ValorPublicado.selector, keccak256("ValorPublicado(uint64,uint32,string,uint256,uint256)"));
         assertEq(ValorCota.ValorCorrigido.selector, keccak256("ValorCorrigido(uint64,uint32,uint256,uint256,string)"));
     }
 
+    function test_erro_de_foto_fora_de_ordem_e_o_mesmo_do_Cadeados() public pure {
+        // Mesmo nome e mesmos argumentos do erro do Cadeados: o site trata os dois contratos com um código só.
+        assertEq(ValorCota.SnapshotForaDeOrdem.selector, bytes4(keccak256("SnapshotForaDeOrdem(uint64,uint64)")));
+        assertEq(ValorCota.SnapshotForaDeOrdem.selector, bytes4(0x6e67f889));
+    }
+
     function test_nada_publicado_versao_zero_e_valor_vazio() public view {
+        assertEq(consulta.ultimoSnapshot(), 0);
         assertEq(consulta.versaoAtual(FOTO), 0);
         _confereVazio(FOTO, 0);
         _confereVazio(FOTO, 1);
@@ -199,8 +225,9 @@ contract ValorCotaTest is Test {
         vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, FOTO));
         valor.publicar(FOTO, DATA, PRECO + 45, CAMBIO + 90);
 
-        // Nada foi reescrito: a versão continua 46 e as versões 1, 45 e 46 são as mesmas.
+        // Nada foi reescrito: a versão continua 46 e as versões 1, 45 e 46 são as mesmas. A fila não andou.
         assertEq(consulta.versaoAtual(FOTO), 46);
+        assertEq(consulta.ultimoSnapshot(), FOTO);
         _confere(FOTO, 1, DATA, PRECO, CAMBIO);
         _confere(FOTO, 45, DATA, PRECO + 44, CAMBIO + 88);
         _confere(FOTO, 46, DATA, PRECO + 45, CAMBIO + 90);
@@ -208,11 +235,202 @@ contract ValorCotaTest is Test {
     }
 
     function test_publicar_snapshot_zero_reverte() public {
-        // Zero fica reservado para "nenhum snapshot", como a raiz zero em Cadeados.raizDe.
+        // Zero fica reservado para "nenhum snapshot", como em Cadeados. A fila começa na foto 1,
+        // então a foto 0 é sempre fora de ordem.
         vm.prank(admin);
-        vm.expectRevert(ValorCota.SnapshotZero.selector);
+        vm.expectRevert(_foraDeOrdem(0, 1));
         valor.publicar(0, DATA, PRECO, CAMBIO);
+
+        _publicar(1, DATA, PRECO, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(0, 2));
+        valor.publicar(0, DATA, PRECO, CAMBIO);
+
         assertEq(consulta.versaoAtual(0), 0);
+        _confereVazio(0, 1);
+        assertEq(consulta.ultimoSnapshot(), 1);
+    }
+
+    // ------------------------------------------------------------------ fila das fotos (ultimoSnapshot)
+
+    function test_ultimoSnapshot_comeca_em_zero_e_sobe_de_1_em_1() public {
+        assertEq(consulta.ultimoSnapshot(), 0);
+        for (uint64 id = 1; id <= 6; id++) {
+            _publicar(id, DATA, PRECO + id, CAMBIO);
+            assertEq(consulta.ultimoSnapshot(), id);
+            assertEq(consulta.versaoAtual(id), 1);
+            assertEq(consulta.versaoAtual(id + 1), 0);
+        }
+    }
+
+    function test_publicar_pulando_foto_reverte() public {
+        // Nada publicado: só a foto 1 entra.
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(2, 1));
+        valor.publicar(2, DATA, PRECO, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(type(uint64).max, 1));
+        valor.publicar(type(uint64).max, DATA, PRECO, CAMBIO);
+        assertEq(consulta.ultimoSnapshot(), 0);
+
+        _publicar(1, DATA, PRECO, CAMBIO);
+        _publicar(2, DATA, PRECO, CAMBIO);
+
+        // Com a 1 e a 2 publicadas: só a foto 3 entra. O erro diz qual era a esperada.
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(4, 3));
+        valor.publicar(4, DATA, PRECO, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(5, 3));
+        valor.publicar(5, DATA, PRECO, CAMBIO);
+
+        // Nada foi gravado nas fotos recusadas, e a fila não andou.
+        assertEq(consulta.ultimoSnapshot(), 2);
+        assertEq(consulta.versaoAtual(4), 0);
+        _confereVazio(4, 1);
+        assertEq(consulta.versaoAtual(5), 0);
+
+        // A foto 4 só entra depois da 3.
+        _publicar(3, DATA, PRECO, CAMBIO);
+        _publicar(4, DATA, PRECO, CAMBIO);
+        assertEq(consulta.ultimoSnapshot(), 4);
+    }
+
+    function test_ordem_das_conferencias_do_publicar() public {
+        _publicar(1, DATA, PRECO, CAMBIO);
+        _publicar(2, DATA, PRECO, CAMBIO);
+
+        // 1. Papel, antes de tudo: quem não é ADMIN recebe sempre o erro de papel.
+        vm.prank(intruso);
+        vm.expectRevert(_semPapel(intruso));
+        valor.publicar(1, DATA, PRECO, CAMBIO); // já publicada
+        vm.prank(intruso);
+        vm.expectRevert(_semPapel(intruso));
+        valor.publicar(0, "ruim", 0, 0); // foto zero, valor zero e data ruim
+        vm.prank(intruso);
+        vm.expectRevert(_semPapel(intruso));
+        valor.publicar(7, DATA, PRECO, CAMBIO); // com buraco
+        vm.prank(intruso);
+        vm.expectRevert(_semPapel(intruso));
+        valor.publicar(3, DATA, PRECO, CAMBIO); // a próxima da fila, tudo certo, menos o papel
+
+        // 2. Foto já publicada, antes da ordem, do valor e da data.
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, uint64(1)));
+        valor.publicar(1, "ruim", 0, 0);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, uint64(2)));
+        valor.publicar(2, DATA, PRECO, CAMBIO);
+
+        // 3. Foto zero ou com buraco, antes do valor e da data.
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(0, 3));
+        valor.publicar(0, "ruim", 0, 0);
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(4, 3));
+        valor.publicar(4, "ruim", 0, 0);
+
+        // 4. Na foto certa: o valor, depois a data.
+        vm.prank(admin);
+        vm.expectRevert(ValorCota.ValorZero.selector);
+        valor.publicar(3, "ruim", 0, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(ValorCota.ValorZero.selector);
+        valor.publicar(3, "ruim", PRECO, 0);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.DataInvalida.selector, "ruim"));
+        valor.publicar(3, "ruim", PRECO, CAMBIO);
+
+        assertEq(consulta.ultimoSnapshot(), 2);
+    }
+
+    function test_publicacao_recusada_nao_avanca_a_fila() public {
+        _publicar(1, DATA, PRECO, CAMBIO);
+
+        // A foto 2 é recusada por papel, por valor e por data. Nenhuma dessas recusas pode "gastar" o número.
+        vm.prank(intruso);
+        vm.expectRevert(_semPapel(intruso));
+        valor.publicar(2, DATA, PRECO, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(ValorCota.ValorZero.selector);
+        valor.publicar(2, DATA, 0, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.DataInvalida.selector, "2026-02-30"));
+        valor.publicar(2, "2026-02-30", PRECO, CAMBIO);
+        assertEq(consulta.ultimoSnapshot(), 1);
+        assertEq(consulta.versaoAtual(2), 0);
+
+        // A foto 3 continua fora de ordem, e a 2 entra normalmente.
+        vm.prank(admin);
+        vm.expectRevert(_foraDeOrdem(3, 2));
+        valor.publicar(3, DATA, PRECO, CAMBIO);
+        _publicar(2, "2026-12-03", PRECO + 1, CAMBIO);
+        assertEq(consulta.ultimoSnapshot(), 2);
+        _confere(2, 1, "2026-12-03", PRECO + 1, CAMBIO);
+    }
+
+    function test_corrigir_vale_para_qualquer_foto_publicada_e_nao_mexe_na_fila() public {
+        _publicar(1, "2026-12-01", PRECO, CAMBIO);
+        _publicar(2, "2026-12-02", PRECO, CAMBIO);
+        _publicar(3, "2026-12-03", PRECO, CAMBIO);
+
+        // Fora de ordem de propósito: a mais antiga, a mais nova, a do meio e a mais antiga de novo.
+        _corrigir(1, PRECO + 1, CAMBIO, "FICTICIO: foto 1, primeira correcao");
+        _corrigir(3, PRECO + 3, CAMBIO, "FICTICIO: foto 3");
+        _corrigir(2, PRECO + 2, CAMBIO, "FICTICIO: foto 2");
+        _corrigir(1, PRECO + 11, CAMBIO, "FICTICIO: foto 1, segunda correcao");
+
+        assertEq(consulta.ultimoSnapshot(), 3);
+        assertEq(consulta.versaoAtual(1), 3);
+        assertEq(consulta.versaoAtual(2), 2);
+        assertEq(consulta.versaoAtual(3), 2);
+        _confere(1, 3, "2026-12-01", PRECO + 11, CAMBIO);
+        _confere(2, 2, "2026-12-02", PRECO + 2, CAMBIO);
+        _confere(3, 2, "2026-12-03", PRECO + 3, CAMBIO);
+        _confereMotivo(1, 2, "FICTICIO: foto 1, primeira correcao");
+        _confereMotivo(1, 3, "FICTICIO: foto 1, segunda correcao");
+        _confereMotivo(2, 2, "FICTICIO: foto 2");
+        _confereMotivo(3, 2, "FICTICIO: foto 3");
+
+        // Corrigir a foto que ainda não existe continua recusado, e a fila segue da 4.
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotNaoPublicado.selector, uint64(4)));
+        valor.corrigir(4, PRECO, CAMBIO, MOTIVO);
+        _publicar(4, "2026-12-04", PRECO, CAMBIO);
+        assertEq(consulta.ultimoSnapshot(), 4);
+    }
+
+    /// Com `publicadas` fotos na fila, a única publicação aceita é a da foto seguinte.
+    function testFuzz_publicar_so_aceita_a_proxima_foto(uint64 id, uint8 publicadas, bool perto) public {
+        uint64 n = uint64(bound(publicadas, 0, 5));
+        if (perto) id = uint64(bound(id, 0, n + 2));
+        for (uint64 i = 1; i <= n; i++) {
+            _publicar(i, DATA, PRECO, CAMBIO);
+        }
+
+        if (id >= 1 && id <= n) {
+            vm.prank(admin);
+            vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, id));
+            valor.publicar(id, DATA, PRECO + 1, CAMBIO);
+            assertEq(consulta.ultimoSnapshot(), n);
+        } else if (id == n + 1) {
+            vm.expectEmit(address(valor));
+            emit ValorCota.ValorPublicado(id, 1, DATA, PRECO + 1, CAMBIO);
+            _publicar(id, DATA, PRECO + 1, CAMBIO);
+            assertEq(consulta.ultimoSnapshot(), n + 1);
+            _confere(id, 1, DATA, PRECO + 1, CAMBIO);
+        } else {
+            vm.prank(admin);
+            vm.expectRevert(_foraDeOrdem(id, n + 1));
+            valor.publicar(id, DATA, PRECO + 1, CAMBIO);
+            assertEq(consulta.ultimoSnapshot(), n);
+            assertEq(consulta.versaoAtual(id), 0);
+        }
+        // As fotos já publicadas não mudam em nenhum dos casos.
+        for (uint64 i = 1; i <= n; i++) {
+            assertEq(consulta.versaoAtual(i), 1);
+            _confere(i, 1, DATA, PRECO, CAMBIO);
+        }
     }
 
     function test_publicar_preco_zero_reverte() public {
@@ -249,11 +467,15 @@ contract ValorCotaTest is Test {
     }
 
     function test_snapshot_id_maximo_funciona() public {
+        // A fila de verdade nunca chega aqui; o teste pula a fila para conferir que o número maior cabe.
         uint64 maior = type(uint64).max;
+        _pularFilaAte(maior - 1);
         _publicar(maior, DATA, PRECO, CAMBIO);
         _corrigir(maior, PRECO, CAMBIO + 1, MOTIVO);
+        assertEq(consulta.ultimoSnapshot(), maior);
         assertEq(consulta.versaoAtual(maior), 2);
         _confere(maior, 2, DATA, PRECO, CAMBIO + 1);
+        _confereMotivo(maior, 2, MOTIVO);
     }
 
     // ------------------------------------------------------------------ data
@@ -692,12 +914,15 @@ contract ValorCotaTest is Test {
         id = uint64(bound(id, 1, type(uint64).max));
         preco = bound(preco, 1, type(uint256).max);
         cambio = bound(cambio, 1, type(uint256).max);
+        // Qualquer número de foto, desde que seja o seguinte da fila.
+        _pularFilaAte(id - 1);
 
         vm.expectEmit(address(valor));
         emit ValorCota.ValorPublicado(id, 1, DATA, preco, cambio);
         _publicar(id, DATA, preco, cambio);
 
         assertEq(consulta.versaoAtual(id), 1);
+        assertEq(consulta.ultimoSnapshot(), id);
         _confere(id, 1, DATA, preco, cambio);
     }
 
