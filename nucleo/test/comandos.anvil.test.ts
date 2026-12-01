@@ -400,7 +400,30 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(await ultimaFoto(cadeados)).toBe(1n);
   }, 60_000); // roda dois comandos de verdade: sob carga (várias suítes ao mesmo tempo) passava dos 5 s padrão
 
+  it("snapshot: segunda foto no MESMO DIA (em Brasília) da anterior é recusada, a não ser com --mesmo-dia (revisão de 01/12)", async () => {
+    // Ela deslocaria a tabela dia → foto do roteiro (docs/entrega/rodar-na-sepolia.md, "A foto do dia").
+    await minerar(70);
+    const indexado = rodar("indexador.ts", [], { CACHE_SAIDA: join(pasta, "cache-d.json") });
+    expect(indexado.codigo, indexado.saida).toBe(0);
+    const mesmoDia = { ...PRECO, ADMIN_PRIVATE_KEY: chave, CACHE_ARQUIVO: join(pasta, "cache-d.json") };
+    for (const args of [[], ["--publicar"]]) {
+      const r = rodar("snapshot.ts", args, mesmoDia);
+      expect(r.codigo, r.saida).toBe(1);
+      expect(r.saida).toMatch(/NÃO publicou nada\. a foto 1 já é do dia \d{4}-\d{2}-\d{2}.*--mesmo-dia/);
+    }
+    // Com a opção, o ensaio passa e avisa (não publica aqui: a foto 2 dos testes seguintes é de outro dia).
+    const comOpcao = rodar("snapshot.ts", ["--mesmo-dia"], mesmoDia);
+    expect(comOpcao.codigo, comOpcao.saida).toBe(0);
+    expect(comOpcao.saida).toMatch(/AVISO: --mesmo-dia: a foto 1 também é do dia/);
+    expect(comOpcao.saida).toMatch(/foto 2, bloco/);
+    expect(comOpcao.saida).toMatch(/ENSAIO/);
+    expect(await ultimaFoto(cadeados)).toBe(1n);
+    expect(existsSync(arquivoDaFoto(2))).toBe(false);
+  }, 120_000);
+
   it("indexador: cache anterior com evento a menos não é continuado às cegas: lê tudo de novo e fecha", async () => {
+    // Um dia depois: a foto 2 (teste seguinte) é a do dia seguinte, como no roteiro.
+    await rpc("evm_increaseTime", [86_400]);
     await minerar(70);
     const antes = lerCache();
     const furado: Cache = { ...antes, eventos: antes.eventos.slice(2) }; // sem a primeira emissão

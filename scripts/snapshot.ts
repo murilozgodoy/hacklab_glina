@@ -34,6 +34,9 @@
 //
 // Outras opções:
 //   --mesmo-bloco             permite uma segunda foto do mesmo bloco da anterior (em geral é engano)
+//   --mesmo-dia               permite uma segunda foto no mesmo dia (em Brasília) da anterior. Sem ela,
+//                             é recusada: a tabela dia → foto do roteiro (uma foto por dia) se deslocaria.
+//                             Uma foto do mesmo bloco é do mesmo dia: precisa das duas opções
 //   --aceitar-data-do-valor   o valor desta foto já foi publicado à mão no ValorCota com outra data
 //                             (a data do valor não se corrige): publica a raiz mesmo assim
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -82,6 +85,7 @@ async function principal(): Promise<void> {
   const publicar = process.argv.includes("--publicar");
   const semValor = process.argv.includes("--sem-valor");
   const mesmoBloco = process.argv.includes("--mesmo-bloco");
+  const mesmoDia = process.argv.includes("--mesmo-dia");
   const aceitarData = process.argv.includes("--aceitar-data-do-valor");
   const arquivoDoCache = process.env["CACHE_ARQUIVO"]?.trim() || fileURLToPath(new URL("../web/public/cache.json", import.meta.url));
   const pastaDasFotos = process.env["FOTOS_PASTA"]?.trim() || fileURLToPath(new URL("../web/public/fotos", import.meta.url));
@@ -183,6 +187,22 @@ async function principal(): Promise<void> {
       } else if (!mesmoBloco) {
         throw new Error(`a foto ${snapshotId - 1n} já é do bloco ${blocoDaFoto}: rode o indexador para avançar (ou use --mesmo-bloco)`);
       }
+    }
+  }
+
+  // Uma foto por dia: a foto anterior é do mesmo dia em Brasília? Uma segunda foto no mesmo dia
+  // deslocaria a tabela dia → foto do roteiro (revisão de 01/12). Na retomada, a "anterior" é esta mesma.
+  if (snapshotId > 1n && !retomada) {
+    const [, blocoAnterior] = (await publico.readContract({ address: cadeados, abi: ABI_CADEADOS, functionName: "raizDe", args: [snapshotId - 1n] })) as readonly [Hex, bigint, number];
+    const diaAnterior = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: blocoAnterior })).timestamp));
+    if (diaAnterior === dataISO) {
+      if (!mesmoDia) {
+        throw new Error(
+          `a foto ${snapshotId - 1n} já é do dia ${dataISO} (dia em Brasília do bloco ${blocoAnterior}), o mesmo desta: uma segunda foto no mesmo dia ` +
+            "desloca a tabela dia → foto do roteiro. Espere o dia seguinte; se for mesmo uma segunda foto hoje, use --mesmo-dia",
+        );
+      }
+      console.log(`  AVISO: --mesmo-dia: a foto ${snapshotId - 1n} também é do dia ${dataISO}`);
     }
   }
 
