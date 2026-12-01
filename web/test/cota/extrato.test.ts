@@ -106,6 +106,7 @@ describe("saldo e valor em reais", () => {
       precoCotaUSD6: "10200000",
       cambioBRLporUSD6: "5000000",
       corrigido: false,
+      motivoCorrecao: null,
       diasDeAtraso: 0,
     });
   });
@@ -369,5 +370,24 @@ describe("validarEndereco (antes de carregar os dados)", () => {
     expect(validarEndereco("0x123")).toEqual({ tipo: "ENDERECO_INVALIDO" });
     expect(validarEndereco("")).toEqual({ tipo: "VAZIO" });
     expect(validarEndereco(` ${NORMAL} `)).toEqual({ tipo: "OK", carteira: NORMAL });
+  });
+});
+
+describe("motivo da correção do preço (cache.valores[id].motivo)", () => {
+  it("aparece quando o preço foi corrigido, sem espaços sobrando e cortado em 140 caracteres", () => {
+    const cache = copiaDoCache();
+    cache.valores["1"] = { ...cache.valores["1"]!, versao: 2, corrigido: true, motivo: "  câmbio   publicado\n errado  " } as typeof cache.valores["1"];
+    expect(extratoDe(NORMAL, dados(cache)).valor).toMatchObject({ corrigido: true, motivoCorrecao: "câmbio publicado errado" });
+    cache.valores["1"] = { ...cache.valores["1"]!, motivo: "x".repeat(300) } as typeof cache.valores["1"];
+    const motivo = (extratoDe(NORMAL, dados(cache)).valor as { motivoCorrecao: string }).motivoCorrecao;
+    expect(motivo.length).toBe(140);
+    expect(motivo.endsWith("…")).toBe(true);
+  });
+
+  it("sem correção ou sem motivo, fica nulo", () => {
+    expect(extratoDe(NORMAL).valor).toMatchObject({ motivoCorrecao: null });
+    const cache = copiaDoCache();
+    cache.valores["1"] = { ...cache.valores["1"]!, corrigido: true, motivo: 42 } as unknown as typeof cache.valores["1"];
+    expect(extratoDe(NORMAL, dados(cache)).valor).toMatchObject({ motivoCorrecao: null });
   });
 });
