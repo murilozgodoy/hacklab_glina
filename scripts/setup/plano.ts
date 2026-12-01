@@ -88,12 +88,13 @@ export const N_CARTEIRAS_PADRAO = 36;
 export const PRECO_PADRAO_USD6 = "10200000";
 export const CAMBIO_PADRAO_BRL6 = "5000000";
 /**
- * 0,002 ETH. Antes de assinar, o setup exige saldo para o pior caso (limite de gás x preço máximo):
- * o registro do cadeado reserva 150 mil de gás, então isto aguenta um preço máximo de uns 10 gwei.
- * Na Sepolia a taxa-base medida foi de poucos wei (ADR 0026); o que sobra fica na carteira de teste.
+ * Valor que fica no campo `wei` dos passos da fase fundos (fora da assinatura do plano). A quantia
+ * mandada de verdade NÃO sai daqui: sai do orçamento de cada carteira (setup/orcamento.ts, gás
+ * previsto dos passos dela x preço máximo da execução). SETUP_WEI_POR_CARTEIRA e SETUP_WEI_POR_PAPEL,
+ * quando informados, viram mínimos (setup/executar.ts).
  */
 export const WEI_POR_CARTEIRA_PADRAO = "2000000000000000";
-/** 0,01 ETH: o EMISSOR assina dezenas de emissões, em lotes de até 8. */
+/** Idem, para EMISSOR e COMPLIANCE. */
 export const WEI_POR_PAPEL_PADRAO = "10000000000000000";
 export const GRUPO_MINIMO = 5;
 

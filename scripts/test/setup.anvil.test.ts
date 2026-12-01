@@ -31,7 +31,7 @@ import {
   type Foto,
   type TentativaRecusada,
 } from "@hacklab/nucleo";
-import { createPublicClient, createTestClient, createWalletClient, http, parseEther, type Abi, type Hex } from "viem";
+import { createPublicClient, createTestClient, createWalletClient, encodeDeployData, http, parseEther, type Abi, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { lerArtefatos } from "../setup/contratos";
 import type { Estado } from "../setup/estado";
@@ -210,6 +210,35 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
   afterAll(() => {
     anvil?.parar(); // pelo PID, nunca pelo nome
     if (pasta) rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("estimativas deste hardfork comparadas com as da Sepolia (01/12, 00h30)", async () => {
+    // A integração roda nos dois hardforks; o padrão dos cenários é o que fica mais perto da Sepolia.
+    const sepolia = { contaNova: 207_391n, CotaToken: 7_178_566n, Cadeados: 4_854_543n, ValorCota: 7_390_579n };
+    const admin = plano.admin;
+    const publicar = (nome: "CotaToken" | "Cadeados" | "ValorCota") =>
+      publico.estimateGas({
+        account: admin,
+        data: encodeDeployData({
+          abi: artefatos![nome].abi as Abi,
+          bytecode: artefatos![nome].bytecode,
+          args: nome === "CotaToken" ? [admin, plano.emissor.endereco, plano.compliance.endereco] : [admin],
+        }),
+      });
+    const aqui = {
+      contaNova: await publico.estimateGas({ account: admin, to: privateKeyToAccount(generatePrivateKey()).address, value: 1n }),
+      CotaToken: await publicar("CotaToken"),
+      Cadeados: await publicar("Cadeados"),
+      ValorCota: await publicar("ValorCota"),
+    };
+    const desvio = Object.fromEntries(
+      (Object.keys(sepolia) as (keyof typeof sepolia)[]).map((k) => [k, Number(((aqui[k] - sepolia[k]) * 10_000n) / sepolia[k]) / 100]),
+    );
+    console.log(`hardfork ${hardfork}: estimativas ${JSON.stringify(Object.fromEntries(Object.entries(aqui).map(([k, v]) => [k, Number(v)])))}; desvio da Sepolia em % ${JSON.stringify(desvio)}`);
+    for (const [k, d] of Object.entries(desvio)) {
+      if (hardfork === "amsterdam") expect(Math.abs(d), k).toBeLessThan(2);
+      if (hardfork === "padrao") expect(d, k).toBeLessThan(-80); // regras antigas: muito mais barato que a Sepolia
+    }
   });
 
   // ---------------------------------------------------------------- retomada
