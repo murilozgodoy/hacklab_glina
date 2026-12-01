@@ -84,7 +84,7 @@
       "whatsapp": "Send on WhatsApp",
       "email": "Send by email",
       "assunto": "Asset certificate",
-      "texto": "Done, I created the certificate for {motivo}. Open the link to check it:\n\n{link}"
+      "texto": "Done, I created the certificate (reason: {motivo}). Open the link to check it:\n\n{link}"
     },
     "vencido": "This request expired on {data}. Ask the person for a new one."
   },
@@ -147,7 +147,7 @@
     },
     "atalho": {
       "titulo": "See the whole cycle in 30 seconds",
-      "texto": "Fills in a sample request: rent, at least R$ 60.000. Then tap “Do both parts on this screen” to prove and check right here.",
+      "texto": "Fills in a sample request: rent, at least R$ 60,000. Then tap “Do both parts on this screen” to prove and check right here.",
       "botao": "Prepare the sample request"
     },
     "certidao": {
@@ -192,7 +192,7 @@
     "duasPartes": "Test: open the screen of the person proving, in this browser",
     "mensagem": {
       "assunto": "Request to confirm assets",
-      "texto": "Hello! For {motivo}, I need to confirm that you have {comparacao} {valor} in fund shares.\n\nOpen the link and tap “Prove”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect a wallet. Valid until {validade}.\n\n{link}"
+      "texto": "Hello! I need to confirm that you have {comparacao} {valor} in fund shares (reason: {motivo}).\n\nOpen the link and tap “Create certificate”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect a wallet. Valid until {validade}.\n\n{link}"
     },
     "seguro": {
       "titulo": "Why this link is safe",
@@ -294,7 +294,7 @@
       "SEM_FOTO": "There is no date with a public record to prove yet.",
       "FOTO_NAO_CONFERE": "The downloaded public record does not match what is published. Nothing was created.",
       "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60.000,00.",
-      "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, the amount is R$ 1.000.000 or more.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, enter at least R$ 1,000,000. The certificate confirms more than that amount.",
       "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
       "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request.",
       "PEDIDO_VENCIDO": "The request had already expired when the certificate arrived. Create a new request.",
@@ -302,7 +302,7 @@
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "The fund manager corrected the share price after the request was made. The check used the price that was valid at the time of the request.",
-      "NULLIFIER_REPETIDO": "This request had already received a certificate from the same person.",
+      "NULLIFIER_REPETIDO": "This request had already received a certificate from the same account.",
       "VERSAO_ATUAL_INDISPONIVEL": "We could not tell whether the share price was corrected after the request.",
       "REGISTRO_INDISPONIVEL": "This browser did not allow the history to be saved. We cannot tell whether this certificate was presented before."
     },

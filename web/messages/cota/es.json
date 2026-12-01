@@ -101,7 +101,7 @@
     },
     "origem": {
       "copia": "Copia del {dataHora}",
-      "aoVivo": "En vivo: leído a las {dataHora}",
+      "aoVivo": "En vivo: leído el {dataHora}",
       "explicaCopia": "Los datos vienen de una copia del registro público hecha a esa hora. Lo que pasó después todavía no aparece aquí."
     },
     "carteira": {
@@ -139,7 +139,7 @@
     },
     "linha": {
       "titulo": "Movimientos",
-      "intro": "De la más antigua a la más reciente.",
+      "intro": "Del más antiguo al más reciente.",
       "saldoDepois": "Saldo: {n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}",
       "aguardando": "Esperando confirmación",
       "aguardandoExplica": "Este movimiento es muy reciente. En unos minutos la red confirma que no se va a revertir.",
@@ -167,7 +167,7 @@
     "bruto": {
       "abrir": "Cómo está en el registro",
       "explica": "Así guarda el registro público este movimiento. Las cantidades están en unidades mínimas: 1 cuota = 1.000.000 unidades.",
-      "explicaValor": "Así guarda este valor el registro público. El precio y el dólar tienen 6 decimales y sin coma: 10200000 quiere decir 10,20.",
+      "explicaValor": "Así guarda este valor el registro público. El precio y el dólar se guardan con 6 decimales y sin coma: 10200000 quiere decir 10,20.",
       "campo": "Campo",
       "valor": "Valor en el registro",
       "naFrase": "En la frase",
@@ -197,7 +197,7 @@
     },
     "atencao": {
       "titulo": "Puntos de atención",
-      "intro": "Cosas que no coinciden o que el registro no puede confirmar. No quiere decir que hubo fraude: quiere decir que vale la pena revisar.",
+      "intro": "Cosas que no coinciden o que el registro no puede confirmar. No quiere decir que haya habido fraude: quiere decir que vale la pena revisar.",
       "nenhum": "No encontramos nada fuera de lo normal en esta cuenta.",
       "verRegistro": "Ver registro original",
       "verNaLinha": "Ver en la línea de tiempo",

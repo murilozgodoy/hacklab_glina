@@ -192,7 +192,7 @@
     "duasPartes": "Testar: abrir a tela de quem comprova neste navegador",
     "mensagem": {
       "assunto": "Pedido de comprovação de patrimônio",
-      "texto": "Olá! Para {motivo}, preciso confirmar que você tem {comparacao} {valor} em cotas.\n\nAbra o link e toque em “Comprovar”. Seu extrato não é mostrado: eu recebo só a confirmação.\n\nO link nunca pede senha, frase secreta nem para conectar carteira. Vale até {validade}.\n\n{link}"
+      "texto": "Olá! Para {motivo}, preciso confirmar que você tem {comparacao} {valor} em cotas.\n\nAbra o link e toque em “Gerar comprovante”. Seu extrato não é mostrado: eu recebo só a confirmação.\n\nO link nunca pede senha, frase secreta nem para conectar carteira. Vale até {validade}.\n\n{link}"
     },
     "seguro": {
       "titulo": "Por que este link é seguro",
@@ -294,7 +294,7 @@
       "SEM_FOTO": "Ainda não há uma data com registro público para comprovar.",
       "FOTO_NAO_CONFERE": "O registro público baixado não bate com o que está publicado. Nada foi gerado.",
       "VALOR_DO_PEDIDO_INVALIDO": "Digite um valor em reais maior que zero, como 60000 ou 60.000,00.",
-      "VALOR_BAIXO_PARA_QUALIFICADO": "Para investidor qualificado, o valor é de R$ 1.000.000 ou mais.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "Para investidor qualificado, escreva pelo menos R$ 1.000.000. O comprovante confirma mais do que esse valor.",
       "E_UM_PEDIDO": "Isto é um pedido, não um comprovante. Quem comprova abre este link; aqui entra o que você recebeu de volta.",
       "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido.",
       "PEDIDO_VENCIDO": "O pedido já tinha vencido quando o comprovante chegou. Faça um novo pedido.",
@@ -302,7 +302,7 @@
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "A gestora corrigiu o preço da cota depois que o pedido foi feito. A conferência usou o preço que valia no pedido.",
-      "NULLIFIER_REPETIDO": "Este pedido já tinha recebido antes um comprovante da mesma pessoa.",
+      "NULLIFIER_REPETIDO": "Este pedido já tinha recebido antes um comprovante da mesma carteira.",
       "VERSAO_ATUAL_INDISPONIVEL": "Não foi possível saber se o preço da cota foi corrigido depois do pedido.",
       "REGISTRO_INDISPONIVEL": "Este navegador não deixou guardar o histórico. Não dá para saber se este comprovante já foi apresentado antes."
     },
