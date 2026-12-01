@@ -38,7 +38,7 @@ O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda 
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 724 de 724 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 732 de 732 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 17h19: 15.331 caracteres com os 7 marcadores `[PENDENTE]`; 14.961 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 39 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 17h27: 15.211 caracteres com os 7 marcadores `[PENDENTE]`; 14.841 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 159 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -131,10 +131,10 @@ TECNOLOGIAS
 TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
-- Regras do comprovante (circuito): 40 de 40 testes. Comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, recusados. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. O circuito e o TypeScript calculam os mesmos números.
-- Contratos: 192 de 192. Núcleo: 724 de 724. Scripts: 268 de 268. Site: 232 passam, e 11 dependem de rede local ou do texto final.
+- Regras do comprovante (circuito): 40 de 40 testes. Aceita o válido e o saldo igual ao mínimo; recusa uma unidade abaixo, segredo errado, saldo maior que o da foto, raiz de outra foto e caminho ou posição adulterados. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. O circuito e o TypeScript calculam os mesmos números.
+- Contratos: 192 de 192. Núcleo: 732 de 732. Scripts: 268 de 268. Site: 232 passam, e 11 dependem de rede local ou do texto final.
 - Extrato: 208 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
-- Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
+- Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; as 4 tentativas de fraude da página /auditar são barradas.
 - Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade e recusam raiz não publicada, foto de outra data ou adulterada, comprovante de outro pedido, mínimo menor que o recalculado, preço ausente e prova alterada em 1 caractere. A conversão é testada no limite.
 - Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
 - Acessibilidade (axe-core, WCAG 2.1 AA), na demo, em largura de celular: 0 problemas em 6 páginas e 5 estados de uso.
@@ -193,7 +193,7 @@ Só no desenvolvimento:
 - forge-std 1.17.0: MIT ou Apache-2.0. TypeScript 6.0.3: Apache-2.0. vitest 5.1.2 e tsx 4.23.15: MIT.
 - Foundry 1.10.1 e nargo 1.0.0 (MIT ou Apache-2.0) e bb 6.0.0 (Apache-2.0).
 Arquivos que não são código:
-- web/public/crs/bn254_g1.dat (524.288 bytes, sha256 d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0) e web/public/crs/bn254_g2.dat (128 bytes, sha256 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f). São parâmetros públicos de criptografia, resultado de uma cerimônia pública. O site serve os dois, para a demo não depender de outro domínio durante a avaliação. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita. Se a organização preferir, apagamos a pasta: a demo continua funcionando e volta a baixar os parâmetros do domínio da Aztec.
+- web/public/crs/bn254_g1.dat (524.288 bytes) e web/public/crs/bn254_g2.dat (128 bytes), com o sha256 de cada um no README. São parâmetros públicos de criptografia, de uma cerimônia pública, servidos pelo site para a demo não depender de outro domínio. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita: se a organização preferir, apagamos a pasta e a demo volta a baixá-los da Aztec.
 - Lina (web/public/lina/, 6 poses): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença MIT do repositório.
 Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois.
 O verificador de licenças não lista GPL, AGPL, LGPL nem MPL (resultado no README). Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.

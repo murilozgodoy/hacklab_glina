@@ -93,6 +93,11 @@
       "titulo": "Precisa comprovar uma reserva para alugar ou financiar?",
       "texto": "No fim do extrato, você mostra que tem pelo menos um valor em cotas sem enviar o extrato inteiro. Quem recebe vê só a confirmação.",
       "botao": "Começar pelo extrato"
+    },
+    "auditar": {
+      "titulo": "Não precisa confiar em nós",
+      "texto": "Refaça você mesmo a conta da foto do dia e tente enganar o comprovante de quatro jeitos. Tudo acontece no seu aparelho.",
+      "botao": "Auditar e tentar fraudar"
     }
   }
 }
