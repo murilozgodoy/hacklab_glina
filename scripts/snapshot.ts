@@ -17,17 +17,22 @@
 //   A chave nunca é impressa nem gravada.
 // Opcionais: CACHE_ARQUIVO (padrão web/public/cache.json), FOTOS_PASTA (padrão web/public/fotos).
 //
-// Ainda não publica o preço e o câmbio da foto (ValorCota): o contrato não está na main.
+// Preço e câmbio da foto (contrato ValorCota): com PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 no
+// ambiente (inteiros com 6 casas: 10200000 é US$ 10,20; 5000000 é R$ 5,00), o snapshot publica
+// também o valor da foto, logo depois da raiz, com a mesma data. Precisa de VALOR_COTA_ADDRESS.
+// Sem as duas variáveis, publica só a raiz e avisa que falta o valor. PREÇO E CÂMBIO SÃO FICTÍCIOS.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, http, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   ABI_CADEADOS,
+  ABI_VALOR_COTA_LEITURA,
   GRUPO_MINIMO_DE_ANONIMATO,
   auditarFoto,
   diaEmBrasilia,
   prepararSnapshot,
+  ultimoSnapshotComValor,
   unidadesParaCotas,
   type Cache,
   type Endereco,
@@ -87,6 +92,30 @@ async function principal(): Promise<void> {
     console.log(`  AVISO: menos de ${GRUPO_MINIMO_DE_ANONIMATO} cadeados na foto. Qualquer comprovante desta foto terá privacidade fraca.`);
   }
 
+  // Preço e câmbio da foto, se vieram no ambiente. Tudo é conferido ANTES de publicar a raiz,
+  // para não ficar uma foto com raiz e sem valor por causa de um número errado.
+  const textoPreco = process.env["PRECO_COTA_USD6"]?.trim();
+  const textoCambio = process.env["CAMBIO_BRL_POR_USD6"]?.trim();
+  let valor: { contrato: Endereco; preco: bigint; cambio: bigint } | undefined;
+  if (textoPreco || textoCambio) {
+    if (!textoPreco || !textoCambio || !/^[1-9]\d*$/.test(textoPreco) || !/^[1-9]\d*$/.test(textoCambio)) {
+      throw new Error("PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 precisam vir juntos, como inteiros maiores que zero (6 casas)");
+    }
+    const contrato = variavel("VALOR_COTA_ADDRESS").toLowerCase() as Endereco;
+    const comValor = await ultimoSnapshotComValor(publico, contrato);
+    if (BigInt(comValor + 1) !== snapshotId) {
+      throw new Error(
+        `o ValorCota tem valor publicado até a foto ${comValor}, e esta é a foto ${snapshotId}: os dois contratos precisam andar juntos`,
+      );
+    }
+    valor = { contrato, preco: BigInt(textoPreco), cambio: BigInt(textoCambio) };
+    console.log(
+      `  valor da foto (FICTÍCIO): cota a US$ ${unidadesParaCotas(valor.preco, 6)}, câmbio a R$ ${unidadesParaCotas(valor.cambio, 6)} por dólar`,
+    );
+  } else {
+    console.log("  valor da foto: não informado (PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6); só a raiz será publicada");
+  }
+
   // Conferência antes de publicar: a foto refeita a partir do cache precisa bater linha a linha.
   const auditoria = await auditarFoto({ foto: p.foto, raizPublicada: p.raiz, cache });
   if (!auditoria.aprovada) throw new Error("a foto não passou na própria auditoria; nada foi publicado");
@@ -126,7 +155,24 @@ async function principal(): Promise<void> {
   const publicada = (await publico.readContract({ address: cadeados, abi: ABI_CADEADOS, functionName: "raizDe", args: [snapshotId] })) as readonly [Hex, bigint, number];
   if (publicada[0].toLowerCase() !== raiz.toLowerCase()) throw new Error("a raiz lida do contrato é diferente da publicada");
   console.log(`snapshot: foto gravada em ${arquivoDaFoto}`);
-  console.log(`snapshot: falta publicar o preço e o câmbio da foto ${snapshotId}, com a data ${dataISO}, no ValorCota`);
+
+  if (valor === undefined) {
+    console.log(`snapshot: FALTA publicar o preço e o câmbio da foto ${snapshotId}, com a data ${dataISO}, no ValorCota`);
+    return;
+  }
+  const { request } = await publico.simulateContract({
+    account: conta,
+    address: valor.contrato,
+    abi: ABI_VALOR_COTA_LEITURA,
+    functionName: "publicar",
+    args: [snapshotId, dataISO, valor.preco, valor.cambio],
+  });
+  const hashDoValor = await carteira.writeContract({ ...request, chain: null });
+  const reciboDoValor = await publico.waitForTransactionReceipt({ hash: hashDoValor });
+  if (reciboDoValor.status !== "success") {
+    throw new Error(`a raiz foi publicada, mas a transação do valor (${hashDoValor}) foi recusada: publique o valor da foto ${snapshotId} à parte`);
+  }
+  console.log(`snapshot: valor da foto ${snapshotId} publicado na transação ${hashDoValor}`);
 }
 
 principal().catch((erro: unknown) => {
