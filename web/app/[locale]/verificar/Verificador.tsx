@@ -147,7 +147,7 @@ export function Verificador({ locale }: { locale: string }) {
     setFalhaDoPedido(null);
     setFeito(null);
     // Sempre lerReais (via valorDoPedido), nunca o eco mostrado na tela.
-    const valorBRL6 = valorDoPedido(exemplo?.valor ?? valor);
+    const valorBRL6 = valorDoPedido(exemplo?.valor ?? valor, locale);
     if (valorBRL6 === null) {
       setFalhaDoPedido("VALOR_DO_PEDIDO_INVALIDO");
       return;

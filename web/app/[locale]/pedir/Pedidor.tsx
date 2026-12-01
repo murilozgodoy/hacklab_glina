@@ -60,7 +60,7 @@ export function Pedidor({ locale }: { locale: string }) {
     if (!pronto || semDados || gerando) return;
     setFalha(null);
     const nucleo = await import("@hacklab/nucleo");
-    const valorBRL6 = valorDoPedido(valor);
+    const valorBRL6 = valorDoPedido(valor, locale);
     if (valorBRL6 === null) return setFalha("VALOR_DO_PEDIDO_INVALIDO");
     if (motivo === "INVESTIDOR_QUALIFICADO" && valorBRL6 < PISO_QUALIFICADO_BRL6) return setFalha("VALOR_BAIXO_PARA_QUALIFICADO");
     const contato = contatoTexto.trim() === "" ? null : nucleo.lerContato(contatoTexto);

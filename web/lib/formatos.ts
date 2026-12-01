@@ -69,16 +69,31 @@ export function formatarCotasInteiras(unidades: bigint, locale: string): string 
   return new Intl.NumberFormat(idiomaIntl(locale)).format(unidades / 1_000_000n);
 }
 
+/** Separadores do idioma da tela: pt e es, "." no milhar e "," nos centavos; en, o contrário. */
+function separadores(locale: string): { milhar: string; decimal: string } {
+  const partes = new Intl.NumberFormat(idiomaIntl(locale)).formatToParts(1234567.5);
+  const milhar = partes.find((p) => p.type === "group")?.value;
+  const decimal = partes.find((p) => p.type === "decimal")?.value;
+  // Só os dois formatos conhecidos; qualquer outra coisa fica com o do Brasil.
+  return milhar === "," && decimal === "." ? { milhar: ",", decimal: "." } : { milhar: ".", decimal: "," };
+}
+
 /**
- * O valor em reais como a pessoa escreve ("60000", "60.000", "R$ 60.000,00") -> reais com 6 casas.
- * Ponto é separador de milhar e vírgula é o dos centavos, como no Brasil. O que não dá para
- * entender devolve `null`: melhor recusar do que transformar "60.000,00" em seis milhões.
+ * O valor em reais como a pessoa escreve -> reais com 6 casas, no formato do idioma da tela:
+ * em pt e es, "60000", "60.000" e "R$ 60.000,00"; em en, "60000", "60,000" e "R$ 60,000.00".
+ * O milhar vem sempre em grupos de 3 e os centavos têm 1 ou 2 algarismos. O formato do outro
+ * idioma é recusado, nunca adivinhado: em inglês, "60.000" seria sessenta ou sessenta mil.
+ * O que não dá para entender devolve `null`: melhor recusar do que transformar "60.000,00" em
+ * seis milhões.
  */
-export function lerReais(texto: string): bigint | null {
+export function lerReais(texto: string, locale = "pt"): bigint | null {
+  const { milhar, decimal } = separadores(locale);
+  const m1 = `\\${milhar}`;
+  const d1 = `\\${decimal}`;
   const limpo = texto.replace(/R\$/i, "").replace(/\s/g, "");
-  const m = limpo.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/);
+  const m = limpo.match(new RegExp(`^(\\d{1,3}(?:${m1}\\d{3})+|\\d+)(?:${d1}(\\d{1,2}))?$`));
   if (!m) return null;
-  const inteiro = m[1]!.replace(/\./g, "").replace(/^0+(?=\d)/, "");
+  const inteiro = m[1]!.split(milhar).join("").replace(/^0+(?=\d)/, "");
   if (inteiro.length > 12) return null;
   const centavos = (m[2] ?? "").padEnd(2, "0");
   const valor = BigInt(inteiro) * 1_000_000n + BigInt(centavos || "0") * 10_000n;
