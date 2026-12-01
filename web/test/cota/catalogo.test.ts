@@ -100,3 +100,11 @@ describe("catálogo da tela /cota", () => {
     }
   });
 });
+
+describe("rótulos das carteiras de exemplo", () => {
+  it("todo rótulo que a tela aceita do setup tem texto", async () => {
+    const { ROTULOS_DA_COTA } = await import("../../app/[locale]/cota/dados");
+    const t = tradutor();
+    for (const r of ROTULOS_DA_COTA) expect(t(`extrato.busca.exemplo.${r}`).length).toBeGreaterThan(3);
+  });
+});

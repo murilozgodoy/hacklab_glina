@@ -30,9 +30,37 @@ export const fonteDeDesenvolvimento: FonteDaCota = {
     { chave: "atencao", carteira: "0xe9b1df7b47484276cb6a59fc061603aa5754ef19" },
     { chave: "zerada", carteira: "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0" },
     // Nunca aparece no cache: mostra a resposta "sem movimentação", que não é erro nem zero.
-    { chave: "nova", carteira: "0x7a3f00000000000000000000000000000c0091ce" },
+    { chave: "sem-movimentacao", carteira: "0x7a3f00000000000000000000000000000c0091ce" },
   ],
 };
+
+/** Rótulos do exemplos.json do script de setup que a tela /cota mostra, na ordem da tela. */
+export const ROTULOS_DA_COTA = ["aportes", "bloqueio", "atencao", "zerada", "sem-movimentacao", "acima-de-1-milhao"] as const;
+
+/**
+ * Lê o exemplos.json do script de setup (mesmo formato de web/public/dev/exemplos.json:
+ * `{ exemplos: [{ rotulo, carteira, segredo, saldo }] }`). Fica só com os rótulos da tela,
+ * na ordem da tela, uma vez cada carteira. Arquivo fora do formato vira lista vazia.
+ * O `segredo` nunca é lido aqui: é do /provar.
+ */
+export function exemplosDoSetup(arquivo: unknown): Exemplo[] {
+  if (!objeto(arquivo) || !Array.isArray(arquivo["exemplos"])) return [];
+  const porRotulo = new Map<string, Endereco>();
+  for (const e of arquivo["exemplos"]) {
+    if (!objeto(e) || typeof e["rotulo"] !== "string" || typeof e["carteira"] !== "string") continue;
+    if (!/^0x[0-9a-fA-F]{40}$/.test(e["carteira"]) || porRotulo.has(e["rotulo"])) continue;
+    porRotulo.set(e["rotulo"], e["carteira"].toLowerCase() as Endereco);
+  }
+  const vistas = new Set<string>();
+  const lista: Exemplo[] = [];
+  for (const chave of ROTULOS_DA_COTA) {
+    const carteira = porRotulo.get(chave);
+    if (carteira === undefined || vistas.has(carteira)) continue;
+    vistas.add(carteira);
+    lista.push({ chave, carteira });
+  }
+  return lista;
+}
 
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 

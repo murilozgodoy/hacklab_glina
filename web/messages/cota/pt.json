@@ -43,7 +43,8 @@
         "bloqueio": "Que já foi bloqueada",
         "atencao": "Com pontos de atenção",
         "zerada": "Que resgatou tudo",
-        "nova": "Sem nenhuma movimentação"
+        "sem-movimentacao": "Sem nenhuma movimentação",
+        "acima-de-1-milhao": "Com mais de R$ 1 milhão"
       }
     },
     "erro": {

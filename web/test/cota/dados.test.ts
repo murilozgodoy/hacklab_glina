@@ -15,7 +15,7 @@ describe("fonte de dados da tela /cota", () => {
     expect(carga.dados.origem).toEqual({ tipo: "COPIA", geradoEm: "2026-11-30T12:00:00Z" });
     expect(carga.dados.blocoSeguro).toBe(cacheDev.blocoFinal);
     expect(carga.dados.papeis).toBeNull();
-    expect(carga.exemplos.map((e) => e.chave)).toEqual(["aportes", "bloqueio", "atencao", "zerada", "nova"]);
+    expect(carga.exemplos.map((e) => e.chave)).toEqual(["aportes", "bloqueio", "atencao", "zerada", "sem-movimentacao"]);
   });
 
   it("todas as carteiras de exemplo têm endereço válido", async () => {
@@ -53,5 +53,45 @@ describe("simulação de falhas (só desenvolvimento)", () => {
     expect(await carregarDados(fonteSimulada("fonte-fora"), SEPOLIA)).toEqual({ ok: false, erro: "FONTE_INDISPONIVEL" });
     expect(await carregarDados(fonteSimulada("rede-errada"), SEPOLIA)).toEqual({ ok: false, erro: "REDE_ERRADA" });
     expect((await carregarDados(fonteSimulada(null), SEPOLIA)).ok).toBe(true);
+  });
+});
+
+describe("carteiras de exemplo do script de setup (exemplos.json)", () => {
+  it("lê os rótulos combinados, na ordem da tela, e ignora os desconhecidos", async () => {
+    const { exemplosDoSetup } = await import("../../app/[locale]/cota/dados");
+    const a = (n: number) => `0x${String(n).repeat(40)}`;
+    const arquivo = {
+      aviso: "FICTÍCIO",
+      snapshotId: 1,
+      exemplos: [
+        { rotulo: "acima-de-1-milhao", carteira: a(1), segredo: "0x1", saldo: "25000000000" },
+        { rotulo: "sem-movimentacao", carteira: a(2), segredo: null, saldo: "0" },
+        { rotulo: "passa-60-mil", carteira: a(3), segredo: "0x3", saldo: "1" }, // é do /provar
+        { rotulo: "aportes", carteira: a(4).toUpperCase().replace("0X", "0x"), segredo: "0x4", saldo: "1" },
+        { rotulo: "bloqueio", carteira: "não é endereço", segredo: null, saldo: "0" },
+      ],
+    };
+    expect(exemplosDoSetup(arquivo)).toEqual([
+      { chave: "aportes", carteira: a(4) },
+      { chave: "sem-movimentacao", carteira: a(2) },
+      { chave: "acima-de-1-milhao", carteira: a(1) },
+    ]);
+  });
+
+  it("arquivo fora do formato vira lista vazia, sem derrubar a tela", async () => {
+    const { exemplosDoSetup } = await import("../../app/[locale]/cota/dados");
+    for (const lixo of [null, {}, { exemplos: "x" }, { exemplos: [null, 3] }]) expect(exemplosDoSetup(lixo)).toEqual([]);
+  });
+
+  it("a mesma carteira com dois rótulos aparece uma vez só", async () => {
+    const { exemplosDoSetup } = await import("../../app/[locale]/cota/dados");
+    const c = `0x${"a".repeat(40)}`;
+    const lista = exemplosDoSetup({
+      exemplos: [
+        { rotulo: "atencao", carteira: c },
+        { rotulo: "acima-de-1-milhao", carteira: c },
+      ],
+    });
+    expect(lista).toEqual([{ chave: "atencao", carteira: c }]);
   });
 });
