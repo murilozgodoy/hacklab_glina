@@ -46,7 +46,11 @@ export const TAMANHO_PROVA = 14_656;
 export const TAMANHO_PROVA_BASE64 = Math.ceil((TAMANHO_PROVA * 4) / 3);
 
 const VERSAO_TEXTO_PEDIDO = "p1";
+/** O mesmo pedido só com algarismos e pontos, para links enviados por WhatsApp e e-mail (o "_" vira itálico). */
+const VERSAO_TEXTO_PEDIDO_LINK = "p2";
 const VERSAO_TEXTO_RESPOSTA = "r1";
+/** A mesma resposta só com letras maiúsculas e algarismos, para o link de volta por WhatsApp e e-mail. */
+const VERSAO_TEXTO_RESPOSTA_LINK = "r2";
 const MAX_TEXTO_PEDIDO = 512;
 const MAX_TEXTO_RESPOSTA = 90_000; // folga larga: a resposta tem cerca de 19.700 caracteres
 
@@ -101,6 +105,50 @@ export function deBase64Url(texto: string): Uint8Array | null {
     if (tem2) bytes[o++] = ((v1 & 15) << 4) | (v2 >> 2);
     if (tem3) bytes[o++] = ((v2 & 3) << 6) | v3;
   }
+  return bytes;
+}
+
+// ---------- base32 (RFC 4648, sem preenchimento): só A-Z e 2-7 ----------
+
+const ALFABETO_32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** A prova em base32: 23.450 caracteres, só letras maiúsculas e algarismos. */
+export const TAMANHO_PROVA_BASE32 = Math.ceil((TAMANHO_PROVA * 8) / 5);
+
+export function paraBase32(bytes: Uint8Array): string {
+  let saida = "";
+  let acumulado = 0;
+  let bits = 0;
+  for (const b of bytes) {
+    acumulado = ((acumulado << 8) | b) & 0xffff;
+    bits += 8;
+    while (bits >= 5) {
+      saida += ALFABETO_32[(acumulado >> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) saida += ALFABETO_32[(acumulado << (5 - bits)) & 31];
+  return saida;
+}
+
+/** Estrito: só o alfabeto, comprimento possível e bits de sobra zerados. Devolve null se não for. */
+export function deBase32(texto: string): Uint8Array | null {
+  if (typeof texto !== "string" || [1, 3, 6].includes(texto.length % 8)) return null;
+  const bytes = new Uint8Array(Math.floor((texto.length * 5) / 8));
+  let acumulado = 0;
+  let bits = 0;
+  let o = 0;
+  for (let i = 0; i < texto.length; i++) {
+    const v = ALFABETO_32.indexOf(texto[i]!);
+    if (v < 0) return null;
+    acumulado = ((acumulado << 5) | v) & 0xffff;
+    bits += 5;
+    if (bits >= 8) {
+      bytes[o++] = (acumulado >> (bits - 8)) & 255;
+      bits -= 8;
+    }
+  }
+  if ((acumulado & ((1 << bits) - 1)) !== 0) return null;
   return bytes;
 }
 
@@ -416,12 +464,38 @@ export function codificarPedido(pedido: Pedido): string {
 }
 
 /**
- * O inverso de codificarPedido. Estrito: recusa campo faltando, tipo errado, número fora do campo,
+ * O pedido para ir num link de mensagem (p2): os mesmos campos do p1, com o número aleatório e o
+ * código do pedido em decimal. Só algarismos e pontos: nada que o WhatsApp formate ou corte.
+ */
+export function codificarPedidoParaLink(pedido: Pedido): string {
+  const n = pedidoEmNumeros(pedido);
+  return [
+    VERSAO_TEXTO_PEDIDO_LINK,
+    CODIGO_MOTIVO[n.motivo].toString(),
+    n.valorBRL6.toString(),
+    n.snapshotId.toString(),
+    n.versaoValor.toString(),
+    n.aleatorio.toString(),
+    n.desafio.toString(),
+    n.minimo.toString(),
+  ].join(".");
+}
+
+function decimalDoCampoParaHex(texto: string, campo: string): string {
+  if (!DECIMAL.test(texto)) throw new ErroDeFormato("TIPO_ERRADO", campo);
+  const valor = BigInt(texto);
+  if (valor >= MODULO_BN254) throw new ErroDeFormato("FORA_DO_CAMPO", campo);
+  return campoParaHex(valor);
+}
+
+/**
+ * O inverso de codificarPedido (p1) e de codificarPedidoParaLink (p2). Estrito: recusa campo faltando, tipo errado, número fora do campo,
  * lixo no fim e versão desconhecida. Para qualquer texto, ou devolve um pedido ou lança ErroDeFormato.
  * Só confere o formato: quem confere o conteúdo é conferirPedido (conferencia.ts).
  */
 export function decodificarPedido(texto: string): Pedido {
-  const p = separar(texto, VERSAO_TEXTO_PEDIDO, 8, MAX_TEXTO_PEDIDO) as [
+  const ehLink = typeof texto === "string" && texto.startsWith(VERSAO_TEXTO_PEDIDO_LINK + ".");
+  const p = separar(texto, ehLink ? VERSAO_TEXTO_PEDIDO_LINK : VERSAO_TEXTO_PEDIDO, 8, MAX_TEXTO_PEDIDO) as [
     string, string, string, string, string, string, string, string,
   ];
   const motivo = MOTIVOS.find((m) => CODIGO_MOTIVO[m].toString() === p[1]);
@@ -431,8 +505,8 @@ export function decodificarPedido(texto: string): Pedido {
     valorBRL6: p[2],
     snapshotId: decimalParaNumero(p[3], "snapshotId"),
     versaoValor: decimalParaNumero(p[4], "versaoValor"),
-    aleatorio: base64ParaHex(p[5], "aleatorio"),
-    desafio: base64ParaHex(p[6], "desafio"),
+    aleatorio: ehLink ? decimalDoCampoParaHex(p[5], "aleatorio") : base64ParaHex(p[5], "aleatorio"),
+    desafio: ehLink ? decimalDoCampoParaHex(p[6], "desafio") : base64ParaHex(p[6], "desafio"),
     minimo: p[7],
   });
 }
@@ -452,8 +526,49 @@ export function codificarResposta(resposta: Resposta): string {
   ].join(".");
 }
 
-/** O inverso de codificarResposta, com as mesmas garantias de decodificarPedido. */
+/**
+ * A resposta para ir num link de mensagem (r2): os mesmos campos do r1, com os números em decimal e a
+ * prova em base32. Só letras maiúsculas, algarismos e pontos: nada que o WhatsApp formate ou corte.
+ */
+export function codificarRespostaParaLink(resposta: Resposta): string {
+  const n = respostaEmNumeros(resposta);
+  return [
+    VERSAO_TEXTO_RESPOSTA_LINK,
+    VERSAO_CIRCUITO,
+    n.snapshotId.toString(),
+    n.raiz.toString(),
+    n.desafio.toString(),
+    n.nullifier.toString(),
+    paraBase32(n.prova),
+    n.minimo.toString(),
+  ].join(".");
+}
+
+function decodificarRespostaDoLink(texto: string): Resposta {
+  if (texto.length <= MAX_TEXTO_RESPOSTA && texto.split(".").length < 8) throw new ErroDeFormato("COMPROVANTE_INCOMPLETO");
+  const p = separar(texto, VERSAO_TEXTO_RESPOSTA_LINK, 8, MAX_TEXTO_RESPOSTA) as [
+    string, string, string, string, string, string, string, string,
+  ];
+  const prova = p[6];
+  if (prova.length === 0 || !/^[A-Z2-7]+$/.test(prova)) throw new ErroDeFormato("TIPO_ERRADO", "prova");
+  if (prova.length < TAMANHO_PROVA_BASE32) throw new ErroDeFormato("COMPROVANTE_INCOMPLETO", "prova");
+  if (prova.length > TAMANHO_PROVA_BASE32) throw new ErroDeFormato("TIPO_ERRADO", "prova");
+  const bytes = deBase32(prova);
+  if (bytes === null || bytes.length !== TAMANHO_PROVA) throw new ErroDeFormato("TIPO_ERRADO", "prova");
+  return validarResposta({
+    versaoCircuito: p[1],
+    snapshotId: decimalParaNumero(p[2], "snapshotId"),
+    raiz: decimalDoCampoParaHex(p[3], "raiz"),
+    desafio: decimalDoCampoParaHex(p[4], "desafio"),
+    nullifier: decimalDoCampoParaHex(p[5], "nullifier"),
+    prova: paraBase64Url(bytes),
+    minimo: p[7],
+  });
+}
+
+/** O inverso de codificarResposta (r1) e de codificarRespostaParaLink (r2), com as mesmas garantias de decodificarPedido. */
 export function decodificarResposta(texto: string): Resposta {
+  if (typeof texto === "string" && texto.startsWith(VERSAO_TEXTO_RESPOSTA_LINK + ".")) return decodificarRespostaDoLink(texto);
   // Começa como resposta, mas faltam campos: foi cortado no caminho (o fim do texto é a prova e o mínimo).
   if (typeof texto === "string" && texto.length <= MAX_TEXTO_RESPOSTA && texto.startsWith(VERSAO_TEXTO_RESPOSTA + ".")) {
     if (texto.split(".").length < 8) throw new ErroDeFormato("COMPROVANTE_INCOMPLETO");

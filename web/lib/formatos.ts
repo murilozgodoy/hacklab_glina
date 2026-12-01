@@ -94,9 +94,15 @@ export type CodigoColado = { tipo: "PEDIDO" | "RESPOSTA"; codigo: string };
  * que o código acaba. Devolve `null` quando o texto não tem código nenhum (ex.: "#conteudo").
  */
 export function extrairCodigo(texto: string): CodigoColado | null {
-  const inicio = texto.search(/(?:^|[\s#])[pr]1\./);
+  const inicio = texto.search(/(?:^|[\s#])(?:[pr][12])\./);
   if (inicio < 0) return null;
   const resto = texto.slice(inicio).replace(/^[\s#]/, "").replace(/\s+/g, "");
+  // p2: o pedido só com algarismos e pontos, do link enviado por WhatsApp ou e-mail (núcleo, codificarPedidoParaLink).
+  const p2 = resto.match(/^p2(?:\.\d+){7}/);
+  if (p2) return { tipo: "PEDIDO", codigo: p2[0] };
+  // r2: o comprovante só com letras maiúsculas e algarismos, do link de volta (núcleo, codificarRespostaParaLink).
+  const r2 = resto.match(/^r2(?:\.\d+){5}\.[A-Z2-7]*\.\d+/);
+  if (r2) return { tipo: "RESPOSTA", codigo: r2[0] };
   const m = resto.match(/^([pr])1\.[A-Za-z0-9_\-.]*\.\d+/);
   if (!m) return null;
   return { tipo: m[1] === "p" ? "PEDIDO" : "RESPOSTA", codigo: m[0] };

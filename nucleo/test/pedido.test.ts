@@ -186,7 +186,7 @@ describe("codificação do pedido para o link", () => {
 
   it("recusa versão desconhecida", async () => {
     const texto = codificarPedido(await pedidoDeExemplo());
-    expect(codigoDe(() => decodificarPedido("p2" + texto.slice(2)))).toBe("VERSAO_DESCONHECIDA");
+    expect(codigoDe(() => decodificarPedido("p9" + texto.slice(2)))).toBe("VERSAO_DESCONHECIDA");
     expect(codigoDe(() => decodificarPedido("x" + texto))).toBe("VERSAO_DESCONHECIDA");
     // texto de resposta no lugar do pedido
     expect(codigoDe(() => decodificarPedido("r1" + texto.slice(2)))).toBe("VERSAO_DESCONHECIDA");

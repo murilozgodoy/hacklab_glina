@@ -74,7 +74,15 @@
     "dica": {
       "colarVazio": "Cole o link ou o código do pedido para abrir.",
       "semCarteira": "Escolha uma carteira de exemplo para continuar."
-    }
+    },
+    "responder": {
+      "titulo": "Mande o comprovante para quem pediu",
+      "whatsapp": "Enviar por WhatsApp",
+      "email": "Enviar por e-mail",
+      "assunto": "Comprovante de patrimônio",
+      "texto": "Pronto, fiz o comprovante para {motivo}. Abra o link para conferir:\n\n{link}"
+    },
+    "vencido": "Este pedido venceu em {data}. Peça um novo a quem pediu."
   },
   "verificar": {
     "titulo": "Conferir um comprovante",
@@ -152,6 +160,38 @@
       "historico": "Histórico de movimentações",
       "oculto": "fica em segredo"
     }
+  },
+  "pedir": {
+    "titulo": "Pedir um comprovante",
+    "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você recebe só a confirmação: não vê a carteira, o saldo nem o histórico dela.",
+    "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
+    "passo1": "1. O que você precisa confirmar?",
+    "valor": "Valor mínimo em reais",
+    "contato": "Seu WhatsApp ou e-mail (opcional)",
+    "contatoDica": "Para a pessoa mandar a resposta direto para você. Vai dentro do link e não fica guardado em lugar nenhum, nem no nosso site.",
+    "contatoInvalido": "Não entendemos o contato. Escreva um celular com DDD, como (11) 98765-4321, ou um e-mail.",
+    "criar": "Criar pedido",
+    "passo2": "2. Envie o pedido para a pessoa",
+    "validade": "Vale até {validade}.",
+    "enviarWhatsApp": "Enviar por WhatsApp",
+    "enviarEmail": "Enviar por e-mail",
+    "verMensagem": "Ver a mensagem que vai ser enviada",
+    "duasPartes": "Testar: abrir a tela de quem comprova neste navegador",
+    "mensagem": {
+      "assunto": "Pedido de comprovação de patrimônio",
+      "texto": "Olá! Para {motivo}, preciso confirmar que você tem {comparacao} {valor} em cotas.\n\nAbra o link e toque em “Comprovar”. Seu extrato não é mostrado: eu recebo só a confirmação.\n\nO link nunca pede senha, frase secreta nem para conectar carteira. Vale até {validade}.\n\n{link}"
+    },
+    "seguro": {
+      "titulo": "Por que este link é seguro",
+      "senha": "Ele nunca pede senha, frase secreta ou código recebido por mensagem.",
+      "carteira": "Ele nunca pede para conectar carteira nem para transferir nada.",
+      "instalar": "Não é preciso instalar nada nem criar conta.",
+      "extrato": "A conta é feita no aparelho de quem comprova. O extrato não sai de lá.",
+      "golpe": "Se alguém pedir senha ou frase secreta em nome deste site, é golpe."
+    },
+    "naoGuarda": "Este navegador não deixa guardar o pedido (aba anônima ou bloqueio). Mantenha esta aba aberta até a confirmação chegar.",
+    "novoPedido": "Fazer outro pedido",
+    "depois": "Quando a pessoa terminar, ela manda de volta um link. Abra esse link neste aparelho, onde o pedido ficou guardado, para ver a confirmação."
   },
   "diagnostico": {
     "titulo": "Diagnóstico do comprovante",
@@ -243,7 +283,9 @@
       "VALOR_DO_PEDIDO_INVALIDO": "Digite um valor em reais maior que zero, como 60000 ou 60.000,00.",
       "VALOR_BAIXO_PARA_QUALIFICADO": "Para investidor qualificado, o valor é de R$ 1.000.000 ou mais.",
       "E_UM_PEDIDO": "Isto é um pedido, não um comprovante. Quem comprova abre este link; aqui entra o que você recebeu de volta.",
-      "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido."
+      "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido.",
+      "PEDIDO_VENCIDO": "O pedido já tinha vencido quando o comprovante chegou. Faça um novo pedido.",
+      "PEDIDO_JA_USADO": "Este pedido já foi usado: outro comprovante foi aceito antes. Cada pedido vale para um comprovante só."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "A gestora corrigiu o preço da cota depois que o pedido foi feito. A conferência usou o preço que valia no pedido.",

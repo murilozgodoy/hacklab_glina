@@ -74,7 +74,15 @@
     "dica": {
       "colarVazio": "Paste the request link or code to open it.",
       "semCarteira": "Choose a sample account to continue."
-    }
+    },
+    "responder": {
+      "titulo": "Send the certificate to the person who asked",
+      "whatsapp": "Send on WhatsApp",
+      "email": "Send by email",
+      "assunto": "Asset certificate",
+      "texto": "Done, I created the certificate for {motivo}. Open the link to check it:\n\n{link}"
+    },
+    "vencido": "This request expired on {data}. Ask the person for a new one."
   },
   "verificar": {
     "titulo": "Check a certificate",
@@ -152,6 +160,38 @@
       "historico": "History of movements",
       "oculto": "kept private"
     }
+  },
+  "pedir": {
+    "titulo": "Request a certificate",
+    "explicacao": "Ask someone to prove a minimum amount of fund shares without showing their statement. You only receive the confirmation: you do not see their account, balance or history.",
+    "estadoPronto": "Ready. The check happens on this device.",
+    "passo1": "1. What do you need to confirm?",
+    "valor": "Minimum amount in reais",
+    "contato": "Your WhatsApp or email (optional)",
+    "contatoDica": "So the person can send the answer straight to you. It goes inside the link and is not stored anywhere, not even on our site.",
+    "contatoInvalido": "We could not read the contact. Enter a phone number with area code, like +55 11 98765-4321, or an email.",
+    "criar": "Create request",
+    "passo2": "2. Send the request to the person",
+    "validade": "Valid until {validade}.",
+    "enviarWhatsApp": "Send on WhatsApp",
+    "enviarEmail": "Send by email",
+    "verMensagem": "See the message that will be sent",
+    "duasPartes": "Test: open the screen of the person proving, in this browser",
+    "mensagem": {
+      "assunto": "Request to confirm assets",
+      "texto": "Hello! For {motivo}, I need to confirm that you have {comparacao} {valor} in fund shares.\n\nOpen the link and tap “Prove”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect a wallet. Valid until {validade}.\n\n{link}"
+    },
+    "seguro": {
+      "titulo": "Why this link is safe",
+      "senha": "It never asks for a password, a secret phrase or a code you received by message.",
+      "carteira": "It never asks you to connect a wallet or to transfer anything.",
+      "instalar": "Nothing to install and no account to create.",
+      "extrato": "The math runs on the device of the person proving. The statement never leaves it.",
+      "golpe": "If anyone asks for a password or a secret phrase on behalf of this site, it is a scam."
+    },
+    "naoGuarda": "This browser does not allow saving the request (private window or blocked storage). Keep this tab open until the confirmation arrives.",
+    "novoPedido": "Create another request",
+    "depois": "When the person is done, they send a link back. Open that link on this device, where the request was saved, to see the confirmation."
   },
   "diagnostico": {
     "titulo": "Certificate diagnostics",
@@ -243,7 +283,9 @@
       "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60.000,00.",
       "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, the amount is R$ 1.000.000 or more.",
       "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
-      "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request."
+      "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request.",
+      "PEDIDO_VENCIDO": "The request had already expired when the certificate arrived. Create a new request.",
+      "PEDIDO_JA_USADO": "This request was already used: another certificate was accepted first. Each request is valid for one certificate only."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "The fund manager corrected the share price after the request was made. The check used the price that was valid at the time of the request.",

@@ -34,3 +34,4 @@ export * from "./tentativas";
 export * from "./valores-rede";
 export * from "./papeis";
 export * from "./registro-local";
+export * from "./envio";

@@ -114,3 +114,22 @@ describe("idiomaIntl", () => {
     expect(idiomaIntl("en")).toBe("en");
   });
 });
+
+describe("extrairCodigo: pedido p2 (link de WhatsApp e e-mail)", () => {
+  const p2 = "p2.1.60000000000.1.1.123456789.98765432109876543210.1176470589";
+  it("acha o p2 no link, com validade e contato depois", () => {
+    expect(extrairCodigo(`#${p2}&ate=1796222619&wa=5511900000000`)).toEqual({ tipo: "PEDIDO", codigo: p2 });
+  });
+  it("acha o p2 numa mensagem colada, mesmo quebrado em linhas", () => {
+    expect(extrairCodigo(`Abra o link: https://x.test/pt/provar#${p2.slice(0, 30)}\n${p2.slice(30)} obrigado`)).toEqual({ tipo: "PEDIDO", codigo: p2 });
+  });
+});
+
+describe("extrairCodigo: comprovante r2 (link de volta)", () => {
+  const r2 = `r2.1.1.123.456.789.${"ABCDEFGH234567".repeat(3)}.1176470589`;
+  it("acha o r2 no link e numa mensagem", () => {
+    expect(extrairCodigo(`#${r2}`)).toEqual({ tipo: "RESPOSTA", codigo: r2 });
+    expect(extrairCodigo(`Pronto. Abra o link para conferir: https://x.test/pt/verificar#${r2} obrigado`)).toEqual({ tipo: "RESPOSTA", codigo: r2 });
+  });
+});
+

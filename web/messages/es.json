@@ -74,7 +74,15 @@
     "dica": {
       "colarVazio": "Pega el enlace o el código de la solicitud para abrirla.",
       "semCarteira": "Elige una cuenta de ejemplo para continuar."
-    }
+    },
+    "responder": {
+      "titulo": "Envía el comprobante a quien lo pidió",
+      "whatsapp": "Enviar por WhatsApp",
+      "email": "Enviar por correo",
+      "assunto": "Comprobante de patrimonio",
+      "texto": "Listo, hice el comprobante para {motivo}. Abre el enlace para revisarlo:\n\n{link}"
+    },
+    "vencido": "Esta solicitud venció el {data}. Pide una nueva a quien la envió."
   },
   "verificar": {
     "titulo": "Revisar un comprobante",
@@ -152,6 +160,38 @@
       "historico": "Historial de movimientos",
       "oculto": "queda en secreto"
     }
+  },
+  "pedir": {
+    "titulo": "Pedir un comprobante",
+    "explicacao": "Pide a alguien que compruebe un patrimonio mínimo en cuotas, sin que tenga que mostrar su extracto. Tú recibes solo la confirmación: no ves su cuenta, su saldo ni su historial.",
+    "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
+    "passo1": "1. ¿Qué necesitas confirmar?",
+    "valor": "Valor mínimo en reales",
+    "contato": "Tu WhatsApp o correo (opcional)",
+    "contatoDica": "Para que la persona te envíe la respuesta directamente. Va dentro del enlace y no se guarda en ningún lugar, ni en nuestro sitio.",
+    "contatoInvalido": "No entendimos el contacto. Escribe un celular con código de área, como +55 11 98765-4321, o un correo.",
+    "criar": "Crear solicitud",
+    "passo2": "2. Envía la solicitud a la persona",
+    "validade": "Válida hasta {validade}.",
+    "enviarWhatsApp": "Enviar por WhatsApp",
+    "enviarEmail": "Enviar por correo",
+    "verMensagem": "Ver el mensaje que se enviará",
+    "duasPartes": "Probar: abrir la pantalla de quien comprueba en este navegador",
+    "mensagem": {
+      "assunto": "Solicitud de comprobación de patrimonio",
+      "texto": "¡Hola! Para {motivo}, necesito confirmar que tienes {comparacao} {valor} en cuotas.\n\nAbre el enlace y toca “Comprobar”. Tu extracto no se muestra: yo recibo solo la confirmación.\n\nEl enlace nunca pide contraseña, frase secreta ni conectar una billetera. Válido hasta {validade}.\n\n{link}"
+    },
+    "seguro": {
+      "titulo": "Por qué este enlace es seguro",
+      "senha": "Nunca pide contraseña, frase secreta ni un código recibido por mensaje.",
+      "carteira": "Nunca pide conectar una billetera ni transferir nada.",
+      "instalar": "No hay que instalar nada ni crear una cuenta.",
+      "extrato": "El cálculo se hace en el dispositivo de quien comprueba. El extracto no sale de allí.",
+      "golpe": "Si alguien pide contraseña o frase secreta en nombre de este sitio, es una estafa."
+    },
+    "naoGuarda": "Este navegador no permite guardar la solicitud (ventana privada o bloqueo). Deja esta pestaña abierta hasta que llegue la confirmación.",
+    "novoPedido": "Crear otra solicitud",
+    "depois": "Cuando la persona termine, te enviará un enlace de vuelta. Ábrelo en este dispositivo, donde quedó guardada la solicitud, para ver la confirmación."
   },
   "diagnostico": {
     "titulo": "Diagnóstico del comprobante",
@@ -243,7 +283,9 @@
       "VALOR_DO_PEDIDO_INVALIDO": "Escribe un valor en reales mayor que cero, como 60000 o 60.000,00.",
       "VALOR_BAIXO_PARA_QUALIFICADO": "Para inversor calificado, el valor es de R$ 1.000.000 o más.",
       "E_UM_PEDIDO": "Esto es una solicitud, no un comprobante. Quien comprueba abre este enlace; aquí va lo que recibiste de vuelta.",
-      "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud."
+      "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud.",
+      "PEDIDO_VENCIDO": "La solicitud ya había vencido cuando llegó el comprobante. Crea una nueva solicitud.",
+      "PEDIDO_JA_USADO": "Esta solicitud ya se usó: otro comprobante fue aceptado antes. Cada solicitud vale para un solo comprobante."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "La gestora corrigió el precio de la cuota después de que se hizo la solicitud. La revisión usó el precio vigente en la solicitud.",

@@ -7,11 +7,11 @@
 // Tela principal sem palavra técnica (seção 4.2).
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
+import type { CodigoFalha, Contato, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarData, formatarReais, formatarSegundos } from "@/lib/formatos";
+import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaIntl } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 
@@ -100,7 +100,13 @@ export function Provador({ locale }: { locale: string }) {
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [gerando, setGerando] = useState(false);
   const [situacao, setSituacao] = useState<Situacao | null>(null);
-  const [feito, setFeito] = useState<{ codigo: string; ms: number | null } | null>(null);
+  // codigoLink: o mesmo comprovante só com letras maiúsculas e algarismos (r2), para o link de volta.
+  const [feito, setFeito] = useState<{ codigo: string; codigoLink: string; ms: number | null } | null>(null);
+  // Do link do pedido (fluxo "pedido de comprovação"): até quando vale e para onde mandar a resposta.
+  // O contato só existe no fragmento (#) do link: não é guardado nem enviado a servidor.
+  const extrasDoLink = useRef<{ codigo: string; validoAte: number | null; contato: Contato | null } | null>(null);
+  const [extrasDoPedido, setExtrasDoPedido] = useState<{ validoAte: number | null; contato: Contato | null } | null>(null);
+  const [vencidoEm, setVencidoEm] = useState<number | null>(null);
   const jaAbriuOLink = useRef(false);
   // Vindo do extrato (/cota), o link traz "#carteira=0x...": fica depois do "#", que não vai
   // para o servidor, e serve só para já deixar escolhida a carteira de exemplo.
@@ -123,6 +129,8 @@ export function Provador({ locale }: { locale: string }) {
     setFeito(null);
     setSituacao(null);
     setGrupo(null);
+    setVencidoEm(null);
+    setExtrasDoPedido(null);
     const achado = extrairCodigo(texto);
     if (achado === null) {
       setFalha("PEDIDO_MALFORMADO");
@@ -150,6 +158,10 @@ export function Provador({ locale }: { locale: string }) {
         return;
       }
       setAberto({ pedido, dados: conferencia.dados });
+      // Pedido que veio pelo link: a validade e o contato de quem pediu valem para ele.
+      const extras = extrasDoLink.current?.codigo === achado.codigo ? extrasDoLink.current : null;
+      setExtrasDoPedido(extras);
+      if (extras && nucleo.pedidoVencido(extras.validoAte, Math.floor(Date.now() / 1000))) setVencidoEm(extras.validoAte);
 
       const lista = await dados.exemplos();
       setExemplos(lista);
@@ -160,7 +172,13 @@ export function Provador({ locale }: { locale: string }) {
 
       // Um comprovante já gerado nesta aba para este pedido volta à tela (ex.: depois de trocar o idioma).
       const jaGerado = comprovanteGuardado(pedido.desafio);
-      if (jaGerado !== null) setFeito({ codigo: jaGerado, ms: null });
+      if (jaGerado !== null) {
+        try {
+          setFeito({ codigo: jaGerado, codigoLink: nucleo.codificarRespostaParaLink(nucleo.decodificarResposta(jaGerado)), ms: null });
+        } catch {
+          // guardado estragado: a pessoa gera de novo
+        }
+      }
 
       // Tamanho do grupo, com a foto conferida contra a raiz publicada. Se não der, fica sem o número.
       try {
@@ -223,7 +241,7 @@ export function Provador({ locale }: { locale: string }) {
 
   async function gerar() {
     const exemplo = exemplos?.find((e) => e.rotulo === escolhido);
-    if (!aberto || !exemplo || gerando) return;
+    if (!aberto || !exemplo || gerando || vencidoEm !== null) return;
     setFalha(null);
     setSituacao(null);
     setFeito(null);
@@ -266,9 +284,10 @@ export function Provador({ locale }: { locale: string }) {
       const inicio = performance.now();
       const motor = await obterMotor({ aoProgredir: setEtapa });
       const comprovante = await motor.gerarComprovante(preparo.entrada);
-      const codigo = nucleo.codificarResposta(nucleo.montarResposta(comprovante, pedido.snapshotId));
+      const resposta = nucleo.montarResposta(comprovante, pedido.snapshotId);
+      const codigo = nucleo.codificarResposta(resposta);
       guardarComprovante(pedido.desafio, codigo);
-      setFeito({ codigo, ms: Math.round(performance.now() - inicio) });
+      setFeito({ codigo, codigoLink: nucleo.codificarRespostaParaLink(resposta), ms: Math.round(performance.now() - inicio) });
     } catch {
       setFalha("ERRO_INESPERADO");
     } finally {
@@ -290,12 +309,16 @@ export function Provador({ locale }: { locale: string }) {
         }
         // Falha passageira: a tela continua, e cada ação avisa se não conseguir consultar.
       }
+      const nucleo0 = await import("@hacklab/nucleo");
       const fragmento = window.location.hash.replace(/^#/, "");
       if (fragmento.startsWith("carteira=")) {
         const carteira = new URLSearchParams(fragmento).get("carteira") ?? "";
         carteiraDoLink.current = /^0x[0-9a-fA-F]{40}$/.test(carteira) ? carteira.toLowerCase() : null;
         if (carteiraDoLink.current !== null) naSessao(CHAVE_CARTEIRA, carteiraDoLink.current);
       }
+      // Link do pedido enviado por WhatsApp ou e-mail: validade e contato de quem pediu vêm depois do código.
+      const lido = nucleo0.lerFragmentoDoPedido(window.location.hash);
+      if (lido !== null) extrasDoLink.current = lido;
       // O link do pedido traz o código depois do "#": abre sozinho. Outro fragmento qualquer
       // (ex.: "#conteudo", do atalho de pular para o conteúdo) não é código e é ignorado.
       const doLink = extrairCodigo(window.location.hash);
@@ -315,7 +338,16 @@ export function Provador({ locale }: { locale: string }) {
   const dicaDoPedido = semDados ? null : !pronto ? t("estadoPreparando") : colado.trim() === "" ? t("dica.colarVazio") : null;
   const dicaDoGerar = semDados ? null : !pronto ? t("estadoPreparando") : escolhido === null ? t("dica.semCarteira") : null;
 
-  const linkDoComprovante = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/verificar#${feito.codigo}` : "";
+  // r2 no link: só letras maiúsculas e algarismos, para o WhatsApp não quebrar o link com formatação.
+  const linkDoComprovante = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/verificar#${feito.codigoLink}` : "";
+  const contato = extrasDoPedido?.contato ?? null;
+  const mensagemDeVolta =
+    feito && aberto ? t("responder.texto", { motivo: tc(`motivo.${aberto.dados.motivo}`), link: linkDoComprovante }) : "";
+  const assuntoDeVolta = t("responder.assunto");
+  const linkWhatsApp = `https://wa.me/${contato?.tipo === "WHATSAPP" ? contato.numero : ""}?text=${encodeURIComponent(mensagemDeVolta)}`;
+  const linkEmail = `mailto:${contato?.tipo === "EMAIL" ? contato.endereco : ""}?subject=${encodeURIComponent(assuntoDeVolta)}&body=${encodeURIComponent(mensagemDeVolta)}`;
+  const formatarVencimento = (s: number) =>
+    new Intl.DateTimeFormat(idiomaIntl(locale), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(s * 1000));
 
   return (
     <div className={estilos.bloco}>
@@ -450,6 +482,11 @@ export function Provador({ locale }: { locale: string }) {
                 </span>
               </p>
             )}
+            {vencidoEm !== null && (
+              <p role="alert" className="caixa-aviso caixa-aviso-erro" data-campo="vencido">
+                <span>{t("vencido", { data: formatarVencimento(vencidoEm) })}</span>
+              </p>
+            )}
             {carteiraSemExemplo && (
               <p role="status" className="caixa-aviso" data-campo="carteira-sem-exemplo">
                 <span>{t("carteiraSemExemplo")}</span>
@@ -489,7 +526,7 @@ export function Provador({ locale }: { locale: string }) {
                   <button
                     type="button"
                     className="botao botao-primario"
-                    disabled={!pronto || semDados || gerando || escolhido === null}
+                    disabled={!pronto || semDados || gerando || escolhido === null || vencidoEm !== null}
                     aria-describedby={dicaDoGerar ? "dica-gerar" : undefined}
                     onClick={gerar}
                   >
@@ -525,9 +562,25 @@ export function Provador({ locale }: { locale: string }) {
             <div className={estilos.bloco}>
               <h2>{t("pronto")}</h2>
               <p>{t("prontoExplicacao")}</p>
+              {/* Volta para quem pediu, pelo canal que veio no link. <a> comuns: quem envia é a própria pessoa. */}
+              <h3>{t("responder.titulo")}</h3>
+              <p className={estilos.acao}>
+                <a
+                  className={`botao ${contato?.tipo === "EMAIL" ? "botao-secundario" : "botao-primario"}`}
+                  href={linkWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-campo="responder-whatsapp"
+                >
+                  {t("responder.whatsapp")}
+                </a>
+                <a className={`botao ${contato?.tipo === "EMAIL" ? "botao-primario" : "botao-secundario"}`} href={linkEmail} data-campo="responder-email">
+                  {t("responder.email")}
+                </a>
+              </p>
               {/* O próximo passo da demonstração vem primeiro, num toque. <a> comum (ADR 0011). */}
               <p className={estilos.acao}>
-                <a className="botao botao-primario" href={linkDoComprovante} data-campo="duas-partes">
+                <a className="botao botao-secundario" href={linkDoComprovante} data-campo="duas-partes">
                   {t("duasPartes")}
                 </a>
               </p>
