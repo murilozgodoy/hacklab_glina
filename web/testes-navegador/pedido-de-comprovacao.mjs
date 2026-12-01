@@ -5,8 +5,11 @@
 // Casos: ciclo completo (pedir -> enviar -> comprovar -> devolver -> confirmado), link sem nada que o
 // WhatsApp formate, contato que não vai a servidor, pedido já usado, pedido vencido dos dois lados.
 import { chromium } from "playwright";
+import { dadosDoSite } from "./dados-do-site.mjs";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3111";
+// Com DADOS=rede, roda contra o site lendo os contratos, como a demo publicada (ver dados-do-site.mjs).
+const dados = await dadosDoSite(BASE);
 const resultados = [];
 const ok = (nome, condicao, detalhe = "") => {
   resultados.push({ nome, ok: !!condicao });
@@ -62,7 +65,7 @@ ok("a tela explica por que o link é seguro", (await pagina.locator("[data-campo
 const guardado = await pagina.evaluate(() => JSON.stringify({ ...localStorage }));
 ok("o contato não fica guardado no navegador", !guardado.includes("90000") && !guardado.includes("5511"));
 
-const resposta = await comprovar(pedido.link, "passa-60-mil");
+const resposta = await comprovar(pedido.link, dados.rotulo("passa-60-mil"));
 ok("a resposta volta pelo WhatsApp de quem pediu", resposta.whatsapp.startsWith("https://wa.me/5511900000000?text="));
 const mensagemDeVolta = decodeURIComponent(resposta.whatsapp.split("?text=")[1]);
 ok("a mensagem de volta diz para abrir o link e conferir", /Abra o link para conferir/.test(mensagemDeVolta) && mensagemDeVolta.includes(resposta.volta));
@@ -71,7 +74,7 @@ const conferido = await conferir(resposta.volta);
 ok("quem pediu vê CONFIRMADO", conferido.confirmado === "sim", conferido.frase);
 
 // 2. Pedido já usado: outro comprovante para o mesmo pedido
-const outra = await comprovar(pedido.link, "passa-1-milhao");
+const outra = await comprovar(pedido.link, dados.rotulo("passa-1-milhao"));
 const reuso = await conferir(outra.volta);
 ok("segundo comprovante no mesmo pedido: pedido já usado", reuso.confirmado === "nao" && reuso.codigo === "PEDIDO_JA_USADO", reuso.codigo);
 const deNovo = await conferir(resposta.volta);
@@ -84,7 +87,7 @@ await pagina.locator("[data-campo=vencido]").waitFor({ timeout: 60000 });
 ok("link vencido: quem comprova vê o aviso e não gera", await pagina.locator("button", { hasText: "Gerar comprovante" }).isDisabled());
 
 // 4. Pedido vencido, do lado de quem pediu (validade guardada no navegador dele)
-const tarde = await comprovar(novo.link, "passa-60-mil");
+const tarde = await comprovar(novo.link, dados.rotulo("passa-60-mil"));
 await pagina.evaluate(() => {
   const chave = "glina-d5.pedidos-uso.v1";
   const uso = JSON.parse(localStorage.getItem(chave) ?? "{}");
