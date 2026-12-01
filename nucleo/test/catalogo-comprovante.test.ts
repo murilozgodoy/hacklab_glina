@@ -35,7 +35,11 @@ describe("catálogo das telas do comprovante (web/messages/pt.json)", () => {
   it("tem texto para cada falha, aviso, item conferido, motivo e situação", () => {
     const esperadas = [
       ...Object.keys(FALHAS).map((c) => `comprovante.falha.${c}`),
-      ...["SEM_PEDIDO", "SEM_FOTO", "FOTO_NAO_CONFERE", "VALOR_DO_PEDIDO_INVALIDO"].map((c) => `comprovante.falha.${c}`),
+      ...["SEM_PEDIDO", "SEM_FOTO", "FOTO_NAO_CONFERE", "VALOR_DO_PEDIDO_INVALIDO", "VALOR_BAIXO_PARA_QUALIFICADO", "E_UM_PEDIDO", "E_UM_COMPROVANTE"].map(
+        (c) => `comprovante.falha.${c}`,
+      ),
+      "comprovante.naoQuerDizerFalso",
+      "verificar.naoConferido",
       ...Object.keys(AVISOS).map((c) => `comprovante.aviso.${c}`),
       ...Object.keys(ITENS).map((c) => `verificar.comoFunciona.item.${c}`),
       ...Object.keys(MOTIVOS).map((c) => `comprovante.motivo.${c}`),

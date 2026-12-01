@@ -110,3 +110,16 @@
   gap: var(--e3);
   padding-top: var(--e2);
 }
+/* Texto só para leitor de tela: o símbolo ✓ ou ✗ sozinho não diz nada a quem não vê. */
+.soLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.neutro {
+  background: var(--informado-fundo);
+  color: var(--texto);
+}
