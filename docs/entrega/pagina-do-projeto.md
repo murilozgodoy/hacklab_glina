@@ -1,6 +1,6 @@
 # Página do projeto: textos da aba "Meu projeto" (rascunho)
 
-Rascunho do Nader (B), de 30/11/2026. **Blocos de texto revistos pelo Murilo (C) em 01/12/2026**, com a `main` no commit `9f347ca`. Números de teste conferidos em 01/12: núcleo 559 de 559, site 93 de 93, contratos 192 de 192, circuito 39 de 39.
+Rascunho do Nader (B), de 30/11/2026. **Blocos de texto revistos pelo Murilo (C) em 01/12/2026**, com a `main` no commit `9528a5d`. Números de teste conferidos em 01/12: núcleo 596 de 596, site 98 de 98, contratos 192 de 192, circuito 39 de 39.
 
 **Estado: não publicar ainda.** Vários trechos descrevem o que foi decidido construir e ainda não existe. A lista está na seção 6.
 
@@ -38,7 +38,7 @@ O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda 
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 559 de 559 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 596 de 596 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12: 15.411 caracteres com os 22 marcadores `[PENDENTE]`; 13.951 sem eles.** O limite informado na live é 15.000. Sem os marcadores sobram 1.049 caracteres para os endereços dos contratos e o resultado do teste com pessoas. Contar de novo antes de colar.
+**Total em 01/12: 15.279 caracteres com os 20 marcadores `[PENDENTE]`; 14.133 sem eles.** O limite informado na live é 15.000. Sem os marcadores sobram 867 caracteres para os endereços dos contratos e o resultado do teste com pessoas. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -135,10 +135,10 @@ TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
 - Regras do comprovante (circuito): 39 de 39 testes passam. Eles testam as regras: comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, todos recusados. O teste principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. Outros conferem que o circuito e o TypeScript calculam os mesmos números.
-- Contratos: 192 de 192 testes passam. Núcleo: 559 de 559. Site: 93 de 93.
-- Extrato: 161 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
+- Contratos: 192 de 192 testes passam. Núcleo: 596 de 596. Site: 98 de 98.
+- Extrato: 198 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Com os três contratos numa rede local: o saldo refeito é igual ao lido do contrato (2 de 2 carteiras); a auditoria aprova a foto publicada e reprova uma cópia adulterada.
-- O comprovante clicado num navegador, em largura de celular: 24 de 24 conferências com dados de desenvolvimento e 13 de 13 lendo os contratos numa rede local. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
+- O comprovante clicado num navegador, em largura de celular: 36 de 36 conferências com dados de desenvolvimento e 13 de 13 lendo os contratos numa rede local. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
 - Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade, do pedido à conferência. Neles são recusados: raiz não publicada, foto de outra data, foto adulterada pelo próprio investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite: o mínimo confirma, uma unidade abaixo não confirma.
 - Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
@@ -195,12 +195,10 @@ Só no desenvolvimento:
 - Foundry 1.10.1, nargo 1.0.0 e bb 6.0.0. [PENDENTE P11: conferir a licença de cada um]
 Arquivos que não são código:
 - web/public/crs/bn254_g1.dat (524.288 bytes, sha256 d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0) e web/public/crs/bn254_g2.dat (128 bytes, sha256 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f). São parâmetros públicos de criptografia, resultado de uma cerimônia pública. O site serve os dois, para a demo não depender de outro domínio durante a avaliação. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita. Se a organização preferir, apagamos a pasta: a demo continua funcionando e volta a baixar os parâmetros do domínio da Aztec.
-Ponto em aberto:
-- [PENDENTE P11: o Next.js instala o sharp 0.35.6 (Apache-2.0), que traz o binário da libvips (LGPL-3.0-or-later). O projeto não usa a função de imagens do Next.js. Reescrever com a decisão do time: tirar o pacote ou manter e declarar.]
-- O lightningcss 1.33.0 (MPL-2.0) entra só com a ferramenta de testes e não vai para o site.
-Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade. [PENDENTE P11: colar o resumo do verificador de licenças]
+- Lina (web/public/lina/, 6 poses): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença MIT do repositório.
+Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois. [PENDENTE P11: conferir na Vercel]
+O verificador de licenças não lista GPL, AGPL, LGPL nem MPL (resultado no README). Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.
 Inspiração: o Semaphore, pelo padrão de segredo, árvore e código contra reuso. Não é dependência do projeto.
-A Lina, personagem do kit oficial da Glina, aparece no explicador da página inicial. [PENDENTE P13: conferir na demo final e os termos de uso do kit]
 ```
 
 Notas para o time:
@@ -247,10 +245,13 @@ O Nader parou em 30/11 à noite, e o Murilo (C) assumiu este texto e as telas do
 
 - **P2 (contratos):** os três contratos estão na `main`, com 192 de 192 testes. **Ainda não publicados na Sepolia.** O script de preparação do Gabriel passou numa rede local e está em revisão.
 - **P3 (extrato e motor):** a tela `/cota` e o explicador da página inicial estão na `main`. O motor de dados, o indexador e o cache estão prontos e testados com os três contratos de verdade numa rede local. Falta rodar na Sepolia.
-- **P4 (telas do comprovante): feitas.** `/provar` e `/verificar` estão na `main`, com o modo "fazer as duas partes nesta tela", o "Como isso funciona?", o bloco "O que este comprovante não mostra" e o aviso de grupo pequeno. O ciclo foi clicado num navegador de verdade: 24 de 24 com dados de desenvolvimento e 13 de 13 com as telas lendo os contratos numa rede local. **Não testado:** Safari do iPhone, Android (P7) e o link no WhatsApp (P15).
+- **P4 (telas do comprovante): feitas.** `/provar` e `/verificar` estão na `main`, com o modo "fazer as duas partes nesta tela", o "Como isso funciona?", o bloco "O que este comprovante não mostra" e o aviso de grupo pequeno. O ciclo foi clicado num navegador de verdade: 36 de 36 com dados de desenvolvimento e 13 de 13 com as telas lendo os contratos numa rede local. **Não testado:** Safari do iPhone, Android (P7) e o link no WhatsApp (P15).
 - **P5 (foto e auditoria): scripts feitos.** `snapshot` e `auditar-raiz` rodaram de ponta a ponta numa rede local, com a raiz e o preço publicados nos contratos. Falta a primeira raiz na Sepolia.
 - **P13 (só citar o que existe):** a leitura em duas camadas e "quem pode emitir, bloquear e administrar" agora existem na tela `/cota`. A conferência à vista continua sem decisão: não citar.
-- **P14 (números dos testes):** núcleo 559 de 559, site 93 de 93, contratos 192 de 192, circuito 39 de 39. Trocar os números dos blocos de texto por estes, e conferir de novo no commit final.
+- **P14 (números dos testes):** núcleo 596 de 596, site 98 de 98, contratos 192 de 192, circuito 39 de 39 (medidos em 01/12, 04h00, com a `main` em `9528a5d`). Os blocos de texto já usam estes números; conferir de novo no commit final.
+- **P11 (licenças): resolvida no código, falta a Vercel.** O `sharp` e o `lightningcss` saíram da instalação (ADR 0018), e o verificador não lista GPL, AGPL, LGPL nem MPL. O bloco de texto foi reescrito com isso. Falta conferir se a instalação passa na Vercel e a licença do Foundry, do nargo e do bb.
+- **P13 (Lina):** as imagens estão no explicador da página inicial, declaradas no README com origem e sha256 do kit. O bloco de texto diz isso. Conferir na demo publicada.
+- **P5 (foto e auditoria), complemento:** os comandos passaram por uma revisão independente antes da Sepolia (11 defeitos; 9 corrigidos por inteiro, entre eles os 3 que podiam publicar uma foto errada, e 2 em parte). Passo a passo para a rede de teste: `docs/entrega/rodar-na-sepolia.md`.
 - **P18 (decisões):** cada parte da frase tem o próprio selo (`complementos`, fechado em 30/11): o fato sai ✅ e o motivo de um bloqueio sai 🟡. Carteira bloqueada não entra na foto (01/12).
 - **P6 a P12, P15 a P17 e P19:** sem mudança.
 
