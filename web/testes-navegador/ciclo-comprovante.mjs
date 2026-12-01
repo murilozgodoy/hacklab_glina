@@ -15,7 +15,7 @@ const BASE = process.env.BASE ?? "http://127.0.0.1:3111";
 const PASTA = process.env.SAIDA ?? ".";
 const dados = await dadosDoSite(BASE);
 const exemplos = dados.exemplos;
-const DATA_RE = dados.data.replace(/\//g, "\\/");
+const DATA_RE = dados.dataRe;
 console.log(`dados: ${dados.modo}; foto de ${dados.data}; carteiras ${["passa-60-mil", "nao-passa", "passa-1-milhao"].map(dados.rotulo).join(", ")}`);
 const resultados = [];
 const ok = (nome, condicao, detalhe = "") => {
@@ -73,7 +73,7 @@ await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const frase = await pagina.locator("[data-campo=resultado] p").first().innerText();
 ok("quem pediu vê CONFIRMADO", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim", frase);
-ok("a frase é a da seção 4.7", frase === `✓ Confirmado: tem pelo menos R$ 60.000 em cotas em ${dados.data}. Motivo: aluguel.`, frase);
+ok("a frase é a da seção 4.7", new RegExp(`^✓ Confirmado: tem pelo menos R\\$ 60\\.000 em cotas em ${DATA_RE}\\. Motivo: aluguel\\.$`).test(frase), frase);
 ok("o bloco 'o que este comprovante não mostra' aparece com 7 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 7);
 const textoVerificar = await pagina.locator("main").innerText(); // detalhes fechados: só a tela principal
 const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
@@ -168,7 +168,7 @@ await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const fraseIQ = await pagina.locator("[data-campo=resultado] p").first().innerText();
-ok("investidor qualificado: 'mais de R$ 1.000.000'", fraseIQ === `✓ Confirmado: tem mais de R$ 1.000.000 em cotas em ${dados.data}. Motivo: investidor qualificado.`, fraseIQ);
+ok("investidor qualificado: 'mais de R$ 1.000.000'", new RegExp(`^✓ Confirmado: tem mais de R\\$ 1\\.000\\.000 em cotas em ${DATA_RE}\\. Motivo: investidor qualificado\\.$`).test(fraseIQ), fraseIQ);
 
 // 8. Comprovante de um pedido apresentado a quem não fez esse pedido (outro navegador)
 const outro = await (await navegador.newContext()).newPage();
