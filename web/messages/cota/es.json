@@ -275,7 +275,7 @@
       "titulo": "¿Necesitas mostrar que tienes una reserva?",
       "texto": "Para alquilar un inmueble o pedir un financiamiento, muestra que tienes al menos un valor en cuotas sin enviar este extracto. Quien lo recibe ve solo la confirmación.",
       "botao": "Comprobar mi patrimonio sin mostrar mi extracto",
-      "atalho": "Comprobar este patrimonio a alguien",
+      "atalho": "Comprobar este patrimonio ante alguien",
       "semSaldo": "Esta cuenta no tiene cuotas ahora, así que no hay patrimonio para comprobar.",
       "naoConfere": "El saldo de esta cuenta no se confirmó. Mientras eso no se resuelva, no se ofrece el comprobante.",
       "semCadeado": "Esta cuenta todavía no está preparada para emitir comprobantes. La preparación se hace una sola vez, desde la propia cuenta.",

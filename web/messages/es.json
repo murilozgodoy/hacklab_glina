@@ -272,7 +272,7 @@
       "foraDoFundo": "No muestra el patrimonio fuera de este fondo.",
       "pessoa": "No muestra quién es la persona. Muestra que quien lo generó conoce el secreto de un candado registrado. Quien presenta el comprobante puede no ser quien lo generó.",
       "preco": "El precio de la cuota y el tipo de cambio son los publicados por la gestora para esa fecha. En esta demostración, son ficticios.",
-      "variosPedidos": "Cada comprobante muestra solo que el patrimonio supera el valor pedido. Quien hace varias solicitudes con valores distintos, y recibe respuesta a cada una, se entera de más."
+      "variosPedidos": "Cada comprobante muestra solo que el patrimonio alcanza el valor pedido. Quien hace varias solicitudes con valores distintos, y recibe respuesta a cada una, se entera de más."
     },
     "falha": {
       "PEDIDO_MALFORMADO": "La solicitud es ilegible o está incompleta. Pide que te la envíen de nuevo.",
@@ -295,7 +295,7 @@
       "SEM_FOTO": "Todavía no hay una fecha con registro público para comprobar.",
       "FOTO_NAO_CONFERE": "El registro público descargado no coincide con lo publicado. No se generó nada.",
       "VALOR_DO_PEDIDO_INVALIDO": "Escribe un valor en reales mayor que cero, como 60000 o 60.000,00 (punto para los miles, coma para los centavos).",
-      "VALOR_BAIXO_PARA_QUALIFICADO": "Para inversor calificado, escribe al menos R$ 1.000.000. El comprobante confirma más que ese valor.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "Para inversor calificado, escribe al menos R$ 1.000.000. El comprobante confirma más de ese valor.",
       "E_UM_PEDIDO": "Esto es una solicitud, no un comprobante. Quien comprueba abre este enlace; aquí va lo que recibiste de vuelta.",
       "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud.",
       "PEDIDO_VENCIDO": "La solicitud ya había vencido cuando llegó el comprobante. Crea una nueva solicitud.",

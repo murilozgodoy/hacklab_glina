@@ -220,7 +220,7 @@
         "EMISSAO_SEM_REFERENCIA": "Shares were issued to you without a payment reference. The record does not show which payment this issuance relates to.",
         "DESTINO_SEM_CADASTRO": "You sent shares to account {contraparte}, which is not registered with the fund.",
         "ORIGEM_DESCONHECIDA": "You received shares from account {contraparte}, which is not registered with the fund.",
-        "TENTATIVA_COM_BLOQUEIO": "Someone tried to move the shares while your account was frozen. The network refused and nothing was moved.",
+        "TENTATIVA_COM_BLOQUEIO": "There was an attempt to move the shares while your account was frozen. The network refused it and nothing was moved.",
         "SALDO_DIVERGENTE": "The contract balance does not match the sum of the history (contract: {onChain}; history: {reconstruido}, in shares).",
         "EVENTO_DUPLICADO": "A movement appeared twice in the reading. It was counted only once.",
         "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}",

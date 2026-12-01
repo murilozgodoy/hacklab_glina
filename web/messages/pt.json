@@ -272,7 +272,7 @@
       "foraDoFundo": "Não mostra o patrimônio fora deste fundo.",
       "pessoa": "Não mostra quem é a pessoa. Mostra que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou.",
       "preco": "O preço da cota e o câmbio são os publicados pela gestora para aquela data. Nesta demonstração, são fictícios.",
-      "variosPedidos": "Cada comprovante mostra só que o patrimônio passa do valor pedido. Quem faz vários pedidos com valores diferentes, e recebe resposta para cada um, fica sabendo mais."
+      "variosPedidos": "Cada comprovante mostra só que o patrimônio chega ao valor pedido. Quem faz vários pedidos com valores diferentes, e recebe resposta para cada um, fica sabendo mais."
     },
     "falha": {
       "PEDIDO_MALFORMADO": "O pedido está ilegível ou incompleto. Peça para enviarem de novo.",

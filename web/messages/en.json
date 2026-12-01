@@ -272,7 +272,7 @@
       "foraDoFundo": "It does not show assets outside this fund.",
       "pessoa": "It does not show who the person is. It shows that whoever created it knows the secret of a registered padlock. The person presenting the certificate may not be the one who created it.",
       "preco": "The share price and the exchange rate are the ones published by the fund manager for that date. In this demo, they are fictitious.",
-      "variosPedidos": "Each certificate only shows that the assets exceed the requested amount. Someone who makes several requests with different amounts, and gets an answer to each one, learns more."
+      "variosPedidos": "Each certificate only shows that the assets reach the requested amount. Someone who makes several requests with different amounts, and gets an answer to each one, learns more."
     },
     "falha": {
       "PEDIDO_MALFORMADO": "The request is unreadable or incomplete. Ask them to send it again.",
@@ -318,7 +318,7 @@
     },
     "conversao": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}).",
     "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
-    "conversaoTela": "{valor} is about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}.",
-    "conversaoTelaEstrita": "More than {valor} is more than about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}."
+    "conversaoTela": "{valor} is about {cotas} fund shares, at the price of US$ {preco} and the dollar at R$ {cambio}, published for {data}.",
+    "conversaoTelaEstrita": "More than {valor} means more than about {cotas} fund shares, at the price of US$ {preco} and the dollar at R$ {cambio}, published for {data}."
   }
 }
