@@ -41,6 +41,7 @@ contract OperadorCadeados is Test {
     uint256 public trocas;
     uint256 public publicacoes;
     uint256 public recusas;
+    uint256 public chamadas;
 
     constructor(Cadeados _cadeados, address _admin) {
         cadeados = _cadeados;
@@ -83,6 +84,7 @@ contract OperadorCadeados is Test {
     }
 
     function registrar(uint256 quem, uint256 semente) external {
+        chamadas++;
         address carteira = carteiras[quem % carteiras.length];
         bytes32 impressao = _escolher(semente);
         bool valida = _valida(impressao);
@@ -104,6 +106,7 @@ contract OperadorCadeados is Test {
     }
 
     function trocarCadeado(uint256 quem, uint256 semente) external {
+        chamadas++;
         address carteira = carteiras[quem % carteiras.length];
         bytes32 nova = _escolher(semente);
         bool valida = _valida(nova);
@@ -127,6 +130,7 @@ contract OperadorCadeados is Test {
     function publicarRaiz(uint256 quem, uint256 sementeId, uint256 sementeRaiz, uint256 sementeBloco, uint32 nFolhas)
         external
     {
+        chamadas++;
         bool ehAdmin = quem % 3 != 0;
         address chamador = ehAdmin ? admin : carteiras[quem % carteiras.length];
 
@@ -161,6 +165,7 @@ contract OperadorCadeados is Test {
     }
 
     function avancarBloco(uint8 n) external {
+        chamadas++;
         vm.roll(block.number + 1 + n);
     }
 }
@@ -182,6 +187,17 @@ contract CadeadosInvariantTest is Test {
         acoes[2] = OperadorCadeados.publicarRaiz.selector;
         acoes[3] = OperadorCadeados.avancarBloco.selector;
         targetSelector(FuzzSelector({addr: address(operador), selectors: acoes}));
+    }
+
+    /// Ao fim de cada sequência longa, o operador realmente registrou, trocou, publicou e teve chamadas
+    /// recusadas. Sem isso, as invariantes poderiam passar "de graça", com o contrato nunca aceitando nada.
+    /// Sequências curtas (a repetição de uma falha já encontrada, por exemplo) ficam de fora.
+    function afterInvariant() public view {
+        if (operador.chamadas() < 100) return;
+        assertGt(operador.registros(), 0, "nenhum registro aceito");
+        assertGt(operador.trocas(), 0, "nenhuma troca aceita");
+        assertGt(operador.publicacoes(), 0, "nenhuma raiz publicada");
+        assertGt(operador.recusas(), 0, "nenhuma chamada recusada");
     }
 
     /// Nenhuma chamada foi aceita contra a regra, e nenhuma chamada válida foi recusada.
