@@ -71,7 +71,13 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
               {valor.diasDeAtraso > 1 && (
                 <p className={`${s.nota} ${s.alerta}`}>{t("valor.atrasado", { dias: valor.diasDeAtraso })}</p>
               )}
-              {valor.corrigido && <p className={s.nota}>{t("valor.corrigido")}</p>}
+              {valor.corrigido && (
+                <p className={s.nota}>
+                  {valor.motivoCorrecao
+                    ? t("valor.corrigidoComMotivo", { motivo: valor.motivoCorrecao })
+                    : t("valor.corrigido")}
+                </p>
+              )}
             </>
           ) : (
             <>

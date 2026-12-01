@@ -1,0 +1,54 @@
+{
+  "explicador": {
+    "rotulo": "Sua cota, sem mistério",
+    "titulo": "O que é a minha cota, afinal?",
+    "subtitulo": "Veja, passo a passo, como a sua cota nasce, muda de mão e é resgatada, e como conferir tudo sozinho no registro público.",
+    "verExtrato": "Ver o extrato de uma carteira",
+    "verificar": "Conferir um comprovante",
+    "ciclo": {
+      "titulo": "A vida de uma cota, em cinco passos",
+      "intro": "Cada passo fica anotado num livro público, a blockchain, com data e quantidade. Ninguém consegue apagar nem mudar o que já foi escrito. Os exemplos vêm das carteiras de exemplo desta demonstração, que são fictícias.",
+      "lina": "Lina",
+      "noExtrato": "Como aparece no extrato",
+      "noRegistro": "Como está escrito no registro",
+      "conta": "O registro guarda unidades mínimas: {unidades} ÷ 1.000.000 = {cotas} cotas.",
+      "verNaCarteira": "Ver numa carteira de exemplo",
+      "verRegistro": "Ver registro original",
+      "semExemplo": "Ainda não há uma movimentação deste tipo nos dados publicados.",
+      "passo": {
+        "nasce": {
+          "titulo": "A cota nasce",
+          "texto": "Quando você investe, a gestora emite cotas novas e elas aparecem na sua carteira. No registro, isso fica anotado como cotas que saem do endereço zero e chegam até você."
+        },
+        "muda": {
+          "titulo": "A cota muda de mão",
+          "texto": "Quando alguém envia cotas, o registro anota de quem, para quem e quantas. Só o dono da carteira, ou quem ele autorizar, consegue enviar."
+        },
+        "bloqueio": {
+          "titulo": "A carteira pode ser bloqueada",
+          "texto": "A gestora pode bloquear uma carteira, por exemplo por uma pendência de cadastro. Enquanto isso, as cotas não saem nem entram. O motivo é a gestora quem informa."
+        },
+        "resgate": {
+          "titulo": "A cota é resgatada",
+          "texto": "No resgate, as cotas saem da sua carteira e deixam de existir. O pagamento do resgate acontece fora do registro: ele não aparece aqui."
+        },
+        "confere": {
+          "titulo": "Você confere sozinho",
+          "texto": "Cada frase do extrato tem o link “Ver registro original”. Ele abre a movimentação num site público que mostra o registro como ele é. Qualquer pessoa pode abrir e conferir, sem pedir nada a ninguém."
+        }
+      }
+    },
+    "selos": {
+      "titulo": "Como ler os selos do extrato",
+      "intro": "Cada frase do extrato vem com um selo que diz de onde veio a informação.",
+      "COMPROVADO": "Está gravado no registro pelo próprio contrato do fundo: saldo e movimentações.",
+      "INFORMADO": "A gestora publicou, mas o registro não tem como conferir se está certo. Por exemplo, o preço da cota.",
+      "NAO_CONFIRMADO": "Algo não bate ou ficou faltando. A página diz o que foi e o que não foi possível conferir."
+    },
+    "comprovar": {
+      "titulo": "Precisa comprovar uma reserva para alugar ou financiar?",
+      "texto": "No fim do extrato, você mostra que tem pelo menos um valor em cotas sem enviar o extrato inteiro. Quem recebe vê só a confirmação.",
+      "botao": "Começar pelo extrato"
+    }
+  }
+}

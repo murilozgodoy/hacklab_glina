@@ -119,7 +119,8 @@ describe("produção nunca mostra dados fictícios", () => {
 
   it("sem o cache do indexador, a produção responde SEM_DADOS, sem extrato nem exemplos fictícios", async () => {
     const { fonteDeProducao } = await import("../../app/[locale]/cota/dados");
-    expect(fonteDeProducao.exemplos).toEqual([]);
+    // web/public/exemplos.json nasce como marcador sem exemplos, até o setup gravar o de verdade
+    for (const e of fonteDeProducao.exemplos) expect(e.carteira).not.toMatch(/^0x(c0|d0|e0)/);
     const marcador = { semDados: true, aviso: "o indexador ainda não rodou" };
     expect(await carregarDados(fonte(async () => marcador), SEPOLIA)).toEqual({ ok: false, erro: "SEM_DADOS" });
   });

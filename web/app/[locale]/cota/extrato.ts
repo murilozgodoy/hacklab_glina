@@ -68,6 +68,8 @@ export type Valor =
       precoCotaUSD6: string;
       cambioBRLporUSD6: string;
       corrigido: boolean;
+      /** Motivo da correção, como a gestora escreveu (ValorCota.motivoDe), limpo e cortado. */
+      motivoCorrecao: string | null;
       /** Dias entre a data do preço e hoje. Acima de 1, a tela avisa. */
       diasDeAtraso: number;
     }
@@ -158,6 +160,16 @@ function ultimoValor(cache: Cache): [string, Cache["valores"][string]] | undefin
     .sort(([ia, a], [ib, b]) => lerDia(b.dataISO) - lerDia(a.dataISO) || Number(ib) - Number(ia))[0];
 }
 
+const LIMITE_MOTIVO = 140;
+
+/** Texto livre da gestora: sem espaços sobrando e cortado. O React escapa o resto ao mostrar. */
+function limparMotivo(motivo: unknown): string | null {
+  if (typeof motivo !== "string") return null;
+  const limpo = motivo.replace(/\s+/g, " ").trim();
+  if (limpo === "") return null;
+  return limpo.length > LIMITE_MOTIVO ? `${limpo.slice(0, LIMITE_MOTIVO - 1)}…` : limpo;
+}
+
 function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string): Valor {
   if (unidades === null) return { situacao: "AUSENTE", motivo: "SEM_SALDO", selo: "NAO_CONFIRMADO" };
   const ausente: Valor = { situacao: "AUSENTE", motivo: "SEM_PRECO", selo: "NAO_CONFIRMADO" };
@@ -181,6 +193,7 @@ function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string):
     precoCotaUSD6: v.precoCotaUSD6,
     cambioBRLporUSD6: v.cambioBRLporUSD6,
     corrigido: v.corrigido === true,
+    motivoCorrecao: v.corrigido === true ? limparMotivo((v as { motivo?: unknown }).motivo) : null,
     // Data no futuro conta como em dia; data inválida já ficou de fora em ultimoValor.
     diasDeAtraso: Number.isNaN(dias) ? 0 : Math.max(0, dias),
   };

@@ -6,6 +6,7 @@
 // Depois (ADR 0026): o cache.json do indexador como base do histórico, mais a leitura ao vivo
 // só dos blocos depois do `blocoFinal` dele. Quando isso chegar, muda esta fonte; a tela não muda.
 import type { Cache, Endereco } from "@hacklab/nucleo";
+import exemplosPublicados from "../../../public/exemplos.json";
 import type { DadosDaCota, Papeis } from "./extrato";
 
 /** Carteira de exemplo: a `chave` escolhe o rótulo no catálogo (extrato.busca.exemplo.<chave>). */
@@ -64,11 +65,7 @@ export function exemplosDoSetup(arquivo: unknown): Exemplo[] {
   return lista;
 }
 
-/** Produção: o cache gravado pelo indexador. Exemplos só quando houver o exemplos.json do setup. */
-export const fonteDeProducao: FonteDaCota = {
-  lerCache: async () => (await import("../../../public/cache.json")).default,
-  exemplos: [],
-};
+
 
 /** O cache fictício só vale em desenvolvimento, ou com NEXT_PUBLIC_DADOS_DEV=1 (ex.: prévia de tela). */
 export function escolherFonte(env: { NODE_ENV?: string; NEXT_PUBLIC_DADOS_DEV?: string }): FonteDaCota {
@@ -163,3 +160,12 @@ export function fonteSimulada(simular: string | null, base: FonteDaCota): FonteD
   }
   return base;
 }
+
+/**
+ * Produção: o cache gravado pelo indexador e as carteiras de exemplo do script de setup
+ * (web/public/exemplos.json, o mesmo arquivo que o /provar lê). Os dois nascem como marcadores.
+ */
+export const fonteDeProducao: FonteDaCota = {
+  lerCache: async () => (await import("../../../public/cache.json")).default,
+  exemplos: exemplosDoSetup(exemplosPublicados),
+};

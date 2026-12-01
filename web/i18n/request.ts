@@ -19,17 +19,23 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const pedido = await requestLocale;
   const locale = hasLocale(routing.locales, pedido) ? pedido : routing.defaultLocale;
 
-  // Catálogo da tela /cota em arquivo próprio (blocos `extrato` e `evento`), juntado ao do site.
+  // Catálogos próprios da /cota (`extrato`, `evento`) e do explicador da rota / (`explicador`), juntados ao do site.
   const pt = mesclar(
     (await import("../messages/pt.json")).default as Mensagens,
-    (await import("../messages/cota/pt.json")).default as Mensagens,
+    mesclar(
+      (await import("../messages/cota/pt.json")).default as Mensagens,
+      (await import("../messages/explicador/pt.json")).default as Mensagens,
+    ),
   );
   const proprias =
     locale === "pt"
       ? {}
       : mesclar(
           (await import(`../messages/${locale}.json`)).default as Mensagens,
-          (await import(`../messages/cota/${locale}.json`)).default as Mensagens,
+          mesclar(
+            (await import(`../messages/cota/${locale}.json`)).default as Mensagens,
+            (await import(`../messages/explicador/${locale}.json`)).default as Mensagens,
+          ),
         );
 
   return { locale, messages: mesclar(pt, proprias) };

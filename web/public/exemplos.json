@@ -1,0 +1,5 @@
+{
+  "semDados": true,
+  "aviso": "Marcador: o script de setup ainda não gravou as carteiras de exemplo da Sepolia aqui (mesmo formato de web/public/dev/exemplos.json).",
+  "exemplos": []
+}
