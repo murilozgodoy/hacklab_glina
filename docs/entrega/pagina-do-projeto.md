@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 13h55: 15.240 caracteres com os 8 marcadores `[PENDENTE]`; 14.816 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 184 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 14h22: 14.956 caracteres com os 7 marcadores `[PENDENTE]`; 14.586 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 414 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
