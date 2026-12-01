@@ -191,6 +191,42 @@ contract CadeadosTest is Test {
         cadeados.registrar(IMP_A);
     }
 
+    /// Quem tem o papel ADMIN é uma carteira comum para os cadeados: um só, como todo mundo.
+    function test_admin_tambem_so_tem_um_cadeado() public {
+        vm.startPrank(admin);
+        cadeados.registrar(IMP_A);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.CadeadoJaRegistrado.selector, admin));
+        cadeados.registrar(IMP_B);
+        vm.stopPrank();
+
+        assertEq(cadeados.impressaoDe(admin), IMP_A);
+        assertFalse(cadeados.impressaoUsada(IMP_B));
+    }
+
+    /// O papel ADMIN também não fura as outras regras das impressões.
+    function test_admin_segue_as_mesmas_recusas_de_impressao() public {
+        vm.prank(maria);
+        cadeados.registrar(IMP_A);
+
+        vm.startPrank(admin);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.SemCadeado.selector, admin));
+        cadeados.trocarCadeado(IMP_B);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.ImpressaoJaUsada.selector, IMP_A));
+        cadeados.registrar(IMP_A);
+        vm.expectRevert(Cadeados.ImpressaoZero.selector);
+        cadeados.registrar(bytes32(0));
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.ImpressaoForaDoCampo.selector, bytes32(MODULO)));
+        cadeados.registrar(bytes32(MODULO));
+
+        cadeados.registrar(IMP_B);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.ImpressaoJaUsada.selector, IMP_A));
+        cadeados.trocarCadeado(IMP_A);
+        vm.stopPrank();
+
+        assertEq(cadeados.impressaoDe(admin), IMP_B);
+        assertEq(cadeados.impressaoDe(maria), IMP_A);
+    }
+
     function test_varias_carteiras_cada_uma_com_seu_cadeado() public {
         vm.prank(maria);
         cadeados.registrar(IMP_A);
@@ -474,6 +510,36 @@ contract CadeadosTest is Test {
         assertEq(raiz, bytes32(MODULO - 1));
     }
 
+    /// Não basta recusar o módulo exato: tudo dali para cima está fora do campo.
+    function test_publicar_recusa_raiz_modulo_mais_um_e_o_maximo() public {
+        bytes32 logoAcima = bytes32(MODULO + 1);
+        bytes32 maximo = bytes32(type(uint256).max);
+        vm.startPrank(admin);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.RaizForaDoCampo.selector, logoAcima));
+        cadeados.publicarRaiz(1, logoAcima, AGORA - 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.RaizForaDoCampo.selector, maximo));
+        cadeados.publicarRaiz(1, maximo, AGORA - 1, 1);
+        vm.stopPrank();
+
+        assertEq(cadeados.ultimoSnapshot(), 0);
+        (bytes32 raiz,,) = cadeados.raizDe(1);
+        assertEq(raiz, bytes32(0));
+    }
+
+    function test_publicar_aceita_raiz_modulo_menos_um() public {
+        bytes32 limite = bytes32(MODULO - 1);
+        vm.expectEmit(true, false, false, true, address(cadeados));
+        emit Cadeados.RaizPublicada(1, limite, AGORA - 1, 7);
+        vm.prank(admin);
+        cadeados.publicarRaiz(1, limite, AGORA - 1, 7);
+
+        (bytes32 raiz, uint64 bloco, uint32 nFolhas) = cadeados.raizDe(1);
+        assertEq(raiz, limite);
+        assertEq(bloco, AGORA - 1);
+        assertEq(nFolhas, 7);
+        assertEq(cadeados.ultimoSnapshot(), 1);
+    }
+
     // ------------------------------------------------------------------ ordem das fotos e ultimoSnapshot
 
     function test_ultimoSnapshot_comeca_em_zero() public view {
@@ -540,6 +606,7 @@ contract CadeadosTest is Test {
     }
 
     function test_publicacao_recusada_nao_avanca_ultimoSnapshot() public {
+        bytes32 papelAdmin = cadeados.ADMIN();
         vm.startPrank(admin);
         vm.expectRevert(Cadeados.RaizZero.selector);
         cadeados.publicarRaiz(1, bytes32(0), AGORA - 1, 1);
@@ -549,7 +616,9 @@ contract CadeadosTest is Test {
         assertEq(cadeados.ultimoSnapshot(), 0);
 
         vm.prank(maria);
-        vm.expectRevert();
+        vm.expectRevert(
+            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, maria, papelAdmin)
+        );
         cadeados.publicarRaiz(1, RAIZ_1, AGORA - 1, 1);
         assertEq(cadeados.ultimoSnapshot(), 0);
     }
@@ -594,6 +663,74 @@ contract CadeadosTest is Test {
         assertEq(raiz, RAIZ_1);
         assertEq(bloco, 0);
         assertEq(nFolhas, 1);
+    }
+
+    /// O bloco é guardado e devolvido inteiro, em 64 bits: nada é cortado acima de 2^32.
+    function test_bloco_acima_de_2_elevado_a_32_e_guardado_inteiro() public {
+        uint64 grande = (uint64(1) << 32) + 12345;
+        uint64 maior = (uint64(1) << 40) + 7;
+        vm.roll(uint256(maior) + 100);
+
+        vm.startPrank(admin);
+        vm.expectEmit(true, false, false, true, address(cadeados));
+        emit Cadeados.RaizPublicada(1, RAIZ_1, grande, 1);
+        cadeados.publicarRaiz(1, RAIZ_1, grande, 1);
+        vm.expectEmit(true, false, false, true, address(cadeados));
+        emit Cadeados.RaizPublicada(2, RAIZ_2, maior, 2);
+        cadeados.publicarRaiz(2, RAIZ_2, maior, 2);
+        vm.stopPrank();
+
+        (bytes32 r1, uint64 b1, uint32 n1) = cadeados.raizDe(1);
+        (bytes32 r2, uint64 b2, uint32 n2) = cadeados.raizDe(2);
+        assertEq(r1, RAIZ_1);
+        assertEq(b1, grande);
+        assertEq(b1, 4294979641);
+        assertEq(n1, 1);
+        assertEq(r2, RAIZ_2);
+        assertEq(b2, maior);
+        assertEq(b2, 1099511627783);
+        assertEq(n2, 2);
+
+        // A ordem dos blocos também é comparada com o número inteiro.
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, grande, maior));
+        cadeados.publicarRaiz(3, RAIZ_1, grande, 1);
+    }
+
+    /// Limitação declarada, não defeito: se o único ADMIN renuncia ao papel, ninguém mais publica raízes e não
+    /// há como nomear outro. As fotos já publicadas continuam legíveis e os cadeados continuam funcionando.
+    function test_limitacao_se_o_unico_admin_renuncia_ninguem_mais_publica() public {
+        bytes32 papelAdmin = cadeados.ADMIN();
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, AGORA - 1, 3);
+        cadeados.renounceRole(papelAdmin, admin);
+        vm.stopPrank();
+        assertFalse(cadeados.hasRole(papelAdmin, admin));
+
+        address[4] memory todos = [admin, maria, joao, address(this)];
+        for (uint256 i = 0; i < todos.length; i++) {
+            bytes memory semPapel =
+                abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, todos[i], papelAdmin);
+            vm.startPrank(todos[i]);
+            vm.expectRevert(semPapel);
+            cadeados.publicarRaiz(2, RAIZ_2, AGORA - 1, 3);
+            // Nem dá para devolver o papel a alguém.
+            vm.expectRevert(semPapel);
+            cadeados.grantRole(papelAdmin, todos[i]);
+            vm.stopPrank();
+        }
+
+        assertEq(cadeados.ultimoSnapshot(), 1);
+        (bytes32 raiz, uint64 bloco, uint32 nFolhas) = cadeados.raizDe(1);
+        assertEq(raiz, RAIZ_1);
+        assertEq(bloco, AGORA - 1);
+        assertEq(nFolhas, 3);
+
+        vm.prank(maria);
+        cadeados.registrar(IMP_A);
+        vm.prank(maria);
+        cadeados.trocarCadeado(IMP_B);
+        assertEq(cadeados.impressaoDe(maria), IMP_B);
     }
 
     function test_raizDe_sem_publicacao_devolve_zeros() public view {
@@ -837,6 +974,14 @@ contract CadeadosTest is Test {
         vm.prank(maria);
         vm.expectRevert(abi.encodeWithSelector(Cadeados.ImpressaoJaUsada.selector, bytes32(c)));
         cadeados.trocarCadeado(bytes32(c));
+    }
+
+    function testFuzz_publicar_recusa_raiz_fora_do_campo(uint256 x) public {
+        x = bound(x, MODULO, type(uint256).max);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.RaizForaDoCampo.selector, bytes32(x)));
+        cadeados.publicarRaiz(1, bytes32(x), AGORA - 1, 1);
+        assertEq(cadeados.ultimoSnapshot(), 0);
     }
 
     function testFuzz_quem_nao_e_admin_nao_publica(address quem) public {
