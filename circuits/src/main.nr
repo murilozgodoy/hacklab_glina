@@ -38,11 +38,14 @@ pub fn raiz_pelo_caminho(folha: Field, indice: u8, caminho: [Field; 8]) -> Field
     let mut atual = folha;
     for k in 0..PROFUNDIDADE {
         let a_direita = ((indice >> (k as u8)) & 1) == 1;
-        atual = if a_direita {
-            hash2(caminho[k], atual)
+        // Escolhe a ordem e faz UM hash por nível. Com o hash dentro do if/else,
+        // o circuito calculava os dois lados em todos os níveis (achado da revisão do Gabriel).
+        let (esquerda, direita) = if a_direita {
+            (caminho[k], atual)
         } else {
-            hash2(atual, caminho[k])
+            (atual, caminho[k])
         };
+        atual = hash2(esquerda, direita);
     }
     atual
 }
