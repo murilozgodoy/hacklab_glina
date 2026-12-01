@@ -38,7 +38,11 @@
       "referenciaAusente": "The issuance came without a payment reference.",
       "motivoDoBloqueio": "Reason reported by the fund manager: {motivo}.",
       "motivoAusente": "No reason was given.",
-      "motivoDaCorrecao": "Reason given by the fund manager: {motivo}."
+      "motivoDaCorrecao": "Reason given by the fund manager: {motivo}.",
+      "variacaoMaior": "At the published value, your shares were worth about {variacao} more than at the value of {dataFotoAnterior}, only because of the change in the share price and the dollar rate reported by the fund manager.",
+      "variacaoMenor": "At the published value, your shares were worth about {variacao} less than at the value of {dataFotoAnterior}, only because of the change in the share price and the dollar rate reported by the fund manager.",
+      "variacaoIgual": "At the published value, your shares were worth the same as at the value of {dataFotoAnterior}: the share price and the dollar rate reported by the fund manager did not change their value.",
+      "variacaoMenosDeUmReal": "At the published value, your shares were worth almost the same as at the value of {dataFotoAnterior}: the difference, only from the change in the share price and the dollar rate reported by the fund manager, is less than R$1."
     }
   },
   "extrato": {
@@ -130,7 +134,15 @@
       "ausente": "The fund manager has not published the share price yet. Without it, we do not show the value in reais.",
       "semSaldo": "Without the balance from the contract, we do not calculate the value in reais.",
       "indisponivel": "Unavailable",
-      "corrigidoComMotivo": "The fund manager corrected this price after publishing it. Reason reported by the fund manager: {motivo}. The value above already uses the correction."
+      "corrigidoComMotivo": "The fund manager corrected this price after publishing it. Reason reported by the fund manager: {motivo}. The value above already uses the correction.",
+      "variacao": {
+        "maior": "Since the value of {dataAnterior}, the estimated value of your current shares is about {variacao} higher, only because of the change in the share price and the dollar rate published by the fund manager for {data}.",
+        "menor": "Since the value of {dataAnterior}, the estimated value of your current shares is about {variacao} lower, only because of the change in the share price and the dollar rate published by the fund manager for {data}.",
+        "igual": "Since the value of {dataAnterior}, the estimated value of your current shares is the same: the share price and the dollar rate published by the fund manager for {data} did not change their value.",
+        "menosDeUmReal": "Since the value of {dataAnterior}, the estimated value of your current shares changed by less than R$1, only because of the change in the share price and the dollar rate published by the fund manager for {data}.",
+        "naoPromete": "This does not include your transactions and is not a promise of anything: it is only the difference between two prices reported by the fund manager.",
+        "linkAnterior": "See the value of {dataAnterior} in the public record"
+      }
     },
     "selo": {
       "COMPROVADO": "Proven on the blockchain",
@@ -281,6 +293,20 @@
       "copiaSemSaldo": "The copy did not have this account's balance. Now, read from the contract: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}.",
       "discordamBloqueio": "The two network sources disagree about whether this account is frozen. We cannot confirm right now: the statement below is the copy.",
       "aguardandoSaldo": "Waiting for network confirmation"
+    },
+    "links": {
+      "saldo": "Check the balance in the public record",
+      "valor": "Check the price and the dollar rate in the public record",
+      "bloqueio": "Check the freeze in the public record",
+      "desbloqueio": "Check the unfreeze in the public record",
+      "copia": "See in the public record the point this copy read up to",
+      "papel": "See this account in the public record",
+      "mudancasDePapel": "See the role changes in the public record",
+      "saldoAgora": "Check the current balance in the public record"
+    },
+    "contrato": {
+      "texto": "Fund contract: {contrato}, on the {rede} test network.",
+      "link": "See the contract in the public record"
     }
   }
 }

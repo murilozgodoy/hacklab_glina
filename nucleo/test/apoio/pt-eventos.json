@@ -38,7 +38,11 @@
       "referenciaAusente": "A emissão veio sem referência de pagamento.",
       "motivoDoBloqueio": "Motivo informado pela gestora: {motivo}.",
       "motivoAusente": "O motivo não foi informado.",
-      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}."
+      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}.",
+      "variacaoMaior": "Pelo valor publicado, as suas cotas valiam cerca de {variacao} a mais que pelo valor de {dataFotoAnterior}, só pela mudança do preço e do dólar informados pela gestora.",
+      "variacaoMenor": "Pelo valor publicado, as suas cotas valiam cerca de {variacao} a menos que pelo valor de {dataFotoAnterior}, só pela mudança do preço e do dólar informados pela gestora.",
+      "variacaoIgual": "Pelo valor publicado, as suas cotas valiam o mesmo que pelo valor de {dataFotoAnterior}: o preço e o dólar informados pela gestora não mudaram o valor delas.",
+      "variacaoMenosDeUmReal": "Pelo valor publicado, as suas cotas valiam quase o mesmo que pelo valor de {dataFotoAnterior}: a diferença, só pela mudança do preço e do dólar informados pela gestora, é de menos de R$ 1."
     }
   }
 }

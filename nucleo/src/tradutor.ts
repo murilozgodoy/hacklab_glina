@@ -57,7 +57,72 @@ export const CHAVES_DE_COMPLEMENTO = {
   MOTIVO_DO_BLOQUEIO: "evento.complemento.motivoDoBloqueio",
   MOTIVO_AUSENTE: "evento.complemento.motivoAusente",
   MOTIVO_DA_CORRECAO: "evento.complemento.motivoDaCorrecao",
+  // Variação do valor da posição desde a foto anterior, só pelo preço e pelo câmbio publicados (🟡)
+  VARIACAO_MAIOR: "evento.complemento.variacaoMaior",
+  VARIACAO_MENOR: "evento.complemento.variacaoMenor",
+  VARIACAO_IGUAL: "evento.complemento.variacaoIgual",
+  VARIACAO_MENOS_DE_UM_REAL: "evento.complemento.variacaoMenosDeUmReal",
 } as const;
+
+/** Quanto o valor de uma posição mudou de um preço publicado para outro, sem contar movimentações. */
+export type VariacaoDoValor = {
+  direcao: "MAIS" | "MENOS" | "IGUAL";
+  /** Tamanho da diferença em reais inteiros, arredondado para baixo, escrito com 6 casas ("531000000" = R$ 531). */
+  brl6: string;
+  /** Diferença diferente de zero, mas de menos de R$ 1: a frase não diz "cerca de R$ 0". */
+  menosDeUmReal: boolean;
+};
+
+type PrecoECambio = { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint };
+
+/**
+ * Variação do valor de `unidades` cotas só pelo efeito do preço e do câmbio:
+ * unidades x (preço novo x câmbio novo - preço anterior x câmbio anterior), em BigInt.
+ * Preço e câmbio têm 6 casas e a cota tem `decimals`: divide por 10^(decimals + 12) para chegar
+ * a reais, e o tamanho da diferença é arredondado para baixo (nunca exagera, nos dois sentidos).
+ */
+export function variacaoDoValor(
+  unidades: bigint,
+  anterior: PrecoECambio,
+  novo: PrecoECambio,
+  decimals: number = DECIMALS,
+): VariacaoDoValor {
+  const diferenca =
+    unidades * (novo.precoCotaUSD6 * novo.cambioBRLporUSD6 - anterior.precoCotaUSD6 * anterior.cambioBRLporUSD6);
+  if (diferenca === 0n) return { direcao: "IGUAL", brl6: "0", menosDeUmReal: false };
+  const tamanho = diferenca < 0n ? -diferenca : diferenca;
+  const reais = tamanho / 10n ** BigInt(decimals + 12);
+  return {
+    direcao: diferenca > 0n ? "MAIS" : "MENOS",
+    brl6: (reais * 1_000_000n).toString(),
+    menosDeUmReal: reais === 0n,
+  };
+}
+
+/** Complemento 🟡 com a variação da posição desde a versão que valia da foto anterior. */
+function complementoDaVariacao(
+  saldo: bigint,
+  anterior: EventoDeValor,
+  novo: EventoDeValor,
+  decimals: number,
+): ComplementoDaFrase {
+  const v = variacaoDoValor(
+    saldo,
+    { precoCotaUSD6: BigInt(anterior.precoCotaUSD6), cambioBRLporUSD6: BigInt(anterior.cambioBRLporUSD6) },
+    { precoCotaUSD6: BigInt(novo.precoCotaUSD6), cambioBRLporUSD6: BigInt(novo.cambioBRLporUSD6) },
+    decimals,
+  );
+  const dataFotoAnterior = anterior.dataISO;
+  if (v.direcao === "IGUAL") return { chave: CHAVES_DE_COMPLEMENTO.VARIACAO_IGUAL, params: { dataFotoAnterior }, selo: "INFORMADO" };
+  if (v.menosDeUmReal) {
+    return { chave: CHAVES_DE_COMPLEMENTO.VARIACAO_MENOS_DE_UM_REAL, params: { dataFotoAnterior }, selo: "INFORMADO" };
+  }
+  return {
+    chave: v.direcao === "MAIS" ? CHAVES_DE_COMPLEMENTO.VARIACAO_MAIOR : CHAVES_DE_COMPLEMENTO.VARIACAO_MENOR,
+    params: { variacao: v.brl6, dataFotoAnterior },
+    selo: "INFORMADO",
+  };
+}
 
 export type ContextoTraducao = {
   /** A carteira dona do extrato: é o "você" das frases. */
@@ -149,8 +214,8 @@ const PARAMS_DE_COTAS = ["quantidade", "saldoDepois"] as const;
  * Prepara os `params` de uma frase para o catálogo (next-intl):
  * - `quantidade` e `saldoDepois` saem formatados no idioma, exatos (`formatarCotas`);
  * - entra `n`, um número usado SÓ para o catálogo escolher singular ou plural;
- * - nas frases do valor da cota: `preco` (US$) e `cambio` (R$) exatos, `valorPosicao` (R$) só
- *   a parte inteira, porque a frase diz "cerca de", e `dataFoto` por extenso.
+ * - nas frases do valor da cota: `preco` (US$) e `cambio` (R$) exatos, `valorPosicao` e `variacao`
+ *   (R$) só a parte inteira, porque a frase diz "cerca de", e `dataFoto` e `dataFotoAnterior` por extenso.
  * O catálogo escreve `{n, plural, one {{quantidade} cota} other {{quantidade} cotas}}`.
  * Não usar `{quantidade, plural, ... #}`: o "#" converte para ponto flutuante e arredonda para 3 casas.
  */
@@ -167,6 +232,10 @@ export function paramsParaTela(params: Readonly<Record<string, string>>, idioma:
     saida["valorPosicao"] = formatarMoeda6(params["valorPosicao"], "BRL", idioma, { inteiro: true });
   }
   if (params["dataFoto"] !== undefined) saida["dataFoto"] = formatarDataLonga(params["dataFoto"], idioma);
+  if (params["variacao"] !== undefined) saida["variacao"] = formatarMoeda6(params["variacao"], "BRL", idioma, { inteiro: true });
+  if (params["dataFotoAnterior"] !== undefined) {
+    saida["dataFotoAnterior"] = formatarDataLonga(params["dataFotoAnterior"], idioma);
+  }
   return saida;
 }
 
@@ -365,7 +434,13 @@ export function eventoDeValorLegivel(v: EventoDeValor): boolean {
  * naquele ponto. Tudo nela é o que a gestora informou: selo INFORMADO, inclusive a posição em
  * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1).
  */
-function fraseDoValor(v: EventoDeValor, saldo: bigint, explorador: string, decimals: number): FraseTraduzida {
+function fraseDoValor(
+  v: EventoDeValor,
+  saldo: bigint,
+  explorador: string,
+  decimals: number,
+  variacao: ComplementoDaFrase | null,
+): FraseTraduzida {
   const corrigido = v.tipo === "CORRIGIDO";
   const motivo = typeof v.motivo === "string" ? v.motivo.trim() : "";
   const params: Record<string, string> = {
@@ -400,7 +475,9 @@ function fraseDoValor(v: EventoDeValor, saldo: bigint, explorador: string, decim
         { campo: `${evento}.cambioBRLporUSD6`, valor: v.cambioBRLporUSD6, trecho: "cambio" },
       ];
   const complementos: ComplementoDaFrase[] | undefined = !corrigido
-    ? undefined
+    ? variacao === null
+      ? undefined
+      : [variacao]
     : motivo === ""
       ? [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }]
       : [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO, params: { motivo }, selo: "INFORMADO" }];
@@ -432,6 +509,9 @@ function fraseDoValor(v: EventoDeValor, saldo: bigint, explorador: string, decim
  *   Selo INFORMADO; `params`: `dataFoto`, `preco` e `cambio` (6 casas), `valorPosicao` (R$ com 6
  *   casas, aritmética inteira), `quantidade` e `saldoDepois` (as cotas que a carteira tinha) e, na
  *   correção, `motivo`. O motivo da correção também vem num complemento (🟡), ou o aviso de que falta (⚠️).
+ *   A publicação de uma foto nova (não a primeira linha de valor que a carteira vê) ganha um
+ *   complemento 🟡 com a variação da posição desde a versão que valia da foto anterior, só pelo
+ *   preço e pelo câmbio (`variacaoDoValor`): `variacao` (R$ inteiros, 6 casas) e `dataFotoAnterior`.
  * - `params`: `data` (AAAA-MM-DD, UTC), `dataHora` (ISO, UTC), `quantidade` e `saldoDepois`
  *   (cotas, em texto exato) e, conforme a frase, `contraparte`, `motivo` e `refPagamento`.
  *   Para mostrar a data no fuso de quem lê, formatar `dataHora` com Intl (a `data` é UTC).
@@ -476,13 +556,30 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
   }
   const valores = [...porId.values()].sort((a, b) => a.bloco - b.bloco || a.logIndex - b.logIndex);
   let proximoValor = 0;
+  /** A versão que vale de cada foto, até o ponto da leitura (a correção substitui a publicação). */
+  const vigente = new Map<number, EventoDeValor>();
+  /** A carteira já viu alguma linha de valor: só a partir da segunda há com o que comparar. */
+  let jaViuValor = false;
   /** Valores publicados antes da posição (bloco, logIndex), com o saldo que a carteira tinha ali. */
   const valoresAntes = (bloco: number, logIndex: number) => {
     for (; proximoValor < valores.length; proximoValor++) {
       const v = valores[proximoValor]!;
       if (v.bloco > bloco || (v.bloco === bloco && v.logIndex >= logIndex)) break;
       tentativasAte(v.bloco - 1);
-      if (saldo > 0n) frases.push(fraseDoValor(v, saldo, explorador, decimals));
+      if (saldo > 0n) {
+        // Variação só na publicação de uma foto nova, contra a versão que valia da foto anterior.
+        // Correção da mesma foto não mostra variação: a frase já diz que o valor foi corrigido.
+        const anteriores = [...vigente.keys()].filter((id) => id < v.snapshotId);
+        const anterior = anteriores.length === 0 ? undefined : vigente.get(Math.max(...anteriores));
+        const variacao =
+          v.tipo === "PUBLICADO" && jaViuValor && anterior !== undefined
+            ? complementoDaVariacao(saldo, anterior, v, decimals)
+            : null;
+        frases.push(fraseDoValor(v, saldo, explorador, decimals, variacao));
+        jaViuValor = true;
+      }
+      const atual = vigente.get(v.snapshotId);
+      if (atual === undefined || v.versao >= atual.versao) vigente.set(v.snapshotId, v);
     }
   };
 

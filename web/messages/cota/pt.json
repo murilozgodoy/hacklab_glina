@@ -38,7 +38,11 @@
       "referenciaAusente": "A emissão veio sem referência de pagamento.",
       "motivoDoBloqueio": "Motivo informado pela gestora: {motivo}.",
       "motivoAusente": "O motivo não foi informado.",
-      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}."
+      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}.",
+      "variacaoMaior": "Pelo valor publicado, as suas cotas valiam cerca de {variacao} a mais que pelo valor de {dataFotoAnterior}, só pela mudança do preço e do dólar informados pela gestora.",
+      "variacaoMenor": "Pelo valor publicado, as suas cotas valiam cerca de {variacao} a menos que pelo valor de {dataFotoAnterior}, só pela mudança do preço e do dólar informados pela gestora.",
+      "variacaoIgual": "Pelo valor publicado, as suas cotas valiam o mesmo que pelo valor de {dataFotoAnterior}: o preço e o dólar informados pela gestora não mudaram o valor delas.",
+      "variacaoMenosDeUmReal": "Pelo valor publicado, as suas cotas valiam quase o mesmo que pelo valor de {dataFotoAnterior}: a diferença, só pela mudança do preço e do dólar informados pela gestora, é de menos de R$ 1."
     }
   },
   "extrato": {
@@ -130,7 +134,15 @@
       "ausente": "A gestora ainda não publicou o preço da cota. Sem ele, não mostramos o valor em reais.",
       "semSaldo": "Sem o saldo do contrato, não calculamos o valor em reais.",
       "indisponivel": "Indisponível",
-      "corrigidoComMotivo": "A gestora corrigiu este preço depois de publicar. Motivo informado pela gestora: {motivo}. O valor acima já usa a correção."
+      "corrigidoComMotivo": "A gestora corrigiu este preço depois de publicar. Motivo informado pela gestora: {motivo}. O valor acima já usa a correção.",
+      "variacao": {
+        "maior": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais ficou cerca de {variacao} maior, só pela mudança do preço e do dólar publicados pela gestora para {data}.",
+        "menor": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais ficou cerca de {variacao} menor, só pela mudança do preço e do dólar publicados pela gestora para {data}.",
+        "igual": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais ficou igual: o preço e o dólar publicados pela gestora para {data} não mudaram o valor delas.",
+        "menosDeUmReal": "Desde o valor de {dataAnterior}, o valor estimado das suas cotas atuais mudou menos de R$ 1, só pela mudança do preço e do dólar publicados pela gestora para {data}.",
+        "naoPromete": "A conta não inclui as suas movimentações e não é promessa de nada: é só a diferença entre dois preços informados pela gestora.",
+        "linkAnterior": "Ver o valor de {dataAnterior} no registro público"
+      }
     },
     "selo": {
       "COMPROVADO": "Comprovado pela blockchain",
@@ -281,6 +293,20 @@
       "copiaSemSaldo": "A cópia não tinha o saldo desta carteira. Agora, lido do contrato: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}.",
       "discordamBloqueio": "As duas fontes da rede discordam sobre o bloqueio desta carteira. Não dá para confirmar agora: o extrato abaixo é a cópia.",
       "aguardandoSaldo": "Aguardando confirmação da rede"
+    },
+    "links": {
+      "saldo": "Conferir o saldo no registro público",
+      "valor": "Conferir o preço e o dólar no registro público",
+      "bloqueio": "Conferir o bloqueio no registro público",
+      "desbloqueio": "Conferir o desbloqueio no registro público",
+      "copia": "Ver no registro público o ponto até onde esta cópia leu",
+      "papel": "Ver esta carteira no registro público",
+      "mudancasDePapel": "Ver no registro público as mudanças de papéis",
+      "saldoAgora": "Conferir o saldo de agora no registro público"
+    },
+    "contrato": {
+      "texto": "Contrato do fundo: {contrato}, na rede de teste {rede}.",
+      "link": "Ver o contrato no registro público"
     }
   }
 }
