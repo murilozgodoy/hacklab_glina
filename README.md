@@ -221,6 +221,9 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 | `web/public/crs/bn254_g1.dat` (524.288 bytes, sha256 `d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0`) | Parâmetros públicos de criptografia (CRS): os primeiros 8.192 pontos, sem compressão | `crs.aztec-cdn.foundation`, os mesmos bytes que o `bb.js` baixa sozinho | Sem licença escrita. Parâmetros públicos de uma cerimônia (ADR 0024) |
 | `web/public/crs/bn254_g2.dat` (128 bytes, sha256 `01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f`) | Idem, ponto G2 | Idem | Idem |
 | `noir-lang/poseidon` v0.4.0 | Poseidon2 do circuito, baixado pelo `nargo` | github.com/noir-lang/poseidon | Apache-2.0 |
+| `web/public/lina/*.webp` (6 imagens, 75.014 bytes no total) | A Lina, personagem da Glina, no explicador da página inicial | Kit oficial dos participantes do Hacklab Glina 2026 (`Lina_kit_Hacklab_Glina.zip`, sha256 `f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005`) | Não é código aberto e **não está sob a licença MIT deste repositório**. O kit permite usar a Lina no projeto do Hacklab, mantendo as proporções e as cores |
+
+A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem cortar nem mudar proporções ou cores; os detalhes estão em `web/public/lina/ORIGEM.txt`.
 
 ## Dados fictícios
 
@@ -264,3 +267,9 @@ O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na dem
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; 9 foram corrigidos por inteiro, com teste, e 2 em parte (a lista de carteiras cadastradas ainda aceita qualquer endereço que apareça no arquivo, e dois testes antigos continuam fracos). As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+
+## Créditos
+
+- **Lina:** personagem da Glina, do kit oficial do evento. Não é do time e não está sob a licença deste repositório.
+- **Semaphore:** o comprovante segue o mesmo padrão (compromisso de identidade, árvore de Merkle e marca de repetição). É inspiração, não dependência: nenhum código do Semaphore está aqui.
+- **Guia oficial do D-5:** o exemplo da leitura em duas camadas ("Você recebeu 100 cotas emitidas neste contrato", que abre o registro original) vem dos recursos do desafio.
