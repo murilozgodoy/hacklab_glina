@@ -30,7 +30,7 @@ export function formatarUnidades(valor: bigint, locale: string, casas = 6, minim
 export function formatarReais(valorBRL6: bigint, locale: string): string {
   const centavos = (valorBRL6 % 1_000_000n) / 10_000n;
   const numero = formatarUnidades(valorBRL6 - (valorBRL6 % 10_000n), locale, 6, centavos === 0n ? 0 : 2);
-  const partes = new Intl.NumberFormat(idiomaIntl(locale), { style: "currency", currency: "BRL" }).formatToParts(1);
+  const partes = new Intl.NumberFormat(idiomaIntl(locale), { style: "currency", currency: "BRL", currencyDisplay: "narrowSymbol" }).formatToParts(1);
   const antes = partes.slice(0, partes.findIndex((p) => p.type === "integer")).map((p) => p.value).join("");
   let ultimoDoNumero = 0;
   partes.forEach((p, i) => {

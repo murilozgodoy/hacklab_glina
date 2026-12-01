@@ -7,6 +7,9 @@ describe("formatarReais", () => {
     expect(formatarReais(60_000_000_000n, "pt")).toBe("R$ 60.000");
     expect(formatarReais(1_000_000_000_000n, "pt")).toBe("R$ 1.000.000");
     expect(formatarReais(60_000_500_000n, "pt")).toBe("R$ 60.000,50");
+    // Em espanhol, o padrão do Intl escreve "60.000 BRL"; a tela usa o símbolo, como na /cota e no câmbio "R$ 5,00".
+    expect(formatarReais(60_000_000_000n, "es")).toContain("R$");
+    expect(formatarReais(60_000_000_000n, "es")).not.toContain("BRL");
     expect(formatarReais(7_650_000_000n, "pt")).toBe("R$ 7.650");
   });
 
