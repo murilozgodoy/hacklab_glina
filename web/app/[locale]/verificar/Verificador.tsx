@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@hacklab/nucleo";
 import { CampoDeCodigo, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { armazenamentoLocal, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
+import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
@@ -111,6 +111,8 @@ export function Verificador({ locale }: { locale: string }) {
   // Atalho da demonstração: depois de gerar o pedido de exemplo, leva a pessoa ao "fazer as duas partes".
   const [viaAtalho, setViaAtalho] = useState(false);
   const duasPartes = useRef<HTMLAnchorElement>(null);
+  const [podeGuardar, setPodeGuardar] = useState(false);
+  useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
   const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
 
@@ -335,7 +337,8 @@ export function Verificador({ locale }: { locale: string }) {
         </p>
       )}
 
-      {!semDados && (
+      {/* Sem onde guardar o pedido, o "fazer as duas partes" não é oferecido: o atalho também não. */}
+      {!semDados && podeGuardar && (
         <section className={estilos.atalho} aria-labelledby="atalho">
           <h2 id="atalho">{t("atalho.titulo")}</h2>
           <p>{t("atalho.texto")}</p>
@@ -499,9 +502,10 @@ export function Verificador({ locale }: { locale: string }) {
           )}
         </form>
         {etapa && conferindo && (
-          <p role="status" className="carregando">
-            {tc(`etapa.${etapa}`)}
-          </p>
+          <div className="progresso" role="status">
+            <p id="etapa-conferir">{tc(`etapa.${etapa}`)}</p>
+            <progress aria-labelledby="etapa-conferir" />
+          </div>
         )}
       </section>
 
@@ -521,6 +525,11 @@ export function Verificador({ locale }: { locale: string }) {
                 {fim.veredito === "nao" && (
                   <span className="selo" data-selo="NAO_CONFIRMADO">
                     {t("certidao.seloNao")}
+                  </span>
+                )}
+                {fim.veredito === "indeterminado" && (
+                  <span className="selo" data-selo="PENDENTE">
+                    {t("certidao.seloPendente")}
                   </span>
                 )}
                 {fim.veredito === "sim" && dados && (
@@ -568,7 +577,8 @@ export function Verificador({ locale }: { locale: string }) {
                   </p>
                 </>
               )}
-              {fim.veredito !== "indeterminado" && <NaoViu />}
+              {/* "O que quem pediu não viu" só faz sentido quando houve algo a não ver: o confirmado. */}
+              {fim.veredito === "sim" && <NaoViu />}
             </div>
 
             {conferido?.avisos.map((aviso) => (

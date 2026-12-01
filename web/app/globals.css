@@ -96,6 +96,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 80px;
+  /* a linha fixa do FICTÍCIO no pé nunca cobre o campo ou o botão em foco (teclado aberto) */
+  scroll-padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
 }
 
 body {
@@ -622,6 +624,18 @@ main {
 .selo[data-selo="NAO_CONFIRMADO"]::before {
   content: "!" / "";
 }
+/* pendente: não é selo de fato, é "ainda não deu para conferir" (rede fora do ar, comprovante
+   incompleto). Neutro, para nunca ser confundido com o vermelho de um comprovante recusado. */
+.selo[data-selo="PENDENTE"] {
+  --cor-selo: var(--suave);
+  color: var(--suave);
+  background: var(--superficie-2);
+  border-color: var(--borda-forte);
+  border-style: dashed;
+}
+.selo[data-selo="PENDENTE"]::before {
+  content: "…" / "";
+}
 @media (max-width: 400px) {
   .selo {
     white-space: normal;
@@ -740,6 +754,24 @@ main {
     transform: rotate(360deg);
   }
 }
+/* barra de progresso (seção 5.2): o texto da etapa em cima e a barra na largura toda, que
+   sem um valor fica correndo. Importa sobretudo para quem gera com uma thread só. */
+.progresso {
+  display: grid;
+  gap: var(--e2);
+  margin: 0 0 var(--e4);
+  color: var(--suave);
+}
+.progresso p {
+  margin: 0;
+}
+.progresso progress {
+  width: 100%;
+  max-width: none;
+  height: 10px;
+  accent-color: var(--destaque);
+}
+
 /* bloco que ainda vai aparecer: forma do conteúdo, sem texto */
 .esqueleto {
   display: block;
