@@ -9,6 +9,7 @@
     "indexador": "tsx --env-file=../.env indexador.ts",
     "snapshot": "tsx --env-file=../.env snapshot.ts",
     "auditar-raiz": "tsx --env-file=../.env auditar-raiz.ts",
+    "gerar-vetores": "tsx gerar-vetores.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
