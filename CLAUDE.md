@@ -578,7 +578,7 @@ event RoleGranted(bytes32 indexed role, address indexed account, address indexed
 event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
 event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
 error CarteiraBloqueada(address carteira); // seletor 0xb68e07ad: transferência, emissão ou resgate com carteira bloqueada (envio ou recebimento)
-error QuantidadeZero();                     // qualquer movimentação de valor zero: o contrato nunca emite Transfer de valor 0
+error QuantidadeZero();                     // seletor 0xc5e388ba: qualquer movimentação de valor zero; o contrato nunca emite Transfer de valor 0
 ```
 
 Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), sem varrer blocos; os eventos continuam para o histórico e o indexador:
@@ -589,6 +589,8 @@ function bloqueada(address carteira) external view returns (bool);
 // Cadeados: raiz zero = foto não publicada; ultimoSnapshot zero = nenhuma foto. As fotos são sequenciais a partir de 1
 function raizDe(uint64 snapshotId) external view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas);
 function ultimoSnapshot() external view returns (uint64);
+function impressaoDe(address carteira) external view returns (bytes32);   // zero = carteira sem cadeado
+function impressaoUsada(bytes32 impressao) external view returns (bool);  // usada uma vez, usada para sempre
 // ValorCota: versaoAtual zero = nada publicado; valorDe devolve zeros se a versão não existe e nunca reverte
 function versaoAtual(uint64 snapshotId) external view returns (uint32);
 function valorDe(uint64 snapshotId, uint32 versao) external view returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
@@ -989,6 +991,8 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
+| 30/11 | `ValorCota`: motivo obrigatório na correção; correção sem mudança recusada; data `AAAA-MM-DD` válida no calendário; foto 0 recusada; preço e câmbio zero recusados (ADR 0023) (Gabriel) | Fechada |
+| 30/11 | `Cadeados`: raiz fora do campo recusada; `nFolhas` de 1 a 256; bloco de cada foto maior ou igual ao da anterior; consultas `impressaoDe` e `impressaoUsada` (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
 | 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
 | 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
@@ -1002,7 +1006,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h25, por Murilo (motor de dados no `nucleo/`: saldos, tradutor, anomalias e `lerEventos`, na main pelo PR 1; ambiente do Murilo). Antes: 22h20, Gabriel (`ValorCota` pronto em branch e em revisão); Nader (`7ef729b`: `foto.ts` usando a `arvore.ts`, tipos do Node separados no núcleo).
+Última atualização: 30/11, 22h35, por Gabriel (`CotaToken` na main, `d598376`; regras do `ValorCota` e do `Cadeados` aprovadas). Antes: Murilo (`d93ad12`, motor de dados na main); Nader (`7ef729b`).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1013,7 +1017,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | **RPCs medidos** (30/11, ADR 0026): Sepolia saudável; `publicnode` como principal; o dRPC do `.env.example` não atendia mais e foi trocado pelo `thirdweb`; histórico com mais de uns 35 h falha às vezes no publicnode, então o `cache.json` vira a fonte principal do histórico. Faucets e deploy verificado: a fazer | Faucets e deploy de teste verificado no Etherscan, quando o Gabriel liberar a Sepolia |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | Nenhum dos três está na main ainda. **`CotaToken`** (branch `contratos/cota-token`): 34 de 34, revisão independente feita, correções em andamento (zero recusado em tudo, invariante que reconstrói saldos pelos eventos, testes de papéis, compilador fixado). **`ValorCota`** (branch `contratos/valor-cota`): **pronto**, 47 de 47 testes, 14 de 14 mutações pegas, ciclo conferido no Anvil (publicar, 2 correções, `valorDe` de cada versão); em revisão por sessão nova (seção 7.2). Escolhas a confirmar pelo Gabriel: motivo obrigatório na correção, correção igual à atual recusada, data exatamente `AAAA-MM-DD` e válida no calendário, snapshot 0 recusado. **`Cadeados`** (branch `contratos/cadeados`, com `ultimoSnapshot`): em andamento | Conferir as correções do `CotaToken`; revisão do `ValorCota` e do `Cadeados`; ABIs para B e C; merge dos três; depois o script de setup |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`: na main** (30/11, commit `d598376`): 51 de 51 testes, revisado e corrigido, compilador fixado (solc 0.8.39, evm cancun), script `contracts/script/DeployCotaToken.s.sol`. **`ValorCota`** (branch local `contratos/valor-cota`): 47 de 47, 14 de 14 mutações pegas, ciclo no Anvil; em revisão. **`Cadeados`** (branch local `contratos/cadeados`): 59 de 59, 16 de 16 mutações pegas, ciclo no Anvil; em revisão. Regras dos dois aprovadas pelo Gabriel (ADR 0023). As interfaces são as da seção 6.1 | Aplicar o que as revisões apontarem e a regra do bloco no `Cadeados`; merge dos dois; `nucleo/src/abis.ts` (subcaminho `@hacklab/nucleo/abis`) para B e C; depois o script de setup no Anvil |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | **Funções puras prontas** (30/11), testadas com eventos falsos no formato 6.2: `montarMovimentos`, `reconstruirSaldos`, `reconstruirBloqueios`, a parte pura do `compararComBalanceOf`, `traduzir` e `detectarAnomalias` (71 testes novos; núcleo 242 de 242, mais 1 pendente). **`lerEventos` escrito com viem, mas testado só com cliente de mentira: falta o teste no Anvil com o `CotaToken`.** Como ficou: a lista `eventos` tem um item por log (emissão = `TRANSFERENCIA` com `de: null` no logIndex k + `EMISSAO` no k+1; resgate igual, com `para: null` e `RESGATE`); só o `TRANSFERENCIA` mexe no saldo; `Transfer` de valor zero é ignorado no saldo, na linha do tempo e nas anomalias; endereços em minúsculas. `traduzir(eventos, { carteira, explorador })` devolve a lista de frases daquela carteira. Tudo exportado pelo `nucleo/src/index.ts`. Frases em português propostas em `nucleo/test/apoio/pt-eventos.json` (bloco `evento`, 11 chaves, para o `web/messages/pt.json`). Revisão por sessão nova em andamento | Aplicar a revisão; adaptar o `lerEventos` ao ADR 0026 (bloco `finalized`, faixas de 2.000); teste no Anvil quando o `CotaToken` chegar; leitura do `balanceOf`, dos cadeados, dos valores e dos papéis |
 | Indexador e cache | C | A fazer | Quarta |

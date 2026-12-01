@@ -37,6 +37,20 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
   - `ValorCota.versaoAtual(uint64 snapshotId) → uint32`. Zero quer dizer nada publicado.
   - `ValorCota.valorDe(uint64 snapshotId, uint32 versao) → (string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)`. Devolve zeros se a versão não existe; nunca reverte.
 
+### `ValorCota`: regras da publicação e da correção (aprovadas em 30/11)
+- **Toda correção exige um motivo.** O enunciado pede "correção auditável".
+- **Correção igual à versão atual é recusada.** Senão a página avisaria de uma correção que não mudou nada. Voltar aos valores de uma versão antiga é permitido e vira versão nova.
+- **A data tem exatamente 10 caracteres, no formato `AAAA-MM-DD`, e precisa existir no calendário.** Navegadores tratam datas como "30 de fevereiro" de jeitos diferentes. A correção mantém a data original.
+- **A foto número 0 é recusada.** Zero fica reservado para "nenhuma foto", como no `Cadeados`.
+- Preço e câmbio zero são recusados. Assim, zero na consulta só quer dizer "não existe".
+- Só o `ADMIN` publica e corrige. O contrato não põe teto nos valores; quem guarda o limite de `u64` do mínimo é a conversão, no `nucleo/`.
+
+### `Cadeados`: regras da publicação da raiz (aprovadas em 30/11)
+- **Raiz maior ou igual ao módulo do BN254 é recusada.** O circuito nunca chegaria nela, e como não dá para sobrescrever, aquele número de foto ficaria perdido.
+- **O número de folhas vai de 1 a 256.** Zero é recusado.
+- **O bloco de cada foto é maior ou igual ao da foto anterior.** É uma proteção barata contra erro de quem publica e não impede duas fotos no mesmo bloco.
+- Consultas extras, públicas como todo o cadastro: `impressaoDe(address)` e `impressaoUsada(bytes32)`.
+
 ### `Cadeados`: validação da impressão
 - `registrar` e `trocarCadeado` recusam a impressão zero, a impressão já usada por qualquer carteira (inclusive uma impressão antiga já trocada) e a impressão maior ou igual ao módulo do BN254.
 - Cada carteira tem um cadeado. Para mudar, usa `trocarCadeado`.
