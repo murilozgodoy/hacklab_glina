@@ -14,7 +14,11 @@
     "descricao": "Understand your fund shares in plain language and check every movement in the public record.",
     "pular": "Skip to content",
     "voltar": "Home",
-    "rodape": "Challenge D-5 of Hacklab Glina 2026. Fictitious data on a test network: nothing here is a real investment or a recommendation."
+    "rodape": "Challenge D-5 of Hacklab Glina 2026. Fictitious data on a test network: nothing here is a real investment or a recommendation.",
+    "noRegistro": {
+      "rotulo": "Check on the public record",
+      "novaAba": "(opens in a new tab)"
+    }
   },
   "provar": {
     "titulo": "Prove my assets without showing my statement",
