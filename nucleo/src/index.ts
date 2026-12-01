@@ -30,6 +30,7 @@ export * from "./indexar";
 export * from "./snapshot";
 export * from "./cadeados-rede";
 export * from "./conferir-cache";
+export * from "./tentativas";
 export * from "./valores-rede";
 export * from "./papeis";
 export * from "./registro-local";
