@@ -37,9 +37,13 @@ export async function Papeis({
                     : papeis[papel].map((c, i) => (
                         <span key={c}>
                           {i > 0 && ", "}
-                          <a href={`${explorador}/address/${c}`} target="_blank" rel="noopener noreferrer" className={s.mono}>
-                            {encurtarEndereco(c)}
-                          </a>
+                          {explorador ? (
+                            <a href={`${explorador}/address/${c}`} target="_blank" rel="noopener noreferrer" className={s.mono}>
+                              {encurtarEndereco(c)}
+                            </a>
+                          ) : (
+                            <span className={s.mono}>{encurtarEndereco(c)}</span>
+                          )}
                         </span>
                       ))}
                 </p>
@@ -51,10 +55,12 @@ export async function Papeis({
       {!papeis && (
         <p className={s.nota}>
           {t("semDados")}{" "}
-          <a className={s.linkLeve} href={`${explorador}/address/${contrato}#code`} target="_blank" rel="noopener noreferrer">
-            {t("verContrato")}
-            <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          {explorador && (
+            <a className={s.linkLeve} href={`${explorador}/address/${contrato}#code`} target="_blank" rel="noopener noreferrer">
+              {t("verContrato")}
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+          )}
         </p>
       )}
     </section>

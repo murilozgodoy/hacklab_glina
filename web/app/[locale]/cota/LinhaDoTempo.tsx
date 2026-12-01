@@ -66,10 +66,12 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                       {te("linha.aguardando")}
                     </span>
                   )}
-                  <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                    {te("linha.verRegistro")}
-                    <span aria-hidden="true">&nbsp;↗</span>
-                  </a>
+                  {f.linkProva && (
+                    <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                      {te("linha.verRegistro")}
+                      <span aria-hidden="true">&nbsp;↗</span>
+                    </a>
+                  )}
                   {f.anomalias.map((id) => (
                     <a key={id} href={`#atencao-${id}`} className={s.alerta}>
                       {te("linha.verAtencao")}

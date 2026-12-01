@@ -530,3 +530,13 @@
 .glossario li + li {
   margin-top: var(--e2);
 }
+
+/* conferência ao vivo: uma linha discreta logo abaixo do cabeçalho */
+.aoVivo {
+  margin: var(--e2) 0 0;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+.aoVivoOk {
+  color: var(--comprovado);
+}

@@ -137,3 +137,24 @@ describe("produção nunca mostra dados fictícios", () => {
     expect(cacheDev.aviso).toMatch(/FICTÍCIOS/);
   });
 });
+
+describe("explorador vazio só na rede local (Anvil, 31337)", () => {
+  const ANVIL = 31337;
+  const semExplorador = (chainId: number) => ({ ...structuredClone(cacheDev), rede: { ...cacheDev.rede, chainId, explorador: "" } });
+
+  it("vazio + 31337: extrato normal", async () => {
+    const carga = await carregarDados(fonte(async () => semExplorador(ANVIL)), ANVIL);
+    expect(carga.ok).toBe(true);
+  });
+
+  it("vazio + Sepolia: dados inválidos, como antes", async () => {
+    expect(await carregarDados(fonte(async () => semExplorador(SEPOLIA)), SEPOLIA)).toEqual({ ok: false, erro: "DADOS_INVALIDOS" });
+  });
+
+  it("http:// é recusado em qualquer rede", async () => {
+    for (const chainId of [ANVIL, SEPOLIA]) {
+      const http = { ...structuredClone(cacheDev), rede: { ...cacheDev.rede, chainId, explorador: "http://localhost:4000" } };
+      expect(await carregarDados(fonte(async () => http), chainId)).toEqual({ ok: false, erro: "DADOS_INVALIDOS" });
+    }
+  });
+});

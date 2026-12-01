@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
-import { carregarDados, escolherFonte, fonteSimulada, type Carga } from "./dados";
+import { eventosDaCarteira } from "./aoVivo";
+import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
+import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
@@ -26,6 +28,12 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   return { title: t("titulo") };
 }
 
+/** RPCs da conferência ao vivo, os mesmos do /provar (.env.example). Vazio: sem conferência. */
+// Só https (numa página https o navegador bloqueia http), salvo a rede local do Anvil.
+const RPCS = [process.env.NEXT_PUBLIC_RPC_URL, process.env.NEXT_PUBLIC_RPC_URL_RESERVA].filter(
+  (u): u is string => typeof u === "string" && /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(u),
+);
+
 function texto(v: string | string[] | undefined): string {
   return typeof v === "string" ? v : "";
 }
@@ -40,10 +48,10 @@ export default async function Cota({ params, searchParams }: Props) {
   const digitado = texto(busca["carteira"]);
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
   const simular = process.env.NODE_ENV === "development" ? texto(busca["simular"]) || null : null;
-  const fonte = fonteSimulada(
-    simular,
-    escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV }),
-  );
+  const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
+  const fonte = fonteSimulada(simular, fonteBase);
+  // Com os dados fictícios, os contratos não existem na rede: não há o que conferir ao vivo.
+  const conferirNaRede = fonteBase !== fonteDeDesenvolvimento;
   // O endereço é conferido antes dos dados: erro de digitação aparece mesmo com a fonte fora do ar.
   const validacao = validarEndereco(digitado);
   const enderecoErrado = validacao.tipo !== "OK" && validacao.tipo !== "VAZIO";
@@ -60,7 +68,7 @@ export default async function Cota({ params, searchParams }: Props) {
       {enderecoErrado ? (
         <Erro id="erro-carteira" titulo={t(`erro.${validacao.tipo}.titulo`)} texto={t(`erro.${validacao.tipo}.texto`)} />
       ) : carga === null || carga.ok ? (
-        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} />
+        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} conferirNaRede={conferirNaRede} />
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
           <p className={s.acaoAviso}>
@@ -94,11 +102,13 @@ async function Resultado({
   idioma,
   digitado,
   carga,
+  conferirNaRede,
 }: {
   locale: string;
   idioma: string;
   digitado: string;
   carga: Extract<Carga, { ok: true }>;
+  conferirNaRede: boolean;
 }) {
   const t = await getTranslations("extrato");
   const { dados } = carga;
@@ -121,10 +131,26 @@ async function Resultado({
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
           <p>{t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}</p>
           <p className={s.nota}>{t("semEventos.naoEErro")}</p>
-          <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
-            {t("semEventos.link")}
-            <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          {conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" && (
+            // A carteira pode ter recebido cotas depois da cópia.
+            <ConferenciaAoVivo
+              rpcs={RPCS}
+              chainIdEsperado={CHAIN_ID_ESPERADO}
+              carteira={consulta.carteira}
+              cotaToken={cache.contratos.cotaToken}
+              explorador={explorador}
+              decimals={cache.decimals}
+              copia={{ saldo: "0", bloqueada: false, blocoFinal: cache.blocoFinal }}
+              daCopia={[]}
+              idioma={idioma}
+            />
+          )}
+          {explorador && (
+            <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
+              {t("semEventos.link")}
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+          )}
         </section>
       );
     case "EXTRATO":
@@ -141,6 +167,26 @@ async function Resultado({
           }
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
+          aoVivo={
+            // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
+            conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
+              <ConferenciaAoVivo
+                rpcs={RPCS}
+                chainIdEsperado={CHAIN_ID_ESPERADO}
+                carteira={consulta.extrato.carteira}
+                cotaToken={cache.contratos.cotaToken}
+                explorador={explorador}
+                decimals={cache.decimals}
+                copia={{
+                  saldo: consulta.extrato.saldo.situacao === "LIDO" ? consulta.extrato.saldo.unidades : null,
+                  bloqueada: consulta.extrato.bloqueio !== null,
+                  blocoFinal: cache.blocoFinal,
+                }}
+                daCopia={eventosDaCarteira(cache.eventos, consulta.extrato.carteira)}
+                idioma={idioma}
+              />
+            ) : null
+          }
         />
       );
   }
@@ -154,6 +200,7 @@ async function ExtratoNaTela({
   origem,
   explicaOrigem,
   papeis,
+  aoVivo,
 }: {
   extrato: Extrato;
   locale: string;
@@ -162,6 +209,7 @@ async function ExtratoNaTela({
   origem: string;
   explicaOrigem: string | null;
   papeis: ReactNode;
+  aoVivo: ReactNode;
 }) {
   const t = await getTranslations("extrato");
   const semComprovante = {
@@ -178,15 +226,18 @@ async function ExtratoNaTela({
           <span className={s.mono} title={extrato.carteira}>
             {encurtarEndereco(extrato.carteira)}
           </span>
-          <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
-            {t("carteira.link")}
-            <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          {explorador && (
+            <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
+              {t("carteira.link")}
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+          )}
         </p>
         <p className={s.origem} title={explicaOrigem ?? undefined}>
           {origem}
         </p>
       </div>
+      {aoVivo}
 
       <Resumo extrato={extrato} idioma={idioma} />
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
