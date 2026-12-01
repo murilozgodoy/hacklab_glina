@@ -31,7 +31,8 @@
 // Cadeados e valores são lidos dos contratos a cada rodada, no mesmo bloco dos saldos.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, http } from "viem";
+import { createPublicClient } from "viem";
+import { transporteDosComandos } from "./rpc";
 import { ErroDeLeitura, indexar, lerTentativasRecusadas, type Cache, type Endereco, type TentativaRecusada } from "@hacklab/nucleo";
 
 function variavel(nome: string): string {
@@ -152,7 +153,7 @@ async function principal(): Promise<void> {
   for (const [i, url] of urls.entries()) {
     try {
       // cacheTime 0: o viem guarda o número do bloco por 4 s, e o indexador pode rodar logo depois do setup.
-      const cliente = createPublicClient({ transport: http(url, { timeout: 30_000 }), cacheTime: 0 });
+      const cliente = createPublicClient({ transport: transporteDosComandos(url), cacheTime: 0 });
       const ler = (partida: Cache | undefined) =>
         indexar({
           cliente,

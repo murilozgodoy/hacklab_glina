@@ -22,7 +22,8 @@
 // Sai com código 0 se a foto foi aprovada e 1 se foi reprovada ou não pôde ser conferida.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, http } from "viem";
+import { createPublicClient } from "viem";
+import { transporteDosComandos } from "./rpc";
 import {
   auditarFoto,
   diaEmBrasilia,
@@ -87,7 +88,7 @@ async function principal(): Promise<boolean> {
       let ultimoErro: unknown;
       for (const url of urls) {
         try {
-          const cliente = createPublicClient({ transport: http(url, { timeout: 30_000 }) });
+          const cliente = createPublicClient({ transport: transporteDosComandos(url) });
           if ((await cliente.getChainId()) !== chainId) throw new Error(`o RPC não está na rede ${chainId}`);
           hora = (await cliente.getBlock({ blockNumber: BigInt(completa.bloco) })).timestamp;
           break;
