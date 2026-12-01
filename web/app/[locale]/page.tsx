@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { paramsParaTela } from "@hacklab/nucleo";
 import { exemplosDoCiclo, PASSOS, unidadesDoBruto, type ExemploDoPasso, type Passo } from "./_explicador/ciclo";
+import { LINHAS_DO_COMPARATIVO, O_QUE_NAO_MUDA } from "./_explicador/comparativo";
 import { carregarDados, escolherFonte } from "./cota/dados";
 import { TabelaBruta } from "./cota/Bruto";
 import { dataHoraLonga, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./cota/formatar";
@@ -78,6 +79,55 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
             />
           ))}
         </ol>
+      </section>
+
+      {/* Comparativo lado a lado (card do D-5): empilhado no celular, duas colunas no computador. */}
+      <section className={c.secao} aria-labelledby="titulo-comparativo">
+        <h2 id="titulo-comparativo" className={c.secaoTitulo}>
+          {t("comparativo.titulo")}
+        </h2>
+        <p className={c.secaoIntro}>{t("comparativo.intro")}</p>
+        <div className={s.comparativo}>
+          {/* Rótulos das colunas: só no computador. No celular, cada resposta traz o próprio rótulo. */}
+          <div className={s.compCabecalho} aria-hidden="true">
+            <p className={s.compColuna}>{t("comparativo.colunas.sempre")}</p>
+            <p className={`${s.compColuna} ${s.compColunaRegistro}`}>{t("comparativo.colunas.registro")}</p>
+          </div>
+          {LINHAS_DO_COMPARATIVO.map((linha) => (
+            <div key={linha} className={s.compLinha}>
+              <h3 className={s.compPergunta}>{t(`comparativo.linhas.${linha}.pergunta`)}</h3>
+              <div className={s.compCelulas}>
+                <div className={s.compSempre}>
+                  <p className={s.compRotulo}>{t("comparativo.colunas.sempre")}</p>
+                  <p className={s.compTexto}>{t(`comparativo.linhas.${linha}.sempre`)}</p>
+                </div>
+                <div className={s.compRegistro}>
+                  <p className={s.compRotulo}>{t("comparativo.colunas.registro")}</p>
+                  <p className={s.compTexto}>{t(`comparativo.linhas.${linha}.registro`)}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={s.naoMuda}>
+          <h3 className={s.compPergunta}>{t("comparativo.naoMuda.titulo")}</h3>
+          <p className={s.compTexto}>{t("comparativo.naoMuda.explica")}</p>
+          <ul>
+            {O_QUE_NAO_MUDA.map((item) => (
+              <li key={item}>{t(`comparativo.naoMuda.${item}`)}</li>
+            ))}
+          </ul>
+          <p className={s.compTexto}>{t("comparativo.naoMuda.direitos")}</p>
+        </div>
+
+        <div className={s.compFecho}>
+          <p>{t("comparativo.fecho.texto")}</p>
+          {/* <a> comum, como os outros links entre telas do explicador. */}
+          <a className="botao botao-secundario" href={hrefExtrato}>
+            {t("comparativo.fecho.link")}
+          </a>
+        </div>
       </section>
 
       <section className={c.secao} aria-labelledby="titulo-selos">

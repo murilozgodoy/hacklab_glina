@@ -44,6 +44,48 @@
       "INFORMADO": "A gestora publicou, mas o registro não tem como conferir se está certo. Por exemplo, o preço da cota.",
       "NAO_CONFIRMADO": "Algo não bate ou ficou faltando. A página diz o que foi e o que não foi possível conferir."
     },
+    "comparativo": {
+      "titulo": "Cota de sempre × cota no registro público",
+      "intro": "A cota é a mesma: uma parte do fundo. O que muda é onde ela fica anotada e quem consegue conferir.",
+      "colunas": {
+        "sempre": "Cota de sempre",
+        "registro": "Cota no registro público"
+      },
+      "linhas": {
+        "onde": {
+          "pergunta": "Onde fica anotada",
+          "sempre": "Numa planilha interna da gestora ou do administrador do fundo.",
+          "registro": "Num livro público, que qualquer pessoa pode ler."
+        },
+        "quem": {
+          "pergunta": "Quem consegue conferir",
+          "sempre": "Só a gestora e quem ela escolher mostrar.",
+          "registro": "Qualquer pessoa, a qualquer hora, sem pedir licença."
+        },
+        "como": {
+          "pergunta": "Como você confere",
+          "sempre": "Você pede um extrato e confia no que recebeu.",
+          "registro": "Você abre o registro e confere cada movimentação. Aqui, cada uma vem traduzida em frases simples."
+        },
+        "mexer": {
+          "pergunta": "Quem pode mexer",
+          "sempre": "A gestora, por dentro do sistema dela. De fora, ninguém vê.",
+          "registro": "Só quem tem um papel no contrato, como emitir ou bloquear (na prática, a gestora). Cada mudança fica registrada."
+        }
+      },
+      "naoMuda": {
+        "titulo": "O que não muda",
+        "explica": "O registro público mostra as cotas e por onde elas passaram. Ele não tem como mostrar:",
+        "pagamento": "que houve pagamento pelas cotas;",
+        "lastro": "que o fundo tem os bens por trás das cotas (o lastro);",
+        "rendimento": "quanto o fundo vai render.",
+        "direitos": "Os seus direitos continuam no documento do fundo, fora do registro."
+      },
+      "fecho": {
+        "texto": "Sua cota é uma linha de um livro público. Aqui está ela.",
+        "link": "Ver a cota de uma carteira de exemplo (fictícia)"
+      }
+    },
     "comprovar": {
       "titulo": "Precisa comprovar uma reserva para alugar ou financiar?",
       "texto": "No fim do extrato, você mostra que tem pelo menos um valor em cotas sem enviar o extrato inteiro. Quem recebe vê só a confirmação.",
