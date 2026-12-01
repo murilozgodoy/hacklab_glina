@@ -31,7 +31,7 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 
 ### Leitura on-chain: eventos e funções de consulta
 - Os eventos da seção 6.1 continuam e servem ao histórico, ao indexador e à auditoria.
-- Entram quatro funções de consulta, para o navegador ler com uma chamada simples (`eth_call`), sem varrer blocos no RPC público:
+- Entram as funções de consulta abaixo (a lista completa e atual está na seção 6.1; depois vieram `motivoDe` e o `ultimoSnapshot` do `ValorCota`), para o navegador ler com uma chamada simples (`eth_call`), sem varrer blocos no RPC público:
   - `Cadeados.raizDe(uint64 snapshotId) → (bytes32 raiz, uint64 bloco, uint32 nFolhas)`. Raiz zero quer dizer foto não publicada.
   - `Cadeados.ultimoSnapshot() → uint64`. Zero quer dizer nenhuma foto. Para isso ficar bem definido, as fotos são sequenciais a partir de 1: o `publicarRaiz` só aceita `snapshotId == ultimoSnapshot() + 1`, sem buracos e sem fora de ordem.
   - `ValorCota.versaoAtual(uint64 snapshotId) → uint32`. Zero quer dizer nada publicado.
@@ -41,7 +41,11 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 - **Toda correção exige um motivo.** O enunciado pede "correção auditável".
 - **Correção igual à versão atual é recusada.** Senão a página avisaria de uma correção que não mudou nada. Voltar aos valores de uma versão antiga é permitido e vira versão nova.
 - **A data tem exatamente 10 caracteres, no formato `AAAA-MM-DD`, e precisa existir no calendário.** Navegadores tratam datas como "30 de fevereiro" de jeitos diferentes. A correção mantém a data original.
-- **A foto número 0 é recusada.** Zero fica reservado para "nenhuma foto", como no `Cadeados`.
+- **As fotos são sequenciais a partir de 1, como no `Cadeados`.** O `publicar` só aceita `ultimoSnapshot() + 1`; zero e buracos são recusados com `SnapshotForaDeOrdem`. Motivo: a publicação acontece uma vez só e a data não muda depois. Sem a sequência, digitar 20 no lugar de 2 gravaria para sempre a data e o preço da foto 20, e o único conserto seria publicar o contrato de novo.
+- **O motivo de cada correção fica guardado e é lido por `motivoDe(snapshotId, versao)`.** Antes ele só existia no evento, e ler evento antigo pelo RPC público falha às vezes (ADR 0026). A revisão independente e o Nader apontaram a mesma lacuna.
+- **A `dataISO` é o dia em Brasília do bloco da foto.** Depois das 21h de Brasília, a data em UTC já é o dia seguinte; a Maria lê "foto de 02/12" no fuso dela. O script de setup tira o número da foto do `ultimoSnapshot()` e a data da própria foto.
+- **A data continua imutável.** Corrigi-la exigiria mudar o evento `ValorCorrigido`, que o indexador já lê.
+- **Sem teto para preço e câmbio.** Um teto não pegaria um erro realista de digitação, como uma casa decimal a mais. O limite que importa, o mínimo caber em `u64`, é checado na conversão do `nucleo/`, com teste.
 - Preço e câmbio zero são recusados. Assim, zero na consulta só quer dizer "não existe".
 - Só o `ADMIN` publica e corrige. O contrato não põe teto nos valores; quem guarda o limite de `u64` do mínimo é a conversão, no `nucleo/`.
 
@@ -50,6 +54,12 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 - **O número de folhas vai de 1 a 256.** Zero é recusado.
 - **O bloco de cada foto é maior ou igual ao da foto anterior.** É uma proteção barata contra erro de quem publica e não impede duas fotos no mesmo bloco.
 - Consultas extras, públicas como todo o cadastro: `impressaoDe(address)` e `impressaoUsada(bytes32)`.
+
+### Limites conhecidos do `Cadeados` (revisão independente de 30/11)
+- **Cópia de transação pendente.** Quem copia o `registrar(X)` de alguém e o envia antes fica com X. Não comprova nada, porque não conhece o segredo, mas a carteira certa precisa de outro segredo. Fechar isso exigiria calcular o Poseidon dentro do contrato ou um registro em duas etapas; nenhum dos dois cabe nesta versão. Fica declarado, e o setup tenta de novo com outro segredo.
+- **Segredo publicado antes do registro.** Quem conhece um segredo registra a impressão dele. Por isso o site só recebe os segredos de demonstração depois dos registros confirmados.
+- **Foto publicada é para sempre.** Não há correção de raiz; a foto seguinte substitui a errada. O contrato também não sabe se um bloco é definitivo; quem garante isso é o snapshot, usando um bloco finalizado.
+- **Registros sem limite.** Qualquer carteira registra, e a árvore tem 256 posições. A defesa fica no snapshot: só carteiras com saldo maior que zero.
 
 ### `Cadeados`: validação da impressão
 - `registrar` e `trocarCadeado` recusam a impressão zero, a impressão já usada por qualquer carteira (inclusive uma impressão antiga já trocada) e a impressão maior ou igual ao módulo do BN254.
