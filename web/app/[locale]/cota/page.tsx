@@ -5,7 +5,7 @@ import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
 import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
-import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteSimulada, type Carga } from "./dados";
+import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
@@ -47,10 +47,10 @@ export default async function Cota({ params, searchParams }: Props) {
   const digitado = texto(busca["carteira"]);
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
   const simular = process.env.NODE_ENV === "development" ? texto(busca["simular"]) || null : null;
-  const fonte = fonteSimulada(
-    simular,
-    escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV }),
-  );
+  const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
+  const fonte = fonteSimulada(simular, fonteBase);
+  // Com os dados fictícios, os contratos não existem na rede: não há o que conferir ao vivo.
+  const conferirNaRede = fonteBase !== fonteDeDesenvolvimento;
   // O endereço é conferido antes dos dados: erro de digitação aparece mesmo com a fonte fora do ar.
   const validacao = validarEndereco(digitado);
   const enderecoErrado = validacao.tipo !== "OK" && validacao.tipo !== "VAZIO";
@@ -67,7 +67,7 @@ export default async function Cota({ params, searchParams }: Props) {
       {enderecoErrado ? (
         <Erro id="erro-carteira" titulo={t(`erro.${validacao.tipo}.titulo`)} texto={t(`erro.${validacao.tipo}.texto`)} />
       ) : carga === null || carga.ok ? (
-        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} />
+        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} conferirNaRede={conferirNaRede} />
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
           <p className={s.acaoAviso}>
@@ -101,11 +101,13 @@ async function Resultado({
   idioma,
   digitado,
   carga,
+  conferirNaRede,
 }: {
   locale: string;
   idioma: string;
   digitado: string;
   carga: Extract<Carga, { ok: true }>;
+  conferirNaRede: boolean;
 }) {
   const t = await getTranslations("extrato");
   const { dados } = carga;
@@ -149,8 +151,8 @@ async function Resultado({
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
-            // Só com RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
-            RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
+            // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
+            conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
               <ConferenciaAoVivo
                 rpcs={RPCS}
                 chainIdEsperado={CHAIN_ID_ESPERADO}
