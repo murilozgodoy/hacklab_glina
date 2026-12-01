@@ -71,9 +71,9 @@ export type OpcoesDoSetup = {
   weiPorPapel?: string | undefined;
   precoCotaUSD6?: string | undefined;
   cambioBRLporUSD6?: string | undefined;
-  /** Quais fases rodar. Padrão: todas, na ordem de FASES. */
+  /** Quais fases rodar. Padrão: todas, na ordem de FASES, menos a fase valor, que só entra quando `valor` é informado. */
   fases?: readonly Fase[] | undefined;
-  /** Fase valor: foto e data. Sem isto, a fase é pulada. A data pode faltar se a foto já foi publicada. */
+  /** Fase valor (opcional): foto e data. Sem isto, a fase não roda. A data pode faltar se a foto já foi publicada. */
   valor?: { snapshotId: number; dataISO?: string | undefined; precoErradoUSD6?: string | undefined } | undefined;
   /** Pasta das saídas desta rede: scripts/saida/<chainId>. */
   pastaDeSaida: string;
@@ -447,10 +447,7 @@ async function faseCadeados(c: Contexto): Promise<void> {
 
 async function faseValor(c: Contexto): Promise<void> {
   const pedido = c.o.valor;
-  if (pedido === undefined) {
-    c.log("  pulada: informe --snapshot <número da foto> (e --data AAAA-MM-DD se a foto ainda não foi publicada)");
-    return;
-  }
+  if (pedido === undefined) throw new Error("a fase valor precisa do número da foto: informe --snapshot <n>");
   const id = BigInt(pedido.snapshotId);
   // A data é o dia em Brasília do bloco da foto (ADR 0023). Se a foto já está no Cadeados, a data sai dela.
   const [raiz, blocoDaFoto] = await consultar<readonly [Hex, bigint, number]>(c, "Cadeados", "raizDe", [id]);
@@ -700,7 +697,10 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
   if (o.chainId !== CHAIN_ID_ANVIL && o.sementeDosSegredos.trim().length < 16) {
     throw new Error("em rede pública, SETUP_SEGREDO_SEMENTE precisa ter pelo menos 16 caracteres (quem adivinha a semente refaz todos os segredos)");
   }
-  const fases = o.fases ?? FASES;
+  // A fase valor é opcional e só roda quando pedida: no dia a dia, quem publica o valor da foto é o
+  // snapshot, junto com a raiz.
+  const fases = o.fases ?? FASES.filter((f) => f !== "valor" || o.valor !== undefined);
+  if (fases.includes("valor") && o.valor === undefined) throw new Error("a fase valor precisa do número da foto: informe --snapshot <n>");
   for (const f of fases) if (!FASES.includes(f)) throw new Error(`fase desconhecida: ${String(f)}. As fases são: ${FASES.join(", ")}`);
 
   const contaDoAdmin = privateKeyToAccount(o.chaveDoAdmin);

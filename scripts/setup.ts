@@ -11,7 +11,7 @@
 //
 // USO NO ANVIL (rede local, chainId 31337), com `anvil` rodando em outro terminal:
 //   npm run setup:anvil -w scripts
-//   npm run setup:anvil -w scripts -- --fase valor --snapshot 1 --data 2026-12-01
+//   npm run setup:anvil -w scripts -- --fase valor --snapshot 2 --preco-errado 10020000
 //   npm run setup:anvil -w scripts -- --recomecar        (depois de reiniciar o Anvil)
 //   SETUP_RPC_URL=http://127.0.0.1:8546 npm run setup:anvil -w scripts   (Anvil em outra porta)
 // O `setup:anvil` passa a chave e a frase PÚBLICAS de desenvolvimento do Anvil (todo mundo as
@@ -34,11 +34,16 @@
 //   tentativas    transações que o contrato recusa (ficam no bloco com status 0 e sem eventos)
 //   desbloqueios  desbloqueia a carteira do bloqueio sem motivo
 //   cadeados      cada carteira registra o próprio cadeado; uma troca de cadeado
-//   valor         publica preço e câmbio de uma foto no ValorCota (só com --snapshot)
+//   valor         OPCIONAL, fora do padrão: só roda com --snapshot. Publica preço e câmbio de
+//                 uma foto no ValorCota. No dia a dia quem faz isso é o snapshot, que publica a
+//                 raiz e o valor da foto num comando só (PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6
+//                 com `npm run snapshot -w scripts -- --publicar`). Use a fase valor para o caso
+//                 do preço publicado errado e corrigido (--preco-errado), ou para completar uma
+//                 foto que ficou só com a raiz. Se a foto já tem o mesmo valor, nada é enviado
 //
 // ARGUMENTOS:
 //   --fase <lista>          fases separadas por vírgula (padrão: todas)
-//   --snapshot <n>          fase valor: número da foto
+//   --snapshot <n>          liga a fase valor: número da foto
 //   --data <AAAA-MM-DD>     fase valor: dia em Brasília do bloco da foto. Dispensável se a foto
 //                           já está no Cadeados (a data sai dela); se vier, precisa bater
 //   --preco-errado <usd6>   fase valor: publica este preço errado e corrige em seguida, com
@@ -70,9 +75,11 @@
 //   exemplos.json               carteiras de exemplo COM o segredo de demonstração do cadeado.
 //                               Só sai depois dos registros conferidos na rede. Os segredos das
 //                               outras carteiras não são gravados em lugar nenhum
-// Para o indexador ler as saídas do setup:
-//   ENDERECOS_ARQUIVO=scripts/saida/<chainId>/enderecos.json
-//   TENTATIVAS_ARQUIVO=scripts/saida/<chainId>/tentativas-recusadas.json
+// DEPOIS DO SETUP, a cadeia do indexador e do snapshot lê estas saídas (caminhos a partir de scripts/):
+//   ENDERECOS_ARQUIVO=saida/<chainId>/enderecos.json
+//   TENTATIVAS_ARQUIVO=saida/<chainId>/tentativas-recusadas.json
+// e segue: indexador, snapshot (ensaio), snapshot -- --publicar, indexador, auditar-raiz -- 1.
+// O teste scripts/test/setup.anvil.test.ts roda essa cadeia inteira no Anvil.
 import { fileURLToPath } from "node:url";
 import type { Hex } from "viem";
 import { executarSetup, type OpcoesDoSetup } from "./setup/executar";

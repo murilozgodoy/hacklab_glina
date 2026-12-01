@@ -6,8 +6,8 @@
 //
 // Sobe o PRÓPRIO Anvil, numa porta livre, e o encerra pelo PID (outras sessões também usam Anvil).
 // Precisa de `anvil` e `forge`. Sem eles, o teste é pulado (e avisa). Nunca toca rede pública.
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,10 +22,12 @@ import {
   impressao,
   indexar,
   localizarNaFoto,
+  raizDaFoto,
   reconstruirSaldos,
   traduzir,
   type Cache,
   type Endereco,
+  type Foto,
   type TentativaRecusada,
 } from "@hacklab/nucleo";
 import { createPublicClient, createTestClient, createWalletClient, http, parseEther, type Abi, type Hex } from "viem";
@@ -77,7 +79,6 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
   let url: string;
   let pasta: string;
   let opcoes: OpcoesDoSetup;
-  let dataDoValor: string;
   const linhas: string[] = [];
 
   const plano = montarPlano({
@@ -87,7 +88,7 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
   const esperado = montarPlano({
     mnemonico: MNEMONICO_ANVIL,
     admin: privateKeyToAccount(CHAVE_ANVIL).address,
-    valor: { snapshotId: 1, dataISO: "2026-12-01", precoErradoUSD6: PRECO_ERRADO },
+    valor: { snapshotId: 2, dataISO: "2026-12-01", precoErradoUSD6: PRECO_ERRADO },
   });
   const w = (nome: string): CarteiraDoPlano => {
     const achada = plano.carteiras.find((c) => c.nome === nome);
@@ -220,15 +221,13 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
       expect((await publico.waitForTransactionReceipt({ hash })).status).toBe("success");
     }
 
-    // 3ª execução: termina tudo, inclusive o valor da foto 1, publicado errado e corrigido.
-    dataDoValor = diaEmBrasilia(Number((await publico.getBlock()).timestamp));
-    const comValor = { ...opcoes, valor: { snapshotId: 1, dataISO: dataDoValor, precoErradoUSD6: PRECO_ERRADO } };
-    completa = await executarSetup(comValor);
+    // 3ª execução: termina tudo. A fase valor fica de fora: só roda quando pedida (--snapshot).
+    completa = await executarSetup(opcoes);
     noncesDepoisDaCompleta = await nonces();
     blocoDepoisDaCompleta = await publico.getBlockNumber();
 
     // 4ª execução: não há mais nada a fazer.
-    repetida = await executarSetup(comValor);
+    repetida = await executarSetup(opcoes);
     noncesDepoisDaRepetida = await nonces();
     blocoDepoisDaRepetida = await publico.getBlockNumber();
     setup = lerJson<SetupJson>("setup.json");
@@ -409,14 +408,6 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
     expect(setup.tentativasRecusadas.some((t) => t.para === bloqueada && t.de !== null)).toBe(true);
   });
 
-  it("valor da foto 1: publicado com o preço errado e corrigido, com motivo, sem apagar o histórico", async () => {
-    expect(await ler<bigint>("ValorCota", "ultimoSnapshot")).toBe(1n);
-    expect(await ler<number>("ValorCota", "versaoAtual", [1n])).toBe(2);
-    expect(await ler<unknown>("ValorCota", "valorDe", [1n, 1])).toEqual([dataDoValor, BigInt(PRECO_ERRADO), 5_000_000n]);
-    expect(await ler<unknown>("ValorCota", "valorDe", [1n, 2])).toEqual([dataDoValor, 10_200_000n, 5_000_000n]);
-    expect((await ler<string>("ValorCota", "motivoDe", [1n, 2])).length).toBeGreaterThan(10);
-  });
-
   // ---------------------------------------------------------------- as saídas
 
   it("setup.json: contratos, bloco real de cada publicação, carteiras e o hash de cada passo", async () => {
@@ -556,7 +547,7 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
 
     it("as anomalias detectadas são exatamente as que o cenário planeja, tipo por tipo e carteira por carteira", () => {
       const chave = (a: { tipo: string; carteira?: string | null | undefined }) => `${a.tipo}|${a.carteira ?? ""}`;
-      expect(cache.anomalias.map(chave).sort()).toEqual(esperado.anomalias.map(chave).sort());
+      expect(cache.anomalias.map(chave).sort()).toEqual(plano.anomalias.map(chave).sort());
       const contagem: Record<string, number> = {};
       for (const a of cache.anomalias) contagem[a.tipo] = (contagem[a.tipo] ?? 0) + 1;
       expect(contagem).toEqual({
@@ -564,16 +555,16 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
         DESTINO_SEM_CADASTRO: 2,
         ORIGEM_DESCONHECIDA: 1,
         TENTATIVA_COM_BLOQUEIO: 5,
-        VALOR_DESATUALIZADO: 1,
       });
       // as que nenhuma transação produz continuam em zero
       expect(cache.anomalias.some((a) => a.tipo === "SALDO_DIVERGENTE" || a.tipo === "EVENTO_DUPLICADO")).toBe(false);
     });
 
-    it("o valor da foto 1 chega ao cache como corrigido", () => {
-      expect(cache.valores).toEqual({
-        "1": { versao: 2, dataISO: dataDoValor, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: true },
-      });
+    it("sem a fase valor, o setup não publica valor nenhum: quem publica é o snapshot", async () => {
+      expect(cache.valores).toEqual({});
+      expect(await ler<bigint>("ValorCota", "ultimoSnapshot")).toBe(0n);
+      expect(await ler<bigint>("Cadeados", "ultimoSnapshot")).toBe(0n);
+      expect(Object.keys(estado().passos).some((id) => id.startsWith("valor:"))).toBe(false);
     });
 
     it("vários eventos no mesmo bloco: as emissões iniciais dos exemplos caem num bloco só, em ordem", () => {
@@ -614,7 +605,7 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
     });
 
     it("a foto montada a partir do cache tem os grupos de anonimato e acha os cadeados de exemplo", async () => {
-      const { foto, fora } = await fotoDoCache(cache, { snapshotId: 1, dataISO: dataDoValor });
+      const { foto, fora } = await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-01" });
       const comCadeadoESaldo = plano.carteiras.filter((c) => c.cadeado && BigInt(c.saldoFinal) > 0n);
       expect(foto.folhas).toHaveLength(comCadeadoESaldo.length);
       expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMil);
@@ -631,45 +622,214 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
       }
     });
 
-    // ---------------------------------------------------------------- fase valor, depois das fotos
+  });
 
-    it("fase valor: a data sai da foto publicada; data diferente é recusada; valor já publicado por fora não é repetido", async () => {
-      const admin = createWalletClient({ account: privateKeyToAccount(CHAVE_ANVIL), transport: http(url) });
-      const enviar = async (address: Endereco, abi: Abi, functionName: string, args: unknown[]) => {
-        const hash = await admin.writeContract({ chain: null, address, abi, functionName, args });
-        expect((await publico.waitForTransactionReceipt({ hash })).status, functionName).toBe("success");
+  // ---------------------------------------------------------------- a cadeia de verdade: indexador, snapshot, auditar-raiz
+
+  describe("os scripts do indexador, do snapshot e da auditoria rodam com as saídas do setup", () => {
+    // Os scripts do Murilo, como estão no repositório, em processos separados, contra este Anvil.
+    // Se algum falhar com os dados do setup, o teste mostra a saída inteira dele: nada é contornado aqui.
+    const PASTA_SCRIPTS = fileURLToPath(new URL("../", import.meta.url));
+    let ambiente: Record<string, string>;
+    let dataDaFoto: string;
+    const rodar = (script: string, args: string[] = [], extra: Record<string, string> = {}) => {
+      // O mesmo que `tsx script.ts`, sem o processo intermediário do tsx.
+      const r = spawnSync(process.execPath, ["--import", "tsx", script, ...args], { cwd: PASTA_SCRIPTS, env: { ...ambiente, ...extra }, encoding: "utf8", timeout: 120_000 });
+      return { codigo: r.status, saida: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+    };
+    const lerCache = () => lerJson<Cache>("cache.json");
+
+    beforeAll(() => {
+      // Só o necessário. Sem COTA_TOKEN_ADDRESS no ambiente, o indexador lê o enderecos.json do setup.
+      const herdadas = Object.fromEntries(["PATH", "HOME", "TMPDIR"].flatMap((n) => (process.env[n] ? [[n, process.env[n]!]] : [])));
+      ambiente = {
+        ...herdadas,
+        CHAIN_ID: "31337",
+        SEPOLIA_RPC_URL: url,
+        ENDERECOS_ARQUIVO: join(pasta, "enderecos.json"),
+        TENTATIVAS_ARQUIVO: join(pasta, "tentativas-recusadas.json"),
+        CACHE_SAIDA: join(pasta, "cache.json"),
+        CACHE_ARQUIVO: join(pasta, "cache.json"),
+        FOTOS_PASTA: join(pasta, "fotos"),
+        FOTO_ARQUIVO: join(pasta, "fotos", "1.json"),
+        CADEADOS_ADDRESS: setup.contratos.cadeados,
+        VALOR_COTA_ADDRESS: setup.contratos.valorCota,
+        DEPLOYER_PRIVATE_KEY: CHAVE_ANVIL,
+        PRECO_COTA_USD6: "10200000",
+        CAMBIO_BRL_POR_USD6: "5000000",
+        CONFIRMACOES: "1",
       };
-      // O papel do snapshot (que não é do setup): publica as raízes das fotos 1 e 2.
-      const { raizHex, foto } = await fotoDoCache(cache, { snapshotId: 1, dataISO: dataDoValor });
-      for (const id of [1n, 2n]) {
-        await enviar(setup.contratos.cadeados, artefatos!.Cadeados.abi as Abi, "publicarRaiz", [id, raizHex, BigInt(foto.bloco), foto.folhas.length]);
+    });
+
+    it("indexador: lê os contratos e as tentativas das saídas do setup, sem nenhum saldo divergente", async () => {
+      const r = rodar("indexador.ts");
+      expect(r.codigo, r.saida).toBe(0);
+      expect(r.saida).toMatch(/0 carteiras com saldo divergente/);
+      expect(r.saida).toMatch(/5 tentativas recusadas/);
+      const cache = lerCache();
+      expect(cache.blocoInicial).toBe(setup.blocoInicial);
+      expect(cache.blocoFinal).toBe(Number(await publico.getBlockNumber()) - 1); // CONFIRMACOES=1
+      expect(cache.contratos).toEqual(setup.contratos);
+      expect(cache.tentativasRecusadas).toEqual(setup.tentativasRecusadas);
+      for (const c of plano.carteiras.filter((x) => x.rotulo !== "sem-movimentacao")) {
+        expect(cache.carteiras[c.endereco], c.nome).toMatchObject({ saldoOnChain: c.saldoFinal, saldoReconstruido: c.saldoFinal, consistente: true, bloqueada: c.bloqueadaNoFim });
+        expect(cache.carteiras[c.endereco]!.impressao !== null, c.nome).toBe(c.cadeado);
       }
-      const dataDaFoto = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: BigInt(foto.bloco) })).timestamp));
-      const soValor = { ...opcoes, fases: ["valor"] as const };
+      // O indexador ainda não lê o cadastradas.json: acusa "destino sem cadastro" também para quem é da
+      // estrutura e só recebeu por transferência. Tirando esses alarmes, que a lista desfaz, as anomalias
+      // do cache dele são exatamente as planejadas.
+      const chave = (a: { tipo: string; carteira?: string | null | undefined }) => `${a.tipo}|${a.carteira ?? ""}`;
+      const alarmeDaLista = (a: { tipo: string; detalhe: string }) =>
+        a.tipo === "DESTINO_SEM_CADASTRO" && plano.cadastradas.includes(/contraparte=(0x[0-9a-f]{40})/.exec(a.detalhe)?.[1] as Endereco);
+      expect(cache.anomalias.filter((a) => !alarmeDaLista(a)).map(chave).sort()).toEqual(plano.anomalias.map(chave).sort());
+      expect(cache.anomalias.filter(alarmeDaLista).length).toBeLessThanOrEqual(1);
+    }, 120_000);
 
-      // data errada para uma foto publicada: recusa sem enviar
+    it("snapshot em ensaio: mostra a foto 1 com todos os cadeados com saldo, sem aviso de privacidade fraca, e não publica nada", async () => {
+      // O contrato exige que o bloco da foto já tenha passado: um bloco a mais antes do snapshot.
+      await createTestClient({ mode: "anvil", transport: http(url) }).mine({ blocks: 1 });
+      const r = rodar("snapshot.ts");
+      expect(r.codigo, r.saida).toBe(0);
+      const esperadas = plano.carteiras.filter((c) => c.cadeado && BigInt(c.saldoFinal) > 0n).length;
+      expect(esperadas).toBe(29);
+      expect(r.saida).toMatch(/foto 1, bloco \d+, data \d{4}-\d{2}-\d{2} \(dia em Brasília\), 29 cadeados/);
+      expect(r.saida).toMatch(/ENSAIO/);
+      expect(r.saida).not.toMatch(/AVISO/);
+      expect(existsSync(join(pasta, "fotos", "1.json"))).toBe(false);
+      expect(await ler<bigint>("Cadeados", "ultimoSnapshot")).toBe(0n);
+    }, 120_000);
+
+    it("snapshot --publicar: grava a foto, publica a raiz e o valor da foto; a auditoria com o cache do mesmo bloco aprova", async () => {
+      const r = rodar("snapshot.ts", ["--publicar"]);
+      expect(r.codigo, r.saida).toBe(0);
+      expect(r.saida).toMatch(/raiz publicada na transação 0x[0-9a-f]{64}/);
+      expect(r.saida).toMatch(/valor da foto 1 publicado na transação 0x[0-9a-f]{64}/);
+      expect(r.saida).not.toMatch(/AVISO/);
+
+      const foto = lerJson<Foto>("fotos/1.json");
+      dataDaFoto = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: BigInt(foto.bloco) })).timestamp));
+      expect(foto).toMatchObject({ snapshotId: 1, bloco: lerCache().blocoFinal, dataISO: dataDaFoto, profundidade: 8 });
+      const [raiz, bloco, nFolhas] = await ler<readonly [Hex, bigint, number]>("Cadeados", "raizDe", [1n]);
+      expect(raiz).toBe(campoParaHex(await raizDaFoto(foto)));
+      expect([Number(bloco), nFolhas]).toEqual([foto.bloco, foto.folhas.length]);
+      expect(await ler<unknown>("ValorCota", "valorDe", [1n, 1])).toEqual([dataDaFoto, 10_200_000n, 5_000_000n]);
+
+      // Grupos de anonimato na foto publicada: os do plano, 5 ou mais em cada faixa.
+      expect(foto.folhas).toHaveLength(29);
+      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMil);
+      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhao);
+      expect(plano.grupos.umMilhao).toBeGreaterThanOrEqual(5);
+      // Os segredos de demonstração acham as carteiras de exemplo na foto publicada.
+      const exemplos = lerJson<{ exemplos: { rotulo: string; segredo: string | null; saldo: string }[] }>("exemplos.json").exemplos;
+      for (const x of exemplos) {
+        if (x.segredo === null) continue;
+        const posicao = await localizarNaFoto(foto, await impressao(hexParaCampo(x.segredo)!));
+        if (x.rotulo === "zerada") expect(posicao, x.rotulo).toBeNull();
+        else expect(posicao?.saldo.toString(), x.rotulo).toBe(x.saldo);
+      }
+
+      // Auditoria completa: o cache ainda está no bloco da foto, então a foto é refeita linha a linha.
+      const auditoria = rodar("auditar-raiz.ts", ["1"]);
+      expect(auditoria.codigo, auditoria.saida).toBe(0);
+      expect(auditoria.saida).toMatch(/a raiz BATE/);
+      expect(auditoria.saida).toMatch(/29 de 29 linhas iguais/);
+      expect(auditoria.saida).toMatch(/auditar-raiz: APROVADA/);
+    }, 120_000);
+
+    it("indexador de novo: o valor da foto 1 entra no cache; auditar-raiz 1 aprova, e reprova uma foto adulterada", async () => {
+      // Com CONFIRMACOES=1 o indexador para um bloco antes da ponta, e o valor entrou no último bloco:
+      // mais um bloco para ele ficar confirmado.
+      await createTestClient({ mode: "anvil", transport: http(url) }).mine({ blocks: 1 });
+      const r = rodar("indexador.ts");
+      expect(r.codigo, r.saida).toBe(0);
+      expect(r.saida).toMatch(/0 carteiras com saldo divergente/);
+      expect(lerCache().valores).toEqual({
+        "1": { versao: 1, dataISO: dataDaFoto, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
+      });
+      expect(lerCache().anomalias.some((a) => a.tipo === "VALOR_DESATUALIZADO" || a.tipo === "SALDO_DIVERGENTE")).toBe(false);
+
+      // O cache andou para depois da foto: a auditoria pública é só a da raiz.
+      const auditoria = rodar("auditar-raiz.ts", ["1"], { CACHE_ARQUIVO: "" });
+      expect(auditoria.codigo, auditoria.saida).toBe(0);
+      expect(auditoria.saida).toMatch(/auditar-raiz: APROVADA/);
+
+      const foto = lerJson<Foto>("fotos/1.json");
+      const adulterada = { ...foto, folhas: foto.folhas.map(([i, saldo], n) => [i, n === 0 ? (BigInt(saldo) + 1n).toString() : saldo]) };
+      writeFileSync(join(pasta, "fotos", "adulterada.json"), JSON.stringify(adulterada));
+      const reprovada = rodar("auditar-raiz.ts", ["1"], { CACHE_ARQUIVO: "", FOTO_ARQUIVO: join(pasta, "fotos", "adulterada.json") });
+      expect(reprovada.codigo, reprovada.saida).toBe(1);
+      expect(reprovada.saida).toMatch(/NÃO BATE/);
+    }, 120_000);
+  });
+
+  // ---------------------------------------------------------------- fase valor do setup (opcional, só quando pedida)
+
+  describe("fase valor do setup, depois que o snapshot publicou a foto 1", () => {
+    const soValor = () => ({ ...opcoes, fases: ["valor"] as const });
+    let dataDaFoto: string;
+    const enviar = async (address: Endereco, abi: Abi, functionName: string, args: unknown[]) => {
+      const admin = createWalletClient({ account: privateKeyToAccount(CHAVE_ANVIL), transport: http(url) });
+      const hash = await admin.writeContract({ chain: null, address, abi, functionName, args });
+      expect((await publico.waitForTransactionReceipt({ hash })).status, functionName).toBe("success");
+    };
+
+    beforeAll(async () => {
+      const [, bloco] = await ler<readonly [Hex, bigint, number]>("Cadeados", "raizDe", [1n]);
+      dataDaFoto = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: bloco })).timestamp));
+    });
+
+    it("a fase valor só roda quando pedida; pedir a fase sem a foto é erro", async () => {
+      await expect(executarSetup({ ...opcoes, fases: ["valor"] })).rejects.toThrow(/--snapshot/);
+    });
+
+    it("a foto 1 já tem o valor, publicado pelo snapshot: o setup percebe e não envia nada; data errada é recusada", async () => {
       const antes = await publico.getBlockNumber();
-      await expect(executarSetup({ ...soValor, valor: { snapshotId: 2, dataISO: "2020-01-01" } })).rejects.toThrow(/não é a da foto 2/);
-      // foto fora da fila e foto sem raiz e sem data: recusa sem enviar
-      await expect(executarSetup({ ...soValor, valor: { snapshotId: 4, dataISO: dataDaFoto } })).rejects.toThrow(/a próxima é a 2/);
-      await expect(executarSetup({ ...soValor, valor: { snapshotId: 3 } })).rejects.toThrow(/informe --data/);
+      expect((await executarSetup({ ...soValor(), valor: { snapshotId: 1 } })).transacoesEnviadas).toBe(0);
+      expect((await executarSetup({ ...soValor(), valor: { snapshotId: 1, dataISO: dataDaFoto } })).transacoesEnviadas).toBe(0);
+      await expect(executarSetup({ ...soValor(), valor: { snapshotId: 1, dataISO: "2020-01-01" } })).rejects.toThrow(/não é a da foto 1/);
+      // se o que está publicado é diferente do pedido, para e avisa, sem corrigir por conta própria
+      await expect(executarSetup({ ...soValor(), cambioBRLporUSD6: "5100000", valor: { snapshotId: 1 } })).rejects.toThrow(/diferente do pedido/);
+      // foto fora da fila, e foto sem raiz e sem data
+      await expect(executarSetup({ ...soValor(), valor: { snapshotId: 4, dataISO: dataDaFoto } })).rejects.toThrow(/a próxima é a 2/);
+      await expect(executarSetup({ ...soValor(), valor: { snapshotId: 2 } })).rejects.toThrow(/informe --data/);
       expect(await publico.getBlockNumber()).toBe(antes);
+      expect(await ler<number>("ValorCota", "versaoAtual", [1n])).toBe(1);
+    }, 120_000);
 
-      // sem data: usa o dia em Brasília do bloco da foto
-      const r2 = await executarSetup({ ...soValor, valor: { snapshotId: 2 } });
-      expect(r2.transacoesEnviadas).toBe(1);
-      expect(await ler<unknown>("ValorCota", "valorDe", [2n, 1])).toEqual([dataDaFoto, 10_200_000n, 5_000_000n]);
-      expect((await executarSetup({ ...soValor, valor: { snapshotId: 2 } })).transacoesEnviadas).toBe(0);
-      // a foto 1 de novo, com os mesmos argumentos: nada a enviar
-      expect((await executarSetup({ ...soValor, valor: { snapshotId: 1, dataISO: dataDoValor, precoErradoUSD6: PRECO_ERRADO } })).transacoesEnviadas).toBe(0);
+    it("foto 2 com --preco-errado: publica o preço errado, corrige com motivo, e o motor acusa o valor corrigido", async () => {
+      // O papel do snapshot: a raiz da foto 2 (aqui, a mesma foto, no mesmo bloco).
+      const foto = lerJson<Foto>("fotos/1.json");
+      await enviar(setup.contratos.cadeados, artefatos!.Cadeados.abi as Abi, "publicarRaiz", [2n, campoParaHex(await raizDaFoto(foto)), BigInt(foto.bloco), foto.folhas.length]);
 
-      // o snapshot publica o valor da foto 3 por conta própria; o setup percebe e não repete
+      // sem --data: a data sai do bloco da foto
+      const r = await executarSetup({ ...soValor(), valor: { snapshotId: 2, precoErradoUSD6: PRECO_ERRADO } });
+      expect(r.transacoesEnviadas).toBe(2);
+      expect(await ler<bigint>("ValorCota", "ultimoSnapshot")).toBe(2n);
+      expect(await ler<number>("ValorCota", "versaoAtual", [2n])).toBe(2);
+      expect(await ler<unknown>("ValorCota", "valorDe", [2n, 1])).toEqual([dataDaFoto, BigInt(PRECO_ERRADO), 5_000_000n]);
+      expect(await ler<unknown>("ValorCota", "valorDe", [2n, 2])).toEqual([dataDaFoto, 10_200_000n, 5_000_000n]);
+      expect((await ler<string>("ValorCota", "motivoDe", [2n, 2])).length).toBeGreaterThan(10);
+      expect((await executarSetup({ ...soValor(), valor: { snapshotId: 2, precoErradoUSD6: PRECO_ERRADO } })).transacoesEnviadas).toBe(0);
+
+      const cache = await indexar({
+        cliente: publico,
+        rede: { chainId: 31337, nome: "Anvil", explorador: "" },
+        contratos: setup.contratos,
+        blocoInicial: setup.blocoInicial,
+        geradoEm: "2026-12-01T00:00:00Z",
+        tentativasRecusadas: setup.tentativasRecusadas,
+        opcoesLeitura: { confirmacoes: 0 },
+        opcoesAnomalias: { cadastradas: plano.cadastradas },
+      });
+      expect(cache.valores["2"]).toEqual({ versao: 2, dataISO: dataDaFoto, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: true });
+      const chave = (a: { tipo: string; carteira?: string | null | undefined }) => `${a.tipo}|${a.carteira ?? ""}`;
+      expect(cache.anomalias.map(chave).sort()).toEqual(esperado.anomalias.map(chave).sort());
+      expect(cache.anomalias.filter((a) => a.tipo === "VALOR_DESATUALIZADO")).toHaveLength(1);
+    }, 120_000);
+
+    it("valor publicado por fora para a foto 3: o setup não repete", async () => {
       await enviar(setup.contratos.valorCota, artefatos!.ValorCota.abi as Abi, "publicar", [3n, dataDaFoto, 10_200_000n, 5_000_000n]);
-      const r3 = await executarSetup({ ...soValor, valor: { snapshotId: 3, dataISO: dataDaFoto } });
-      expect(r3.transacoesEnviadas).toBe(0);
-      // ...e, se o que está lá é diferente do pedido, para e avisa, sem corrigir por conta própria
-      await expect(executarSetup({ ...soValor, cambioBRLporUSD6: "5100000", valor: { snapshotId: 3, dataISO: dataDaFoto } })).rejects.toThrow(/diferente do pedido/);
-      expect(await ler<number>("ValorCota", "versaoAtual", [3n])).toBe(1);
+      expect((await executarSetup({ ...soValor(), valor: { snapshotId: 3, dataISO: dataDaFoto } })).transacoesEnviadas).toBe(0);
     }, 120_000);
   });
 
