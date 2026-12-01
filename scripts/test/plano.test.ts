@@ -60,7 +60,7 @@ describe("plano do setup: determinismo e carteiras", () => {
     expect(outraFrase.carteiras[0]!.endereco).not.toBe(plano.carteiras[0]!.endereco);
     expect(assinaturaDoPlano(outraFrase)).not.toBe(assinaturaDoPlano(plano));
     expect(assinaturaDoPlano(montarPlano({ ...CONFIG, nCarteiras: 40 }))).not.toBe(assinaturaDoPlano(plano));
-    expect(assinaturaDoPlano(montarPlano({ ...CONFIG, weiPorCarteira: "777" }))).not.toBe(assinaturaDoPlano(plano));
+    expect(assinaturaDoPlano(montarPlano({ ...CONFIG, nCarteiras: 30 }))).not.toBe(assinaturaDoPlano(montarPlano({ ...CONFIG, nCarteiras: 31 })));
   });
 
   it("a fase valor, o preço e o câmbio não entram na assinatura: o valor da cota muda todo dia sem invalidar o estado", () => {
@@ -68,6 +68,8 @@ describe("plano do setup: determinismo e carteiras", () => {
     const outroDia = montarPlano({ ...CONFIG, precoCotaUSD6: "10350000", cambioBRLporUSD6: "5100000" });
     expect(outroDia.minimos).not.toEqual(plano.minimos);
     expect(assinaturaDoPlano(outroDia)).toBe(assinaturaDoPlano(plano));
+    // a quantia de moeda de teste também não: dá para aumentá-la depois de uma execução interrompida
+    expect(assinaturaDoPlano(montarPlano({ ...CONFIG, weiPorCarteira: "777", weiPorPapel: "888" }))).toBe(assinaturaDoPlano(plano));
   });
 
   it("preço que deixaria um grupo de anonimato com menos de 5 é recusado, com os números na mensagem", () => {

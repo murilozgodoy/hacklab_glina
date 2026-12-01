@@ -87,10 +87,14 @@ export type ConfigDoPlano = {
 export const N_CARTEIRAS_PADRAO = 36;
 export const PRECO_PADRAO_USD6 = "10200000";
 export const CAMBIO_PADRAO_BRL6 = "5000000";
-/** 0,0005 ETH: cobre umas 500 mil unidades de gás a 1 gwei. Na Sepolia o gás medido foi de poucos wei (ADR 0026). */
-export const WEI_POR_CARTEIRA_PADRAO = "500000000000000";
-/** 0,005 ETH: o EMISSOR assina dezenas de emissões. */
-export const WEI_POR_PAPEL_PADRAO = "5000000000000000";
+/**
+ * 0,002 ETH. Antes de assinar, o setup exige saldo para o pior caso (limite de gás x preço máximo):
+ * o registro do cadeado reserva 150 mil de gás, então isto aguenta um preço máximo de uns 10 gwei.
+ * Na Sepolia a taxa-base medida foi de poucos wei (ADR 0026); o que sobra fica na carteira de teste.
+ */
+export const WEI_POR_CARTEIRA_PADRAO = "2000000000000000";
+/** 0,01 ETH: o EMISSOR assina dezenas de emissões, em lotes de até 8. */
+export const WEI_POR_PAPEL_PADRAO = "10000000000000000";
 export const GRUPO_MINIMO = 5;
 
 export const MOTIVO_DO_BLOQUEIO = "Revisão cadastral pendente (dado fictício)";
@@ -541,7 +545,7 @@ export function montarPlano(config: ConfigDoPlano): Plano {
  * Assinatura do plano: muda se as carteiras, as quantidades ou a ordem dos passos mudarem.
  * O arquivo de estado guarda a assinatura; se ela mudar, o setup se recusa a continuar por cima.
  * A fase valor, o preço e o câmbio ficam de fora: cada foto nova traz passos novos, e o valor da
- * cota muda todo dia sem mudar o cenário.
+ * cota muda todo dia sem mudar o cenário. A quantia de moeda de teste por carteira também.
  */
 export function assinaturaDoPlano(plano: Plano): string {
   const fixo = {
@@ -549,7 +553,8 @@ export function assinaturaDoPlano(plano: Plano): string {
     emissor: plano.emissor,
     compliance: plano.compliance,
     carteiras: plano.carteiras,
-    passos: plano.passos.filter((p) => p.fase !== "valor"),
+    // A quantia de moeda de teste também fica de fora: dá para aumentá-la no meio do caminho.
+    passos: plano.passos.filter((p) => p.fase !== "valor").map((p) => (p.tipo === "fundos" ? { ...p, wei: "" } : p)),
   };
   return keccak256(stringToBytes(JSON.stringify(fixo)));
 }
