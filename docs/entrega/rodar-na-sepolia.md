@@ -1,0 +1,180 @@
+# Indexador e foto do dia na Sepolia: passo a passo
+
+**Para quem é.** Para quem vai rodar os comandos na rede de teste: Gabriel, na máquina dele, que é onde está a chave. Dá para seguir de ponta a ponta sem ter lido mais nada.
+
+**O cuidado que manda em tudo.** Uma foto publicada não se corrige. Só a foto seguinte a substitui, e a errada fica no histórico para sempre. Por isso o comando recusa muita coisa. Quando ele recusar, não force: leia a mensagem e procure a linha dela na seção 5.
+
+**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Todos foram corrigidos e cada um tem teste (`nucleo/test/comandos.anvil.test.ts`). Estes comandos ainda **não rodaram na Sepolia**.
+
+---
+
+## 1. Antes de começar
+
+Conferir, nesta ordem:
+
+1. **O setup terminou** e os três contratos estão publicados. Anote o número de carteiras com cadeado que o setup criou: você vai comparar com a foto.
+2. **O `.env` da raiz tem os endereços desta publicação:** `COTA_TOKEN_ADDRESS`, `CADEADOS_ADDRESS`, `VALOR_COTA_ADDRESS` e `BLOCO_INICIAL`.
+   - `BLOCO_INICIAL` é o bloco em que o `CotaToken` foi publicado, tirado do recibo da publicação. Não é "o bloco de agora". Se ele ficar depois da primeira emissão, o indexador recusa.
+3. **A variável `CONFIRMACOES` não existe** no `.env` nem no terminal: `env | grep CONFIRMACOES` não pode mostrar nada. Ela só serve na rede local.
+4. **Não há cache de ensaio** em `web/public/cache.json`. Se houver um arquivo de outra rede, o indexador avisa e lê do início; apagar antes evita dúvida.
+5. **A carteira que publica tem o papel `ADMIN` nos dois contratos** (`Cadeados` e `ValorCota`) e moeda de teste. O ensaio do passo 3 mostra isso numa linha.
+6. **Passaram uns 15 minutos desde a última transação do setup.** O indexador só lê até o bloco final da rede, que na Sepolia fica cerca de 15 minutos atrás. Antes disso, as últimas movimentações ainda não aparecem.
+
+---
+
+## 2. Os comandos, em ordem
+
+Todos rodam na raiz do repositório.
+
+### Passo 1. Os RPCs respondem?
+
+```
+npm run conferir-leitura -w scripts
+```
+
+Só leitura, sem chave. Tem de mostrar os dois RPCs na rede 11155111 e "as duas fontes CONCORDAM". Se o de reserva (thirdweb) reclamar de limite, rode o indexador com `TAMANHO_FAIXA=1000`.
+
+### Passo 2. Indexador
+
+```
+npm run indexador -w scripts
+```
+
+Grava `web/public/cache.json`. Confira na saída:
+
+- o número de carteiras é o do setup;
+- `0 carteiras com saldo divergente`. Se não for zero, pare (seção 5).
+
+Se ele disser **"NÃO gravou o cache"**, nada mudou no disco. A mensagem diz o motivo.
+
+### Passo 3. Ensaio da foto
+
+```
+PRECO_COTA_USD6=10200000 CAMBIO_BRL_POR_USD6=5000000 npm run snapshot -w scripts
+```
+
+Não grava e não publica nada. Os dois números são inteiros com 6 casas: `10200000` é US$ 10,20 e `5000000` é R$ 5,00. São fictícios.
+
+Leia a saída inteira antes de seguir:
+
+| Linha | O que conferir |
+| --- | --- |
+| `cache conferido com a rede no bloco N` | Tem de aparecer. É a releitura do total de cotas, do saldo, do cadeado e do bloqueio de cada carteira |
+| `foto 1, bloco N, data AAAA-MM-DD, X cadeados` | O número da foto é o esperado. `X` é o número de carteiras com cadeado do setup, menos as bloqueadas e as zeradas |
+| `soma dos saldos na foto` e `total de cotas do contrato` | A diferença entre as duas é o saldo de quem ficou fora |
+| `ficaram fora` | Os motivos fazem sentido: `SEM_CADEADO`, `SALDO_ZERO`, `BLOQUEADA` |
+| `grupo de anonimato para pelo menos R$ 60000` e `para mais de R$ 1000000` | Sem "AVISO: menos de 5". Com o aviso, a demo mostraria privacidade fraca nessa faixa |
+| `quem publica: 0x… (ADMIN no Cadeados: sim; no ValorCota: sim; saldo: …)` | Os dois "sim" e saldo maior que zero |
+
+### Passo 4. Publicar
+
+O mesmo comando do ensaio, com `-- --publicar`:
+
+```
+PRECO_COTA_USD6=10200000 CAMBIO_BRL_POR_USD6=5000000 npm run snapshot -w scripts -- --publicar
+```
+
+Ele grava `web/public/fotos/1.json`, guarda ao lado o cache usado (`1.cache.json`), publica a raiz no `Cadeados` e o valor no `ValorCota`. Tem de terminar com:
+
+```
+snapshot: raiz publicada na transação 0x…
+snapshot: foto gravada em …
+snapshot: valor da foto 1 publicado na transação 0x…
+```
+
+Se parar antes disso, vá para a seção 3. **Não rode o indexador.**
+
+### Passo 5. Auditoria
+
+```
+npm run auditar-raiz -w scripts -- 1
+```
+
+Tem de terminar com `APROVADA`, com "a raiz BATE", "iguais aos do contrato" e "X de X linhas iguais".
+
+### Passo 6. Indexador de novo, 15 minutos depois
+
+```
+npm run indexador -w scripts
+```
+
+É para o cache trazer o preço da foto. O valor só entra no cache depois que o bloco dele vira final, por isso a espera. Confira no arquivo que `valores` tem a foto 1.
+
+### Passo 7. Publicar os arquivos
+
+Commit de `web/public/cache.json`, `web/public/fotos/1.json` e `web/public/fotos/1.cache.json`, e novo deploy do site. O site só mostra dados novos depois do deploy.
+
+---
+
+## 3. Se o `snapshot --publicar` parar no meio
+
+A última linha diz em qual destes três casos você está.
+
+| O que apareceu | O que quer dizer | O que fazer |
+| --- | --- | --- |
+| `NÃO publicou nada.` | Nenhuma transação foi enviada | Resolver o motivo da mensagem e rodar de novo |
+| `PAROU NO MEIO.` com `a transação da RAIZ … foi enviada … e ainda não foi confirmada` | A transação pode entrar num bloco a qualquer momento | Esperar um minuto e rodar **o mesmo comando** de novo |
+| `PAROU NO MEIO.` com `a RAIZ da foto N ESTÁ PUBLICADA` | A foto está publicada; faltou o valor | Rodar **o mesmo comando** de novo, com o preço e o câmbio |
+
+Nos dois casos de "parou no meio":
+
+- **Não rode o indexador.** A foto é refeita a partir do cache daquele bloco. Se o cache andar, o comando não reconhece mais a foto publicada.
+- **Não apague nada** em `web/public/fotos/`.
+- Ao rodar de novo, o comando diz `a foto N JÁ ESTÁ PUBLICADA com esta mesma raiz. Retomando só o que faltou` e termina o que faltou. Rodar mais uma vez depois disso não publica nada de novo.
+- **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes: em 01/12 ele respondeu uma consulta de 200 blocos atrás (40 minutos) e recusou uma de 1.000 blocos atrás. Se passou mais tempo e aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando.
+
+Para ver com os próprios olhos o que está na rede:
+
+```
+cast call $CADEADOS_ADDRESS "ultimoSnapshot()(uint64)" --rpc-url $SEPOLIA_RPC_URL
+cast call $VALOR_COTA_ADDRESS "ultimoSnapshot()(uint64)" --rpc-url $SEPOLIA_RPC_URL
+```
+
+Os dois números precisam ficar iguais.
+
+---
+
+## 4. A segunda foto e a correção de preço
+
+**Foto seguinte.** Repetir os passos 2 a 7. O número da foto sai sozinho (`ultimoSnapshot() + 1`). O comando recusa uma segunda foto do mesmo bloco da anterior: rode o indexador antes, depois de a rede andar.
+
+**Preço corrigido (a demo terá um).** O snapshot publica o preço; a correção é feita à mão, e exige um motivo:
+
+```
+cast send $VALOR_COTA_ADDRESS "corrigir(uint64,uint256,uint256,string)" 1 10250000 5000000 "preço digitado errado" --rpc-url $SEPOLIA_RPC_URL --private-key <chave do ADMIN, só no terminal>
+```
+
+Depois, esperar 15 minutos e rodar o indexador: o cache passa a trazer a versão 2, `corrigido: true` e o motivo. Um pedido de comprovante feito antes da correção continua valendo e mostra o aviso "preço corrigido depois".
+
+A **data** de um valor não se corrige. Por isso o valor de uma foto deve ser publicado pelo snapshot, que usa a data do bloco da foto, e não à mão.
+
+---
+
+## 5. Quando o comando recusa
+
+| Mensagem | Causa provável | O que fazer |
+| --- | --- | --- |
+| `o histórico lido não fecha com o contrato … o contrato tem X cotas no total e o histórico soma Y` | `BLOCO_INICIAL` depois da publicação do contrato, ou um RPC que devolveu a lista de eventos incompleta | Conferir `BLOCO_INICIAL` no recibo da publicação. Se estiver certo, rodar de novo: o indexador tenta o RPC de reserva |
+| `CONTRATO_ERRADO … não responde como o contrato …` | Endereços trocados no `.env` | Conferir os três endereços |
+| `a continuação do cache anterior não fechou … lendo tudo de novo` | O cache antigo tinha evento a menos ou a mais | Nada: ele lê tudo de novo sozinho. Só é erro se terminar com "NÃO gravou" |
+| `ATENÇÃO: há saldo que não bate com o histórico` | Evento faltando ou sobrando | Apagar `web/public/cache.json` e rodar o indexador de novo. Não publicar foto enquanto aparecer |
+| `tentativa recusada malformada, item N: o campo …` | O arquivo `tentativas-recusadas.json` do setup está fora do formato da seção 6.2 do `CLAUDE.md` | Corrigir o arquivo. Todos os campos são obrigatórios, e a quantidade é texto |
+| `o bloco da foto ainda não é final` | O cache foi lido com `CONFIRMACOES`, ou a rede ainda não finalizou | Apagar o cache, tirar a variável e rodar o indexador |
+| `o cache não é o retrato do bloco N` | Cache velho, editado ou de outra versão | Apagar o cache e rodar o indexador |
+| `… não é o contrato do cache` | O `.env` mudou depois do indexador | Rodar o indexador com este `.env` |
+| `a carteira 0x… não tem o papel ADMIN no …` | A chave do `.env` não é a do ADMIN daquele contrato | Usar a chave certa em `ADMIN_PRIVATE_KEY` |
+| `sem preço e câmbio, a foto ficaria sem valor em reais` | Faltaram as duas variáveis | Informar as duas. `--sem-valor` só se for mesmo para publicar o valor depois |
+| `o ValorCota só tem valor até a foto K … falta o valor da foto K+1` | Uma foto anterior ficou sem valor | Publicar o valor que falta antes: rodar o snapshot de novo com o cache daquela foto (`CACHE_ARQUIVO=web/public/fotos/<K+1>.cache.json`), com o preço e com o RPC de reserva (`SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com`), que guarda o estado de blocos antigos |
+| `o ValorCota já tem o valor da foto N com a data …` | Alguém publicou o valor à mão com outra data | Parar e conversar. A data errada fica para sempre; `--aceitar-data-do-valor` publica a raiz mesmo assim |
+| `não foi possível ler o saldo …` ou `não foi possível consultar …` | O RPC não respondeu, ou não guarda mais o estado daquele bloco | Foto nova: rodar o indexador de novo e, logo em seguida, o snapshot. Retomada: rodar o mesmo comando com `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente |
+
+---
+
+## 6. O que os comandos não protegem
+
+- **Publicar à mão, com `cast`, uma raiz ou um valor.** O comando confere o que ele mesmo publica. Uma publicação à mão com data, número ou raiz errados fica no contrato.
+- **A chave.** Ela fica só no `.env` ou no terminal de quem roda. Os comandos não a imprimem nem a gravam. Com `ADMIN_PRIVATE_KEY` vazia, o snapshot assina com a `DEPLOYER_PRIVATE_KEY`.
+- **O arquivo `cadastradas.json`.** Todo endereço que aparecer nele conta como carteira da estrutura. Ele deve ter só as carteiras cadastradas.
+- **Rodar `tsx` direto.** Só `npm run … -w scripts` carrega o `.env` da raiz.
+- **Dois `--publicar` ao mesmo tempo.** Um por vez, numa máquina só.
+- **O site.** Ele não lê arquivo novo sozinho: depois de cada foto, commit e deploy (passo 7).

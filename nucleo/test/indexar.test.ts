@@ -25,6 +25,10 @@ const LOGS = [
   log(3, 400, 0, "Transfer", { from: MARIA, to: JOAO, value: u(10) }),
 ];
 
+const ADMIN = `0x${"ad".repeat(20)}`;
+const PAPEL_ADMIN = `0x${"00".repeat(32)}`;
+const LOGS_DE_PAPEL = [log(9, 95, 0, "RoleGranted", { role: PAPEL_ADMIN, account: ADMIN, sender: ADMIN })];
+
 /** Rede de mentira: o saldo de cada carteira num bloco é a soma dos Transfer até aquele bloco. */
 function rede(
   opcoes: {
@@ -35,6 +39,14 @@ function rede(
     saldoErrado?: string;
     cadeadoFalha?: boolean;
     valorFalha?: boolean;
+    /** Logs que o RPC "esquece" de devolver (nó atrasado que responde lista incompleta sem erro). */
+    logsEsquecidos?: (l: LogLido) => boolean;
+    /** Carteira que o contrato diz estar bloqueada, sem evento de bloqueio no histórico. */
+    bloqueadaSemEvento?: string;
+    /** Endereço configurado no lugar errado: o contrato de lá não tem a função e recusa a chamada. */
+    naoEh?: "token" | "cadeados" | "valor";
+    /** O contrato diz que ninguém tem papel (os eventos de papel do histórico ficaram velhos). */
+    semPapeis?: boolean;
   } = {
     blocoAtual: 1000,
   },
@@ -49,9 +61,13 @@ function rede(
       return { number: numero, timestamp: BigInt(T0) + numero * 12n };
     },
     getLogs: async ({ fromBlock, toBlock }) =>
-      LOGS.filter((l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock),
+      [...LOGS, ...LOGS_DE_PAPEL].filter(
+        (l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock && !opcoes.logsEsquecidos?.(l),
+      ),
     readContract: async ({ address, args, blockNumber, functionName }) => {
+      const funcaoQueNaoExiste = () => Object.assign(new Error("execution reverted"), { name: "ContractFunctionRevertedError" });
       if (address === VALOR_COTA) {
+        if (opcoes.naoEh === "valor" && functionName !== "ultimoSnapshot") throw funcaoQueNaoExiste();
         // ValorCota de mentira: foto 1 publicada no bloco 200; foto 2 no bloco 500, corrigida no 600.
         if (opcoes.valorFalha) throw new Error("fetch failed");
         const b = blockNumber!;
@@ -64,9 +80,24 @@ function rede(
       const carteira = String(args?.[0]);
       if (address === CADEADOS) {
         // Cadeados de mentira: só a Maria tem cadeado, registrado no bloco 120.
+        if (opcoes.naoEh === "cadeados") throw funcaoQueNaoExiste();
         if (opcoes.cadeadoFalha) throw new Error("fetch failed");
+        if (functionName === "impressaoUsada") return false;
         return carteira === MARIA && blockNumber! >= 120n ? IMPRESSAO_MARIA.toUpperCase().replace("0X", "0x") : `0x${"00".repeat(32)}`;
       }
+      if (opcoes.naoEh === "token") throw funcaoQueNaoExiste();
+      if (functionName === "totalSupply") {
+        let oferta = 0n;
+        for (const l of LOGS) {
+          if (l.eventName !== "Transfer" || l.blockNumber! > blockNumber!) continue;
+          const a = l.args as Record<string, unknown>;
+          if (a["from"] === ZERO) oferta += a["value"] as bigint;
+          if (a["to"] === ZERO) oferta -= a["value"] as bigint;
+        }
+        return oferta;
+      }
+      if (functionName === "bloqueada") return carteira === opcoes.bloqueadaSemEvento;
+      if (functionName === "hasRole") return !opcoes.semPapeis && blockNumber! >= 95n;
       blocosDoSaldo.push(blockNumber!);
       if (carteira === opcoes.saldoFalha) throw new Error("pruned history unavailable");
       let saldo = 0n;
@@ -177,7 +208,7 @@ describe("indexar", () => {
     // Cadeado que não pôde ser lido não vira "sem cadeado": tiraria a carteira da foto.
     const semCadeado = await erro({ blocoAtual: 1000, cadeadoFalha: true });
     expect(semCadeado).toBeInstanceOf(ErroDeLeitura);
-    expect((semCadeado as ErroDeLeitura).message).toMatch(/cadeado/);
+    expect((semCadeado as ErroDeLeitura).message).toMatch(/cadeado/i);
 
     // Valor que não pôde ser lido não some do cache em silêncio.
     const semValor = await erro({ blocoAtual: 1000, valorFalha: true });
@@ -188,6 +219,72 @@ describe("indexar", () => {
     expect(semSaldo).toBeInstanceOf(ErroDeLeitura);
     expect((semSaldo as ErroDeLeitura).codigo).toBe("FONTE_INDISPONIVEL");
     expect((semSaldo as ErroDeLeitura).message).toMatch(/1 de 2 carteiras/);
+  });
+
+  describe("histórico que não fecha com o contrato não vira cache (foto publicada não se corrige)", () => {
+    const erro = async (opcoes: Parameters<typeof rede>[0], mudancas: Partial<EntradaDoIndexador> = {}) =>
+      indexar(entrada(rede(opcoes).cliente, mudancas)).then(
+        () => null,
+        (e: unknown) => e as ErroDeLeitura,
+      );
+
+    it("bloco inicial depois da emissão: a soma do histórico não bate com o total de cotas do contrato", async () => {
+      // Sem a emissão do bloco 100, a Maria aparece só enviando; a oferta lida é 100 e o histórico soma 0.
+      const e = await erro({ blocoAtual: 1000 }, { blocoInicial: 120 });
+      expect(e).toBeInstanceOf(ErroDeLeitura);
+      expect(e?.codigo).toBe("HISTORICO_INCOMPLETO");
+      expect(e?.message).toMatch(/100 cotas/);
+    });
+
+    it("RPC que devolve lista incompleta sem erro: a emissão sumiu e o indexador recusa", async () => {
+      const e = await erro({ blocoAtual: 1000, logsEsquecidos: (l) => l.blockNumber === 100n });
+      expect(e?.codigo).toBe("HISTORICO_INCOMPLETO");
+    });
+
+    it("cache anterior sem um evento: a continuação não esconde o buraco", async () => {
+      const completo = await indexar(entrada(rede({ blocoAtual: 450 }).cliente));
+      const furado = { ...completo, eventos: completo.eventos.filter((ev) => ev.bloco !== 100) };
+      const e = await erro({ blocoAtual: 1000 }, { anterior: furado });
+      expect(e?.codigo).toBe("HISTORICO_INCOMPLETO");
+    });
+
+    it("bloqueio que o contrato diz e o histórico não tem (ou o contrário) também recusa", async () => {
+      const e = await erro({ blocoAtual: 1000, bloqueadaSemEvento: JOAO });
+      expect(e?.codigo).toBe("HISTORICO_INCOMPLETO");
+      expect(e?.message).toMatch(/bloque/);
+    });
+
+    it("papel que o histórico dá e o contrato nega recusa", async () => {
+      const e = await erro({ blocoAtual: 1000, semPapeis: true });
+      expect(e?.codigo).toBe("HISTORICO_INCOMPLETO");
+      expect(e?.message).toMatch(/ADMIN/);
+    });
+
+    it("cache anterior sem a lista de papéis não é continuado: lê tudo de novo", async () => {
+      const completo = await indexar(entrada(rede({ blocoAtual: 450 }).cliente));
+      const { papeis: _fora, ...semPapeis } = completo;
+      const cache = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente, { anterior: semPapeis }));
+      expect(cache.papeis).toEqual({ ADMIN: [ADMIN], EMISSOR: [], COMPLIANCE: [] });
+    });
+  });
+
+  describe("endereço trocado no .env não passa por contrato vazio", () => {
+    for (const [qual, nome] of [["token", "CotaToken"], ["cadeados", "Cadeados"], ["valor", "ValorCota"]] as const) {
+      it(`o endereço do ${nome} aponta para outro contrato`, async () => {
+        const e = await indexar(entrada(rede({ blocoAtual: 1000, naoEh: qual }).cliente)).then(
+          () => null,
+          (x: unknown) => x as ErroDeLeitura,
+        );
+        expect(e).toBeInstanceOf(ErroDeLeitura);
+        expect(e?.codigo).toBe("CONTRATO_ERRADO");
+        expect(e?.message).toContain(nome);
+      });
+    }
+  });
+
+  it("o cache traz quem tem cada papel, conferido com o contrato", async () => {
+    const cache = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente));
+    expect(cache.papeis).toEqual({ ADMIN: [ADMIN], EMISSOR: [], COMPLIANCE: [] });
   });
 
   it("passar impressoes ou valores pula a leitura do contrato correspondente", async () => {

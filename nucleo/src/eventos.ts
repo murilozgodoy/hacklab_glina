@@ -99,7 +99,14 @@ export type CodigoErroDeLeitura =
   /** O RPC está em outra rede (chainId diferente do esperado). */
   | "REDE_ERRADA"
   /** Não há contrato no endereço informado. Sem essa checagem, pareceria "sem eventos". */
-  | "SEM_CONTRATO";
+  | "SEM_CONTRATO"
+  /** Há um contrato no endereço, mas não é o esperado (endereços trocados na configuração). */
+  | "CONTRATO_ERRADO"
+  /**
+   * O histórico lido não fecha com o que o contrato responde no mesmo bloco: faltam ou sobram
+   * eventos. Não é falha de consulta, e tentar de novo no mesmo RPC não resolve.
+   */
+  | "HISTORICO_INCOMPLETO";
 
 /** Argumentos do log pelo nome. Lista sem nomes não serve: os campos ficam ausentes e a leitura acusa. */
 function nomeados(args: LogLido["args"]): Readonly<Record<string, unknown>> {

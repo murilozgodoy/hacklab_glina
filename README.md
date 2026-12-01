@@ -145,31 +145,31 @@ Com os contratos publicados e o `.env` preenchido (ver `.env.example`):
 ```bash
 npm run indexador -w scripts                  # lê eventos, saldos e cadeados; grava web/public/cache.json
 npm run snapshot -w scripts                   # ensaio: mostra a foto do dia e não publica nada
-npm run snapshot -w scripts -- --publicar     # grava web/public/fotos/<id>.json e publica a raiz
-# com PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 no ambiente, publica também o preço e o câmbio da foto (fictícios)
+# publicar: grava web/public/fotos/<id>.json, publica a raiz e, com o preço e o câmbio (fictícios), o valor da foto
+PRECO_COTA_USD6=10200000 CAMBIO_BRL_POR_USD6=5000000 npm run snapshot -w scripts -- --publicar
 npm run auditar-raiz -w scripts -- 1          # recalcula a raiz da foto 1 e compara com o contrato
 ```
 
-A ordem completa, depois de publicar os contratos e criar as carteiras: `indexador`, `snapshot` (ensaio), `snapshot -- --publicar`, `indexador` de novo (para o cache trazer o preço da foto) e `auditar-raiz`. Numa rede local, o indexador lê só até o bloco confirmado: use `CONFIRMACOES=1` e espere um bloco entre cada passo.
+A ordem completa, depois de publicar os contratos e criar as carteiras: `indexador`, `snapshot` (ensaio), `snapshot -- --publicar`, `auditar-raiz` e `indexador` de novo (para o cache trazer o preço da foto). O passo a passo para a rede de teste, com o que conferir em cada saída e o que fazer se algo parar no meio, está em [`docs/entrega/rodar-na-sepolia.md`](docs/entrega/rodar-na-sepolia.md). Numa rede local (chainId 31337), o indexador lê só até o bloco confirmado: use `CONFIRMACOES=1` e espere um bloco entre cada passo.
 
-- **O indexador** tenta o RPC principal e depois o de reserva. Se a leitura falha, não grava nada. Rodar de novo continua de onde parou.
-- **O snapshot** só publica com `--publicar`, porque uma foto publicada não se corrige. Entram na foto as carteiras com cadeado registrado e saldo maior que zero, até 256.
-- **A auditoria** pode ser feita por qualquer pessoa, só com dados públicos. Com `CACHE_ARQUIVO=web/public/cache.json`, ela também refaz a foto a partir dos saldos e dos cadeados e compara linha a linha.
+- **O indexador** tenta o RPC principal e depois o de reserva. Se a leitura falha, não grava nada. Rodar de novo continua de onde parou. Antes de gravar, confere o histórico com o contrato, no mesmo bloco: a soma dos saldos tem de ser o total de cotas (`totalSupply`), e o bloqueio e os papéis têm de ser os que o contrato responde. Se não fechar (bloco inicial errado, RPC que devolveu a lista incompleta), não grava. Endereço de outro contrato também é recusado.
+- **O snapshot** só publica com `--publicar`, porque uma foto publicada não se corrige. Entram na foto as carteiras com cadeado registrado, saldo maior que zero e sem bloqueio, até 256. Antes de publicar, ele exige que o bloco da foto seja final na rede, relê da rede o total de cotas e o saldo, o cadeado e o bloqueio de cada carteira, confere se quem assina tem o papel nos dois contratos e ensaia as duas transações. Se parar depois de enviar uma transação, diz em que ponto parou e não apaga nada; rodado de novo, termina só o que faltou.
+- **A auditoria** pode ser feita por qualquer pessoa, só com dados públicos. Ela recalcula a raiz e confere o número da foto, o bloco, a quantidade de linhas e a data do arquivo com o contrato. O snapshot guarda ao lado de cada foto o cache usado (`web/public/fotos/<id>.cache.json`); com ele, a auditoria também refaz a foto a partir dos saldos e dos cadeados e compara linha a linha.
 
 Sem contratos publicados, dá para ver o formato dos dados com os arquivos de desenvolvimento: `npm run dev-foto -w scripts` e `npm run dev-cache -w scripts`.
 
 ## Testes e resultados
 
-Conferidos em 01/12/2026, no commit `9e19c08`. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
+Núcleo e site conferidos em 01/12/2026, depois das correções da revisão do indexador e do snapshot. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 559 de 559 |
-| Site (TypeScript) | `npm test -w web` | 93 de 93 |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 596 de 596 |
+| Site (TypeScript) | `npm test -w web` | 98 de 98 |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
 | Circuito (Noir) | `cd circuits && nargo test` | 39 de 39 |
 
-Dos 559 testes do núcleo, 161 são do motor de dados:
+Dos 596 testes do núcleo, 198 são do motor de dados:
 
 | Arquivo | O que confere | Resultado |
 | --- | --- | --- |
@@ -177,14 +177,19 @@ Dos 559 testes do núcleo, 161 são do motor de dados:
 | `tradutor.test.ts` | uma frase por tipo de evento, em português; um selo para cada parte; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 36 de 36 |
 | `anomalias.test.ts` | cada tipo de anomalia, e a história normal sem nenhuma | 16 de 16 |
 | `eventos.test.ts` | faixas de blocos, bloco finalizado, sem duplicar, RPC fora do ar como erro | 25 de 25 |
-| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato e consulta que falha como erros distintos | 9 de 9 |
+| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato, endereço de outro contrato e consulta que falha como erros distintos; histórico que não fecha com o contrato (bloco inicial errado, lista de eventos incompleta, cache anterior furado, bloqueio ou papel diferente) não vira cache | 19 de 19 |
 | `cache.test.ts` e `dev-cache.test.ts` | formato do `cache.json`; divergência proposital detectada | 13 de 13 |
-| `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada; carteira bloqueada fora | 16 de 16 |
+| `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada; carteira bloqueada fora; arquivo com número, bloco, linhas ou data diferentes do contrato reprovado; saldo divergente em qualquer carteira recusa a foto | 23 de 23 |
+| `conferir-cache.test.ts` | o cache relido da rede no bloco da foto: carteira com cotas que não está no cache, saldo, cadeado ou bloqueio diferentes; consulta que falha não vira "está igual" | 4 de 4 |
+| `tentativas.test.ts` | lista de tentativas recusadas conferida campo a campo | 3 de 3 |
 | `papeis.test.ts` | quem pode emitir, bloquear e administrar, pelos eventos de papéis | 4 de 4 |
 | `registro-local.test.ts` e `catalogo-comprovante.test.ts` | memória de quem verifica; textos das telas do comprovante completos e sem jargão | 12 de 12 |
 | `eventos.anvil.test.ts` | os três contratos de verdade numa rede local (abaixo) | 10 de 10 |
+| `comandos.anvil.test.ts` | os comandos do indexador, do snapshot e da auditoria, rodados de verdade numa rede local (abaixo) | 13 de 13 |
 
 **Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e o preço, corrige o preço e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
+
+**Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada; todos corrigidos). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Estes comandos ainda não rodaram na Sepolia.
 
 **O ciclo do comprovante num navegador de verdade.** Dois roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`):
 
@@ -196,7 +201,7 @@ Dos 559 testes do núcleo, 161 são do motor de dados:
 
 Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
 
-**Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta).
+**Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta). No mesmo dia, uma consulta de estado em bloco antigo (`totalSupply` de um contrato público) foi respondida pelo publicnode no bloco final e em 200 blocos atrás, e recusada em 1.000 blocos atrás; o thirdweb respondeu até 100.000 blocos atrás. O indexador e o snapshot leem o estado no bloco final, que os dois RPCs respondem.
 
 **O que ainda não foi testado:** os contratos deste projeto ainda não foram publicados na Sepolia, então o extrato e o comprovante não rodaram lá. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
@@ -258,4 +263,4 @@ No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o buil
 O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na demo: as frases vêm de modelos fixos e testados.
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
-- **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+- **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; os 11 foram corrigidos, com teste. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.

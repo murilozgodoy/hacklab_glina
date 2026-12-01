@@ -5,16 +5,17 @@
 // Lê o CotaToken (eventos e saldos), o Cadeados (o cadeado de cada carteira) e o ValorCota (preço
 // e câmbio de cada foto), tudo no mesmo bloco. As tentativas recusadas entram por parâmetro:
 // não deixam evento, e quem as grava é o script de setup.
-import { abiCotaToken } from "./abis";
+import { abiCadeados, abiCotaToken, abiValorCota } from "./abis";
 import type { OpcoesAnomalias } from "./anomalias";
 import { montarCache } from "./cache";
 import { lerImpressoes } from "./cadeados-rede";
 import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type OpcoesLeitura } from "./eventos";
 import { normalizarEndereco } from "./movimentos";
-import { aplicarPapeis } from "./papeis";
-import { reconstruirSaldos } from "./saldos";
+import { PAPEL, aplicarPapeis } from "./papeis";
+import { reconstruirBloqueios, reconstruirSaldos } from "./saldos";
+import { unidadesParaCotas } from "./tradutor";
 import { lerValores } from "./valores-rede";
-import type { Cache, Endereco, TentativaRecusada } from "./tipos";
+import type { Cache, Endereco, Papeis, TentativaRecusada } from "./tipos";
 
 const ABI_SALDO = abiCotaToken; // de abis.ts: gerado dos contratos compilados e conferido contra eles
 
@@ -65,6 +66,106 @@ export async function lerSaldosNoContrato(
   return saldos;
 }
 
+/**
+ * A chamada chegou ao contrato e ele recusou (ou não tem a função)? É diferente de o RPC não
+ * responder: aqui o endereço está errado, e trocar de RPC não adianta. Olha o nome do erro do
+ * viem em toda a cadeia de causas, para não depender da classe (o núcleo roda com qualquer cliente).
+ */
+export function recusadaPeloContrato(erro: unknown): boolean {
+  let atual: unknown = erro;
+  for (let i = 0; i < 8 && typeof atual === "object" && atual !== null; i++) {
+    const nome = (atual as { name?: unknown }).name;
+    if (nome === "ContractFunctionRevertedError" || nome === "ContractFunctionZeroDataError" || nome === "AbiDecodingZeroDataError") {
+      return true;
+    }
+    atual = (atual as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+/**
+ * Faz uma consulta que só o contrato esperado sabe responder. Os três contratos têm código e
+ * dois deles têm `ultimoSnapshot`: conferir só "há contrato no endereço" deixava passar um
+ * endereço trocado, que virava um cache vazio sem erro.
+ */
+async function consultarComoContrato(
+  leitor: LeitorDeSaldo,
+  nome: "CotaToken" | "Cadeados" | "ValorCota",
+  chamada: { address: Endereco; abi: readonly unknown[]; functionName: string; args?: readonly unknown[]; blockNumber: bigint },
+): Promise<unknown> {
+  try {
+    return await leitor.readContract(chamada);
+  } catch (causa) {
+    if (recusadaPeloContrato(causa)) {
+      throw new ErroDeLeitura(
+        `o endereço ${chamada.address} não responde como o contrato ${nome} no bloco ${chamada.blockNumber} ` +
+          "(endereço trocado na configuração, ou o contrato ainda não existia nesse bloco)",
+        { cause: causa, codigo: "CONTRATO_ERRADO" },
+      );
+    }
+    throw new ErroDeLeitura(`não foi possível consultar ${chamada.functionName} no contrato ${nome}`, { cause: causa });
+  }
+}
+
+/**
+ * O histórico fecha com o contrato? Três conferências, todas no bloco em que a leitura parou:
+ * 1. a soma dos saldos do histórico é o total de cotas do contrato (`totalSupply`). Pega emissão
+ *    ou resgate que ficou de fora: bloco inicial errado, RPC que devolveu lista incompleta sem
+ *    erro, cache anterior furado. Sem isto, uma carteira cujo histórico inteiro ficou de fora
+ *    não aparece em lugar nenhum, e a foto sairia sem ela;
+ * 2. o bloqueio de cada carteira é o que o contrato diz (`bloqueada`). Carteira bloqueada não
+ *    entra na foto, então um bloqueio a mais ou a menos muda a foto;
+ * 3. quem o histórico diz ter um papel ainda tem (`hasRole`).
+ * Diferença lança `ErroDeLeitura` com o código HISTORICO_INCOMPLETO: o cache não é montado.
+ */
+async function conferirHistorico(
+  leitor: LeitorDeSaldo,
+  cotaToken: Endereco,
+  bloco: bigint,
+  oferta: bigint,
+  dados: { saldos: Readonly<Record<string, bigint>>; bloqueios: Readonly<Record<string, boolean>>; carteiras: readonly string[]; papeis: Papeis },
+): Promise<void> {
+  const incompleto = (detalhe: string) =>
+    new ErroDeLeitura(
+      `o histórico lido não fecha com o contrato no bloco ${bloco}: ${detalhe}. Faltam ou sobram eventos ` +
+        "(bloco inicial depois da publicação do contrato, RPC que devolveu lista incompleta, ou cache anterior com eventos a menos ou que a rede descartou)",
+      { codigo: "HISTORICO_INCOMPLETO" },
+    );
+
+  const soma = Object.values(dados.saldos).reduce((total, saldo) => total + saldo, 0n);
+  if (soma !== oferta) {
+    throw incompleto(`o contrato tem ${unidadesParaCotas(oferta)} cotas no total e o histórico soma ${unidadesParaCotas(soma)}`);
+  }
+
+  const ler = async (functionName: string, args: readonly unknown[]): Promise<unknown> => {
+    try {
+      return await leitor.readContract({ address: cotaToken, abi: ABI_SALDO, functionName, args, blockNumber: bloco });
+    } catch (causa) {
+      throw new ErroDeLeitura(`não foi possível consultar ${functionName} no CotaToken no bloco ${bloco}`, { cause: causa });
+    }
+  };
+  const emLotes = async <T>(itens: readonly T[], conferir: (item: T) => Promise<void>): Promise<void> => {
+    for (let i = 0; i < itens.length; i += 4) await Promise.all(itens.slice(i, i + 4).map(conferir));
+  };
+
+  await emLotes(dados.carteiras, async (carteira) => {
+    const noContrato = await ler("bloqueada", [carteira]);
+    if (typeof noContrato !== "boolean") throw new ErroDeLeitura(`resposta inesperada de bloqueada(${carteira})`, { codigo: "RESPOSTA_INVALIDA" });
+    const noHistorico = dados.bloqueios[carteira] ?? false;
+    if (noContrato !== noHistorico) {
+      throw incompleto(
+        `a carteira ${carteira} está ${noContrato ? "bloqueada" : "desbloqueada"} no contrato e ${noHistorico ? "bloqueada" : "desbloqueada"} no histórico`,
+      );
+    }
+  });
+
+  const comPapel = (Object.keys(PAPEL) as (keyof typeof PAPEL)[]).flatMap((papel) => dados.papeis[papel].map((conta) => ({ papel, conta })));
+  await emLotes(comPapel, async ({ papel, conta }) => {
+    const tem = await ler("hasRole", [PAPEL[papel], conta]);
+    if (tem !== true) throw incompleto(`o histórico dá o papel ${papel} à carteira ${conta} e o contrato não confirma`);
+  });
+}
+
 export type ClienteDoIndexador = ClienteLeitura &
   LeitorDeSaldo & {
     getChainId: () => Promise<number>;
@@ -99,7 +200,8 @@ export type EntradaDoIndexador = {
 /**
  * Lê os eventos confirmados, lê o saldo de cada carteira no mesmo bloco e monta o cache.
  * Qualquer falha de consulta vira `ErroDeLeitura` (com `codigo`): o cache nunca é montado com
- * dado faltando, e rede errada não passa por "sem eventos".
+ * dado faltando, e rede errada não passa por "sem eventos". Histórico que não fecha com o
+ * contrato (ver `conferirHistorico`) e endereço que aponta para outro contrato também recusam.
  */
 export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
   let chainId: number;
@@ -123,18 +225,64 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     throw new ErroDeLeitura(`não há contrato no endereço ${e.contratos.cotaToken} nesta rede`, { codigo: "SEM_CONTRATO" });
   }
 
-  const jaLido = e.anterior?.blocoFinal ?? e.blocoInicial - 1;
+  // Cache anterior sem a lista de papéis (gerado sem ler a rede, ou por versão antiga) não serve de
+  // ponto de partida: os papéis concedidos antes do `blocoFinal` dele nunca seriam lidos.
+  const anterior = e.anterior?.papeis ? e.anterior : undefined;
+  const jaLido = anterior?.blocoFinal ?? e.blocoInicial - 1;
   const leitura = await lerEventos(e.cliente, e.contratos, BigInt(jaLido + 1), undefined, e.opcoesLeitura);
-  const eventos = juntarEventos(e.anterior?.eventos ?? [], leitura.eventos);
+  const eventos = juntarEventos(anterior?.eventos ?? [], leitura.eventos);
   const blocoFinal = Math.max(jaLido, leitura.ateBloco);
+  const papeis = aplicarPapeis(anterior?.papeis, leitura.eventosDePapel);
+  // Nenhum bloco coberto ainda (contrato recém-publicado, ainda não finalizado): não há o que ler nem conferir.
+  const semBlocos = blocoFinal < e.blocoInicial || blocoFinal < 0;
+  const bloco = BigInt(Math.max(blocoFinal, 0));
 
-  const comHistorico = Object.keys(reconstruirSaldos(eventos));
+  const reconstruidos = reconstruirSaldos(eventos);
+  const comHistorico = Object.keys(reconstruidos);
+  let oferta = 0n;
+  if (!semBlocos) {
+    const total = await consultarComoContrato(e.cliente, "CotaToken", {
+      address: e.contratos.cotaToken,
+      abi: ABI_SALDO,
+      functionName: "totalSupply",
+      blockNumber: bloco,
+    });
+    if (typeof total !== "bigint" || total < 0n) throw new ErroDeLeitura("resposta inesperada de totalSupply", { codigo: "RESPOSTA_INVALIDA" });
+    oferta = total;
+    if (e.impressoes === undefined) {
+      await consultarComoContrato(e.cliente, "Cadeados", {
+        address: e.contratos.cadeados,
+        abi: abiCadeados,
+        functionName: "impressaoUsada",
+        args: [`0x${"00".repeat(32)}`],
+        blockNumber: bloco,
+      });
+    }
+    if (e.valores === undefined) {
+      await consultarComoContrato(e.cliente, "ValorCota", {
+        address: e.contratos.valorCota,
+        abi: abiValorCota,
+        functionName: "versaoAtual",
+        args: [1n],
+        blockNumber: bloco,
+      });
+    }
+  }
+
   // Carteira com cadeado e sem nenhum evento tem saldo zero e não entra em foto: basta ler quem tem histórico.
-  const impressoes =
-    e.impressoes ?? (blocoFinal < 0 ? {} : await lerImpressoes(e.cliente, e.contratos.cadeados, comHistorico, BigInt(blocoFinal)));
-  const valores = e.valores ?? (blocoFinal < 0 ? {} : await lerValores(e.cliente, e.contratos.valorCota, BigInt(blocoFinal)));
+  // (Carteira com cotas e sem evento lido não existe aqui: a conferência do total de cotas, abaixo, acusa.)
+  const impressoes = e.impressoes ?? (semBlocos ? {} : await lerImpressoes(e.cliente, e.contratos.cadeados, comHistorico, bloco));
+  const valores = e.valores ?? (semBlocos ? {} : await lerValores(e.cliente, e.contratos.valorCota, bloco));
   const carteiras = [...new Set([...comHistorico, ...Object.keys(impressoes).map(normalizarEndereco)])];
-  const lidos = blocoFinal < 0 ? {} : await lerSaldosNoContrato(e.cliente, e.contratos.cotaToken, carteiras, BigInt(blocoFinal));
+  if (!semBlocos) {
+    await conferirHistorico(e.cliente, e.contratos.cotaToken, bloco, oferta, {
+      saldos: reconstruidos,
+      bloqueios: reconstruirBloqueios(eventos),
+      carteiras,
+      papeis,
+    });
+  }
+  const lidos = semBlocos ? {} : await lerSaldosNoContrato(e.cliente, e.contratos.cotaToken, carteiras, bloco);
   const saldosOnChain: Record<string, bigint> = {};
   const semResposta: string[] = [];
   for (const [carteira, saldo] of Object.entries(lidos)) {
@@ -158,7 +306,7 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     impressoes,
     valores,
     // Quem pode mexer nas cotas: o estado do cache anterior mais os papéis concedidos e revogados desde então.
-    papeis: aplicarPapeis(e.anterior?.papeis, leitura.eventosDePapel),
+    papeis,
     ...(e.tentativasRecusadas ? { tentativasRecusadas: e.tentativasRecusadas } : {}),
     ...(e.opcoesAnomalias ? { opcoesAnomalias: e.opcoesAnomalias } : {}),
   });
