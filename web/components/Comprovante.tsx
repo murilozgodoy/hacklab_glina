@@ -20,6 +20,52 @@ export function NaoMostra() {
   );
 }
 
+/** Desenho do resultado: ✓ que se desenha (confirmado), ✗ (não confirmado) ou reticências (sem conferir). */
+export function IconeDoResultado({ veredito }: { veredito: "sim" | "nao" | "indeterminado" }) {
+  return (
+    <svg className={estilos.icone} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="22" fill="currentColor" />
+      {veredito === "sim" && (
+        <path className={`${estilos.traco} ${estilos.desenho}`} pathLength={1} d="M14 25 L21 32 L34 17" fill="none" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {veredito === "nao" && (
+        <path d="M16.5 16.5 L31.5 31.5 M31.5 16.5 L16.5 31.5" className={estilos.desenho} fill="none" strokeWidth="4.5" strokeLinecap="round" />
+      )}
+      {veredito === "indeterminado" && (
+        <g className={estilos.pontos}>
+          <circle cx="15" cy="24" r="2.8" />
+          <circle cx="24" cy="24" r="2.8" />
+          <circle cx="33" cy="24" r="2.8" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * "O que quem pediu não viu": carteira, saldo exato e histórico, cada um com o lugar tampado.
+ * É só desenho: nenhum dado real passa por aqui. Para o leitor de tela, cada linha diz que fica em segredo.
+ */
+export function NaoViu() {
+  const t = useTranslations("verificar.naoViu");
+  return (
+    <div className={estilos.naoViu}>
+      <h3>{t("titulo")}</h3>
+      <ul>
+        {(["carteira", "saldo", "historico"] as const).map((item) => (
+          <li key={item}>
+            <span>
+              {t(item)}
+              <span className={estilos.soLeitor}>: {t("oculto")}</span>
+            </span>
+            <span className={estilos.tampa} aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Copia um texto. Se o navegador não deixar, avisa para copiar à mão. */
 export function BotaoCopiar({ texto, rotulo }: { texto: string; rotulo?: string }) {
   const t = useTranslations("comprovante");

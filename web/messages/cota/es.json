@@ -1,1 +1,248 @@
-{}
+{
+  "evento": {
+    "emissao": {
+      "recebida": "Recibiste {n, plural, one {{quantidade} cuota emitida} other {{quantidade} cuotas emitidas}} en este contrato.",
+      "semReferencia": "Recibiste {n, plural, one {{quantidade} cuota emitida} other {{quantidade} cuotas emitidas}} en este contrato.",
+      "semMovimentacao": "Existe un registro de emisión de {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} para ti, pero la entrada de esas cuotas no aparece en el historial."
+    },
+    "transferencia": {
+      "enviada": "Enviaste {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} a la cuenta {contraparte}.",
+      "recebida": "Recibiste {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} de la cuenta {contraparte}.",
+      "paraSiMesma": "Enviaste {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} a tu propia cuenta. El saldo no cambió."
+    },
+    "bloqueio": {
+      "comMotivo": "Tu cuenta fue bloqueada.",
+      "semMotivo": "Tu cuenta fue bloqueada."
+    },
+    "desbloqueio": {
+      "feito": "Tu cuenta fue desbloqueada."
+    },
+    "resgate": {
+      "feito": "Rescataste {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}.",
+      "semMovimentacao": "Existe un registro de rescate de {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero la salida de esas cuotas no aparece en el historial."
+    },
+    "tentativa": {
+      "suaCarteiraBloqueada": "Intentaste enviar {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} a la cuenta {contraparte}, pero tu cuenta estaba bloqueada. No se movió nada.",
+      "destinoBloqueado": "Intentaste enviar {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}} a la cuenta {contraparte}, pero esa cuenta estaba bloqueada. No se movió nada.",
+      "recebimentoRecusado": "La cuenta {contraparte} intentó enviarte {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero tu cuenta estaba bloqueada. No se movió nada.",
+      "origemBloqueada": "La cuenta {contraparte} intentó enviarte {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero esa cuenta estaba bloqueada. No se movió nada.",
+      "emissaoRecusada": "Hubo un intento de emitirte {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero tu cuenta estaba bloqueada. No se emitió nada.",
+      "resgateRecusado": "Intentaste rescatar {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero tu cuenta estaba bloqueada. No se rescató nada."
+    },
+    "complemento": {
+      "referenciaInformada": "La gestora informó una referencia de pago. El registro no comprueba que se haya hecho el pago.",
+      "referenciaAusente": "La emisión llegó sin referencia de pago.",
+      "motivoDoBloqueio": "Motivo informado por la gestora: {motivo}.",
+      "motivoAusente": "No se informó el motivo."
+    }
+  },
+  "extrato": {
+    "titulo": "Verifica tu cuota",
+    "intro": "Escribe la dirección de una cuenta para ver el extracto de las cuotas en palabras simples. Cada movimiento se puede revisar en el registro público.",
+    "busca": {
+      "uma": "Consultar una cuenta",
+      "outra": "Consultar otra cuenta",
+      "rotulo": "Dirección de la cuenta",
+      "dica": "Empieza con 0x, seguido de 40 letras y números.",
+      "botao": "Ver el extracto",
+      "exemplos": "Cuentas de ejemplo (ficticias)",
+      "exemplo": {
+        "aportes": "Con aportes",
+        "bloqueio": "Que ya fue bloqueada",
+        "atencao": "Con puntos de atención",
+        "zerada": "Que rescató todo",
+        "sem-movimentacao": "Sin ningún movimiento",
+        "acima-de-1-milhao": "Con más de R$ 1 millón"
+      }
+    },
+    "erro": {
+      "ENDERECO_INVALIDO": {
+        "titulo": "Esta dirección no parece ser de una cuenta",
+        "texto": "La dirección de una cuenta empieza con 0x y tiene 40 letras y números más (del 0 al 9 y de la a a la f). Revisa que se haya copiado completa."
+      },
+      "ENDERECO_COM_ERRO_DE_DIGITACAO": {
+        "titulo": "Parece haber un error al escribir",
+        "texto": "En esta dirección, las mayúsculas y minúsculas sirven de control, y el control no coincidió. Probablemente se cambió una letra. Copia la dirección de nuevo."
+      },
+      "FONTE_INDISPONIVEL": {
+        "titulo": "No pudimos consultar el registro ahora",
+        "texto": "La consulta falló. Eso no quiere decir que la cuenta esté vacía: solo que no se pudo leer. Inténtalo de nuevo en unos minutos."
+      },
+      "REDE_ERRADA": {
+        "titulo": "Los datos vinieron de otra red",
+        "texto": "La respuesta vino de una red distinta de la que usa esta página. No mostramos nada para no mezclar registros diferentes."
+      },
+      "DADOS_INVALIDOS": {
+        "titulo": "Los datos llegaron incompletos",
+        "texto": "La copia de los datos no llegó en el formato esperado. Preferimos no mostrar nada antes que mostrar algo equivocado. Inténtalo de nuevo en unos minutos."
+      },
+      "tentarDeNovo": "Intentar de nuevo",
+      "ENDERECO_ZERO": {
+        "titulo": "Esta es la dirección cero",
+        "texto": "El registro usa esta dirección para crear cuotas en la emisión y para eliminarlas en el rescate. No pertenece a nadie. Escribe la dirección de una cuenta."
+      },
+      "SEM_DADOS": {
+        "titulo": "Los datos de la red de prueba todavía no se publicaron",
+        "texto": "Esta página todavía no tiene la copia del registro público de la red de prueba. Preferimos no mostrar nada antes que mostrar datos falsos."
+      }
+    },
+    "semEventos": {
+      "titulo": "Ningún movimiento en esta cuenta",
+      "texto": "La cuenta {carteira} nunca recibió ni envió cuotas de este fondo, hasta el {dataHora}.",
+      "naoEErro": "La consulta funcionó y no encontró nada. Eso es distinto de una falla: si la consulta fallara, verías un aviso de error.",
+      "link": "Ver esta cuenta en el registro público"
+    },
+    "origem": {
+      "copia": "Copia del {dataHora}",
+      "aoVivo": "En vivo: leído a las {dataHora}",
+      "explicaCopia": "Los datos vienen de una copia del registro público hecha a esa hora. Lo que pasó después todavía no aparece aquí."
+    },
+    "carteira": {
+      "rotulo": "Cuenta",
+      "link": "Registro público"
+    },
+    "bloqueada": {
+      "titulo": "Esta cuenta está bloqueada",
+      "comMotivo": "Mientras dure el bloqueo, las cuotas no salen ni entran. Motivo informado por la gestora: {motivo}.",
+      "semMotivo": "Mientras dure el bloqueo, las cuotas no salen ni entran. La gestora no informó el motivo."
+    },
+    "saldo": {
+      "rotulo": "Saldo",
+      "cotas": "{n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}",
+      "confere": "Leído del contrato del fondo y revisado con la suma de los movimientos.",
+      "naoConfere": "El contrato dice {nContrato, plural, =0 {{contrato} cuotas} one {{contrato} cuota} other {{contrato} cuotas}}, pero la suma de los movimientos da {nHistorico, plural, =0 {{historico} cuotas} one {{historico} cuota} other {{historico} cuotas}}. Los dos deberían ser iguales.",
+      "naoLido": "No confirmado",
+      "naoLidoTexto": "No se pudo leer el saldo de esta cuenta en el contrato. Según la suma de los movimientos, serían {n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}."
+    },
+    "valor": {
+      "rotulo": "Valor estimado",
+      "texto": "Cuota a {preco} y dólar a {cambio}, precios publicados por la gestora para el {data}. Ficticios en esta demostración.",
+      "naoGarante": "El registro guarda el precio, pero no revisa si es correcto.",
+      "atrasado": "Este precio es de hace {dias, plural, one {# día} other {# días}}. Puede estar desactualizado.",
+      "corrigido": "La gestora corrigió este precio después de publicarlo. El valor de arriba ya usa la corrección.",
+      "ausente": "La gestora todavía no publicó el precio de la cuota. Sin él, no mostramos el valor en reales.",
+      "semSaldo": "Sin el saldo del contrato, no calculamos el valor en reales.",
+      "indisponivel": "No disponible",
+      "corrigidoComMotivo": "La gestora corrigió este precio después de publicarlo. Motivo informado por la gestora: {motivo}. El valor de arriba ya usa la corrección."
+    },
+    "selo": {
+      "COMPROVADO": "Comprobado en la blockchain",
+      "INFORMADO": "Informado por la gestora",
+      "NAO_CONFIRMADO": "No se pudo confirmar"
+    },
+    "linha": {
+      "titulo": "Movimientos",
+      "intro": "Del más antiguo al más reciente. El sello de cada línea dice quién garantiza la información.",
+      "saldoDepois": "Saldo: {n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}",
+      "aguardando": "Esperando confirmación",
+      "aguardandoExplica": "Este movimiento es muy reciente. En unos minutos la red confirma que no se va a revertir.",
+      "tentativa": "Un intento rechazado no deja movimiento en el registro. Aparece aquí porque se informó en una lista publicada, y el enlace muestra la transacción rechazada.",
+      "verRegistro": "Ver registro original",
+      "verAtencao": "Ver el punto de atención",
+      "vazia": "Ningún movimiento en el historial de esta cuenta.",
+      "semMovimento": "No se movió nada"
+    },
+    "bruto": {
+      "abrir": "Cómo está en el registro",
+      "explica": "Así guarda el registro público este movimiento. Las cantidades están en unidades mínimas: 1 cuota = 1.000.000 unidades.",
+      "campo": "Campo",
+      "valor": "Valor en el registro",
+      "naFrase": "En la frase",
+      "trecho": {
+        "quantidade": "la cantidad",
+        "voce": "tu cuenta",
+        "contraparte": "la otra cuenta",
+        "data": "la fecha",
+        "motivo": "el motivo",
+        "refPagamento": "la referencia de pago",
+        "nenhum": "no aparece"
+      }
+    },
+    "atencao": {
+      "titulo": "Puntos de atención",
+      "intro": "Cosas que no coinciden o que el registro no puede confirmar. No quiere decir que hubo fraude: quiere decir que vale la pena revisar.",
+      "nenhum": "No encontramos nada fuera de lo normal en esta cuenta.",
+      "verRegistro": "Ver registro original",
+      "verNaLinha": "Ver en la línea de tiempo",
+      "tipo": {
+        "EMISSAO_SEM_REFERENCIA": "Se emitieron cuotas para ti sin referencia de pago. El registro no muestra a qué pago corresponde esa emisión.",
+        "DESTINO_SEM_CADASTRO": "Enviaste cuotas a la cuenta {contraparte}, que no forma parte del registro de clientes del fondo.",
+        "ORIGEM_DESCONHECIDA": "Recibiste cuotas de la cuenta {contraparte}, que no forma parte del registro de clientes del fondo.",
+        "TENTATIVA_COM_BLOQUEIO": "Hubo un intento de mover las cuotas mientras tu cuenta estaba bloqueada. La red lo rechazó y no se movió nada.",
+        "SALDO_DIVERGENTE": "El saldo del contrato no coincide con la suma del historial (contrato: {onChain}; historial: {reconstruido}, en cuotas).",
+        "EVENTO_DUPLICADO": "Un movimiento apareció repetido en la lectura. Se contó una sola vez.",
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {La gestora corrigió un precio de la cuota que ya había publicado.} ATRASADO {El último precio de la cuota publicado por la gestora tiene {dias} días.} AUSENTE {La gestora no publicó el precio de la cuota.} other {El precio de la cuota publicado por la gestora tiene una fecha no válida.}}"
+      }
+    },
+    "papeis": {
+      "titulo": "Quién puede mover las cuotas",
+      "intro": "Las reglas están escritas en el contrato del fondo, y cualquier persona puede leerlas. Solo tú, o quien tú autorices, puede enviar tus cuotas. La gestora no puede sacar cuotas de tu cuenta: como mucho, puede bloquearla.",
+      "EMISSOR": {
+        "nome": "Emisor",
+        "texto": "Puede crear cuotas nuevas y entregarlas a una cuenta."
+      },
+      "COMPLIANCE": {
+        "nome": "Registro de clientes (compliance)",
+        "texto": "Puede bloquear y desbloquear cuentas. Mientras una cuenta está bloqueada, las cuotas no salen ni entran."
+      },
+      "ADMIN": {
+        "nome": "Administrador",
+        "texto": "Puede dar y quitar los roles de arriba. No mueve las cuotas directamente."
+      },
+      "quem": "Cuentas con este rol:",
+      "ninguem": "ninguna",
+      "semDados": "Esta copia de los datos todavía no dice qué cuentas tienen cada rol. Puedes revisarlo directamente en el contrato.",
+      "verContrato": "Ver el contrato en el registro público"
+    },
+    "limites": {
+      "titulo": "Lo que el registro público confirma y lo que no tiene cómo confirmar",
+      "sim": {
+        "titulo": "El registro confirma",
+        "1": "que la cuenta tiene las cuotas",
+        "2": "por dónde pasaron las cuotas, con fecha y cantidad",
+        "3": "quién puede emitir y bloquear cuotas"
+      },
+      "nao": {
+        "titulo": "El registro no tiene cómo confirmar",
+        "explica": "Esto no queda grabado en el registro público. No es algo que falte en esta página: para saberlo, hay que consultar a la gestora y el reglamento del fondo.",
+        "1": "si se pagaron las cuotas",
+        "2": "si los bienes del fondo existen o fueron auditados",
+        "3": "cuánto va a rendir la cuota",
+        "4": "cuáles son tus derechos como cuotista"
+      }
+    },
+    "glossario": {
+      "titulo": "Qué es cada cosa",
+      "cota": "Cuota: tu parte en el fondo. Es lo que compraste.",
+      "registro": "Registro de la cuota: la anotación de tu cuota en el libro público (la blockchain). Dice cuántas cuotas tiene tu cuenta.",
+      "carteira": "Cuenta: tu dirección en el libro público, que empieza con 0x. El registro no muestra tu nombre.",
+      "regulamento": "Reglamento del fondo: el documento con tus derechos como cuotista. Queda fuera del libro público."
+    },
+    "comprovar": {
+      "titulo": "¿Necesitas mostrar que tienes una reserva?",
+      "texto": "Para alquilar un inmueble o pedir un financiamiento, muestra que tienes al menos un valor en cuotas sin enviar este extracto. Quien lo recibe ve solo la confirmación.",
+      "botao": "Comprobar mi patrimonio sin mostrar mi extracto",
+      "semSaldo": "Esta cuenta no tiene cuotas ahora, así que no hay patrimonio para comprobar.",
+      "naoConfere": "El saldo de esta cuenta no se confirmó. Mientras eso no se resuelva, no se ofrece el comprobante.",
+      "semCadeado": "Esta cuenta todavía no está preparada para emitir comprobantes. La preparación se hace una sola vez, desde la propia cuenta.",
+      "bloqueada": "Esta cuenta está bloqueada. Mientras dure el bloqueo, no se ofrece el comprobante."
+    },
+    "aoVivo": {
+      "conferindo": "Revisando ahora en la red…",
+      "igual": "Revisado ahora en la red{fontes, plural, =2 {, en dos fuentes que coinciden} other {}}: el saldo y el bloqueo siguen iguales a los de la copia.{de, plural, =2 {{fontes, plural, =1 { Una de las dos fuentes no respondió.} other {}}} other {}}",
+      "mudouTitulo": "Cambió después de la copia",
+      "saldoAgora": "Ahora, leído del contrato: {n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}.",
+      "bloqueadaAgora": "La cuenta está bloqueada ahora.",
+      "liberadaAgora": "La cuenta no está bloqueada ahora.",
+      "novasTitulo": "Movimientos después de la copia",
+      "semNovas": "No se pudieron leer los movimientos nuevos ahora. El saldo de arriba ya es el actual, leído del contrato.",
+      "nenhumaNova": "No apareció ningún movimiento nuevo de esta cuenta en la lectura.",
+      "discordam": "Las dos fuentes de la red respondieron saldos distintos ({a} y {b} cuotas). No se puede confirmar ahora: el extracto de abajo es la copia.",
+      "redeErrada": "La revisión respondió desde otra red. El extracto de abajo es la copia.",
+      "indisponivel": "No se pudo revisar en la red ahora. El extracto de abajo es la copia.",
+      "copiaSemSaldo": "La copia no tenía el saldo de esta cuenta. Ahora, leído del contrato: {n, plural, =0 {{quantidade} cuotas} one {{quantidade} cuota} other {{quantidade} cuotas}}.",
+      "discordamBloqueio": "Las dos fuentes de la red no coinciden sobre el bloqueo de esta cuenta. No se puede confirmar ahora: el extracto de abajo es la copia.",
+      "aguardandoSaldo": "Esperando confirmación de la red"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
 import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
 import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
-import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
+import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
 import { Papeis } from "./Papeis";
@@ -41,13 +41,13 @@ function texto(v: string | string[] | undefined): string {
 export default async function Cota({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const busca = await searchParams;
+  const consultaNaUrl = await searchParams;
   const t = await getTranslations("extrato");
   const idioma = idiomaDosNumeros(locale);
 
-  const digitado = texto(busca["carteira"]);
+  const digitado = texto(consultaNaUrl["carteira"]);
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
-  const simular = process.env.NODE_ENV === "development" ? texto(busca["simular"]) || null : null;
+  const simular = process.env.NODE_ENV === "development" ? texto(consultaNaUrl["simular"]) || null : null;
   const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
   const fonte = fonteSimulada(simular, fonteBase);
   // Com os dados fictícios, os contratos não existem na rede: não há o que conferir ao vivo.
@@ -57,18 +57,44 @@ export default async function Cota({ params, searchParams }: Props) {
   const enderecoErrado = validacao.tipo !== "OK" && validacao.tipo !== "VAZIO";
   const carga = enderecoErrado ? null : await carregarDados(fonte);
   const deNovo = `/${locale}/cota${digitado ? `?carteira=${encodeURIComponent(digitado)}` : ""}`;
+  const consulta = carga?.ok ? consultarCarteira(carga.dados, digitado, hojeEmBrasilia()) : null;
+  // Com uma carteira consultada, a resposta (saldo e valor) vem primeiro e a busca fica recolhida.
+  const temResposta = consulta?.tipo === "EXTRATO" || consulta?.tipo === "SEM_EVENTOS";
+  const busca = (
+    <Busca
+      locale={locale}
+      digitado={digitado}
+      exemplos={fonte.exemplos}
+      idErro={enderecoErrado ? "erro-carteira" : null}
+      aberta={!temResposta}
+      temResposta={temResposta}
+    />
+  );
 
   return (
     <main id="conteudo" className={s.pagina}>
       <h1 className={s.titulo}>{t("titulo")}</h1>
-      <p className={s.intro}>{t("intro")}</p>
-
-      <Busca locale={locale} digitado={digitado} exemplos={fonte.exemplos} idErro={enderecoErrado ? "erro-carteira" : null} />
+      {!temResposta && (
+        <>
+          <p className={s.intro}>{t("intro")}</p>
+          {busca}
+        </>
+      )}
 
       {enderecoErrado ? (
         <Erro id="erro-carteira" titulo={t(`erro.${validacao.tipo}.titulo`)} texto={t(`erro.${validacao.tipo}.texto`)} />
       ) : carga === null || carga.ok ? (
-        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} conferirNaRede={conferirNaRede} />
+        carga &&
+        consulta && (
+          <Resultado
+            locale={locale}
+            idioma={idioma}
+            consulta={consulta}
+            carga={carga}
+            conferirNaRede={conferirNaRede}
+            busca={busca}
+          />
+        )
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
           <p className={s.acaoAviso}>
@@ -89,7 +115,7 @@ export default async function Cota({ params, searchParams }: Props) {
 
 function Erro({ id, titulo, texto, children }: { id?: string; titulo: string; texto: string; children?: ReactNode }) {
   return (
-    <div id={id} className={s.aviso} role="alert">
+    <div id={id} className={`caixa-aviso caixa-aviso-erro ${s.aviso}`} role="alert">
       <h2>{titulo}</h2>
       <p>{texto}</p>
       {children}
@@ -100,21 +126,22 @@ function Erro({ id, titulo, texto, children }: { id?: string; titulo: string; te
 async function Resultado({
   locale,
   idioma,
-  digitado,
+  consulta,
   carga,
   conferirNaRede,
+  busca,
 }: {
   locale: string;
   idioma: string;
-  digitado: string;
+  consulta: Consulta;
   carga: Extract<Carga, { ok: true }>;
   conferirNaRede: boolean;
+  busca: ReactNode;
 }) {
   const t = await getTranslations("extrato");
   const { dados } = carga;
   const { cache } = dados;
   const explorador = cache.rede.explorador.replace(/\/+$/, "");
-  const consulta = consultarCarteira(dados, digitado, hojeEmBrasilia());
   const quando = dataHoraEmBrasilia(dados.origem.tipo === "COPIA" ? dados.origem.geradoEm : dados.origem.lidoEm, idioma);
 
   switch (consulta.tipo) {
@@ -151,6 +178,7 @@ async function Resultado({
               <span aria-hidden="true">&nbsp;↗</span>
             </a>
           )}
+          {busca}
         </section>
       );
     case "EXTRATO":
@@ -166,6 +194,7 @@ async function Resultado({
               : t("origem.aoVivo", { dataHora: quando })
           }
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
+          busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
@@ -201,6 +230,7 @@ async function ExtratoNaTela({
   explicaOrigem,
   papeis,
   aoVivo,
+  busca,
 }: {
   extrato: Extrato;
   locale: string;
@@ -210,6 +240,7 @@ async function ExtratoNaTela({
   explicaOrigem: string | null;
   papeis: ReactNode;
   aoVivo: ReactNode;
+  busca: ReactNode;
 }) {
   const t = await getTranslations("extrato");
   const semComprovante = {
@@ -220,6 +251,8 @@ async function ExtratoNaTela({
   } as const;
   return (
     <div className={s.extrato}>
+      {/* A resposta primeiro: saldo e valor. A carteira consultada vem logo abaixo, secundária. */}
+      <Resumo extrato={extrato} idioma={idioma} />
       <div className={s.cabecalho}>
         <p className={s.conta}>
           <span className={s.rotulo}>{t("carteira.rotulo")}</span>
@@ -238,8 +271,8 @@ async function ExtratoNaTela({
         </p>
       </div>
       {aoVivo}
+      {busca}
 
-      <Resumo extrato={extrato} idioma={idioma} />
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {papeis}

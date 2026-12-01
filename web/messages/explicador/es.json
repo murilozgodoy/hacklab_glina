@@ -1,1 +1,53 @@
-{}
+{
+  "explicador": {
+    "titulo": "¿Qué es mi cuota, al final?",
+    "subtitulo": "Mira, paso a paso, cómo nace tu cuota, cómo cambia de manos y cómo se rescata, y cómo revisar todo por tu cuenta en el registro público.",
+    "verExtrato": "Ver el extracto de una cuenta",
+    "verificar": "Revisar un comprobante",
+    "ciclo": {
+      "titulo": "La vida de una cuota, en cinco pasos",
+      "intro": "Cada paso queda anotado en un libro público, la blockchain, con fecha y cantidad. Nadie puede borrar ni cambiar lo que ya se escribió. Los ejemplos vienen de las cuentas de ejemplo de esta demostración, que son ficticias.",
+      "lina": "Lina",
+      "noExtrato": "Cómo aparece en el extracto",
+      "noRegistro": "Cómo está escrito en el registro",
+      "conta": "El registro guarda unidades mínimas: {unidades} ÷ 1.000.000 = {cotas} cuotas.",
+      "verNaCarteira": "Ver en una cuenta de ejemplo",
+      "verRegistro": "Ver registro original",
+      "semExemplo": "Todavía no hay un movimiento de este tipo en los datos publicados.",
+      "passo": {
+        "nasce": {
+          "titulo": "La cuota nace",
+          "texto": "Cuando inviertes, la gestora emite cuotas nuevas y aparecen en tu cuenta. En el registro, esto queda anotado como cuotas que salen de la dirección cero y llegan a ti."
+        },
+        "muda": {
+          "titulo": "La cuota cambia de manos",
+          "texto": "Cuando alguien envía cuotas, el registro anota de quién, para quién y cuántas. Solo el dueño de la cuenta, o quien él autorice, puede enviarlas."
+        },
+        "bloqueio": {
+          "titulo": "La cuenta puede ser bloqueada",
+          "texto": "La gestora puede bloquear una cuenta, por ejemplo por un dato pendiente en el registro de clientes. Mientras tanto, las cuotas no salen ni entran. El motivo lo informa la gestora."
+        },
+        "resgate": {
+          "titulo": "La cuota se rescata",
+          "texto": "En el rescate, las cuotas salen de tu cuenta y dejan de existir. El pago del rescate ocurre fuera del registro: no aparece aquí."
+        },
+        "confere": {
+          "titulo": "Lo revisas por tu cuenta",
+          "texto": "Cada frase del extracto tiene el enlace “Ver registro original”. Abre el movimiento en un sitio público que muestra el registro tal como es. Cualquier persona puede abrirlo y revisarlo, sin pedirle nada a nadie."
+        }
+      }
+    },
+    "selos": {
+      "titulo": "Cómo leer los sellos del extracto",
+      "intro": "Cada frase del extracto viene con un sello que dice de dónde vino la información.",
+      "COMPROVADO": "Lo grabó en el registro el propio contrato del fondo: saldo y movimientos.",
+      "INFORMADO": "Lo publicó la gestora, pero el registro no tiene cómo revisar si es correcto. Por ejemplo, el precio de la cuota.",
+      "NAO_CONFIRMADO": "Algo no coincide o quedó faltando. La página dice qué se pudo revisar y qué no."
+    },
+    "comprovar": {
+      "titulo": "¿Necesitas comprobar una reserva para alquilar o financiar?",
+      "texto": "Al final del extracto, muestras que tienes al menos un valor en cuotas sin enviar el extracto completo. Quien lo recibe ve solo la confirmación.",
+      "botao": "Empezar por el extracto"
+    }
+  }
+}

@@ -1,1 +1,248 @@
-{}
+{
+  "comum": {
+    "ficticio": {
+      "etiqueta": "Demostración con datos ficticios",
+      "extra": "en red de prueba",
+      "mais": "Más información",
+      "titulo": "Esta es una demostración",
+      "rede": "Los movimientos quedan grabados en una red de prueba, que funciona como la red pública de verdad, pero sin dinero real.",
+      "dados": "Las cuentas, las cantidades, el precio de la cuota y el tipo de cambio son inventados para la demostración.",
+      "investimento": "Nada de esto es una inversión real ni una recomendación."
+    },
+    "idioma": "Idioma",
+    "marca": "Verifica tu cuota",
+    "descricao": "Entiende tu cuota en palabras simples y revisa cada movimiento en el registro público.",
+    "pular": "Saltar al contenido",
+    "voltar": "Inicio",
+    "rodape": "Desafío D-5 del Hacklab Glina 2026. Datos ficticios en red de prueba: nada de esto es una inversión real ni una recomendación."
+  },
+  "provar": {
+    "titulo": "Comprobar mi patrimonio sin mostrar mi extracto",
+    "explicacao": "Compruebas que tienes al menos un valor en cuotas. Quien lo pidió no ve tu cuenta, tu saldo exacto ni tu historial. Todo se calcula en este dispositivo.",
+    "semPedido": "Para comprobar, necesitas una solicitud. Pega aquí el enlace o el código que recibiste.",
+    "colarPedido": "Enlace o código de la solicitud",
+    "abrirPedido": "Abrir solicitud",
+    "criarPedido": "¿No tienes una solicitud? Crea una para probar.",
+    "pediram": "Te pidieron comprobar: {comparacao} {valor} en cuotas el {data}. Motivo: {motivo}.",
+    "pelomenos": "al menos",
+    "maisDe": "más de",
+    "escolha": "Elige la cuenta de ejemplo",
+    "escolhaExplicacao": "En esta demostración, las cuentas de ejemplo ya traen el secreto que solo el dueño tendría. En una versión real, quedaría guardado solo en tu dispositivo.",
+    "exemplo": {
+      "passa-60-mil": "Cuenta de ejemplo A",
+      "nao-passa": "Cuenta de ejemplo B",
+      "passa-1-milhao": "Cuenta de ejemplo C",
+      "outra": "Cuenta de ejemplo",
+      "aportes": "Cuenta con aportes",
+      "bloqueio": "Cuenta con bloqueo",
+      "atencao": "Cuenta con puntos de atención",
+      "zerada": "Cuenta en cero",
+      "acima-de-1-milhao": "Cuenta con más de R$ 1 millón"
+    },
+    "gerar": "Generar comprobante",
+    "gerando": "Generando el comprobante en este dispositivo…",
+    "situacao": {
+      "FOTO_DE_OUTRA_DATA": "El registro público descargado es de otra fecha. No se generó nada.",
+      "CADEADO_FORA_DA_FOTO": "Esta cuenta no está en el registro público de la fecha pedida. No se generó nada.",
+      "SALDO_INSUFICIENTE": "El saldo de esta cuenta en esa fecha no alcanza el valor pedido. No se generó nada, y quien lo pidió no se entera de nada."
+    },
+    "pronto": "Comprobante listo",
+    "prontoExplicacao": "Devuelve este enlace a quien lo pidió. Esa persona ve si se confirma o no, con el valor, la fecha y el motivo de la solicitud. No ve tu cuenta, tu saldo ni tu historial.",
+    "linkDoComprovante": "Enlace del comprobante",
+    "seCortar": "Si la aplicación de mensajes corta el enlace, copia el comprobante completo aquí abajo y pide que lo peguen en la pantalla de revisión.",
+    "comprovante": "Comprobante (texto completo)",
+    "duasPartes": "Abrir como quien lo pidió, en esta pantalla",
+    "tempo": "Generado en {ms} ms, en este dispositivo.",
+    "semExemplos": "No hay cuentas de ejemplo disponibles.",
+    "pedidosDaqui": "Solicitudes hechas en este navegador",
+    "pedidoCurto": "{comparacao} {valor} en cuotas. Motivo: {motivo}.",
+    "usarPedido": "Usar esta solicitud",
+    "grupo": "En esa fecha, {n, plural, one {# cuenta tenía} other {# cuentas tenían}} al menos ese valor. Cuantas más haya, más difícil es saber quién eres.",
+    "grupoPequeno": "Atención: son menos de 5. Quien lo pidió podría deducir quién eres.",
+    "carteiraSemExemplo": "La cuenta que estabas viendo no tiene secreto de demostración en este sitio. Elige una de las cuentas de ejemplo.",
+    "tempoSemMedida": "Generado en este dispositivo.",
+    "estadoPreparando": "Preparando el cálculo en este dispositivo. Tarda unos segundos.",
+    "estadoPronto": "Listo. Todo se calcula en este dispositivo.",
+    "dica": {
+      "colarVazio": "Pega el enlace o el código de la solicitud para abrirla.",
+      "semCarteira": "Elige una cuenta de ejemplo para continuar."
+    }
+  },
+  "verificar": {
+    "titulo": "Revisar un comprobante",
+    "explicacao": "Pide a alguien que compruebe un patrimonio mínimo en cuotas, sin que tenga que mostrar su extracto. No ves su cuenta, su saldo ni su historial.",
+    "passo1": "1. Haz la solicitud",
+    "motivo": "¿Para qué es el comprobante?",
+    "valor": "Valor en reales",
+    "sugestoes": "Sugerencias:",
+    "gerarPedido": "Crear solicitud",
+    "gerando": "Creando la solicitud…",
+    "pedidoPronto": "Solicitud lista",
+    "resumoPedido": "Estás pidiendo: {comparacao} {valor} en cuotas el {data}. Motivo: {motivo}.",
+    "pelomenos": "al menos",
+    "maisDe": "más de",
+    "enviar": "Envía este enlace a la persona. Ella lo abre, genera el comprobante en su dispositivo y te devuelve otro enlace.",
+    "linkDoPedido": "Enlace de la solicitud",
+    "naoGuardou": "Este navegador no permitió guardar la solicitud. Mantén esta pestaña abierta hasta revisar el comprobante.",
+    "duasPartes": "Hacer las dos partes en esta pantalla",
+    "duasPartesExplicacao": "Para probar: abre la pantalla de quien comprueba, en este mismo navegador.",
+    "passo2": "2. Revisa el comprobante",
+    "colar": "Pega aquí el enlace o el comprobante que recibiste",
+    "conferir": "Revisar",
+    "conferindo": "Revisando…",
+    "confirmado": "<marca>✓ </marca>Confirmado: tiene {comparacao} {valor} en cuotas el {data}. Motivo: {motivo}.",
+    "naoConfirmado": "<marca>✗ </marca>No confirmado.",
+    "comoFunciona": {
+      "titulo": "¿Cómo funciona esto?",
+      "frase": "Quien generó este comprobante conoce el secreto de un candado registrado que tenía {comparacao} {cotas} cuotas en la instantánea del {data}. No reveló cuál candado es.",
+      "conversao": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}).",
+      "grupo": "{n, plural, one {# candado tenía} other {# candados tenían}} al menos esa cantidad en esa instantánea. Cuantos más haya, más difícil es saber de quién es el comprobante.",
+      "grupoPequeno": "Atención: son menos de 5. La privacidad de este comprobante es débil.",
+      "checagens": "Lo que se revisó en este dispositivo",
+      "item": {
+        "PROVA": "La prueba matemática es válida",
+        "RAIZ": "La raíz de la instantánea es la publicada en el contrato",
+        "DESAFIO": "El comprobante se hizo para esta solicitud",
+        "MINIMO": "El mínimo en cuotas es el recalculado aquí",
+        "NULLIFIER": "Historial de repeticiones consultado (nullifier)"
+      },
+      "tempo": "Revisado en {ms} ms, en este dispositivo. El comprobante no se envió a ningún servidor.",
+      "auditar": "Cualquier persona puede recalcular la raíz de la instantánea con datos públicos: npm run auditar-raiz -w scripts -- {foto}",
+      "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
+      "passou": "revisado",
+      "falhou": "falló",
+      "naoLido": "no se pudo revisar"
+    },
+    "naoConferido": "No se pudo revisar ahora.",
+    "ultimoPedido": "Tu última solicitud",
+    "resumoPedidoSemData": "Pediste: {comparacao} {valor} en cuotas. Motivo: {motivo}.",
+    "estadoPreparando": "Preparando la revisión en este dispositivo. Tarda unos segundos.",
+    "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
+    "prefixoReais": "R$",
+    "valorLido": "Valor de la solicitud: {valor}",
+    "valorIlegivel": "Escribe solo el número, como 60000 o 60.000,00.",
+    "dica": {
+      "valorVazio": "Escribe el valor en reales para continuar.",
+      "colarVazio": "Pega el enlace o el comprobante para revisarlo."
+    },
+    "atalho": {
+      "titulo": "Ver el ciclo completo en 30 segundos",
+      "texto": "Completa una solicitud de ejemplo: alquiler, al menos R$ 60.000. Después, toca “Hacer las dos partes en esta pantalla” para comprobar y revisar aquí mismo.",
+      "botao": "Preparar la solicitud de ejemplo"
+    },
+    "certidao": {
+      "seloSim": "Revisado con el registro público",
+      "seloNao": "No se pudo confirmar",
+      "data": "Fecha",
+      "motivo": "Motivo"
+    },
+    "naoViu": {
+      "titulo": "Lo que no vio quien lo pidió",
+      "carteira": "Cuenta",
+      "saldo": "Saldo exacto",
+      "historico": "Historial de movimientos",
+      "oculto": "queda en secreto"
+    }
+  },
+  "diagnostico": {
+    "titulo": "Diagnóstico del comprobante",
+    "explicacao": "Herramienta del equipo. Mide, en este dispositivo, cuánto tarda generar y revisar un comprobante con un escenario de prueba fijo. La primera medición incluye cargar el motor; repítela para ver el tiempo con todo ya cargado.",
+    "isolamento": "Página aislada (crossOriginIsolated)",
+    "nucleos": "Núcleos del dispositivo",
+    "threadsMotor": "Hilos que usa el motor",
+    "sim": "sí",
+    "nao": "no",
+    "verificando": "revisando…",
+    "recarregando": "recargando la página una vez…",
+    "avisoSemIsolamento": "Esta página no está aislada. El motor usa un solo hilo y el comprobante tarda más.",
+    "gerar": "Generar y verificar un comprobante",
+    "gerarUmaThread": "Repetir con un solo hilo",
+    "etapa": {
+      "carregando": "Cargando el motor…",
+      "calculando": "Calculando…",
+      "pronto": "Listo."
+    },
+    "erro": "Falló: {mensagem}",
+    "medidas": "Mediciones",
+    "nenhuma": "Todavía no hay mediciones.",
+    "coluna": {
+      "threads": "Hilos",
+      "carregar": "Cargar el motor y montar el escenario",
+      "gerar": "Generar",
+      "verificar": "Verificar",
+      "tamanho": "Tamaño del comprobante",
+      "valido": "Válido",
+      "crs": "Parámetros criptográficos"
+    },
+    "ms": "{valor, number} ms",
+    "bytes": "{valor, number} bytes",
+    "crs": {
+      "site": "servidos por el sitio",
+      "rede": "descargados de otro dominio"
+    },
+    "abrirSemIsolamento": "Abrir esta página sin aislamiento, para medir el peor caso",
+    "abrirComIsolamento": "Abrir esta página con aislamiento"
+  },
+  "comprovante": {
+    "motivo": {
+      "ALUGUEL": "alquiler",
+      "FINANCIAMENTO": "financiamiento",
+      "EMPRESTIMO": "garantía de préstamo",
+      "INVESTIDOR_QUALIFICADO": "inversor calificado"
+    },
+    "dadosDeDesenvolvimento": "Datos de desarrollo, ficticios. Esta pantalla todavía no está leyendo la red de prueba.",
+    "semIsolamento": "Este navegador abrió la página en el modo más lento. Todo funciona, pero puede tardar más.",
+    "preparando": "Preparando la página…",
+    "etapa": {
+      "carregando": "Cargando lo necesario en este dispositivo…",
+      "calculando": "Calculando…",
+      "pronto": "Listo."
+    },
+    "copiar": "Copiar",
+    "copiado": "Copiado",
+    "naoCopiou": "No se pudo copiar. Selecciona el texto y cópialo.",
+    "naoMostra": {
+      "titulo": "Lo que este comprobante no muestra",
+      "lastro": "No muestra que los activos detrás de la cuota existan ni que hayan sido auditados.",
+      "pagamento": "No muestra que se hayan pagado las cuotas.",
+      "renda": "No muestra ingresos. Muestra solo el patrimonio en cuotas en una fecha.",
+      "foraDoFundo": "No muestra el patrimonio fuera de este fondo.",
+      "pessoa": "No muestra quién es la persona. Muestra que quien lo generó conoce el secreto de un candado registrado. Quien presenta el comprobante puede no ser quien lo generó.",
+      "preco": "El precio de la cuota y el tipo de cambio son los publicados por la gestora para esa fecha. En esta demostración, son ficticios.",
+      "variosPedidos": "Cada comprobante muestra solo que el patrimonio supera el valor pedido. Quien hace varias solicitudes con valores distintos, y recibe respuesta a cada una, se entera de más."
+    },
+    "falha": {
+      "PEDIDO_MALFORMADO": "La solicitud es ilegible o está incompleta. Pide que te la envíen de nuevo.",
+      "RESPOSTA_MALFORMADA": "El comprobante es ilegible o está incompleto. Pide que te lo envíen de nuevo, copiando el comprobante completo.",
+      "COMPROVANTE_INCOMPLETO": "Comprobante incompleto: llegó cortado, probablemente en el mensaje. Pide que te lo envíen de nuevo, copiando el comprobante completo.",
+      "ERRO_INESPERADO": "Algo salió mal. Inténtalo de nuevo.",
+      "PROVA_INVALIDA": "El comprobante no es válido. Si llegó cortado en el mensaje, pide el comprobante completo.",
+      "PROVA_NAO_CONFERIDA": "No se pudo revisar el comprobante en este dispositivo. Inténtalo de nuevo.",
+      "SNAPSHOT_DIFERENTE": "El comprobante es de otra fecha, distinta de la que se pidió.",
+      "RAIZ_NAO_PUBLICADA": "No existe registro público para la fecha de este comprobante.",
+      "RAIZ_DIFERENTE": "El comprobante no coincide con el registro público de esa fecha.",
+      "PEDIDO_ADULTERADO": "La solicitud fue modificada después de creada. Haz una solicitud nueva.",
+      "DESAFIO_DIFERENTE": "Este comprobante se hizo para otra solicitud.",
+      "VALOR_AUSENTE": "No se publicó el precio de la cuota de esa fecha.",
+      "VALOR_INVALIDO": "El precio de la cuota publicado para esa fecha no es válido.",
+      "MINIMO_DO_PEDIDO_DIFERENTE": "El valor de la solicitud no coincide con el precio de la cuota publicado.",
+      "MINIMO_DIFERENTE": "El comprobante se hizo para un valor distinto del pedido.",
+      "FONTE_INDISPONIVEL": "No se pudo consultar el registro público ahora. Inténtalo de nuevo en unos momentos.",
+      "SEM_PEDIDO": "Este comprobante no responde a una solicitud hecha en este navegador. Ábrelo en el mismo navegador donde se creó la solicitud. Si el navegador no guarda datos, mantén abierta la pestaña de la solicitud y pega el comprobante en ella.",
+      "SEM_FOTO": "Todavía no hay una fecha con registro público para comprobar.",
+      "FOTO_NAO_CONFERE": "El registro público descargado no coincide con lo publicado. No se generó nada.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Escribe un valor en reales mayor que cero, como 60000 o 60.000,00.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "Para inversor calificado, el valor es de R$ 1.000.000 o más.",
+      "E_UM_PEDIDO": "Esto es una solicitud, no un comprobante. Quien comprueba abre este enlace; aquí va lo que recibiste de vuelta.",
+      "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud."
+    },
+    "aviso": {
+      "VALOR_CORRIGIDO_DEPOIS": "La gestora corrigió el precio de la cuota después de que se hizo la solicitud. La revisión usó el precio vigente en la solicitud.",
+      "NULLIFIER_REPETIDO": "Esta solicitud ya había recibido antes un comprobante de la misma persona.",
+      "VERSAO_ATUAL_INDISPONIVEL": "No se pudo saber si el precio de la cuota fue corregido después de la solicitud.",
+      "REGISTRO_INDISPONIVEL": "Este navegador no permitió guardar el historial. No se puede saber si este comprobante ya se presentó antes."
+    },
+    "semDados": "Los datos de esta demostración todavía no se publicaron en la red de prueba. En cuanto se publiquen, esta pantalla empezará a funcionar.",
+    "naoQuerDizerFalso": "Esto no quiere decir que el comprobante sea falso."
+  }
+}

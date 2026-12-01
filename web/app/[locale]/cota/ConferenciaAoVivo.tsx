@@ -14,7 +14,11 @@ import s from "./cota.module.css";
 
 function SeloCliente({ selo }: { selo: Selo }) {
   const t = useTranslations("extrato.selo");
-  return <span className={`${s.selo} ${s[`selo${selo}`]}`}>{t(selo)}</span>;
+  return (
+    <span className="selo" data-selo={selo}>
+      {t(selo)}
+    </span>
+  );
 }
 
 export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
@@ -54,7 +58,7 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
       );
     case "COPIA_SEM_SALDO":
       return (
-        <div className={s.aviso} role="status">
+        <div className={`caixa-aviso ${s.aviso}`} role="status">
           <p>{t("copiaSemSaldo", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
           <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
         </div>
@@ -78,7 +82,7 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
       // O saldo de agora só leva o selo verde quando todas as mudanças estão em blocos confirmados.
       const confirmado = r.novidades.ok && r.novidades.valor.length > 0 && r.novidades.valor.every((f) => f.confirmada);
       return (
-        <section className={s.aviso} aria-labelledby="titulo-ao-vivo" role="status">
+        <section className={`caixa-aviso ${s.aviso}`} aria-labelledby="titulo-ao-vivo" role="status">
           <h2 id="titulo-ao-vivo">{t("mudouTitulo")}</h2>
           <p>{t("saldoAgora", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
           <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>

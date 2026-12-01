@@ -6,23 +6,21 @@
   padding-bottom: var(--e6);
   border-bottom: 2px solid var(--texto);
 }
-/* Lina acenando: ao lado do título, sem empurrar o texto no celular */
+/* Lina acenando: ao lado do título, sem círculo atrás e sem mudar proporções nem cores (kit oficial) */
 .linaAbertura {
   float: right;
-  width: 104px;
+  width: 140px;
   height: auto;
-  margin: 0 0 var(--e2) var(--e3);
+  margin: 0 calc(-1 * var(--e2)) var(--e2) var(--e3);
   shape-outside: margin-box;
 }
 @media (min-width: 640px) {
   .linaAbertura {
-    width: 180px;
-    margin-left: var(--e5);
+    width: 220px;
+    margin: 0 0 var(--e2) var(--e5);
   }
 }
 .titulo {
-  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
-  letter-spacing: -0.03em;
   margin-bottom: var(--e3);
 }
 .subtitulo {
@@ -95,13 +93,8 @@
   margin: 0;
   font-size: 1.05rem;
 }
-.fala figcaption {
-  grid-column: 2;
-  grid-row: 1;
-  margin-bottom: var(--e1);
-}
 .lina {
-  grid-row: 1 / span 2;
+  grid-row: 1;
   width: 64px;
   height: auto;
   align-self: start;
@@ -114,13 +107,8 @@
 .fala:not(:has(.lina)) {
   grid-template-columns: minmax(0, 1fr);
 }
-.fala:not(:has(.lina)) blockquote,
-.fala:not(:has(.lina)) figcaption {
-  grid-column: 1;
-}
 .fala:not(:has(.lina)) blockquote {
-  padding-left: var(--e3);
-  border-left: 3px solid var(--destaque);
+  grid-column: 1;
 }
 
 /* as camadas: a frase do extrato e o registro bruto */

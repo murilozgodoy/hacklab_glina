@@ -43,29 +43,36 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     <time dateTime={f.params["dataHora"]}>{dataHoraLonga(f.params["dataHora"], idioma)}</time>
                   </p>
                 )}
-                <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
-                {/* Complementos (ADR 0014): o que a gestora informou ou o que faltou, cada parte com o seu selo. */}
-                {f.complementos?.map((c) => (
-                  <p key={c.chave} className={s.movNota} data-complemento={c.selo}>
-                    <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
+                <div className={s.movLinha}>
+                  <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
+                  {/* A frase já diz a quantidade; a coluna é só para o olho, como num extrato. */}
+                  <p className={s.movValor} aria-hidden="true">
+                    <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""}`}>{quantidadeComSinal(f, idioma)}</span>
+                    {f.params["saldoDepois"] !== undefined && (
+                      <span className={s.saldoApos}>
+                        {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
+                      </span>
+                    )}
                   </p>
-                ))}
-                {/* A frase já diz a quantidade; a coluna é só para o olho, como num extrato. */}
-                <p className={s.movValor} aria-hidden="true">
-                  <span className={`${s.qtd} ${s[`qtd${f.movimento}`]}`}>{quantidadeComSinal(f, idioma)}</span>
-                  {f.params["saldoDepois"] !== undefined && (
-                    <span className={s.saldoApos}>
-                      {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
-                    </span>
-                  )}
-                </p>
-                <div className={s.movPe}>
+                </div>
+                {/* O fato primeiro, com o selo dele (ADR 0014). */}
+                <div className={s.movSelo}>
                   <Selo selo={f.selo} />
                   {!f.confirmada && (
                     <span className={s.pendente} title={te("linha.aguardandoExplica")}>
                       {te("linha.aguardando")}
                     </span>
                   )}
+                </div>
+                {/* Depois, os complementos: o que a gestora informou ou o que faltou, cada parte com o seu selo. */}
+                {f.complementos?.map((c) => (
+                  <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
+                    <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
+                  </p>
+                ))}
+                {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
+                {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
+                <div className={s.movPe}>
                   {f.linkProva && (
                     <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
                       {te("linha.verRegistro")}
@@ -78,8 +85,6 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     </a>
                   ))}
                 </div>
-                {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
-                {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
                 <details className={s.bruto}>
                   <summary>{te("bruto.abrir")}</summary>
                   <p className={s.movNota}>{te("bruto.explica")}</p>

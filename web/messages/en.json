@@ -1,1 +1,248 @@
-{}
+{
+  "comum": {
+    "ficticio": {
+      "etiqueta": "Demo with fictitious data",
+      "extra": "on a test network",
+      "mais": "Learn more",
+      "titulo": "This is a demo",
+      "rede": "Movements are recorded on a test network, which works like the real public network, but without real money.",
+      "dados": "Accounts, amounts, share price and exchange rate are made up for the demo.",
+      "investimento": "Nothing here is a real investment or a recommendation."
+    },
+    "idioma": "Language",
+    "marca": "Check your fund shares",
+    "descricao": "Understand your fund shares in plain language and check every movement in the public record.",
+    "pular": "Skip to content",
+    "voltar": "Home",
+    "rodape": "Challenge D-5 of Hacklab Glina 2026. Fictitious data on a test network: nothing here is a real investment or a recommendation."
+  },
+  "provar": {
+    "titulo": "Prove my assets without showing my statement",
+    "explicacao": "You prove that you have at least a certain amount in fund shares. The person who asked does not see your account, your exact balance or your history. Everything is calculated on this device.",
+    "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
+    "colarPedido": "Request link or code",
+    "abrirPedido": "Open request",
+    "criarPedido": "Don't have a request? Create one to try it out.",
+    "pediram": "You were asked to prove: {comparacao} {valor} in fund shares on {data}. Reason: {motivo}.",
+    "pelomenos": "at least",
+    "maisDe": "more than",
+    "escolha": "Choose the sample account",
+    "escolhaExplicacao": "In this demo, the sample accounts already come with the secret that only the owner would have. In a real version, it would be kept only on your device.",
+    "exemplo": {
+      "passa-60-mil": "Sample account A",
+      "nao-passa": "Sample account B",
+      "passa-1-milhao": "Sample account C",
+      "outra": "Sample account",
+      "aportes": "Account with investments",
+      "bloqueio": "Account with a freeze",
+      "atencao": "Account with points of attention",
+      "zerada": "Empty account",
+      "acima-de-1-milhao": "Account above R$ 1 million"
+    },
+    "gerar": "Create certificate",
+    "gerando": "Creating the certificate on this device…",
+    "situacao": {
+      "FOTO_DE_OUTRA_DATA": "The downloaded public record is from another date. Nothing was created.",
+      "CADEADO_FORA_DA_FOTO": "This account is not in the public record for the requested date. Nothing was created.",
+      "SALDO_INSUFICIENTE": "This account's balance on that date does not reach the requested amount. Nothing was created, and the person who asked learns nothing."
+    },
+    "pronto": "Certificate ready",
+    "prontoExplicacao": "Send this link back to the person who asked. They see whether it is confirmed or not, with the amount, date and reason of the request. They do not see your account, your balance or your history.",
+    "linkDoComprovante": "Certificate link",
+    "seCortar": "If the link gets cut off in the messaging app, copy the whole certificate below and ask them to paste it on the checking screen.",
+    "comprovante": "Certificate (full text)",
+    "duasPartes": "Open as the person who asked, on this screen",
+    "tempo": "Created in {ms} ms, on this device.",
+    "semExemplos": "No sample accounts are available.",
+    "pedidosDaqui": "Requests made in this browser",
+    "pedidoCurto": "{comparacao} {valor} in fund shares. Reason: {motivo}.",
+    "usarPedido": "Use this request",
+    "grupo": "On that date, {n, plural, one {# account had} other {# accounts had}} at least this amount. The more there are, the harder it is to tell who you are.",
+    "grupoPequeno": "Note: there are fewer than 5. The person who asked may figure out who you are.",
+    "carteiraSemExemplo": "The account you were viewing has no demo secret on this site. Choose one of the sample accounts.",
+    "tempoSemMedida": "Created on this device.",
+    "estadoPreparando": "Getting the calculation ready on this device. It takes a few seconds.",
+    "estadoPronto": "Ready. Everything is calculated on this device.",
+    "dica": {
+      "colarVazio": "Paste the request link or code to open it.",
+      "semCarteira": "Choose a sample account to continue."
+    }
+  },
+  "verificar": {
+    "titulo": "Check a certificate",
+    "explicacao": "Ask someone to prove a minimum amount of assets in fund shares, without that person having to show their statement. You do not see their account, balance or history.",
+    "passo1": "1. Make the request",
+    "motivo": "What is the certificate for?",
+    "valor": "Amount in reais",
+    "sugestoes": "Suggestions:",
+    "gerarPedido": "Create request",
+    "gerando": "Creating the request…",
+    "pedidoPronto": "Request ready",
+    "resumoPedido": "You are asking for: {comparacao} {valor} in fund shares on {data}. Reason: {motivo}.",
+    "pelomenos": "at least",
+    "maisDe": "more than",
+    "enviar": "Send this link to the person. They open it, create the certificate on their device and send back another link.",
+    "linkDoPedido": "Request link",
+    "naoGuardou": "This browser did not allow the request to be saved. Keep this tab open until you check the certificate.",
+    "duasPartes": "Do both parts on this screen",
+    "duasPartesExplicacao": "To try it out: opens the screen of the person proving, in this same browser.",
+    "passo2": "2. Check the certificate",
+    "colar": "Paste here the link or the certificate you received",
+    "conferir": "Check",
+    "conferindo": "Checking…",
+    "confirmado": "<marca>✓ </marca>Confirmed: has {comparacao} {valor} in fund shares on {data}. Reason: {motivo}.",
+    "naoConfirmado": "<marca>✗ </marca>Not confirmed.",
+    "comoFunciona": {
+      "titulo": "How does this work?",
+      "frase": "Whoever created this certificate knows the secret of a registered padlock that had {comparacao} {cotas} shares in the snapshot of {data}. They did not reveal which padlock it is.",
+      "conversao": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}).",
+      "grupo": "{n, plural, one {# padlock had} other {# padlocks had}} at least this amount in that snapshot. The more there are, the harder it is to tell whose certificate it is.",
+      "grupoPequeno": "Note: there are fewer than 5. The privacy of this certificate is weak.",
+      "checagens": "What was checked on this device",
+      "item": {
+        "PROVA": "The mathematical proof is valid",
+        "RAIZ": "The snapshot root is the one published in the contract",
+        "DESAFIO": "The certificate was made for this request",
+        "MINIMO": "The minimum in shares is the one recalculated here",
+        "NULLIFIER": "Repetition history checked (nullifier)"
+      },
+      "tempo": "Checked in {ms} ms, on this device. The certificate was not sent to any server.",
+      "auditar": "Anyone can recalculate the snapshot root from public data: npm run auditar-raiz -w scripts -- {foto}",
+      "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
+      "passou": "checked",
+      "falhou": "failed",
+      "naoLido": "could not be checked"
+    },
+    "naoConferido": "It could not be checked right now.",
+    "ultimoPedido": "Your last request",
+    "resumoPedidoSemData": "You asked for: {comparacao} {valor} in fund shares. Reason: {motivo}.",
+    "estadoPreparando": "Getting the check ready on this device. It takes a few seconds.",
+    "estadoPronto": "Ready. The check happens on this device.",
+    "prefixoReais": "R$",
+    "valorLido": "Request amount: {valor}",
+    "valorIlegivel": "Type only the number, like 60000 or 60.000,00.",
+    "dica": {
+      "valorVazio": "Type the amount in reais to continue.",
+      "colarVazio": "Paste the link or the certificate to check it."
+    },
+    "atalho": {
+      "titulo": "See the whole cycle in 30 seconds",
+      "texto": "Fills in a sample request: rent, at least R$ 60.000. Then tap “Do both parts on this screen” to prove and check right here.",
+      "botao": "Prepare the sample request"
+    },
+    "certidao": {
+      "seloSim": "Checked against the public record",
+      "seloNao": "Could not be confirmed",
+      "data": "Date",
+      "motivo": "Reason"
+    },
+    "naoViu": {
+      "titulo": "What the person who asked did not see",
+      "carteira": "Account",
+      "saldo": "Exact balance",
+      "historico": "History of movements",
+      "oculto": "kept private"
+    }
+  },
+  "diagnostico": {
+    "titulo": "Certificate diagnostics",
+    "explicacao": "Team tool. Measures, on this device, how long it takes to create and check a certificate with a fixed test scenario. The first measurement includes loading the engine; repeat it to see the time with everything already loaded.",
+    "isolamento": "Isolated page (crossOriginIsolated)",
+    "nucleos": "Device cores",
+    "threadsMotor": "Threads the engine uses",
+    "sim": "yes",
+    "nao": "no",
+    "verificando": "checking…",
+    "recarregando": "reloading the page once…",
+    "avisoSemIsolamento": "This page is not isolated. The engine uses a single thread and the certificate takes longer.",
+    "gerar": "Create and check a certificate",
+    "gerarUmaThread": "Repeat with a single thread",
+    "etapa": {
+      "carregando": "Loading the engine…",
+      "calculando": "Calculating…",
+      "pronto": "Done."
+    },
+    "erro": "Failed: {mensagem}",
+    "medidas": "Measurements",
+    "nenhuma": "No measurements yet.",
+    "coluna": {
+      "threads": "Threads",
+      "carregar": "Load the engine and set up the scenario",
+      "gerar": "Create",
+      "verificar": "Check",
+      "tamanho": "Certificate size",
+      "valido": "Valid",
+      "crs": "Cryptography parameters"
+    },
+    "ms": "{valor, number} ms",
+    "bytes": "{valor, number} bytes",
+    "crs": {
+      "site": "served by the site",
+      "rede": "downloaded from another domain"
+    },
+    "abrirSemIsolamento": "Open this page without isolation, to measure the worst case",
+    "abrirComIsolamento": "Open this page with isolation"
+  },
+  "comprovante": {
+    "motivo": {
+      "ALUGUEL": "rent",
+      "FINANCIAMENTO": "mortgage",
+      "EMPRESTIMO": "loan collateral",
+      "INVESTIDOR_QUALIFICADO": "qualified investor"
+    },
+    "dadosDeDesenvolvimento": "Development data, fictitious. This screen is not reading the test network yet.",
+    "semIsolamento": "This browser opened the page in the slower mode. Everything works, but it may take longer.",
+    "preparando": "Getting the page ready…",
+    "etapa": {
+      "carregando": "Loading what is needed on this device…",
+      "calculando": "Calculating…",
+      "pronto": "Done."
+    },
+    "copiar": "Copy",
+    "copiado": "Copied",
+    "naoCopiou": "Could not copy. Select the text and copy it.",
+    "naoMostra": {
+      "titulo": "What this certificate does not show",
+      "lastro": "It does not show that the assets behind the fund share exist or were audited.",
+      "pagamento": "It does not show that the shares were paid for.",
+      "renda": "It does not show income. It only shows the assets held in fund shares on a given date.",
+      "foraDoFundo": "It does not show assets outside this fund.",
+      "pessoa": "It does not show who the person is. It shows that whoever created it knows the secret of a registered padlock. The person presenting the certificate may not be the one who created it.",
+      "preco": "The share price and the exchange rate are the ones published by the fund manager for that date. In this demo, they are fictitious.",
+      "variosPedidos": "Each certificate only shows that the assets exceed the requested amount. Someone who makes several requests with different amounts, and gets an answer to each one, learns more."
+    },
+    "falha": {
+      "PEDIDO_MALFORMADO": "The request is unreadable or incomplete. Ask them to send it again.",
+      "RESPOSTA_MALFORMADA": "The certificate is unreadable or incomplete. Ask them to send it again, copying the whole certificate.",
+      "COMPROVANTE_INCOMPLETO": "Incomplete certificate: it arrived cut off, probably in the message. Ask them to send it again, copying the whole certificate.",
+      "ERRO_INESPERADO": "Something went wrong. Try again.",
+      "PROVA_INVALIDA": "The certificate is not valid. If it arrived cut off in the message, ask for the whole certificate.",
+      "PROVA_NAO_CONFERIDA": "The certificate could not be checked on this device. Try again.",
+      "SNAPSHOT_DIFERENTE": "The certificate is from another date, different from the one requested.",
+      "RAIZ_NAO_PUBLICADA": "There is no public record for the date of this certificate.",
+      "RAIZ_DIFERENTE": "The certificate does not match the public record for that date.",
+      "PEDIDO_ADULTERADO": "The request was changed after it was created. Make a new request.",
+      "DESAFIO_DIFERENTE": "This certificate was made for another request.",
+      "VALOR_AUSENTE": "The share price for that date was not published.",
+      "VALOR_INVALIDO": "The share price published for that date is not valid.",
+      "MINIMO_DO_PEDIDO_DIFERENTE": "The request amount does not match the published share price.",
+      "MINIMO_DIFERENTE": "The certificate was made for an amount different from the request.",
+      "FONTE_INDISPONIVEL": "We could not look up the public record right now. Try again in a moment.",
+      "SEM_PEDIDO": "This certificate does not answer a request made in this browser. Open it in the same browser where the request was created. If the browser does not save data, keep the request tab open and paste the certificate there.",
+      "SEM_FOTO": "There is no date with a public record to prove yet.",
+      "FOTO_NAO_CONFERE": "The downloaded public record does not match what is published. Nothing was created.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60.000,00.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, the amount is R$ 1.000.000 or more.",
+      "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
+      "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request."
+    },
+    "aviso": {
+      "VALOR_CORRIGIDO_DEPOIS": "The fund manager corrected the share price after the request was made. The check used the price that was valid at the time of the request.",
+      "NULLIFIER_REPETIDO": "This request had already received a certificate from the same person.",
+      "VERSAO_ATUAL_INDISPONIVEL": "We could not tell whether the share price was corrected after the request.",
+      "REGISTRO_INDISPONIVEL": "This browser did not allow the history to be saved. We cannot tell whether this certificate was presented before."
+    },
+    "semDados": "The data for this demo has not been published on the test network yet. As soon as it is, this screen will start working.",
+    "naoQuerDizerFalso": "This does not mean the certificate is fake."
+  }
+}
