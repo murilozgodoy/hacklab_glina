@@ -116,6 +116,8 @@ describe("saldo e valor em reais", () => {
       corrigido: false,
       motivoCorrecao: null,
       diasDeAtraso: 0,
+      // uma foto só: não há com o que comparar
+      variacao: null,
     });
   });
 

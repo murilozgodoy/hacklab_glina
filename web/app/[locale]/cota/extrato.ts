@@ -11,6 +11,7 @@ import {
   traduzir,
   unidadesParaCotas,
   valorEmBRL6,
+  variacaoDoValor,
   type Anomalia,
   type Cache,
   type Endereco,
@@ -19,6 +20,16 @@ import {
   type Selo,
   type TipoAnomalia,
 } from "@hacklab/nucleo";
+import {
+  linkDaCarteira,
+  linkDaTransacao,
+  linkDaVersaoDoValor,
+  linkDoBloco,
+  linkDoCodigo,
+  linkDosEventos,
+  linkDoSaldo,
+  linkDoUltimoBloqueio,
+} from "./links";
 
 /** Papéis do contrato (ADR 0023). `null`: esta fonte ainda não diz quem tem cada papel. */
 export type Papeis = Record<"ADMIN" | "EMISSOR" | "COMPLIANCE", Endereco[]>;
@@ -74,6 +85,11 @@ export type Valor =
       motivoCorrecao: string | null;
       /** Dias entre a data do preço e hoje. Acima de 1, a tela avisa. */
       diasDeAtraso: number;
+      /**
+       * Quanto o valor do saldo de agora mudou desde a foto anterior, só pelo preço e pelo câmbio
+       * publicados (não conta movimentações). `null` na primeira foto e com saldo zero.
+       */
+      variacao: VariacaoNoResumo | null;
     }
   | {
       situacao: "AUSENTE";
@@ -81,6 +97,36 @@ export type Valor =
       motivo: "SEM_PRECO" | "SEM_SALDO";
       selo: "NAO_CONFIRMADO";
     };
+
+/** Variação do valor estimado desde a foto anterior. A chave escolhe a frase do catálogo `extrato.valor.variacao`. */
+export type VariacaoNoResumo = {
+  chave: "maior" | "menor" | "igual" | "menosDeUmReal";
+  selo: "INFORMADO";
+  /** Tamanho da diferença em reais inteiros, arredondado para baixo, com 6 casas. */
+  brl6: string;
+  dataISOAnterior: string;
+  snapshotIdAnterior: number;
+  versaoAnterior: number;
+};
+
+/** O atalho para o registro público de cada dado da tela. `null`: sem explorador ou sem como conferir. */
+export type LinksDoExtrato = {
+  carteira: string | null;
+  /** Saldo: o contrato das cotas filtrado pela carteira. */
+  saldo: string | null;
+  /** Valor estimado, preço e câmbio: a transação da versão em uso (ou os eventos do contrato do valor). */
+  valor: string | null;
+  /** O valor da foto anterior usado na variação. */
+  valorAnterior: string | null;
+  /** O estado de bloqueio: a transação do último bloqueio ou desbloqueio. */
+  bloqueio: { tipo: "BLOQUEIO" | "DESBLOQUEIO"; href: string } | null;
+  /** O contrato das cotas (código verificado). */
+  contrato: string | null;
+  /** Os eventos do contrato das cotas (inclusive as mudanças de papéis). */
+  eventosDoContrato: string | null;
+  /** O bloco até onde a cópia leu. */
+  copia: string | null;
+};
 
 export type Saldo =
   | {
@@ -140,6 +186,7 @@ export type Extrato = {
   podeComprovar: boolean;
   /** Por que o comprovante não é oferecido. `null` quando é. */
   semComprovante: MotivoSemComprovante | null;
+  links: LinksDoExtrato;
 };
 
 export type ValidacaoEndereco =
@@ -183,11 +230,53 @@ function lerDia(iso: unknown): number {
   return new Date(t).toISOString().slice(0, 10) === iso ? t : NaN;
 }
 
-/** O preço que vale: o de data mais recente, como no núcleo (anomalias.ts); empate, a foto maior. */
-function ultimoValor(cache: Cache): [string, Cache["valores"][string]] | undefined {
+/** Fotos com valor legível, da que vale agora para a mais antiga: data mais recente; empate, a foto maior. */
+function valoresEmOrdem(cache: Cache): [string, Cache["valores"][string]][] {
   return Object.entries(cache.valores)
     .filter(([id, v]) => INTEIRO.test(id) && typeof v === "object" && v !== null && !Number.isNaN(lerDia(v.dataISO)))
-    .sort(([ia, a], [ib, b]) => lerDia(b.dataISO) - lerDia(a.dataISO) || Number(ib) - Number(ia))[0];
+    .sort(([ia, a], [ib, b]) => lerDia(b.dataISO) - lerDia(a.dataISO) || Number(ib) - Number(ia));
+}
+
+/** O preço que vale: o de data mais recente, como no núcleo (anomalias.ts); empate, a foto maior. */
+function ultimoValor(cache: Cache): [string, Cache["valores"][string]] | undefined {
+  return valoresEmOrdem(cache)[0];
+}
+
+/** A foto anterior à que vale (número menor), com preço e câmbio legíveis, ou undefined. */
+function valorAnterior(cache: Cache, snapshotId: number): [number, Cache["valores"][string], { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint }] | undefined {
+  for (const [id, v] of valoresEmOrdem(cache)) {
+    if (Number(id) >= snapshotId) continue;
+    try {
+      return [Number(id), v, precoECambio(v)];
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+const CHAVE_DA_VARIACAO = { MAIS: "maior", MENOS: "menor", IGUAL: "igual" } as const;
+
+/** Variação do valor do saldo de agora desde a foto anterior, só pelo preço e pelo câmbio. */
+function variacaoNoResumo(
+  cache: Cache,
+  unidades: bigint,
+  snapshotId: number,
+  atual: { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint },
+): VariacaoNoResumo | null {
+  if (unidades === 0n) return null;
+  const anterior = valorAnterior(cache, snapshotId);
+  if (anterior === undefined) return null;
+  const [snapshotIdAnterior, v, preco] = anterior;
+  const r = variacaoDoValor(unidades, preco, atual, cache.decimals);
+  return {
+    chave: r.menosDeUmReal ? "menosDeUmReal" : CHAVE_DA_VARIACAO[r.direcao],
+    selo: "INFORMADO",
+    brl6: r.brl6,
+    dataISOAnterior: v.dataISO,
+    snapshotIdAnterior,
+    versaoAnterior: v.versao,
+  };
 }
 
 const LIMITE_MOTIVO = 140;
@@ -226,6 +315,7 @@ function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string):
     motivoCorrecao: v.corrigido === true ? limparMotivo((v as { motivo?: unknown }).motivo) : null,
     // Data no futuro conta como em dia; data inválida já ficou de fora em ultimoValor.
     diasDeAtraso: Number.isNaN(dias) ? 0 : Math.max(0, dias),
+    variacao: variacaoNoResumo(cache, unidades, Number(snapshotId), preco),
   };
 }
 
@@ -325,7 +415,29 @@ function alvoDa(a: Anomalia): string | undefined {
   return a.eventoId ?? lerDetalhe(a.detalhe)["txHash"];
 }
 
-function anomaliaNaTela(a: Anomalia, frases: readonly FraseNaTela[], explorador: string, decimals: number): AnomaliaNaTela {
+/** Onde conferir um ponto de atenção do valor da cota, que não aponta para uma movimentação. */
+function linkDoValorDaAnomalia(
+  params: Record<string, string>,
+  explorador: string,
+  valorCota: string,
+  historico: readonly EventoDeValor[] | undefined,
+): string | null {
+  const snapshotId = Number(params["snapshotId"]);
+  const versao = Number(params["versao"]);
+  if (params["situacao"] === "CORRIGIDO" && Number.isSafeInteger(snapshotId) && Number.isSafeInteger(versao)) {
+    return linkDaVersaoDoValor(explorador, valorCota, historico, snapshotId, versao);
+  }
+  return linkDosEventos(explorador, valorCota);
+}
+
+function anomaliaNaTela(
+  a: Anomalia,
+  frases: readonly FraseNaTela[],
+  explorador: string,
+  decimals: number,
+  valorCota: string,
+  historico: readonly EventoDeValor[] | undefined,
+): AnomaliaNaTela {
   const params = lerDetalhe(a.detalhe);
   if (a.tipo === "SALDO_DIVERGENTE") {
     for (const nome of ["onChain", "reconstruido"]) {
@@ -339,8 +451,14 @@ function anomaliaNaTela(a: Anomalia, frases: readonly FraseNaTela[], explorador:
     id: a.id,
     tipo: a.tipo,
     params,
-    // Sem explorador (rede local), não há link: nem quebrado, nem inventado.
-    linkProva: explorador === "" ? null : frase?.linkProva || (alvo ? `${explorador}/tx/${transacaoDe(alvo)}` : null),
+    // Sem explorador (rede local), não há link: nem quebrado, nem inventado. O ponto de atenção do
+    // valor da cota não tem movimentação: leva à correção, ou aos eventos do contrato do valor.
+    linkProva:
+      explorador === ""
+        ? null
+        : frase?.linkProva ||
+          (alvo ? linkDaTransacao(explorador, transacaoDe(alvo)) : null) ||
+          (a.tipo === "VALOR_DESATUALIZADO" ? linkDoValorDaAnomalia(params, explorador, valorCota, historico) : null),
     ancora: frase ? ancoraDe(frase.eventoId) : null,
   };
 }
@@ -447,18 +565,38 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
   else if (bloqueada) semComprovante = "BLOQUEADA";
   else if (!estado?.impressao) semComprovante = "SEM_CADEADO";
 
+  const valor = valorDaPosicao(cache, unidades, hojeISO);
+  const { cotaToken, valorCota } = cache.contratos;
+  const links: LinksDoExtrato = {
+    carteira: linkDaCarteira(explorador, carteira),
+    saldo: linkDoSaldo(explorador, cotaToken, carteira),
+    valor:
+      valor.situacao === "PUBLICADO"
+        ? linkDaVersaoDoValor(explorador, valorCota, historicoValor, valor.snapshotId, valor.versao)
+        : linkDosEventos(explorador, valorCota),
+    valorAnterior:
+      valor.situacao === "PUBLICADO" && valor.variacao !== null
+        ? linkDaVersaoDoValor(explorador, valorCota, historicoValor, valor.variacao.snapshotIdAnterior, valor.variacao.versaoAnterior)
+        : null,
+    bloqueio: linkDoUltimoBloqueio(frases),
+    contrato: linkDoCodigo(explorador, cotaToken),
+    eventosDoContrato: linkDosEventos(explorador, cotaToken),
+    copia: linkDoBloco(explorador, cache.blocoFinal),
+  };
+
   return {
     tipo: "EXTRATO",
     extrato: {
       carteira,
       saldo,
-      valor: valorDaPosicao(cache, unidades, hojeISO),
+      valor,
       bloqueio: bloqueada ? { motivo: ultimoBloqueio?.params["motivo"] ?? null } : null,
       frases,
-      anomalias: minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals)),
+      anomalias: minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals, valorCota, historicoValor)),
       historicoValor: montarHistoricoDoValor(historicoValor, explorador, dados.blocoSeguro),
       podeComprovar: semComprovante === null,
       semComprovante,
+      links,
     },
   };
 }
