@@ -22,7 +22,11 @@ contract DeployCadeados is Script {
         vm.stopBroadcast();
 
         console.log("Cadeados:", address(cadeados));
-        console.log("ADMIN:", admin);
-        console.log("bloco:", block.number);
+        console.log(unicode"ADMIN (quem publica as raízes):", admin);
+        // block.number aqui é o topo da rede na hora da simulação, NÃO o bloco em que o contrato foi publicado:
+        // a transação entra num bloco seguinte. Por ser anterior à publicação, serve como bloco inicial do
+        // indexador (nenhum evento fica de fora). O bloco real da publicação está no recibo, em
+        // broadcast/DeployCadeados.s.sol/<chainId>/run-latest.json (.receipts[0].blockNumber, em hexadecimal).
+        console.log(unicode"bloco antes da publicação (seguro como bloco inicial do indexador):", block.number);
     }
 }
