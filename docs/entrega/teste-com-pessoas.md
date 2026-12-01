@@ -75,7 +75,7 @@ Dizer:
 
 Ligar o cronômetro. A tarefa termina quando aparecer "Confirmado" na tela de quem pediu, ou quando a pessoa desistir.
 
-Como a pessoa precisa de um pedido, quem conduz faz o papel da imobiliária **antes** de entregar o celular: abre "Conferir um comprovante", gera o pedido de aluguel de R$ 60 mil e deixa a tela no ponto em que a pessoa recebe o pedido. `[Conferir este passo na demo publicada: o caminho pelo botão do fim do extrato ainda depende de um pedido colado.]`
+Como a pessoa precisa de um pedido, quem conduz faz o papel da imobiliária **antes** de entregar o celular: no mesmo celular, abre "Conferir um comprovante" e gera o pedido de aluguel de R$ 60 mil. Depois volta ao extrato da carteira e entrega o celular. O caminho da pessoa é: botão "Comprovar meu patrimônio sem mostrar meu extrato" no fim do extrato, "Usar este pedido", "Gerar comprovante" e "Abrir como quem pediu, nesta tela". `[Conferir este caminho na demo publicada antes do primeiro teste.]`
 
 Anotar: concluiu sozinha? Em quanto tempo? Onde travou?
 

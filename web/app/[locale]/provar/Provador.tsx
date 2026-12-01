@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { ehSemDados, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
+import { armazenamentoLocal, ehSemDados, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
@@ -21,6 +21,25 @@ type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
 // Rótulos do dev-foto e do script de setup. Rótulo desconhecido vira "carteira de exemplo".
 const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao", "aportes", "bloqueio", "atencao", "zerada", "acima-de-1-milhao"];
 const encurtar = (endereco: string) => `${endereco.slice(0, 6)}…${endereco.slice(-4)}`;
+
+// A carteira escolhida no extrato fica guardada só nesta aba (sessionStorage), para continuar
+// escolhida se a pessoa sair para criar um pedido e voltar. Nunca vai para o servidor.
+const CHAVE_CARTEIRA = "glina-d5.carteira-do-extrato";
+function guardarCarteira(carteira: string): void {
+  try {
+    window.sessionStorage.setItem(CHAVE_CARTEIRA, carteira);
+  } catch {
+    // sem armazenamento: a carteira só não fica lembrada
+  }
+}
+function carteiraGuardada(): string | null {
+  try {
+    const guardada = window.sessionStorage.getItem(CHAVE_CARTEIRA);
+    return guardada !== null && /^0x[0-9a-f]{40}$/.test(guardada) ? guardada : null;
+  } catch {
+    return null;
+  }
+}
 
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
@@ -44,6 +63,8 @@ export function Provador({ locale }: { locale: string }) {
   const [falha, setFalha] = useState<FalhaDaTela | null>(null);
   const [exemplos, setExemplos] = useState<Exemplo[] | null>(null);
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  // Pedidos feitos neste mesmo navegador (modo demonstração): poupam o colar.
+  const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [gerando, setGerando] = useState(false);
@@ -82,7 +103,8 @@ export function Provador({ locale }: { locale: string }) {
       setAberto({ pedido, dados: conferencia.dados });
       const lista = await dados.exemplos();
       setExemplos(lista);
-      const doExtrato = lista.find((e) => e.carteira.toLowerCase() === carteiraDoLink.current);
+      const lembrada = carteiraDoLink.current ?? carteiraGuardada();
+      const doExtrato = lista.find((e) => e.carteira.toLowerCase() === lembrada);
       setEscolhido((doExtrato ?? lista[0])?.rotulo ?? null);
     } catch {
       setFalha("FONTE_INDISPONIVEL");
@@ -142,9 +164,17 @@ export function Provador({ locale }: { locale: string }) {
     if (doLink.startsWith("carteira=")) {
       const carteira = new URLSearchParams(doLink).get("carteira") ?? "";
       carteiraDoLink.current = /^0x[0-9a-fA-F]{40}$/.test(carteira) ? carteira.toLowerCase() : null;
+      if (carteiraDoLink.current !== null) guardarCarteira(carteiraDoLink.current);
     } else if (doLink !== "") {
       setColado(doLink);
       void abrirPedido(doLink);
+    }
+    // Sem pedido no link: mostra os pedidos que este navegador já fez, se houver.
+    if (!doLink.startsWith("p1.")) {
+      void import("@hacklab/nucleo").then((nucleo) => {
+        const feitos = nucleo.criarRegistroLocal(armazenamentoLocal()).pedidos().slice(0, 3);
+        setPedidosDaqui(feitos.map((pedido) => ({ pedido, codigo: nucleo.codificarPedido(pedido) })));
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto]);
@@ -187,6 +217,25 @@ export function Provador({ locale }: { locale: string }) {
                 {t("abrirPedido")}
               </button>
             </p>
+            {pedidosDaqui.length > 0 && (
+              <div className={estilos.bloco} data-campo="pedidos-daqui">
+                <h2>{t("pedidosDaqui")}</h2>
+                {pedidosDaqui.map(({ pedido, codigo }) => (
+                  <p key={codigo} className={estilos.linha}>
+                    <span>
+                      {t("pedidoCurto", {
+                        comparacao: comparacao(pedido.motivo === "INVESTIDOR_QUALIFICADO"),
+                        valor: formatarReais(BigInt(pedido.valorBRL6), locale),
+                        motivo: tc(`motivo.${pedido.motivo}`),
+                      })}
+                    </span>
+                    <button type="button" className="botao botao-secundario" disabled={!pronto || semDados || abrindo} onClick={() => abrirPedido(codigo)}>
+                      {t("usarPedido")}
+                    </button>
+                  </p>
+                ))}
+              </div>
+            )}
             {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
             <p>
               <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
