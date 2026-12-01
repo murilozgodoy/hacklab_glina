@@ -10,7 +10,10 @@
 //
 // Nunca toca web/public/cache.json (do indexador) nem web/public/fotos/ (do snapshot).
 // Confere o formato de cada arquivo ANTES de copiar qualquer um: com um errado, nada é copiado.
-// Recusa a rede local do Anvil (31337) sem --local: dado de teste não vai para o site por engano.
+// Confere também que os três são da mesma execução do setup: o exemplos.json não é de antes dos
+// contratos do enderecos.json, e a lista de tentativas é a do setup.json da mesma pasta (a lista
+// sozinha não diz de que rede é).
+// Recusa as redes locais (31337 do Anvil e 1337) sem --local: dado de teste não vai para o site por engano.
 //
 // Uso: npm run publicar-dados -w scripts -- --rede 11155111
 //      npm run publicar-dados -w scripts -- --rede 31337 --local      (só para ver no computador)
@@ -19,6 +22,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gravarAtomico } from "./setup/arquivos";
 import { CHAIN_ID_ANVIL, conferirRedePermitida } from "./setup/rede";
+
+/** Redes locais: só com --local. */
+const REDES_LOCAIS: ReadonlySet<number> = new Set([CHAIN_ID_ANVIL, 1337]);
 
 export const ARQUIVOS = ["exemplos.json", "enderecos.json", "tentativas-recusadas.json"] as const;
 export type Arquivo = (typeof ARQUIVOS)[number];
@@ -88,13 +94,54 @@ export function conferirFormato(arquivo: Arquivo, json: unknown, chainId: number
   }
 }
 
+/**
+ * Os três arquivos são da mesma execução do setup, nesta rede. O exemplos.json não pode ser de antes
+ * dos contratos (sobra de uma publicação anterior). A lista de tentativas não diz de que rede é: ela
+ * precisa ser exatamente a do setup.json da mesma pasta, que diz a rede e os contratos.
+ */
+function conferirMesmaExecucao(
+  origem: string,
+  chainId: number,
+  d: { exemplos: { bloco: number }; enderecos: { contratos: Record<string, string>; blocoInicial: number }; tentativas: { bloco: number }[] },
+): void {
+  if (d.exemplos.bloco < d.enderecos.blocoInicial) {
+    throw new Error(
+      `exemplos.json: a conferência é do bloco ${d.exemplos.bloco}, antes do bloco inicial ${d.enderecos.blocoInicial} dos contratos do enderecos.json. ` +
+        "Os segredos de demonstração são de outra publicação dos contratos. Nada foi copiado.",
+    );
+  }
+  const caminho = join(origem, "setup.json");
+  if (!existsSync(caminho)) {
+    throw new Error(`falta ${caminho}, que diz de que rede são as tentativas recusadas (a lista sozinha não diz). Rode o setup nesta rede. Nada foi copiado.`);
+  }
+  let setup: unknown;
+  try {
+    setup = JSON.parse(readFileSync(caminho, "utf8"));
+  } catch {
+    throw new Error("setup.json: não é um JSON válido. Nada foi copiado.");
+  }
+  if (!objeto(setup)) throw new Error("setup.json: não é um objeto. Nada foi copiado.");
+  if (setup["chainId"] !== chainId) throw new Error(`setup.json: é da rede ${String(setup["chainId"])}, e o pedido é da rede ${chainId}. Nada foi copiado.`);
+  const contratos = setup["contratos"];
+  if (!objeto(contratos) || ["cotaToken", "cadeados", "valorCota"].some((n) => contratos[n] !== d.enderecos.contratos[n])) {
+    throw new Error("setup.json: os contratos não são os do enderecos.json (arquivos de execuções diferentes). Nada foi copiado.");
+  }
+  if (JSON.stringify(setup["tentativasRecusadas"]) !== JSON.stringify(d.tentativas)) {
+    throw new Error("tentativas-recusadas.json não é a lista do setup.json da mesma pasta (arquivos de execuções diferentes). Nada foi copiado.");
+  }
+  const antiga = d.tentativas.find((t) => t.bloco < d.enderecos.blocoInicial);
+  if (antiga !== undefined) {
+    throw new Error(`tentativas-recusadas.json: tentativa do bloco ${antiga.bloco}, antes do bloco inicial ${d.enderecos.blocoInicial} dos contratos. Nada foi copiado.`);
+  }
+}
+
 export type OpcoesDaPublicacao = {
   chainId: number;
   /** scripts/saida/<chainId> */
   origem: string;
   /** web/public */
   destino: string;
-  /** Aceita a rede local do Anvil (31337). */
+  /** Aceita as redes locais (31337 do Anvil e 1337). */
   local?: boolean;
   log?: (m: string) => void;
 };
@@ -103,10 +150,10 @@ export type OpcoesDaPublicacao = {
 export function publicarDados(o: OpcoesDaPublicacao): string[] {
   const log = o.log ?? ((m: string) => console.log(m));
   conferirRedePermitida(o.chainId);
-  if (o.chainId === CHAIN_ID_ANVIL && o.local !== true) {
-    throw new Error("a rede 31337 é o Anvil local: dado de teste não vai para web/public/ sem --local. Nada foi copiado.");
+  if (REDES_LOCAIS.has(o.chainId) && o.local !== true) {
+    throw new Error(`a rede ${o.chainId} é uma rede local de teste: dado dela não vai para web/public/ sem --local. Nada foi copiado.`);
   }
-  const lidos = new Map<Arquivo, { texto: string }>();
+  const lidos = new Map<Arquivo, { texto: string; json: unknown }>();
   for (const nome of ARQUIVOS) {
     const caminho = join(o.origem, nome);
     if (!existsSync(caminho)) {
@@ -120,8 +167,13 @@ export function publicarDados(o: OpcoesDaPublicacao): string[] {
       throw new Error(`${nome}: não é um JSON válido. Nada foi copiado.`);
     }
     conferirFormato(nome, json, o.chainId, o.local === true);
-    lidos.set(nome, { texto: texto.endsWith("\n") ? texto : `${texto}\n` });
+    lidos.set(nome, { texto: texto.endsWith("\n") ? texto : `${texto}\n`, json });
   }
+  conferirMesmaExecucao(o.origem, o.chainId, {
+    exemplos: lidos.get("exemplos.json")!.json as { bloco: number },
+    enderecos: lidos.get("enderecos.json")!.json as { contratos: Record<string, string>; blocoInicial: number },
+    tentativas: lidos.get("tentativas-recusadas.json")!.json as { bloco: number }[],
+  });
   const gravados: string[] = [];
   for (const [nome, { texto }] of lidos) {
     const caminho = join(o.destino, nome);
@@ -141,7 +193,7 @@ function principal(): void {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--rede") rede = args[++i];
     else if (args[i] === "--local") local = true;
-    else throw new Error(`argumento desconhecido: ${args[i]}. Use --rede <chainId> e, só para o Anvil, --local`);
+    else throw new Error(`argumento desconhecido: ${args[i]}. Use --rede <chainId> e, só para as redes locais (31337 e 1337), --local`);
   }
   if (rede === undefined || !/^\d+$/.test(rede)) throw new Error("informe a rede: --rede <chainId> (ex.: --rede 11155111)");
   const chainId = Number(rede);

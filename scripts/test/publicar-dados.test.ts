@@ -28,11 +28,16 @@ function saidasDoSetup(chainId: number, explorador = "https://sepolia.etherscan.
       })),
     },
     "enderecos.json": { rede: { chainId, nome: "Sepolia", explorador }, contratos: { cotaToken: end(1), cadeados: end(2), valorCota: end(3) }, blocoInicial: 7 },
-    "tentativas-recusadas.json": [
-      { txHash: hash(9), bloco: 30, timestamp: 1796126400, de: end(104), para: end(100), quantidade: "10000000", carteira: end(104), motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
-      { txHash: hash(10), bloco: 31, timestamp: 1796126412, de: null, para: end(104), quantidade: "100000000", carteira: end(104), motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
-    ],
+    "tentativas-recusadas.json": tentativas(),
+    // Não é copiado: diz de que rede e de que contratos são as tentativas recusadas (a lista não diz).
+    "setup.json": { aviso: "DADOS FICTÍCIOS", chainId, contratos: { cotaToken: end(1), cadeados: end(2), valorCota: end(3) }, blocoInicial: 7, tentativasRecusadas: tentativas() },
   } as Record<string, unknown>;
+}
+function tentativas() {
+  return [
+    { txHash: hash(9), bloco: 30, timestamp: 1796126400, de: end(104), para: end(100), quantidade: "10000000", carteira: end(104), motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
+    { txHash: hash(10), bloco: 31, timestamp: 1796126412, de: null, para: end(104), quantidade: "100000000", carteira: end(104), motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
+  ];
 }
 
 describe("publicar-dados: as saídas do setup vão para web/public/", () => {
@@ -66,6 +71,7 @@ describe("publicar-dados: as saídas do setup vão para web/public/", () => {
     const linhas: string[] = [];
     const gravados = publicarDados({ chainId: SEPOLIA, origem, destino, log: (m) => linhas.push(m) });
     expect(gravados).toEqual(ARQUIVOS.map((n) => join(destino, n)));
+    expect(existsSync(join(destino, "setup.json"))).toBe(false);
     for (const nome of ARQUIVOS) {
       expect(JSON.parse(readFileSync(join(destino, nome), "utf8")), nome).toEqual(dados[nome]);
       expect(linhas.some((l) => l.includes(join(origem, nome)) && l.includes(join(destino, nome))), nome).toBe(true);
@@ -81,6 +87,14 @@ describe("publicar-dados: as saídas do setup vão para web/public/", () => {
     publicarDados({ chainId: 31337, origem, destino, local: true, log: () => {} });
     expect(JSON.parse(readFileSync(join(destino, "exemplos.json"), "utf8")).chainId).toBe(31337);
     intocados(destino);
+  });
+
+  it("a rede local 1337 também precisa de --local", () => {
+    const { origem, destino } = preparar(saidasDoSetup(1337, ""));
+    expect(() => publicarDados({ chainId: 1337, origem, destino, log: () => {} })).toThrow(/1337.*--local.*Nada foi copiado/s);
+    expect(readdirSync(destino).sort()).toEqual(["cache.json", "exemplos.json", "fotos"]);
+    publicarDados({ chainId: 1337, origem, destino, local: true, log: () => {} });
+    expect(JSON.parse(readFileSync(join(destino, "enderecos.json"), "utf8")).rede.chainId).toBe(1337);
   });
 
   it("recusa a rede principal e redes fora da lista", () => {
@@ -104,6 +118,15 @@ describe("publicar-dados: as saídas do setup vão para web/public/", () => {
       ["tentativa sem hash", (d) => delete d["tentativas-recusadas.json"][0].txHash, /tentativa fora do formato/],
       ["tentativas não é lista", (d) => (d["tentativas-recusadas.json"] = {}), /não é uma lista/],
       ["falta um arquivo", (d) => delete d["tentativas-recusadas.json"], /falta .*tentativas-recusadas.json/],
+      ["exemplos de antes dos contratos", (d) => (d["exemplos.json"].bloco = 6), /exemplos.json: a conferência é do bloco 6, antes do bloco inicial 7 dos contratos/],
+      ["falta o setup.json", (d) => delete d["setup.json"], /falta .*setup.json.*de que rede são as tentativas/s],
+      ["setup.json de outra rede", (d) => (d["setup.json"].chainId = 84532), /setup.json: é da rede 84532/],
+      ["setup.json de outros contratos", (d) => (d["setup.json"].contratos.cotaToken = end(9)), /setup.json: os contratos não são os do enderecos.json/],
+      ["tentativas de outra execução", (d) => d["tentativas-recusadas.json"].pop(), /tentativas-recusadas.json não é a lista do setup.json/],
+      ["tentativa de antes dos contratos", (d) => {
+        d["tentativas-recusadas.json"][0].bloco = 3;
+        d["setup.json"].tentativasRecusadas[0].bloco = 3;
+      }, /tentativa do bloco 3, antes do bloco inicial 7/],
     ];
     for (const [nome, estragar, erro] of casos) {
       const dados = structuredClone(saidasDoSetup(SEPOLIA)) as Record<string, any>;
