@@ -494,24 +494,36 @@ async function faseCadeados(c: Contexto): Promise<void> {
   const idTrocar = (w: CarteiraDoPlano, t: number) => `cadeados:trocar:${w.nome}:t${t}`;
   const passo = (id: string) => c.executor.estado.passos[id];
 
-  /** Recusado por ImpressaoJaUsada (outra carteira registrou a impressão antes)? Outro motivo nesta execução para tudo. */
+  /** Lê e grava o motivo de cada registro recusado ainda sem motivo. Devolve os que NÃO foram ImpressaoJaUsada. */
+  const classificar = async (ids: readonly string[]): Promise<string[]> => {
+    const outros: string[] = [];
+    for (const id of ids) {
+      const r = passo(id)!;
+      if (r.situacao !== "minerada" || r.status !== "reverted" || r.recusa !== undefined) continue;
+      const { motivo } = await lerMotivoDaRecusa(c, r);
+      c.executor.atualizar(comRecusa(c.executor.estado, id, motivo));
+      if (motivo === IMPRESSAO_JA_USADA) c.log(`  a impressão de ${id} foi registrada antes por outra carteira; derivando outro segredo`);
+      else outros.push(`${id} (${motivo === SEM_GAS ? "falta de gás: usou todo o limite" : motivo})`);
+    }
+    return outros;
+  };
+  const pararSe = (outros: readonly string[]) => {
+    if (outros.length === 0) return;
+    throw new Error(
+      `${outros.length === 1 ? "o passo" : "os passos"} ${outros.join(", ")} ${outros.length === 1 ? "foi recusado" : "foram recusados"} pela rede, ` +
+        "e não por ImpressaoJaUsada. O setup para aqui, sem tentar de novo nesta execução: corrija a causa e rode de novo " +
+        "(a próxima execução tenta com outro segredo).",
+    );
+  };
+  /** Registro recusado: segue para outro segredo se foi ImpressaoJaUsada, ou se o motivo já era conhecido de uma execução anterior. */
   const recusadoPelaImpressao = async (id: string, w: CarteiraDoPlano): Promise<boolean> => {
     const r = passo(id)!;
     if (r.recusa !== undefined) {
       if (r.recusa !== IMPRESSAO_JA_USADA) c.log(`  ${w.nome}: ${id} foi recusado numa execução anterior (${r.recusa}); tentando com outro segredo`);
       return true;
     }
-    const { motivo } = await lerMotivoDaRecusa(c, r);
-    c.executor.atualizar(comRecusa(c.executor.estado, id, motivo));
-    if (motivo === IMPRESSAO_JA_USADA) {
-      c.log(`  ${w.nome}: a impressão de ${id} foi registrada antes por outra carteira; derivando outro segredo`);
-      return true;
-    }
-    throw new Error(
-      `o passo ${id} (${w.nome}) foi recusado pela rede por ${motivo === SEM_GAS ? "falta de gás (usou todo o limite)" : motivo}, ` +
-        `e não por ImpressaoJaUsada. O setup para aqui, sem tentar de novo nesta execução: corrija a causa e rode de novo ` +
-        "(a próxima execução tenta com outro segredo).",
-    );
+    pararSe(await classificar([id]));
+    return true;
   };
 
   // 1. Registro, em rodadas: cada rodada envia junto o `registrar` de quem ainda não tem cadeado.
@@ -565,7 +577,12 @@ async function faseCadeados(c: Contexto): Promise<void> {
         break;
       }
     }
-    for (let i = 0; i < aEnviar.length; i += 8) await c.executor.garantir(aEnviar.slice(i, i + 8), { mesmoBloco: true });
+    // Lote a lote: um registro recusado por outro motivo que não ImpressaoJaUsada para o setup antes do lote seguinte.
+    for (let i = 0; i < aEnviar.length; i += 8) {
+      const lote = aEnviar.slice(i, i + 8);
+      await c.executor.garantir(lote, { mesmoBloco: true });
+      pararSe(await classificar(lote.map((p) => p.id)));
+    }
   }
 
   // 2. Troca de cadeado: a impressão antiga sai das próximas fotos; vale o segredo novo.
@@ -593,7 +610,7 @@ async function faseCadeados(c: Contexto): Promise<void> {
         tentativaFinal.set(w.endereco, t);
         break;
       }
-      if (!(await recusadoPelaImpressao(idTrocar(w, t), w))) break;
+      await recusadoPelaImpressao(idTrocar(w, t), w);
     }
   }
 

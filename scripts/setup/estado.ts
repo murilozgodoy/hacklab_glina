@@ -209,6 +209,10 @@ export function comoPerdido(estado: Estado, id: string): Estado {
     nonce: r.nonce,
     hash: r.hash,
     ...(r.hashesAnteriores !== undefined ? { hashesAnteriores: r.hashesAnteriores } : {}),
+    // Limite e preços assinados ficam: a reassinatura sobe o preço a partir deles, para o nó aceitar a troca.
+    ...(r.gas !== undefined ? { gas: r.gas } : {}),
+    ...(r.precoMaximo !== undefined ? { precoMaximo: r.precoMaximo } : {}),
+    ...(r.gorjeta !== undefined ? { gorjeta: r.gorjeta } : {}),
     esperado: r.esperado,
     reassinar: true,
   };
