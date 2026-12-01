@@ -2,7 +2,7 @@
 // a foto gravada no contrato, o preço publicado e o código verificado, e baixa a foto pública. Pedido
 // do Gabriel em 01/12: o "Confirmado" dizia "conferido com o registro público" sem levar até ele.
 import { describe, expect, it } from "vitest";
-import { linksDoRegistro } from "../../app/[locale]/verificar/registro";
+import { linksDoRegistro, txDaFotoPublica } from "../../app/[locale]/verificar/registro";
 
 const CADEADOS = "0x76e7269f982f2a831fd6edaeab3e512d6bc24a71";
 const VALOR_COTA = "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004";
@@ -46,5 +46,15 @@ describe("linksDoRegistro", () => {
 
   it("explorador que não é https é ignorado e cai no da rede, quando a rede é conhecida", () => {
     expect(linksDoRegistro({ ...base, explorador: "javascript:alert(1)" })?.foto).toBe(`https://sepolia.etherscan.io/address/${CADEADOS}#events`);
+  });
+});
+
+describe("txDaFotoPublica", () => {
+  it("lê o txRaiz da foto pública, só se for um hash de transação", () => {
+    const hash = `0x${"ab".repeat(32)}`;
+    expect(txDaFotoPublica({ snapshotId: 1, txRaiz: hash })).toBe(hash);
+    for (const foto of [{ snapshotId: 1 }, { txRaiz: "0x12" }, { txRaiz: 42 }, { txRaiz: `${hash} ` }, null, "texto", []]) {
+      expect(txDaFotoPublica(foto)).toBeUndefined();
+    }
   });
 });

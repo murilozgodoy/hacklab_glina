@@ -17,7 +17,7 @@ import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
-import { linksDoRegistro } from "./registro";
+import { linksDoRegistro, txDaFotoPublica } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -45,7 +45,16 @@ const AVISOS_SEMPRE: ReadonlySet<Aviso> = new Set<Aviso>(["VALOR_CORRIGIDO_DEPOI
 
 type Veredito = "sim" | "nao" | "indeterminado";
 type PedidoFeito = { pedido: Pedido; codigo: string; guardado: boolean; dataISO: string | null };
-type Conferido = { resultado: ResultadoConferencia; veredito: Veredito; codigo: FalhaDaTela | null; avisos: Aviso[]; grupo: number | null; ms: number };
+type Conferido = {
+  resultado: ResultadoConferencia;
+  veredito: Veredito;
+  codigo: FalhaDaTela | null;
+  avisos: Aviso[];
+  grupo: number | null;
+  ms: number;
+  /** Hash da transação que publicou a raiz, lido da foto pública já conferida (seção 6.3). */
+  txDaFoto?: string | undefined;
+};
 
 function julgar(resultado: ResultadoConferencia): { veredito: Veredito; codigo: FalhaDaTela | null } {
   if (resultado.confirmado) return { veredito: "sim", codigo: null };
@@ -235,18 +244,20 @@ export function Verificador({ locale }: { locale: string }) {
       // Grupo de anonimato: quantos cadeados tinham pelo menos aquele mínimo. Só com a foto
       // conferida contra a raiz publicada, senão o número não vale nada.
       let grupo: number | null = null;
+      let txDaFoto: string | undefined;
       if (veredito === "sim" && resultado.dados?.minimo != null) {
         try {
           const id = resultado.dados.snapshotId;
           const fotoBaixada = await dados.foto(id);
           if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(id))) {
             grupo = nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), resultado.dados.minimo);
+            txDaFoto = txDaFotoPublica(fotoBaixada);
           }
         } catch {
           grupo = null;
         }
       }
-      setConferido({ resultado, veredito, codigo, avisos, grupo, ms });
+      setConferido({ resultado, veredito, codigo, avisos, grupo, ms, txDaFoto });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalhaDaConferencia({ veredito: "indeterminado", codigo: "ERRO_INESPERADO" });
@@ -318,6 +329,7 @@ export function Verificador({ locale }: { locale: string }) {
     cadeados: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
     valorCota: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
     snapshotId: dados?.snapshotId,
+    txDaFoto: conferido?.txDaFoto,
   });
   const fim = conferido ? { veredito: conferido.veredito, codigo: conferido.codigo } : falhaDaConferencia;
   const semRegistro = conferido?.resultado.avisos.includes("REGISTRO_INDISPONIVEL") ?? false;

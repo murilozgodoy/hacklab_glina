@@ -360,6 +360,12 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(r.codigo, r.saida).toBe(0);
     expect(r.saida).toMatch(/foto 2, bloco/);
     expect(r.saida).toMatch(/raiz publicada na transação/);
+    // A foto pública guarda o hash da transação da raiz (txRaiz), para o /verificar levar direto a ela.
+    const hashDaRaiz = /raiz publicada na transação (0x[0-9a-f]{64})/.exec(r.saida)?.[1];
+    const foto2 = JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as Foto & { txRaiz?: string };
+    expect(foto2.txRaiz).toBe(hashDaRaiz);
+    const recibo = await publico.getTransactionReceipt({ hash: hashDaRaiz as Hex });
+    expect(recibo.to?.toLowerCase()).toBe(cadeados);
     expect(r.saida).toMatch(/valor da foto 2 publicado na transação/);
     expect(r.saida).not.toContain(chave);
     expect(await ultimaFoto(cadeados)).toBe(2n);

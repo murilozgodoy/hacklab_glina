@@ -688,6 +688,8 @@ Foto pública (`public/fotos/<snapshotId>.json`):
 
 `folhas` vem ordenada por `impressao`. O navegador recalcula a raiz a partir de `folhas` e só segue se ela for igual à raiz on-chain daquele `snapshotId`.
 
+Campo opcional `txRaiz` (01/12, decisão do Gabriel): o hash da transação do `publicarRaiz` daquela foto. O snapshot grava depois do recibo com sucesso; a foto 1 da Sepolia recebeu o dela à mão, conferido na rede (`0x35a612ef…8fdf`). Fica fora da árvore: `validarFoto` e `raizDaFoto` o ignoram, e a retomada do snapshot e a `auditar-raiz` comparam a foto pelo conteúdo. O `/verificar` usa o campo no link "a foto gravada no contrato" do bloco "Confira você mesmo no registro público"; sem ele, o link vai para a lista de eventos do `Cadeados`.
+
 Pedido do verificador (vai no link para o investidor):
 
 ```json

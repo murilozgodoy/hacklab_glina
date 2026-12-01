@@ -55,3 +55,10 @@ export function linksDoRegistro(e: EntradaDoRegistro): LinksDoRegistro | null {
     arquivoDaFoto: `/fotos/${id}.json`,
   };
 }
+
+/** O `txRaiz` da foto pública (seção 6.3, opcional), só se for um hash de transação. */
+export function txDaFotoPublica(foto: unknown): string | undefined {
+  if (typeof foto !== "object" || foto === null || Array.isArray(foto)) return undefined;
+  const tx = (foto as { txRaiz?: unknown }).txRaiz;
+  return typeof tx === "string" && HASH.test(tx) ? tx : undefined;
+}
