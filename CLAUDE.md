@@ -473,6 +473,9 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - **Garantir grupos de anonimato:** pelo menos 5 carteiras com cadeado acima de cada valor usado na demo. Com os números ilustrativos, R$ 1 milhão são 19.608 cotas e R$ 60 mil são 1.177 cotas. Sem isso, a demo mostra o aviso de privacidade fraca.
 - Carteiras de exemplo: normal com aportes, com bloqueio, zerada, com anomalia, e uma acima de R$ 1 milhão.
 - Os segredos das carteiras de exemplo vão para a demo. Os demais ficam fora do repositório.
+- **Registrar primeiro, publicar o segredo depois.** Quem conhece um segredo consegue registrar a impressão dele antes da carteira certa. O site só recebe os segredos de demonstração depois que o setup confirmou os registros on-chain.
+- **Se um `registrar` falhar com `ImpressaoJaUsada`, o setup gera outro segredo e tenta de novo.** Alguém pode ter copiado a transação pendente e registrado a impressão antes (ADR 0023).
+- O número da foto vem do `ultimoSnapshot()`, e a data é o dia em Brasília do bloco da foto. Foto e valor publicados errados não se corrigem: só a foto seguinte os substitui.
 
 **Indexador**
 - Lê os logs a partir do bloco de publicação do contrato, em faixas (RPC público tem limite). Id `txHash:logIndex`, ordem por bloco e `logIndex`.
@@ -944,6 +947,9 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 - **O nullifier só detecta repetição dentro do mesmo pedido.** Não é um sistema de identidade.
 - **O comprovante não é ligado à pessoa.** Quem tem o segredo pode gerar um comprovante para o pedido feito a outra pessoa.
 - **A página não descobre sozinha tentativas recusadas.** Elas vêm de uma lista publicada pelo script de setup.
+- **Quem copia uma transação pendente pode queimar uma impressão.** Um desconhecido que vê o `registrar` ou o `trocarCadeado` de alguém consegue registrar a mesma impressão antes. Ele não comprova nada, porque não conhece o segredo, mas a carteira precisa gerar outro segredo e tentar de novo. Com isso, quem roubou um segredo consegue atrasar a troca do cadeado.
+- **Foto publicada não se corrige.** Uma raiz errada fica no histórico; a foto seguinte a substitui. Se o único `ADMIN` renunciar ao papel, ninguém mais publica fotos nem valores.
+- **A foto tem 256 posições, e qualquer carteira pode registrar um cadeado.** A defesa é o snapshot só incluir carteiras com saldo maior que zero (ADR 0023; decisão do snapshot).
 - Rede de teste e dados fictícios. Nada é investimento real nem prova de lastro.
 
 ---
@@ -1011,7 +1017,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h30, por Gabriel (`ValorCota`: revisão sem defeito sério; `motivoDe` e fotos sequenciais aprovados e em implementação). Antes: 22h35, Gabriel (`CotaToken` na main, `d598376`).
+Última atualização: 30/11, 22h40, por Gabriel (`Cadeados` e `ValorCota` revisados sem defeito sério; correções em andamento; limitações novas na seção 11). Antes: 22h30, Gabriel (`motivoDe`); Murilo (`b2217c2`, cache); Nader (`35da2a1`, textos da página).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1022,7 +1028,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | **RPCs medidos** (30/11, ADR 0026): Sepolia saudável; `publicnode` como principal; o dRPC do `.env.example` não atendia mais e foi trocado pelo `thirdweb`; histórico com mais de uns 35 h falha às vezes no publicnode, então o `cache.json` vira a fonte principal do histórico. Faucets e deploy verificado: a fazer | Faucets e deploy de teste verificado no Etherscan, quando o Gabriel liberar a Sepolia |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`: na main** (30/11, commit `d598376`): 51 de 51 testes, revisado e corrigido, compilador fixado (solc 0.8.39, evm cancun), script `contracts/script/DeployCotaToken.s.sol`. **`ValorCota`** (branch local `contratos/valor-cota`): 47 de 47, 14 de 14 mutações pegas, ciclo no Anvil; em revisão. **`Cadeados`** (branch local `contratos/cadeados`): 59 de 59, 16 de 16 mutações pegas, ciclo no Anvil; em revisão. Regras dos dois aprovadas pelo Gabriel (ADR 0023). As interfaces são as da seção 6.1 | Aplicar o que as revisões apontarem e a regra do bloco no `Cadeados`; merge dos dois; `nucleo/src/abis.ts` (subcaminho `@hacklab/nucleo/abis`) para B e C; depois o script de setup no Anvil |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`: na main** (`d598376`), 51 de 51, revisado e corrigido. **`ValorCota`** (branch local `contratos/valor-cota`): revisão independente sem defeito sério; em andamento os testes que faltavam, `motivoDe` e as fotos sequenciais. **`Cadeados`** (branch local `contratos/cadeados`): revisão independente sem defeito sério; em andamento a regra do bloco (maior ou igual ao da foto anterior) e os testes que faltavam. Limitações que as revisões levantaram estão na seção 11 | Conferir os dois e juntar na main; `nucleo/src/abis.ts` (subcaminho `@hacklab/nucleo/abis`) para B e C; depois o script de setup no Anvil |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | **Funções puras prontas** (30/11), testadas com eventos falsos no formato 6.2: `montarMovimentos`, `reconstruirSaldos`, `reconstruirBloqueios`, a parte pura do `compararComBalanceOf`, `traduzir` e `detectarAnomalias` (71 testes novos; núcleo 242 de 242, mais 1 pendente). **`lerEventos` escrito com viem, mas testado só com cliente de mentira: falta o teste no Anvil com o `CotaToken`.** Como ficou: a lista `eventos` tem um item por log (emissão = `TRANSFERENCIA` com `de: null` no logIndex k + `EMISSAO` no k+1; resgate igual, com `para: null` e `RESGATE`); só o `TRANSFERENCIA` mexe no saldo; `Transfer` de valor zero é ignorado no saldo, na linha do tempo e nas anomalias; endereços em minúsculas. `traduzir(eventos, { carteira, explorador })` devolve a lista de frases daquela carteira. Tudo exportado pelo `nucleo/src/index.ts`. Frases em português propostas em `nucleo/test/apoio/pt-eventos.json` (bloco `evento`, 11 chaves, para o `web/messages/pt.json`). Revisão por sessão nova em andamento | Aplicar a revisão; adaptar o `lerEventos` ao ADR 0026 (bloco `finalized`, faixas de 2.000); teste no Anvil quando o `CotaToken` chegar; leitura do `balanceOf`, dos cadeados, dos valores e dos papéis |
 | Indexador e cache | C | A fazer | Quarta |

@@ -55,6 +55,12 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 - **O bloco de cada foto é maior ou igual ao da foto anterior.** É uma proteção barata contra erro de quem publica e não impede duas fotos no mesmo bloco.
 - Consultas extras, públicas como todo o cadastro: `impressaoDe(address)` e `impressaoUsada(bytes32)`.
 
+### Limites conhecidos do `Cadeados` (revisão independente de 30/11)
+- **Cópia de transação pendente.** Quem copia o `registrar(X)` de alguém e o envia antes fica com X. Não comprova nada, porque não conhece o segredo, mas a carteira certa precisa de outro segredo. Fechar isso exigiria calcular o Poseidon dentro do contrato ou um registro em duas etapas; nenhum dos dois cabe nesta versão. Fica declarado, e o setup tenta de novo com outro segredo.
+- **Segredo publicado antes do registro.** Quem conhece um segredo registra a impressão dele. Por isso o site só recebe os segredos de demonstração depois dos registros confirmados.
+- **Foto publicada é para sempre.** Não há correção de raiz; a foto seguinte substitui a errada. O contrato também não sabe se um bloco é definitivo; quem garante isso é o snapshot, usando um bloco finalizado.
+- **Registros sem limite.** Qualquer carteira registra, e a árvore tem 256 posições. A defesa fica no snapshot: só carteiras com saldo maior que zero.
+
 ### `Cadeados`: validação da impressão
 - `registrar` e `trocarCadeado` recusam a impressão zero, a impressão já usada por qualquer carteira (inclusive uma impressão antiga já trocada) e a impressão maior ou igual ao módulo do BN254.
 - Cada carteira tem um cadeado. Para mudar, usa `trocarCadeado`.
