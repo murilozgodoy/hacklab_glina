@@ -391,3 +391,15 @@ describe("motivo da correção do preço (cache.valores[id].motivo)", () => {
     expect(extratoDe(NORMAL, dados(cache)).valor).toMatchObject({ motivoCorrecao: null });
   });
 });
+
+describe("sem explorador (rede local): nenhum link quebrado nem inventado", () => {
+  it("as frases e os pontos de atenção ficam sem link", () => {
+    const cache = copiaDoCache();
+    cache.rede = { ...cache.rede, chainId: 31337, explorador: "" };
+    const e = extratoDe(COM_BLOQUEIO, dados(cache));
+    expect(e.frases.length).toBeGreaterThan(0);
+    expect(e.frases.every((f) => f.linkProva === "")).toBe(true);
+    expect(e.anomalias.length).toBeGreaterThan(0);
+    expect(e.anomalias.every((a) => a.linkProva === null)).toBe(true);
+  });
+});

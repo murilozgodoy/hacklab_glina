@@ -233,7 +233,8 @@ function anomaliaNaTela(a: Anomalia, frases: readonly FraseNaTela[], explorador:
     id: a.id,
     tipo: a.tipo,
     params,
-    linkProva: frase?.linkProva ?? (alvo ? `${explorador}/tx/${transacaoDe(alvo)}` : null),
+    // Sem explorador (rede local), não há link: nem quebrado, nem inventado.
+    linkProva: explorador === "" ? null : frase?.linkProva || (alvo ? `${explorador}/tx/${transacaoDe(alvo)}` : null),
     ancora: frase ? ancoraDe(frase.eventoId) : null,
   };
 }
@@ -293,6 +294,8 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
     const bloco = Number(f.bruto.find((b) => b.campo === "bloco")?.valor ?? NaN);
     return {
       ...f,
+      // Sem explorador (rede local), o tradutor montaria "/tx/0x...", um link quebrado.
+      linkProva: explorador === "" ? "" : f.linkProva,
       bloco,
       confirmada: Number.isFinite(bloco) && bloco <= dados.blocoSeguro,
       anomalias: [],

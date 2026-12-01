@@ -145,10 +145,12 @@ async function Resultado({
               idioma={idioma}
             />
           )}
-          <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
-            {t("semEventos.link")}
-            <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          {explorador && (
+            <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
+              {t("semEventos.link")}
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+          )}
         </section>
       );
     case "EXTRATO":
@@ -224,10 +226,12 @@ async function ExtratoNaTela({
           <span className={s.mono} title={extrato.carteira}>
             {encurtarEndereco(extrato.carteira)}
           </span>
-          <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
-            {t("carteira.link")}
-            <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          {explorador && (
+            <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
+              {t("carteira.link")}
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+          )}
         </p>
         <p className={s.origem} title={explicaOrigem ?? undefined}>
           {origem}

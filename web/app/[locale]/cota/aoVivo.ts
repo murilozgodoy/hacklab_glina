@@ -146,7 +146,11 @@ export function frasesDepoisDaCopia(e: {
     decimals: e.decimals,
   });
   return todas
-    .map((f) => ({ ...f, bloco: Number(f.bruto.find((b) => b.campo === "bloco")?.valor ?? NaN) }))
+    .map((f) => ({
+      ...f,
+      linkProva: e.explorador === "" ? "" : f.linkProva, // rede local, sem explorador
+      bloco: Number(f.bruto.find((b) => b.campo === "bloco")?.valor ?? NaN),
+    }))
     .filter((f) => f.bloco > e.blocoFinalDaCopia)
     .map((f) => ({ ...f, confirmada: f.bloco <= e.blocoSeguro }));
 }

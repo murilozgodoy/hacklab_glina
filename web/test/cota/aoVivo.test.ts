@@ -181,3 +181,20 @@ describe("frases depois da cópia", () => {
     ]);
   });
 });
+
+describe("frases depois da cópia sem explorador", () => {
+  it("ficam sem link", async () => {
+    const { frasesDepoisDaCopia } = await import("../../app/[locale]/cota/aoVivo");
+    const tx = `0x${"9".repeat(64)}` as `0x${string}`;
+    const frases = frasesDepoisDaCopia({
+      daCopia: [],
+      novos: [{ id: `${tx}:0`, tipo: "TRANSFERENCIA", bloco: 10, logIndex: 0, timestamp: 1796000000, txHash: tx, de: null, para: CARTEIRA as `0x${string}`, quantidade: "1000000" }],
+      blocoFinalDaCopia: 5,
+      blocoSeguro: 10,
+      carteira: CARTEIRA,
+      explorador: "",
+      decimals: 6,
+    });
+    expect(frases.map((f) => f.linkProva)).toEqual([""]);
+  });
+});

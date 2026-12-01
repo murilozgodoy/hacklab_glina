@@ -201,10 +201,12 @@ async function PassoDoCiclo({
 
             <div className={c.movPe}>
               <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${f.eventoId}`}>{t("verNaCarteira")}</a>
-              <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                {t("verRegistro")}
-                <span aria-hidden="true">&nbsp;↗</span>
-              </a>
+              {f.linkProva && (
+                <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                  {t("verRegistro")}
+                  <span aria-hidden="true">&nbsp;↗</span>
+                </a>
+              )}
             </div>
           </div>
         ) : (

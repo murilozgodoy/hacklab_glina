@@ -102,10 +102,12 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
                     <div className={s.movPe}>
                       <SeloCliente selo={f.selo} />
                       {!f.confirmada && <span className={s.pendente}>{raiz("extrato.linha.aguardando")}</span>}
-                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                        {raiz("extrato.linha.verRegistro")}
-                        <span aria-hidden="true">&nbsp;↗</span>
-                      </a>
+                      {f.linkProva && (
+                        <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                          {raiz("extrato.linha.verRegistro")}
+                          <span aria-hidden="true">&nbsp;↗</span>
+                        </a>
+                      )}
                     </div>
                   </li>
                 );

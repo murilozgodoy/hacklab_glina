@@ -21,6 +21,9 @@ export type ErroDaFonte = "FONTE_INDISPONIVEL" | "REDE_ERRADA" | "DADOS_INVALIDO
 
 export type Carga = { ok: true; dados: DadosDaCota; exemplos: Exemplo[] } | { ok: false; erro: ErroDaFonte };
 
+/** Rede local do Anvil: a única em que o cache pode vir sem explorador. */
+export const CHAIN_ID_LOCAL = 31337;
+
 /** Rede da demo (seção 11.1). Trocar de rede é trocar esta variável, sem mexer no código. */
 export const CHAIN_ID_ESPERADO = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? 11155111);
 
@@ -83,7 +86,9 @@ function pareceCache(x: unknown): x is Cache {
     typeof rede["chainId"] === "number" &&
     // Vira link em toda frase: só https, nunca javascript: ou http.
     typeof rede["explorador"] === "string" &&
-    /^https:\/\/[^\s"'<>]+$/.test(rede["explorador"]) &&
+    // O explorador vira link em toda frase: só https. Vazio só na rede local do Anvil, que não
+    // tem explorador; aí a tela esconde os links (nem link quebrado, nem link inventado).
+    (/^https:\/\/[^\s"'<>]+$/.test(rede["explorador"]) || (rede["explorador"] === "" && rede["chainId"] === CHAIN_ID_LOCAL)) &&
     objeto(contratos) &&
     typeof contratos["cotaToken"] === "string" &&
     /^0x[0-9a-fA-F]{40}$/.test(contratos["cotaToken"]) &&
