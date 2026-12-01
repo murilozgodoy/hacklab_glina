@@ -3,7 +3,7 @@
 // para antes de enviar, ou se recupera sem repetir nenhum passo.
 // Nunca toca rede pública: Anvil local, com a chave e a frase PÚBLICAS de desenvolvimento.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -142,7 +142,11 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     const antes = await nonces();
     const bloco = await publico.getBlockNumber();
     copyFileSync(join(pasta, "estado-velho.json"), join(pasta, "estado.json"));
-    await expect(executarSetup(opcoes)).rejects.toThrow(/tem \d+ transações na rede.*cópia velha.*Nada foi enviado/s);
+    const erro = (await executarSetup(opcoes).catch((e: unknown) => e)) as Error;
+    // A mensagem diz a carteira exata, a vez na rede, a conta do estado e a causa provável, sem prometer que rodar de novo resolve.
+    expect(erro.message).toMatch(new RegExp(`trava de vez \\(nonce\\), carteira ${plano.emissor.endereco} \\(EMISSOR\\): na rede ela tem \\d+ transações em bloco`));
+    expect(erro.message).toMatch(/o estado.json registra 0 \(0 mineradas, 0 assinadas sem recibo\).*cópia velha.*Nada foi enviado/s);
+    expect(erro.message).not.toMatch(/rode de novo/i);
     expect(await nonces()).toEqual(antes);
     expect(await publico.getBlockNumber()).toBe(bloco);
   }, 120_000);
@@ -310,8 +314,87 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     expect(await publico.getTransactionCount({ address: plano.emissor.endereco })).toBe(antes);
   }, 120_000);
 
-  it("a vez (nonce) de um passo assinado foi tomada por outra transação: para sem reenviar, e o passo volta a ser novo", async () => {
-    const { anvil, opcoes, estado } = await preparar();
+  it("recibo atrasado com a vez já usada (RPC com balanceador): CONFLITO, nada apagado, nenhuma emissão repetida; o RPC alcança e o setup resolve sozinho", async () => {
+    // Revisão 2, achado 1 (sonda p1-dup): antes, o passo era apagado do estado e a emissão saía de novo numa vez nova.
+    const { anvil, opcoes, teste, publico, estado, nonces, semRepeticao, linhas } = await preparar();
+    await executarSetup({ ...opcoes, fases: ["contratos", "papeis", "fundos"] });
+    // A primeira emissão de um lote é enviada; o setup cai logo depois, sem esperar o recibo.
+    let primeiro: string | null = null;
+    await executarSetup({
+      ...opcoes,
+      ganchos: {
+        depoisDeEnviar: (id) => {
+          if (id.startsWith("movimentos:") && primeiro === null) {
+            primeiro = id;
+            throw new Error("queda simulada depois do primeiro envio");
+          }
+        },
+      },
+    }).catch(() => {});
+    await teste.mine({ blocks: 1 });
+    const id = primeiro!;
+    const original = estado().passos[id]!;
+    expect(original).toMatchObject({ situacao: "assinada", de: plano.emissor.endereco });
+    expect((await publico.getTransactionReceipt({ hash: original.hash })).status).toBe("success");
+    const passo = plano.passos.find((p) => p.id === id)!;
+    expect(passo.tipo).toBe("emitir");
+    const para = (passo as { para: Endereco }).para;
+    const emissoesPara = async () =>
+      (await publico.getContractEvents({ abi: abiCotaToken, eventName: "Emissao", fromBlock: 0n })).filter((l) => (l.args as { para: Endereco }).para.toLowerCase() === para);
+    const planejadas = plano.passos.filter((p) => p.tipo === "emitir" && p.para === para).length;
+    expect(await emissoesPara()).toHaveLength(1);
+
+    // O RPC (um nó atrasado atrás do balanceador) conta a vez certa, mas não conhece a transação.
+    let modo: "recibo" | "tudo" | "nada" = "recibo";
+    const nulo = new Set([original.hash.toLowerCase()]);
+    const intermediario = await subirIntermediario(anvil.url, (pedido, resposta) => {
+      const alvo = String(pedido.params?.[0] ?? "").toLowerCase();
+      if (!nulo.has(alvo) || modo === "nada") return resposta;
+      if (pedido.method === "eth_getTransactionReceipt") return { ...resposta, result: null };
+      if (pedido.method === "eth_getTransactionByHash" && modo === "tudo") return { ...resposta, result: null };
+      return resposta;
+    });
+    limpar.push(() => intermediario.fechar());
+    const enviadas = () => intermediario.contagem.get("eth_sendRawTransaction") ?? 0;
+    const noncesAntes = await nonces();
+
+    // a) só o recibo falta, a transação aparece: não é conflito; para sem mexer no passo
+    const a = (await executarSetup({ ...opcoes, url: intermediario.url }).catch((e: unknown) => e)) as Error;
+    expect(a.message).toMatch(new RegExp(`passo ${id}: a transação ${original.hash} \\(nonce ${original.nonce}\\) aparece no RPC principal em bloco, mas ainda sem recibo`));
+    expect(a.message).toMatch(/Nada foi apagado nem enviado/);
+    expect(estado().passos[id]).toMatchObject({ situacao: "assinada", hash: original.hash, nonce: original.nonce });
+
+    // b) nem recibo nem transação: CONFLITO gravado, com hash e vez; o setup para com a mensagem
+    modo = "tudo";
+    for (let vez = 0; vez < 2; vez++) {
+      const b = (await executarSetup({ ...opcoes, url: intermediario.url }).catch((e: unknown) => e)) as Error;
+      expect(b.name).toBe("ErroDeConflito");
+      expect(b.message).toMatch(new RegExp(`CONFLITO no passo ${id}: a carteira ${plano.emissor.endereco} \\(EMISSOR\\) já usou a vez \\(nonce\\) ${original.nonce}`));
+      expect(b.message).toContain(original.hash);
+      expect(b.message).toContain(`--resolver-conflito ${id} --nao-minerou`);
+      expect(b.message).toMatch(/Nada foi apagado/);
+      const r = estado().passos[id]!;
+      expect(r).toMatchObject({ situacao: "conflito", hash: original.hash, nonce: original.nonce });
+      expect(r.conflito!.vezNaRede).toBeGreaterThan(original.nonce);
+      expect(r.conflito!.motivo).toMatch(/principal: vez \d+/);
+    }
+    expect(enviadas()).toBe(0);
+    expect(await nonces()).toEqual(noncesAntes);
+    expect(await emissoesPara()).toHaveLength(1);
+    expect(linhas.join("\n")).not.toMatch(/http:\/\/127/);
+
+    // c) o RPC alcança: o CONFLITO sai sozinho, como minerado, e o cenário termina sem repetir nada
+    modo = "nada";
+    const r = await executarSetup({ ...opcoes, url: intermediario.url });
+    expect(r.conferido).toBe(true);
+    expect(linhas.some((l) => l.includes(`CONFLITO do passo ${id} resolvido sozinho: a transação ${original.hash} está minerada`))).toBe(true);
+    expect(estado().passos[id]).toMatchObject({ situacao: "minerada", status: "success", hash: original.hash, nonce: original.nonce });
+    expect(await emissoesPara()).toHaveLength(planejadas);
+    await semRepeticao();
+  }, 240_000);
+
+  it("a vez de um passo assinado foi tomada por outra transação: CONFLITO, e vez nova só com --nao-minerou, uma vez só", async () => {
+    const { anvil, opcoes, estado, publico, linhas } = await preparar();
     await executarSetup({ ...opcoes, fases: ["contratos", "papeis", "fundos"] });
     await executarSetup({
       ...opcoes,
@@ -322,27 +405,110 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
       },
     }).catch(() => {});
     const [id, r] = Object.entries(estado().passos).find(([, x]) => x.situacao === "assinada" && x.de === plano.emissor.endereco && x.nonce === 0)!;
-    // Outra transação do EMISSOR, de fora do setup, ocupa a vez 0.
+    // Outra transação do EMISSOR, de fora do setup, ocupa a vez 0. A transação do passo nunca foi enviada.
     const emissor = createWalletClient({ account: conta(plano.emissor.indice), transport: http(anvil.url) });
-    const publico = createPublicClient({ transport: http(anvil.url), cacheTime: 0 });
     await publico.waitForTransactionReceipt({ hash: await emissor.sendTransaction({ chain: null, to: conta(31).address, value: 1n, nonce: 0 }) });
     const intermediario = await subirIntermediario(anvil.url);
     limpar.push(() => intermediario.fechar());
-    await expect(executarSetup({ ...opcoes, url: intermediario.url })).rejects.toThrow(new RegExp(`passo ${id}: a transação ${r.hash} \\(nonce 0\\) não tem recibo.*tomou o lugar`, "s"));
-    expect(intermediario.contagem.get("eth_sendRawTransaction") ?? 0).toBe(0);
-    expect(estado().passos[id]).toBeUndefined();
-    // A transação antiga nunca vai entrar em bloco (a vez dela foi usada). Na próxima execução o
-    // passo é assinado de novo, numa vez livre, e o cenário termina sem nenhuma cópia.
-    const r2 = await executarSetup({ ...opcoes, url: intermediario.url });
+    const enviadas = () => intermediario.contagem.get("eth_sendRawTransaction") ?? 0;
+    const passo = plano.passos.find((p) => p.id === id) as { para: Endereco };
+    const emissoesPara = async () =>
+      (await publico.getContractEvents({ abi: abiCotaToken, eventName: "Emissao", fromBlock: 0n })).filter((l) => (l.args as { para: Endereco }).para.toLowerCase() === passo.para);
+
+    // Sem o pedido da pessoa, nunca há vez nova: CONFLITO, de novo e de novo, sem enviar nada.
+    for (let vez = 0; vez < 2; vez++) {
+      await expect(executarSetup({ ...opcoes, url: intermediario.url })).rejects.toThrow(new RegExp(`CONFLITO no passo ${id}:.*${r.hash}`, "s"));
+      expect(estado().passos[id]).toMatchObject({ situacao: "conflito", hash: r.hash, nonce: 0 });
+    }
+    expect(enviadas()).toBe(0);
+    expect(await emissoesPara()).toHaveLength(0);
+    // o pedido para um passo que não está em CONFLITO é recusado sem fazer nada
+    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: "movimentos:999:nada", naoMinerou: true } })).rejects.toThrow(/não está em CONFLITO/);
+
+    // A pessoa conferiu no explorador e pede: o passo é assinado de novo numa vez nova, uma vez só.
+    const r2 = await executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, naoMinerou: true } });
     expect(r2.conferido).toBe(true);
-    const refeito = estado().passos[id]!;
+    expect(linhas.some((l) => l.includes(`CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou)`))).toBe(true);
+    const e = estado();
+    const refeito = e.passos[id]!;
     expect(refeito).toMatchObject({ situacao: "minerada", status: "success" });
     expect(refeito.nonce).toBeGreaterThan(0);
     expect(refeito.hash).not.toBe(r.hash);
-    expect(await publico.getTransactionCount({ address: plano.emissor.endereco })).toBe(
-      1 + Object.values(estado().passos).filter((x) => x.de === plano.emissor.endereco).length,
-    );
+    expect(e.conflitosResolvidos).toHaveLength(1);
+    expect(e.conflitosResolvidos![0]).toMatchObject({ passo: id, como: "nao-minerou", registro: { hash: r.hash, nonce: 0, situacao: "conflito" } });
+    expect(await emissoesPara()).toHaveLength(plano.passos.filter((p) => p.tipo === "emitir" && p.para === passo.para).length);
+    // a vez 0 foi da transação de fora; todas as outras são do estado
+    expect(await publico.getTransactionCount({ address: plano.emissor.endereco })).toBe(1 + Object.values(e.passos).filter((x) => x.de === plano.emissor.endereco).length);
+    // e o pedido não serve de novo: o passo já não está em CONFLITO
+    await expect(executarSetup({ ...opcoes, resolverConflito: { passo: id, naoMinerou: true } })).rejects.toThrow(/não está em CONFLITO \(situação "minerada"\)/);
+    // uma execução comum depois disso não envia nada
+    expect((await executarSetup(opcoes)).transacoesEnviadas).toBe(0);
+  }, 180_000);
+
+  it("cópia velha do estado de ANTES dos passos fixos de quem publica é recusada (a carteira que publica só aceita transações de fora depois deles)", async () => {
+    // Revisão 2, mutante M2 (passosFixosDoAdminFeitos sempre verdadeiro) sobrevivia: nenhum teste copiava o estado antes da fase fundos.
+    const { opcoes, pasta, publico, nonces } = await preparar();
+    await executarSetup({ ...opcoes, fases: ["contratos"] });
+    copyFileSync(join(pasta, "estado.json"), join(pasta, "estado-velho.json"));
+    await executarSetup({ ...opcoes, fases: ["papeis", "fundos"] });
+    const antes = await nonces();
+    const bloco = await publico.getBlockNumber();
+    copyFileSync(join(pasta, "estado-velho.json"), join(pasta, "estado.json"));
+    const erro = (await executarSetup(opcoes).catch((e: unknown) => e)) as Error;
+    expect(erro.message).toMatch(new RegExp(`trava de vez \\(nonce\\), carteira ${plano.admin} \\(a carteira que publica, ADMIN\\)`));
+    expect(erro.message).toMatch(/o estado.json registra 3 \(3 mineradas, 0 assinadas sem recibo\)/);
+    expect(erro.message).toMatch(/cópia velha.*Nada foi enviado/s);
+    expect(erro.message).not.toMatch(/rode de novo/i);
+    expect(await nonces()).toEqual(antes);
+    expect(await publico.getBlockNumber()).toBe(bloco);
   }, 120_000);
+
+  it("transação pendente de fora na carteira que publica: o estado não nasce, espera assentar; a vez inicial sai das transações em bloco", async () => {
+    const { anvil, opcoes, teste, publico, estado, semRepeticao, pasta } = await preparar();
+    const admin = createWalletClient({ account: privateKeyToAccount(CHAVE_ANVIL), transport: http(anvil.url) });
+    await teste.setAutomine(false);
+    await admin.sendTransaction({ chain: null, to: conta(30).address, value: 1n });
+    await expect(executarSetup(opcoes)).rejects.toThrow(/tem 1 transações pendentes, de fora do setup.*Espere/s);
+    expect(existsSync(join(pasta, "estado.json"))).toBe(false);
+    expect(await publico.getTransactionCount({ address: plano.admin, blockTag: "pending" })).toBe(1);
+    await teste.setAutomine(true);
+    await teste.mine({ blocks: 1 });
+    const r = await executarSetup(opcoes);
+    expect(r.conferido).toBe(true);
+    expect(estado().nonceInicialDoAdmin).toBe(1);
+    await semRepeticao();
+    // depois dos passos fixos, pendente de fora também faz esperar (a vez nova sairia depois dela)
+    await teste.setAutomine(false);
+    await admin.sendTransaction({ chain: null, to: conta(30).address, value: 1n });
+    await expect(executarSetup({ ...opcoes, fases: ["valor"], valor: { snapshotId: 1, dataISO: "2026-12-01" } })).rejects.toThrow(/transações pendentes que não são deste setup.*Nada foi enviado/s);
+    await teste.setAutomine(true);
+    await teste.mine({ blocks: 1 });
+  }, 180_000);
+
+  it("orçamento conta o gás das recargas: com o preço maior, exatamente o pedido basta para recarregar todas; 1 wei a menos, nada é enviado", async () => {
+    const { opcoes, teste, publico } = await preparar();
+    const chave = generatePrivateKey();
+    const admin = privateKeyToAccount(chave).address;
+    const base = { ...opcoes, chaveDoAdmin: chave, log: () => {} };
+    await teste.setBalance({ address: admin, value: 10n ** 20n });
+    await executarSetup({ ...base, precoMaximoWei: 2_000_000_000n, fases: ["contratos", "papeis", "fundos"] });
+    // O preço máximo sobe: toda carteira já abastecida precisa de recarga (uma transação de quem publica cada).
+    const caro = { ...base, precoMaximoWei: 4_000_000_000n, fases: ["fundos"] as Fase[] };
+    await teste.setBalance({ address: admin, value: 0n });
+    const erro = (await executarSetup(caro).catch((e: unknown) => e)) as Error;
+    const pede = /pode precisar de ([\d,]+) ETH/.exec(erro.message)?.[1];
+    expect(pede, erro.message).toBeDefined();
+    const [inteiro, frac = ""] = pede!.split(",");
+    const wei = BigInt(inteiro!) * 10n ** 18n + BigInt(frac.padEnd(18, "0"));
+    const vez = await publico.getTransactionCount({ address: admin });
+    await teste.setBalance({ address: admin, value: wei - 1n });
+    await expect(executarSetup(caro)).rejects.toThrow(/faltam fundos/);
+    expect(await publico.getTransactionCount({ address: admin })).toBe(vez);
+    await teste.setBalance({ address: admin, value: wei });
+    const r = await executarSetup(caro);
+    expect(BigInt(r.orcamento.weiDoAdmin)).toBe(wei);
+    expect(await publico.getTransactionCount({ address: admin })).toBeGreaterThan(vez + 10); // as recargas saíram
+  }, 240_000);
 
   it("conferência final: a rede que não bate com o plano para o setup, mesmo com todos os passos feitos", async () => {
     const { anvil, opcoes, teste } = await preparar();

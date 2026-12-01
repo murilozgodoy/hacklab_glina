@@ -23,7 +23,7 @@ import {
   type LocalAccount,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { gravarAtomico, travarPasta } from "./arquivos";
+import { gravarAtomico, travarPasta, type Trava } from "./arquivos";
 import { criarDerivador } from "./contas";
 import { lerArtefatos, type Artefatos, type NomeDoContrato } from "./contratos";
 import {
@@ -34,11 +34,12 @@ import {
   lerEstado,
   oQueFalta,
   situacaoDoPasso,
+  vezesDeFora,
   type Estado,
   type PartesDaAssinatura,
   type RegistroDePasso,
 } from "./estado";
-import { Executor, textoDoErro, type Ganchos, type Pedido } from "./executor";
+import { Executor, textoDoErro, type Ganchos, type Pedido, type ResolucaoHumana } from "./executor";
 import {
   calibrar,
   emEth,
@@ -133,6 +134,12 @@ export type OpcoesDoSetup = {
    * quando o Anvil foi reiniciado e o estado.json fala de uma rede que não existe mais.
    */
   recomecar?: boolean | undefined;
+  /**
+   * Só depois de conferir no explorador (--resolver-conflito <passo> --nao-minerou): nenhuma
+   * transação do passo em CONFLITO entrou em bloco, e a vez dele foi usada por outra. O passo é
+   * assinado de novo numa vez nova, uma vez só. Nunca acontece sem este pedido.
+   */
+  resolverConflito?: ResolucaoHumana | undefined;
   log?: ((mensagem: string) => void) | undefined;
   ganchos?: Ganchos | undefined;
 };
@@ -903,6 +910,14 @@ function passosFixosDoAdminFeitos(plano: Plano, estado: Estado): boolean {
   return oQueFalta(ids, estado).feitos.length === ids.length;
 }
 
+/** Nome legível de uma carteira do plano, para as mensagens. */
+function nomeDaCarteira(plano: Plano, de: Endereco): string {
+  if (de === plano.admin) return "a carteira que publica, ADMIN";
+  if (de === plano.emissor.endereco) return "EMISSOR";
+  if (de === plano.compliance.endereco) return "COMPLIANCE";
+  return plano.carteiras.find((w) => w.endereco === de)?.nome ?? "";
+}
+
 /**
  * Trava de vez (nonce): para cada carteira que o plano controla, as transações dela na rede têm de
  * ser as que o estado registra. Mais transações na rede que no estado: este estado.json é uma cópia
@@ -910,6 +925,10 @@ function passosFixosDoAdminFeitos(plano: Plano, estado: Estado): boolean {
  * repetiria passos. A carteira que publica pode ter transações de fora depois dos passos fixos dela
  * (o snapshot publica a raiz com a mesma chave). Menos transações na rede que passos minerados no
  * estado: um nó atrasado, ou um passo que sumiu da rede; os recibos são lidos de novo.
+ *
+ * As vezes usadas por transações de fora, conforme os CONFLITOS resolvidos pela pessoa
+ * (conflitosResolvidos), contam como usadas. Passo em CONFLITO conta como registro (a vez dele foi
+ * usada), mas o setup nem chega aqui com CONFLITO pendente: resolverConflitos para antes.
  */
 async function conferirVezes(c: Contexto, estadoNasceuAgora: boolean): Promise<string[]> {
   const perdidos: string[] = [];
@@ -917,36 +936,70 @@ async function conferirVezes(c: Contexto, estadoNasceuAgora: boolean): Promise<s
   const vezes = (address: Endereco, blockTag: "latest" | "pending") =>
     comRetentativa(() => c.rede.publico.getTransactionCount({ address, blockTag }), { oQue: `consultar a vez (nonce) de ${address}` });
   await emLotes(contas, async (de) => {
+    const quem = `${de} (${nomeDaCarteira(c.plano, de) || "carteira do plano"})`;
     const e = c.executor.estado;
     const inicial = de === c.plano.admin ? (e.nonceInicialDoAdmin ?? 0) : 0;
+    const deFora = vezesDeFora(e, de).length;
     const registros = Object.entries(e.passos).filter(([, r]) => r.de === de);
     let minerados = registros.filter(([, r]) => r.situacao === "minerada").length;
     let rede = await vezes(de, "latest");
-    if (rede < inicial + minerados) {
-      for (let i = 0; i < 4 && rede < inicial + minerados; i++) {
+    if (rede < inicial + deFora + minerados) {
+      for (let i = 0; i < 4 && rede < inicial + deFora + minerados; i++) {
         perdidos.push(...(await c.executor.conferirRecibos(registros.filter(([, r]) => r.situacao === "minerada").map(([id]) => id))));
         minerados = Object.values(c.executor.estado.passos).filter((r) => r.de === de && r.situacao === "minerada").length;
         rede = await vezes(de, "latest");
-        if (rede < inicial + minerados) await new Promise((ok) => setTimeout(ok, c.rede.intervaloMs * 2 ** i));
+        if (rede < inicial + deFora + minerados) await new Promise((ok) => setTimeout(ok, c.rede.intervaloMs * 2 ** i));
       }
-      if (rede < inicial + minerados) {
+      if (rede < inicial + deFora + minerados) {
         throw new Error(
-          `o RPC diz que a carteira ${de} fez ${rede} transações, e o estado tem ${inicial + minerados} com recibo na rede. ` +
-            "O RPC parece atrasado: rode de novo daqui a pouco, ou use outro RPC. Nada foi enviado.",
+          `trava de vez (nonce), carteira ${quem}: o RPC diz que ela fez ${rede} transações em bloco, e o estado.json tem ` +
+            `${inicial + deFora + minerados} que precisam estar em bloco (${minerados} passos com recibo conferido agora` +
+            `${inicial > 0 ? `, a partir da vez ${inicial}` : ""}${deFora > 0 ? `, mais ${deFora} vezes usadas por transações de fora` : ""}). ` +
+            "Causa provável: o RPC está atrasado na contagem de vezes. Nada foi enviado. Se for atraso, a próxima execução passa " +
+            "quando o RPC alcançar; se continuar igual com outro RPC, confira a carteira no explorador.",
         );
       }
     }
     const pendentes = await vezes(de, "pending");
-    const todos = inicial + registros.length;
+    const assinadas = registros.filter(([, r]) => r.situacao === "assinada").length;
+    const conflitos = registros.filter(([, r]) => r.situacao === "conflito").map(([id]) => id);
+    const todos = inicial + deFora + registros.length;
     const maior = pendentes > rede ? pendentes : rede;
-    if (maior > todos && !(de === c.plano.admin && passosFixosDoAdminFeitos(c.plano, e))) {
+    // Transações pendentes que não são deste setup (vez entre a da rede e a pendente sem passo
+    // assinado nela). Para a carteira que publica, que pode ter transações de fora, a vez nova sairia
+    // depois delas; se uma delas for descartada, a do setup nunca entra em bloco. Melhor esperar.
+    const nossas = new Set(registros.filter(([, r]) => r.situacao === "assinada").map(([, r]) => r.nonce));
+    let pendentesDeFora = 0;
+    for (let n = rede; n < pendentes; n++) if (!nossas.has(n)) pendentesDeFora++;
+    if (pendentesDeFora > 0 && de === c.plano.admin && passosFixosDoAdminFeitos(c.plano, e)) {
       throw new Error(
-        `a carteira ${de} tem ${maior} transações na rede (contando as pendentes), e o estado.json registra ${todos}` +
-          `${inicial > 0 ? ` (a partir da vez ${inicial})` : ""}. ` +
-          (estadoNasceuAgora
-            ? "Este é um estado novo, e a carteira já foi usada: um estado.json de uma execução anterior se perdeu, ou a frase SETUP_MNEMONIC já foi usada em outro lugar. Use o estado.json da execução anterior ou outra frase. "
-            : "Provável causa: este estado.json é uma cópia velha (de antes de passos que já foram minerados), ou outra execução do setup está rodando com outro estado. Use o estado.json mais recente (o do repositório, se foi commitado logo depois da última execução). ") +
-          "Nada foi enviado.",
+        `a carteira ${quem} tem ${pendentesDeFora} transações pendentes que não são deste setup (na rede: ${rede} em bloco, ${pendentes} contando as pendentes). ` +
+          "Espere elas entrarem em bloco, ou saírem da fila, e rode de novo. Nada foi enviado.",
+      );
+    }
+    if (maior > todos && !(de === c.plano.admin && passosFixosDoAdminFeitos(c.plano, e))) {
+      const causas: string[] = [];
+      if (conflitos.length > 0) causas.push(`há passo em CONFLITO para esta carteira (${conflitos.join(", ")}): resolva-o primeiro (veja a mensagem de CONFLITO)`);
+      if (estadoNasceuAgora) {
+        causas.push(
+          "este é um estado novo, e a carteira já foi usada: o estado.json de uma execução anterior se perdeu, ou a frase SETUP_MNEMONIC " +
+            "(ou a chave de quem publica) já foi usada em outro lugar. Use o estado.json da execução anterior, ou outra frase",
+        );
+      } else {
+        causas.push(
+          "este estado.json é uma cópia velha, de antes de passos que já foram minerados: use o estado.json mais recente " +
+            "(o do repositório, se foi commitado logo depois da última execução)",
+        );
+        causas.push("outra execução do setup, com outra pasta de saída, está usando as mesmas carteiras");
+        causas.push("alguém enviou transações com esta carteira por fora do setup");
+      }
+      throw new Error(
+        `trava de vez (nonce), carteira ${quem}: na rede ela tem ${rede} transações em bloco e ${pendentes} contando as pendentes; ` +
+          `o estado.json registra ${todos} (${minerados} mineradas, ${assinadas} assinadas sem recibo` +
+          `${conflitos.length > 0 ? `, ${conflitos.length} em CONFLITO` : ""}` +
+          `${inicial > 0 ? `, a partir da vez ${inicial}` : ""}${deFora > 0 ? `, ${deFora} usadas por transações de fora` : ""}). ` +
+          `A rede tem ${maior - todos} a mais, que o estado não conhece. Continuar repetiria passos. Causas prováveis: ${causas.join("; ou ")}. ` +
+          "Nada foi enviado. Rodar de novo do mesmo jeito dá o mesmo resultado.",
       );
     }
   });
@@ -966,22 +1019,33 @@ async function orcar(c: Contexto, fases: readonly Fase[]): Promise<Relatorio["or
   const gasDoAdmin = (gasQueFalta({ ...planoDasFases, carteiras: [] }, e, { calibracao: c.calibracao }).get(c.plano.admin) ?? 0n) + gasDoValor;
   let gasTotal = gasDoAdmin;
   let paraCarteiras = 0n;
+  let gasDasRecargas = 0n;
   if (fases.includes("fundos")) {
     const gas = gasQueFalta(c.plano, e, { calibracao: c.calibracao });
     const atuais = await saldos(c, [...gas.keys()].filter((x) => x !== c.plano.admin));
+    // Passo da fase fundos de cada carteira: se já foi feito, o que faltar vai numa recarga.
+    const passoDeFundos = new Map(c.plano.passos.filter((p) => p.tipo === "fundos").map((p) => [(p as { para: Endereco }).para, p.id]));
+    let recargas = 0n;
     for (const [de, g] of gas) {
       if (de === c.plano.admin) continue;
       gasTotal += g;
       const minimo = minimoDe(c, de);
-      paraCarteiras += weiQueFalta({ gas: g, precoMaximo: c.precoMaximo, saldo: atuais.get(de)!, ...(minimo === undefined ? {} : { minimo }) });
+      const falta = weiQueFalta({ gas: g, precoMaximo: c.precoMaximo, saldo: atuais.get(de)!, ...(minimo === undefined ? {} : { minimo }) });
+      paraCarteiras += falta;
+      const passo = passoDeFundos.get(de);
+      if (falta > 0n && (passo === undefined || situacaoDoPasso(e, passo) === "feito")) recargas++;
     }
-    // A própria transferência de cada abastecimento já está no gás de quem publica (passos da fase fundos).
+    // O abastecimento do plano já está no gás de quem publica (passos da fase fundos). A recarga, não:
+    // é uma transação a mais de quem publica para cada carteira já abastecida que precisa de mais.
+    gasDasRecargas = recargas * gasPrevisto("fundos", c.calibracao);
+    gasTotal += gasDasRecargas;
   }
-  const weiDoAdmin = gasDoAdmin * c.precoMaximo + paraCarteiras;
+  const weiDoAdmin = (gasDoAdmin + gasDasRecargas) * c.precoMaximo + paraCarteiras;
   const saldo = await comRetentativa(() => c.rede.publico.getBalance({ address: c.plano.admin }), { oQue: "consultar o saldo de quem publica" });
   c.log(
     `orçamento: até ${gasTotal} de gás nos passos que faltam, a até ${c.precoMaximo} wei por gás: até ${emEth(gasTotal * c.precoMaximo)}. ` +
-      `A carteira que publica precisa de até ${emEth(weiDoAdmin)} (${emEth(gasDoAdmin * c.precoMaximo)} para os passos dela e ` +
+      `A carteira que publica precisa de até ${emEth(weiDoAdmin)} (${emEth((gasDoAdmin + gasDasRecargas) * c.precoMaximo)} para os passos dela` +
+      `${gasDasRecargas > 0n ? `, recargas incluídas,` : ""} e ` +
       `${emEth(paraCarteiras)} para abastecer as carteiras de teste) e tem ${emEth(saldo)}.`,
   );
   if (saldo < weiDoAdmin) {
@@ -1055,11 +1119,11 @@ async function executarSetupSemProtecao(o: OpcoesDoSetup & { log: (m: string) =>
   const rede = await abrirRede({ url: o.url, urlReserva: o.urlReserva, chainIdEsperado: o.chainId, intervaloMs: o.intervaloMs, esperaMaximaMs: o.esperaMaximaMs });
 
   // Uma execução por vez nesta pasta: duas assinariam os mesmos passos.
-  const soltar = travarPasta(o.pastaDeSaida);
+  const trava = travarPasta(o.pastaDeSaida);
   try {
-    return await executarTravado(o, { inicio, log, fases, teto, plano, contas, artefatos, rede });
+    return await executarTravado(o, { inicio, log, fases, teto, plano, contas, artefatos, rede, trava });
   } finally {
-    soltar();
+    trava();
   }
 }
 
@@ -1074,9 +1138,10 @@ async function executarTravado(
     contas: Map<Endereco, LocalAccount>;
     artefatos: Artefatos;
     rede: Rede;
+    trava: Trava;
   },
 ): Promise<Relatorio> {
-  const { inicio, log, fases, teto, plano, contas, artefatos, rede } = x;
+  const { inicio, log, fases, teto, plano, contas, artefatos, rede, trava } = x;
   // A assinatura inclui a rede, o código dos contratos e a impressão da semente (nunca a semente):
   // recompilar um contrato diferente ou trocar a semente também muda o cenário.
   const partes: PartesDaAssinatura = {
@@ -1096,15 +1161,25 @@ async function executarTravado(
     }
   }
   const lido = lerEstado(arquivoDoEstado);
-  const estado =
-    lido === null
-      ? estadoNovo(rede.chainId, assinatura, {
-          partes,
-          nonceInicialDoAdmin: await comRetentativa(() => rede.publico.getTransactionCount({ address: plano.admin, blockTag: "pending" }), {
-            oQue: "consultar a vez (nonce) de quem publica",
-          }),
-        })
-      : conferirEstado(lido, rede.chainId, assinatura, partes);
+  let estado: Estado;
+  if (lido === null) {
+    // A vez inicial de quem publica sai das transações EM BLOCO. Pendentes de fora, se descartadas
+    // depois, deixariam um buraco na vez e as transações do setup nunca entrariam: espera assentar.
+    const [emBloco, comPendentes] = await Promise.all(
+      (["latest", "pending"] as const).map((blockTag) =>
+        comRetentativa(() => rede.publico.getTransactionCount({ address: plano.admin, blockTag }), { oQue: "consultar a vez (nonce) de quem publica" }),
+      ),
+    );
+    if (comPendentes! > emBloco!) {
+      throw new Error(
+        `a carteira que publica (${plano.admin}) tem ${comPendentes! - emBloco!} transações pendentes, de fora do setup (na rede: ${emBloco} em bloco, ` +
+          `${comPendentes} contando as pendentes). Espere elas entrarem em bloco, ou saírem da fila, e rode de novo. Nada foi enviado nem gravado.`,
+      );
+    }
+    estado = estadoNovo(rede.chainId, assinatura, { partes, nonceInicialDoAdmin: emBloco! });
+  } else {
+    estado = conferirEstado(lido, rede.chainId, assinatura, partes);
+  }
   // O estado fala desta rede mesmo? Um Anvil reiniciado tem o mesmo chainId e nenhuma das transações.
   const primeira = Object.entries(estado.passos)
     .filter(([, r]) => r.situacao === "minerada")
@@ -1167,12 +1242,18 @@ async function executarTravado(
     rede,
     contas,
     estado,
-    gravar: (e) => gravarEstado(arquivoDoEstado, e),
+    // Antes de cada gravação (e cada envio vem depois de uma): a trava ainda é desta execução?
+    gravar: (e) => {
+      trava.conferir();
+      gravarEstado(arquivoDoEstado, e);
+    },
     precoMaximo,
     tetoDoGasWei: teto,
     confirmacoes: o.confirmacoes ?? (rede.local ? 0 : 1),
     vezInicial: new Map([[plano.admin, estado.nonceInicialDoAdmin ?? 0]]),
     aceitaVezesDeFora: (de: Endereco): boolean => de === plano.admin && passosFixosDoAdminFeitos(plano, executor.estado),
+    explorador: o.explorador ?? exploradorDaRede(rede.chainId),
+    nomeDaCarteira: (de) => nomeDaCarteira(plano, de),
     log,
     ganchos: o.ganchos,
   });
@@ -1181,6 +1262,10 @@ async function executarTravado(
 
   log(`setup: rede ${rede.chainId} (${nomeDaRede(rede.chainId)}), ${plano.carteiras.length} carteiras, quem publica ${plano.admin}`);
   log(lido === null ? "setup: primeira execução nesta rede" : `setup: continuando de ${arquivoDoEstado}`);
+
+  // CONFLITOS de execuções anteriores, antes de tudo: cada um é procurado de novo em cada RPC.
+  // Sobrando algum, para aqui, sem enviar nada.
+  await executor.resolverConflitos(o.resolverConflito);
 
   // Trava de vez (nonce), antes de enviar qualquer coisa.
   const sumidos = await conferirVezes(c, lido === null);

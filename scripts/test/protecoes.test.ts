@@ -1,6 +1,6 @@
 // Proteções do setup que não dependem de rede: redes permitidas, URL de RPC escondida nas
 // mensagens, qualidade da semente, trava da pasta de saída e gravação atômica.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -103,6 +103,23 @@ describe("semente dos segredos dos cadeados", () => {
     expect(outra.stdout.split("\n")[0]).not.toBe(linhas[0]);
   }, 60_000);
 
+  it("--resolver-conflito sem --nao-minerou (e o contrário) para antes de qualquer rede", () => {
+    const pasta = fileURLToPath(new URL("../", import.meta.url));
+    // Chave PÚBLICA de desenvolvimento do Anvil; a URL não responde: se o setup tentasse a rede, o erro seria outro.
+    const ambiente = {
+      PATH: process.env["PATH"] ?? "",
+      HOME: process.env["HOME"] ?? "",
+      CHAIN_ID: "31337",
+      DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+      SETUP_RPC_URL: "http://127.0.0.1:9/",
+    };
+    for (const args of [["--resolver-conflito", "movimentos:001:x"], ["--nao-minerou"]]) {
+      const r = spawnSync(process.execPath, ["--import", "tsx", "setup.ts", ...args], { cwd: pasta, env: ambiente, encoding: "utf8", timeout: 60_000 });
+      expect(r.status, r.stderr).toBe(1);
+      expect(r.stderr).toMatch(/--resolver-conflito <passo> e --nao-minerou vão sempre juntos/);
+    }
+  }, 60_000);
+
   it("a impressão da semente é um hash com domínio próprio: muda com a semente e não a contém", () => {
     const s = gerarSemente();
     expect(impressaoDaSemente(s)).toMatch(/^0x[0-9a-f]{64}$/);
@@ -123,23 +140,91 @@ describe("trava da pasta de saída e gravação atômica", () => {
     for (const p of pastas.splice(0)) rmSync(p, { recursive: true, force: true });
   });
 
+  const conteudo = (pasta: string) => readFileSync(join(pasta, ".lock"), "utf8").trim();
+  /** Momento de início do processo, como a trava grava (campo 22 de /proc/<pid>/stat). */
+  const inicio = (pid: number) => {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+  };
+  /** Um número de processo que acabou de morrer. */
+  const pidMorto = () => {
+    const r = spawnSync(process.execPath, ["-e", "console.log(process.pid)"], { encoding: "utf8" });
+    return Number(r.stdout.trim());
+  };
+
   it("a segunda execução na mesma pasta é recusada enquanto a primeira está viva; soltar libera", () => {
     const pasta = nova();
     const soltar = travarPasta(pasta);
-    expect(readFileSync(join(pasta, ".lock"), "utf8").trim()).toBe(String(process.pid));
+    // número do processo e momento em que ele começou (contra número de processo reaproveitado)
+    expect(conteudo(pasta)).toMatch(new RegExp(`^pid=${process.pid} inicio=${inicio(process.pid)} ficha=[0-9a-f]{16}$`));
     expect(() => travarPasta(pasta)).toThrow(new RegExp(`outra execução do setup \\(processo ${process.pid}\\)`));
+    soltar.conferir();
     soltar();
     expect(existsSync(join(pasta, ".lock"))).toBe(false);
     travarPasta(pasta)();
+    expect(readdirSync(pasta)).toEqual([]);
   });
 
-  it("trava de um processo que já morreu é retomada", () => {
+  it("trava de um processo que já morreu é retomada (formato antigo, só o número, e o novo)", () => {
+    for (const velha of [`${pidMorto()}\n`, `pid=${pidMorto()} inicio=123 ficha=00112233aabbccdd\n`]) {
+      const pasta = nova();
+      writeFileSync(join(pasta, ".lock"), velha);
+      const soltar = travarPasta(pasta);
+      expect(conteudo(pasta)).toMatch(new RegExp(`^pid=${process.pid} `));
+      soltar();
+      expect(readdirSync(pasta)).toEqual([]);
+    }
+  });
+
+  it("número de processo reaproveitado: vivo, mas começou em outro momento, é trava velha", () => {
     const pasta = nova();
-    writeFileSync(join(pasta, ".lock"), "999999999\n");
+    writeFileSync(join(pasta, ".lock"), `pid=${process.pid} inicio=1 ficha=00112233aabbccdd\n`);
     const soltar = travarPasta(pasta);
-    expect(readFileSync(join(pasta, ".lock"), "utf8").trim()).toBe(String(process.pid));
+    expect(conteudo(pasta)).toMatch(new RegExp(`^pid=${process.pid} inicio=${inicio(process.pid)} `));
     soltar();
   });
+
+  it("conferir() acusa quando a trava deixou de ser desta execução; soltar não apaga a de outro", () => {
+    const pasta = nova();
+    const trava = travarPasta(pasta);
+    writeFileSync(join(pasta, ".lock"), "pid=1 inicio=1 ficha=ffffffffffffffff\n");
+    expect(() => trava.conferir()).toThrow(/não é mais desta execução.*Nada mais foi enviado/s);
+    trava();
+    expect(conteudo(pasta)).toBe("pid=1 inicio=1 ficha=ffffffffffffffff");
+  });
+
+  it("corrida pela trava, em processos separados: em 40 rodadas, um processo só fica com ela, em cada rodada", async () => {
+    // Revisão 2, achado 2 (sondas corrida.mjs e trava.mts): a retomada de trava velha não era
+    // atômica, e os dois processos ficavam com a trava em 38 de 40 rodadas.
+    const filho = fileURLToPath(new URL("./apoio/trava-filho.ts", import.meta.url));
+    const cwd = fileURLToPath(new URL("../", import.meta.url));
+    const rodar = (pasta: string, hora: number) =>
+      new Promise<string>((ok) => {
+        const p = spawn(process.execPath, ["--import", "tsx", filho, pasta, String(hora), "1500"], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+        let saida = "";
+        p.stdout.on("data", (d: Buffer) => (saida += d.toString()));
+        p.stderr.on("data", (d: Buffer) => (saida += d.toString()));
+        p.on("exit", () => ok(saida.trim()));
+      });
+    const tipos = ["sem trava", "velha, formato antigo", "velha, formato novo", "processo reaproveitado"] as const;
+    const rodada = async (i: number) => {
+      const pasta = nova();
+      const tipo = tipos[i % tipos.length]!;
+      if (tipo === "velha, formato antigo") writeFileSync(join(pasta, ".lock"), `${pidMorto()}\n`);
+      if (tipo === "velha, formato novo") writeFileSync(join(pasta, ".lock"), `pid=${pidMorto()} inicio=99 ficha=0123456789abcdef\n`);
+      if (tipo === "processo reaproveitado") writeFileSync(join(pasta, ".lock"), `pid=${process.pid} inicio=1 ficha=0123456789abcdef\n`);
+      const hora = Date.now() + 3000;
+      const r = await Promise.all([rodar(pasta, hora), rodar(pasta, hora), rodar(pasta, hora)]);
+      return { i, tipo, r, sobra: readdirSync(pasta) };
+    };
+    const resultados: Awaited<ReturnType<typeof rodada>>[] = [];
+    for (let i = 0; i < 40; i += 8) resultados.push(...(await Promise.all(Array.from({ length: 8 }, (_, k) => rodada(i + k)))));
+    const comUmSo = resultados.filter((x) => x.r.filter((y) => y === "OK").length === 1 && x.r.filter((y) => y === "RECUSADA").length === 2);
+    expect(resultados.filter((x) => !comUmSo.includes(x)), JSON.stringify(resultados.filter((x) => !comUmSo.includes(x)))).toEqual([]);
+    expect(comUmSo).toHaveLength(40);
+    // nada sobra na pasta: nem trava, nem temporário, nem marca de retomada
+    for (const x of resultados) expect(x.sobra, `${x.i} ${x.tipo}`).toEqual([]);
+  }, 180_000);
 
   it("gravarAtomico escreve o arquivo inteiro e não deixa temporário para trás", () => {
     const pasta = nova();

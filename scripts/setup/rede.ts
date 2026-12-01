@@ -88,8 +88,16 @@ export function erroSemUrls(erro: unknown, urls: readonly (string | undefined)[]
   return cadeia!;
 }
 
+/** Um RPC sozinho, sem reserva: recibo, transação e vez (nonce) lidos todos do mesmo nó. */
+export type No = { nome: "principal" | "reserva"; publico: PublicClient };
+
 export type Rede = {
   publico: PublicClient;
+  /**
+   * Cada RPC separado, o principal primeiro. Para decidir um CONFLITO, recibo, transação e vez
+   * precisam vir do MESMO nó: com o `fallback`, cada leitura pode cair num nó diferente.
+   */
+  nos: readonly No[];
   chainId: number;
   /** Rede local do Anvil: dá para desligar a mineração automática e pôr várias transações no mesmo bloco. */
   local: boolean;
@@ -172,8 +180,11 @@ export async function abrirRede(e: {
     throw new Error(`o RPC está na rede ${chainId}, e a configuração (CHAIN_ID) pede a rede ${e.chainIdEsperado}. Nada foi enviado.`);
   }
   const local = chainId === CHAIN_ID_ANVIL;
+  const nos: No[] = [{ nome: "principal", publico: createPublicClient({ transport: http(e.url, opcoesHttp), cacheTime: 0 }) }];
+  if (e.urlReserva !== undefined) nos.push({ nome: "reserva", publico: createPublicClient({ transport: http(e.urlReserva, opcoesHttp), cacheTime: 0 }) });
   return {
     publico,
+    nos,
     chainId,
     local,
     teste: local ? createTestClient({ mode: "anvil", transport: http(e.url, opcoesHttp) }) : null,

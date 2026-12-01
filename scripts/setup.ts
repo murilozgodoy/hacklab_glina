@@ -37,6 +37,17 @@
 // rede (bloco descartado) é reenviado com a mesma vez. Não apague o estado.json de uma rede
 // pública (faça commit dele logo depois de cada execução): sem ele, o setup se recusa a continuar.
 //
+// CONFLITO. Um passo assinado cuja vez (nonce) já foi usada na rede, sem nenhuma transação dele
+// achada (recibo e transação procurados em cada RPC, sozinho), fica em CONFLITO no estado.json, com
+// todos os hashes, e o setup para sem enviar mais nada. A mensagem lista os hashes e a carteira.
+// Confira no explorador:
+//   - uma das transações aparece minerada: é atraso do RPC. Rode de novo mais tarde (ou com outro
+//     RPC): o setup acha o recibo, grava o passo como feito e segue, sem reenviar nada;
+//   - nenhuma aparece, e a vez foi usada por outra transação: rode com
+//       --resolver-conflito <passo> --nao-minerou
+//     e só então o passo é assinado de novo numa vez nova, uma vez só. O registro antigo, com os
+//     hashes, fica em conflitosResolvidos no estado.json. Nunca há vez nova sem este pedido.
+//
 // FASES, nesta ordem (--fase a,b roda só as escolhidas):
 //   contratos     publica CotaToken, Cadeados e ValorCota (o ADMIN é quem publica)
 //   papeis        confere ADMIN, EMISSOR e COMPLIANCE (os papéis são dados na publicação)
@@ -69,6 +80,9 @@
 //   --confirmacoes <n>      blocos de espera depois de cada recibo (padrão: 0 no Anvil, 1 fora)
 //   --recomecar             só no Anvil: guarda o estado antigo (estado.anterior.json) e começa
 //                           do zero. Use depois de reiniciar o Anvil
+//   --resolver-conflito <passo> --nao-minerou
+//                           só depois de conferir no explorador (ver CONFLITO acima): o passo em
+//                           CONFLITO é assinado de novo numa vez nova, uma vez só
 //
 // VARIÁVEIS (.env da raiz; ver .env.example):
 //   CHAIN_ID                 rede esperada; o setup confere com o RPC antes de enviar
@@ -117,9 +131,9 @@ function inteiro(texto: string, nome: string): number {
   return Number(texto);
 }
 
-const COM_VALOR = ["--fase", "--snapshot", "--data", "--preco-errado", "--confirmo-rede", "--teto-gas-wei", "--preco-maximo-wei", "--confirmacoes"];
+const COM_VALOR = ["--fase", "--snapshot", "--data", "--preco-errado", "--confirmo-rede", "--teto-gas-wei", "--preco-maximo-wei", "--confirmacoes", "--resolver-conflito"];
 
-const SEM_VALOR = ["--recomecar", "--gerar-semente"];
+const SEM_VALOR = ["--recomecar", "--gerar-semente", "--nao-minerou"];
 
 function lerArgumentos(lista: readonly string[]): Map<string, string> {
   const argumentos = new Map<string, string>();
@@ -162,6 +176,14 @@ async function principal(): Promise<void> {
   const precoMaximo = args.get("--preco-maximo-wei");
   if (precoMaximo !== undefined && !/^[1-9]\d*$/.test(precoMaximo)) throw new Error(`--preco-maximo-wei precisa ser um inteiro positivo em wei: ${precoMaximo}`);
 
+  const conflito = args.get("--resolver-conflito");
+  if ((conflito === undefined) !== !args.has("--nao-minerou")) {
+    throw new Error(
+      "--resolver-conflito <passo> e --nao-minerou vão sempre juntos, e só depois de conferir no explorador que nenhuma " +
+        "transação do passo entrou em bloco (a mensagem de CONFLITO lista os hashes)",
+    );
+  }
+
   const opcoes: OpcoesDoSetup = {
     url: opcional("SETUP_RPC_URL") ?? variavel("SEPOLIA_RPC_URL"),
     urlReserva: opcional("SETUP_RPC_URL") === undefined ? opcional("SEPOLIA_RPC_URL_RESERVA") : undefined,
@@ -188,6 +210,7 @@ async function principal(): Promise<void> {
     precoMaximoWei: precoMaximo === undefined ? undefined : BigInt(precoMaximo),
     confirmacoes: confirmacoes === undefined ? undefined : inteiro(confirmacoes, "--confirmacoes"),
     recomecar: args.has("--recomecar"),
+    resolverConflito: conflito === undefined ? undefined : { passo: conflito, naoMinerou: true },
   };
 
   const r = await executarSetup(opcoes);

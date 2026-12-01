@@ -11,23 +11,40 @@
 //   5. ao retomar, um passo assinado e sem recibo é reenviado com os MESMOS bytes. Se a taxa-base
 //      passou do preço máximo assinado, ou se o passo sumiu da rede, é reassinado com a MESMA vez e
 //      preço maior: no máximo uma das transações entra em bloco, e o recibo de qualquer uma vale;
-//   6. leituras passam por `comRetentativa`.
+//   6. leituras passam por `comRetentativa`;
+//   7. NUNCA uma vez (nonce) nova para um passo já assinado, por caminho nenhum. Se a vez do passo
+//      já foi usada e nenhuma transação dele aparece (recibo e transação, lidos de cada RPC
+//      separado), o passo fica em CONFLITO, com todos os hashes, e o setup para. Ele sai do
+//      CONFLITO sozinho só quando uma das transações aparece minerada; vez nova, só com a pessoa
+//      (--resolver-conflito <passo> --nao-minerou), depois de conferir no explorador.
 import type { Endereco } from "@hacklab/nucleo";
-import { keccak256, parseTransaction, TransactionReceiptNotFoundError, type Hex, type LocalAccount, type TransactionReceipt } from "viem";
+import {
+  keccak256,
+  parseTransaction,
+  TransactionNotFoundError,
+  TransactionReceiptNotFoundError,
+  type Hex,
+  type LocalAccount,
+  type TransactionReceipt,
+} from "viem";
 import {
   comAssinatura,
+  comConflito,
   comoPerdido,
   comReassinatura,
   comRecibo,
+  conflitosPendentes,
   hashesDoPasso,
-  semRegistro,
+  resolvidoSemMinerar,
   situacaoDoPasso,
+  vezesDeFora,
+  voltarAEsperar,
   type Esperado,
   type Estado,
   type RegistroDePasso,
 } from "./estado";
 import { limiteComMargem } from "./orcamento";
-import { comRetentativa, dadosDoRevert, type Rede } from "./rede";
+import { comRetentativa, dadosDoRevert, type No, type Rede } from "./rede";
 
 export type Pedido = {
   /** Id do passo no plano: é a chave no arquivo de estado. */
@@ -50,6 +67,30 @@ export class ErroDePasso extends Error {
     this.passo = passo;
   }
 }
+
+/**
+ * O setup parou por causa de um passo em CONFLITO: a vez (nonce) dele foi usada e nenhuma transação
+ * dele foi achada. Nada foi apagado nem enviado. A mensagem diz o que conferir no explorador.
+ */
+export class ErroDeConflito extends Error {
+  readonly passos: string[];
+  constructor(passos: string[], mensagem: string) {
+    super(mensagem);
+    this.name = "ErroDeConflito";
+    this.passos = passos;
+  }
+}
+
+/** O que cada RPC, sozinho, sabe das transações de um passo. */
+type Busca =
+  | { tipo: "minerada"; recibo: TransactionReceipt; hash: Hex; no: string }
+  /** A transação existe num nó (pendente, ou em bloco sem recibo ainda): não é conflito; esperar. */
+  | { tipo: "vista"; hash: Hex; no: string; emBloco: boolean }
+  /** Nenhum nó conhece nenhuma das transações. `vezes`: as vezes (nonce) usadas, por nó que respondeu. */
+  | { tipo: "nenhuma"; vezes: { no: string; vez: number }[] };
+
+/** Pedido da pessoa para tirar um passo do CONFLITO com vez nova (--resolver-conflito <passo> --nao-minerou). */
+export type ResolucaoHumana = { passo: string; naoMinerou: true };
 
 /** Para os testes simularem uma queda no meio ou um limite de gás errado. */
 export type Ganchos = {
@@ -75,6 +116,10 @@ export type OpcoesDoExecutor = {
   vezInicial?: ReadonlyMap<Endereco, number>;
   /** A carteira pode ter transações feitas fora do setup (a que publica, depois dos passos fixos dela)? */
   aceitaVezesDeFora?: (de: Endereco) => boolean;
+  /** Explorador da rede (sem barra no fim), para os links da mensagem de CONFLITO. Vazio no Anvil. */
+  explorador?: string;
+  /** Nome legível da carteira, para as mensagens (ex.: "EMISSOR", "investidor-04"). */
+  nomeDaCarteira?: (de: Endereco) => string;
   log: (mensagem: string) => void;
   ganchos?: Ganchos | undefined;
 };
@@ -249,27 +294,209 @@ export class Executor {
     return "enviada";
   }
 
+  /** Recibo de uma transação, perguntando só a este nó. */
+  private async reciboNoNo(no: No, hash: Hex): Promise<TransactionReceipt | null> {
+    return comRetentativa(
+      async () => {
+        try {
+          return await no.publico.getTransactionReceipt({ hash });
+        } catch (erro) {
+          if (erro instanceof TransactionReceiptNotFoundError) return null;
+          throw erro;
+        }
+      },
+      { oQue: `consultar o recibo de ${hash} no RPC ${no.nome}` },
+    );
+  }
+
+  /** A própria transação (pendente ou em bloco), perguntando só a este nó. */
+  private async transacaoNoNo(no: No, hash: Hex): Promise<{ emBloco: boolean } | null> {
+    return comRetentativa(
+      async () => {
+        try {
+          const t = await no.publico.getTransaction({ hash });
+          return { emBloco: t.blockNumber !== null && t.blockNumber !== undefined };
+        } catch (erro) {
+          if (erro instanceof TransactionNotFoundError) return null;
+          throw erro;
+        }
+      },
+      { oQue: `consultar a transação ${hash} no RPC ${no.nome}` },
+    );
+  }
+
   /**
-   * O RPC disse que a vez do passo já foi usada. Se foi por uma transação do próprio passo, segue
-   * (o recibo chega). Senão, a transação nunca vai entrar em bloco: sai do estado e o setup para.
+   * Procura cada transação do passo em cada RPC separado, o principal primeiro: recibo, depois a
+   * própria transação, depois a vez (nonce) da carteira, TUDO no mesmo nó (com o fallback, cada
+   * leitura podia cair num nó diferente e atrasado). Um nó fora do ar não conta como "não achou".
    */
+  private async procurarEmCadaNo(r: RegistroDePasso, nos: readonly No[] = this.o.rede.nos): Promise<Busca> {
+    const vezes: { no: string; vez: number }[] = [];
+    let vista: Busca | null = null;
+    let respondeu = 0;
+    for (const no of nos) {
+      try {
+        for (const hash of hashesDoPasso(r)) {
+          const recibo = await this.reciboNoNo(no, hash);
+          if (recibo !== null) return { tipo: "minerada", recibo, hash, no: no.nome };
+        }
+        for (const hash of hashesDoPasso(r)) {
+          const t = await this.transacaoNoNo(no, hash);
+          if (t !== null && vista === null) vista = { tipo: "vista", hash, no: no.nome, emBloco: t.emBloco };
+        }
+        const vez = await comRetentativa(() => no.publico.getTransactionCount({ address: r.de, blockTag: "latest" }), {
+          oQue: `consultar a vez (nonce) de ${r.de} no RPC ${no.nome}`,
+        });
+        vezes.push({ no: no.nome, vez });
+        respondeu++;
+      } catch (erro) {
+        this.o.log(`  o RPC ${no.nome} não respondeu à procura das transações do passo (${textoDoErro(erro).slice(0, 120)})`);
+      }
+    }
+    if (vista !== null) return vista;
+    if (respondeu === 0) throw new Error("nenhum RPC respondeu à procura das transações do passo. Nada foi apagado nem enviado; rode de novo quando o RPC voltar.");
+    return { tipo: "nenhuma", vezes };
+  }
+
+  private nome(de: Endereco): string {
+    const nome = this.o.nomeDaCarteira?.(de);
+    return nome === undefined || nome === "" ? de : `${de} (${nome})`;
+  }
+
+  private link(tipo: "tx" | "address", valor: string): string {
+    return this.o.explorador ? ` ${this.o.explorador.replace(/\/+$/, "")}/${tipo}/${valor}` : "";
+  }
+
+  /** Texto do CONFLITO: o que aconteceu, os hashes, e o que a pessoa faz. Sem URL de RPC. */
+  mensagemDoConflito(id: string): string {
+    const r = this.estadoAtual.passos[id]!;
+    const vez = r.conflito?.vezNaRede;
+    return [
+      `CONFLITO no passo ${id}: a carteira ${this.nome(r.de)} já usou a vez (nonce) ${r.nonce}` +
+        `${vez === null || vez === undefined ? "" : ` (a rede conta ${vez} transações dela)`}, e nenhuma transação deste passo foi achada, ` +
+        `nem pelo recibo nem pela própria transação, em nenhum RPC. Motivo gravado: ${r.conflito?.motivo ?? "?"}.`,
+      `  Transações deste passo, todas com a vez ${r.nonce}:`,
+      ...hashesDoPasso(r).map((h) => `    ${h}${this.link("tx", h)}`),
+      `  Carteira:${this.link("address", r.de) || ` ${r.de}`}`,
+      "  O setup parou e não envia mais nada enquanto houver CONFLITO. Nada foi apagado: está tudo no estado.json (situação \"conflito\").",
+      "  O que fazer:",
+      "    1. Procure cada transação acima no explorador, e a carteira.",
+      "    2. Se uma delas aparece minerada, é só atraso do RPC: rode o setup de novo mais tarde, ou com outro RPC. Ele acha o recibo, grava o passo como feito e segue, sem reenviar nada.",
+      `    3. Se nenhuma aparece e a vez ${r.nonce} da carteira foi usada por outra transação, rode com --resolver-conflito ${id} --nao-minerou. ` +
+        "Só assim o passo é assinado de novo, numa vez nova, uma vez só. Se uma delas entrar em bloco depois, o passo fica repetido: confira antes.",
+    ].join("\n");
+  }
+
+  /**
+   * O passo está assinado, a vez dele já foi usada na rede e o RPC não deu recibo. Antes de qualquer
+   * conclusão, procura cada transação dele em cada RPC separado. Achou minerada: grava o recibo (é o
+   * caso comum, RPC atrasado). Achou pendente ou sem recibo: para, sem mexer no passo. Não achou
+   * nada: CONFLITO, gravado com todos os hashes, e o setup para. Nunca apaga o passo.
+   */
+  private async semReciboComVezUsada(id: string, motivo: string): Promise<void> {
+    const r = this.estadoAtual.passos[id]!;
+    const achado = await this.procurarEmCadaNo(r);
+    if (achado.tipo === "minerada") {
+      await this.gravarRecibo(id, achado.recibo, achado.hash);
+      this.o.log(`  ${id}: a transação ${achado.hash} está minerada no bloco ${achado.recibo.blockNumber} (achada no RPC ${achado.no})`);
+      return;
+    }
+    if (achado.tipo === "vista") {
+      throw new ErroDePasso(
+        id,
+        `a transação ${achado.hash} (nonce ${r.nonce}) aparece no RPC ${achado.no} ${achado.emBloco ? "em bloco, mas ainda sem recibo" : "como pendente"}, ` +
+          "e o RPC diz que a vez já foi usada. Os RPCs não concordam ainda. Nada foi apagado nem enviado; o passo continua esperando, " +
+          "na mesma vez. Rode o setup de novo daqui a pouco.",
+      );
+    }
+    const usada = achado.vezes.filter((v) => v.vez > r.nonce);
+    if (usada.length === 0) {
+      throw new ErroDePasso(
+        id,
+        `${motivo}, mas nenhum RPC, perguntado sozinho, confirma que a vez ${r.nonce} da carteira ${this.nome(r.de)} foi usada ` +
+          `(${achado.vezes.map((v) => `${v.no}: ${v.vez}`).join(", ")}). Nada foi apagado nem enviado; o passo continua esperando, na mesma vez. ` +
+          "Rode o setup de novo daqui a pouco.",
+      );
+    }
+    this.estadoAtual = comConflito(this.estadoAtual, id, {
+      motivo: `${motivo}; procura em cada RPC (${achado.vezes.map((v) => `${v.no}: vez ${v.vez}`).join(", ")}) sem nenhuma transação do passo`,
+      vezNaRede: Math.max(...usada.map((v) => v.vez)),
+      em: new Date().toISOString(),
+    });
+    this.o.gravar(this.estadoAtual);
+    throw new ErroDeConflito([id], this.mensagemDoConflito(id));
+  }
+
+  /** O RPC recusou o envio porque a vez (nonce) já foi usada. */
   private async vezUsada(id: string): Promise<void> {
     const r = this.estadoAtual.passos[id]!;
     if ((await this.reciboDoPasso(r, true)) !== null) return;
-    this.estadoAtual = semRegistro(this.estadoAtual, id);
-    this.o.gravar(this.estadoAtual);
-    throw new ErroDePasso(
-      id,
-      `o RPC recusou a transação porque a vez (nonce ${r.nonce}) da carteira ${r.de} já foi usada por outra transação, que não é deste passo. ` +
-        "Outra execução do setup, ou uma cópia velha do estado.json? O passo voltou a ser novo no estado; nada mais foi enviado. " +
-        "Confira no explorador as transações dessa carteira antes de rodar de novo.",
-    );
+    await this.semReciboComVezUsada(id, `o RPC recusou o envio porque a vez (nonce ${r.nonce}) já foi usada`);
+  }
+
+  /**
+   * Passos em CONFLITO, antes de qualquer envio. Cada um é procurado de novo em cada RPC separado:
+   * achado minerado, sai do CONFLITO sozinho. Com o pedido da pessoa (--nao-minerou) para um passo
+   * que continua sem nenhuma transação achada e com a vez usada em todos os RPCs, o registro vai
+   * para o histórico e o passo volta a ser novo. Sobrando algum CONFLITO, para, sem enviar nada.
+   */
+  async resolverConflitos(pedido?: ResolucaoHumana): Promise<void> {
+    const ids = conflitosPendentes(this.estadoAtual);
+    if (pedido !== undefined && !ids.includes(pedido.passo)) {
+      const r = this.estadoAtual.passos[pedido.passo];
+      throw new Error(
+        `--resolver-conflito ${pedido.passo}: este passo não está em CONFLITO (${r === undefined ? "não existe no estado.json" : `situação "${r.situacao}"`}). ` +
+          "Nada foi feito nem enviado.",
+      );
+    }
+    const sobram: string[] = [];
+    let pedidoAchadoMinerado = false;
+    for (const id of ids) {
+      const r = this.estadoAtual.passos[id]!;
+      const achado = await this.procurarEmCadaNo(r);
+      if (achado.tipo === "minerada") {
+        await this.gravarRecibo(id, achado.recibo, achado.hash);
+        this.o.log(`setup: CONFLITO do passo ${id} resolvido sozinho: a transação ${achado.hash} está minerada no bloco ${achado.recibo.blockNumber} (RPC ${achado.no}). Nada foi reenviado.`);
+        if (pedido?.passo === id) pedidoAchadoMinerado = true;
+        continue;
+      }
+      if (pedido?.passo === id && achado.tipo === "nenhuma") {
+        if (achado.vezes.length === this.o.rede.nos.length && achado.vezes.every((v) => v.vez > r.nonce)) {
+          const vezNaRede = Math.min(...achado.vezes.map((v) => v.vez));
+          this.estadoAtual = resolvidoSemMinerar(this.estadoAtual, id, { vezNaRede, em: new Date().toISOString() });
+          this.o.gravar(this.estadoAtual);
+          this.o.log(
+            `setup: CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou): as transações ${hashesDoPasso(r).join(", ")} ficam no histórico ` +
+              `(conflitosResolvidos do estado.json); o passo vai ser assinado de novo numa vez nova, uma vez só.`,
+          );
+          continue;
+        }
+        if (achado.vezes.length === this.o.rede.nos.length && achado.vezes.every((v) => v.vez <= r.nonce)) {
+          // A vez está livre em todos os RPCs: vez nova não é preciso. Volta a esperar na MESMA vez.
+          this.estadoAtual = voltarAEsperar(this.estadoAtual, id);
+          this.o.gravar(this.estadoAtual);
+          this.o.log(`setup: passo ${id}: a vez ${r.nonce} ainda está livre na rede; o passo volta a esperar na mesma vez (reenvio dos mesmos bytes), sem vez nova.`);
+          continue;
+        }
+      }
+      sobram.push(id);
+      if (achado.tipo === "vista") this.o.log(`setup: passo ${id}: a transação ${achado.hash} aparece no RPC ${achado.no}, ainda sem recibo; o CONFLITO continua`);
+    }
+    if (pedidoAchadoMinerado) {
+      throw new Error(
+        `--resolver-conflito ${pedido!.passo} --nao-minerou não foi usado: uma transação do passo foi achada minerada, e o passo foi gravado como feito. ` +
+          "Nada foi enviado. Rode o setup de novo sem --resolver-conflito.",
+      );
+    }
+    if (sobram.length > 0) throw new ErroDeConflito(sobram, sobram.map((id) => this.mensagemDoConflito(id)).join("\n\n"));
   }
 
   /** Próxima vez (nonce) da carteira: a do estado; a da rede só se ela pode ter transações de fora. */
   private async proximaVez(de: Endereco): Promise<number> {
     let doEstado = this.o.vezInicial?.get(de) ?? 0;
     for (const r of Object.values(this.estadoAtual.passos)) if (r.de === de && r.nonce + 1 > doEstado) doEstado = r.nonce + 1;
+    // Vezes usadas por transações de fora, conforme os CONFLITOS que a pessoa resolveu.
+    for (const n of vezesDeFora(this.estadoAtual, de)) if (n + 1 > doEstado) doEstado = n + 1;
     const naRede = await this.vezes(de, "pending");
     if (naRede <= doEstado) return doEstado;
     if (this.o.aceitaVezesDeFora?.(de) === true) return naRede;
@@ -341,7 +568,9 @@ export class Executor {
     const { rede } = this.o;
     const aEsperar: Pedido[] = [];
 
-    // 1. Passos que falharam antes: para tudo.
+    // 1. Passos que falharam antes, ou em CONFLITO: para tudo, sem enviar nada.
+    const emConflito = pedidos.filter((p) => situacaoDoPasso(this.estadoAtual, p.id) === "conflito").map((p) => p.id);
+    if (emConflito.length > 0) throw new ErroDeConflito(emConflito, emConflito.map((id) => this.mensagemDoConflito(id)).join("\n\n"));
     for (const p of pedidos) {
       if (situacaoDoPasso(this.estadoAtual, p.id) === "falhou") this.acusarFalha(p.id);
     }
@@ -358,15 +587,10 @@ export class Executor {
       }
       const usados = await this.vezes(r.de, "latest");
       if (usados > r.nonce) {
+        // A vez foi usada. Por uma transação deste passo (recibo atrasado) ou por outra? Nunca se
+        // conclui "outra" pelo fallback: a procura é feita em cada RPC sozinho (semReciboComVezUsada).
         if ((await this.reciboDoPasso(r, true)) === null) {
-          this.estadoAtual = semRegistro(this.estadoAtual, p.id);
-          this.o.gravar(this.estadoAtual);
-          throw new ErroDePasso(
-            p.id,
-            `a transação ${r.hash} (nonce ${r.nonce}) não tem recibo, mas a carteira ${r.de} já usou ${usados} vezes. ` +
-              "Outra transação tomou o lugar dela (outra execução do setup, ou uma cópia velha do estado.json?). " +
-              "O passo voltou a ser novo no estado; nada mais foi enviado. Confira no explorador antes de continuar.",
-          );
+          await this.semReciboComVezUsada(p.id, `a transação ${r.hash} (nonce ${r.nonce}) não tem recibo, e a carteira já usou ${usados} vezes`);
         }
         aEsperar.push(p);
         continue;
@@ -480,10 +704,13 @@ export class Executor {
   }
 
   private async gravarRecibo(id: string, recibo: TransactionReceipt, hash: Hex): Promise<void> {
+    // A hora do bloco vem ANTES de ler o estado: com leituras em paralelo (conferirVezes, de quatro
+    // em quatro carteiras), ler o estado antes do await perderia a marca gravada por outra no meio.
+    const timestamp = await this.horaDoBloco(recibo.blockNumber);
     this.estadoAtual = comRecibo(this.estadoAtual, id, {
       hash,
       bloco: Number(recibo.blockNumber),
-      timestamp: await this.horaDoBloco(recibo.blockNumber),
+      timestamp,
       status: recibo.status,
       gasUsado: recibo.gasUsed.toString(),
       precoDoGas: recibo.effectiveGasPrice.toString(),
@@ -498,6 +725,13 @@ export class Executor {
     const pendentes = new Set(pedidos.map((p) => p.id));
     const limite = Date.now() + rede.esperaMaximaMs;
     let maiorBloco = 0n;
+    // Passo já gravado como minerado (achado na procura em cada RPC) não espera de novo.
+    for (const id of [...pendentes]) {
+      const r = this.estadoAtual.passos[id]!;
+      if (r.situacao !== "minerada") continue;
+      if (BigInt(r.bloco!) > maiorBloco) maiorBloco = BigInt(r.bloco!);
+      pendentes.delete(id);
+    }
     while (pendentes.size > 0) {
       for (const id of [...pendentes]) {
         const achado = await this.reciboDoPasso(this.estadoAtual.passos[id]!);
