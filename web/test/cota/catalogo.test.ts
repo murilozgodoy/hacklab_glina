@@ -108,3 +108,13 @@ describe("rótulos das carteiras de exemplo", () => {
     for (const r of ROTULOS_DA_COTA) expect(t(`extrato.busca.exemplo.${r}`).length).toBeGreaterThan(3);
   });
 });
+
+describe("bloco do que o registro confirma", () => {
+  it("diz que o que não é confirmado não fica no registro, e não que é algo que falta na página", () => {
+    const t = tradutor();
+    expect(t("extrato.limites.nao.titulo")).toBe("O registro não tem como confirmar");
+    expect(t("extrato.limites.nao.explica")).toMatch(/não fica gravado no registro público/);
+    expect(t("extrato.limites.nao.explica")).toMatch(/gestora e o regulamento do fundo/);
+    expect(t("extrato.limites.titulo")).not.toMatch(/\bmostra\b/);
+  });
+});

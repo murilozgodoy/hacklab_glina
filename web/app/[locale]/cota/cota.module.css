@@ -485,6 +485,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.limitesExplica {
+  margin: 0 0 var(--e3);
+  color: var(--suave);
+  font-size: 0.92rem;
+  font-style: italic;
+}
 .limites ul {
   list-style: none;
   margin: 0;

@@ -186,19 +186,20 @@
       "verContrato": "Ver o contrato no registro público"
     },
     "limites": {
-      "titulo": "O que este extrato mostra e o que não mostra",
+      "titulo": "O que o registro público confirma e o que ele não tem como confirmar",
       "sim": {
-        "titulo": "O extrato mostra",
+        "titulo": "O registro confirma",
         "1": "que a carteira tem as cotas",
         "2": "por onde as cotas passaram, com data e quantidade",
         "3": "quem pode emitir e bloquear cotas"
       },
       "nao": {
-        "titulo": "O extrato não mostra",
-        "1": "que houve pagamento pelas cotas",
-        "2": "que os bens do fundo existem ou foram auditados",
+        "titulo": "O registro não tem como confirmar",
+        "explica": "Isso não fica gravado no registro público. Não é algo que falta nesta página: para saber, é preciso consultar a gestora e o regulamento do fundo.",
+        "1": "se houve pagamento pelas cotas",
+        "2": "se os bens do fundo existem ou foram auditados",
         "3": "quanto a cota vai render",
-        "4": "os seus direitos de cotista, que estão no regulamento do fundo"
+        "4": "quais são os seus direitos de cotista"
       }
     },
     "glossario": {

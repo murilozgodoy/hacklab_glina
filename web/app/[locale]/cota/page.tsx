@@ -239,6 +239,7 @@ async function Limites() {
           </div>
           <div className={s.nao}>
             <h3 className={s.rotulo}>{t("limites.nao.titulo")}</h3>
+            <p className={s.limitesExplica}>{t("limites.nao.explica")}</p>
             <ul>
               {["1", "2", "3", "4"].map((i) => (
                 <li key={i}>{t(`limites.nao.${i}`)}</li>
