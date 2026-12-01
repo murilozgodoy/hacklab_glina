@@ -2,10 +2,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { paramsParaTela } from "@hacklab/nucleo";
 import { exemplosDoCiclo, PASSOS, unidadesDoBruto, type ExemploDoPasso, type Passo } from "./_explicador/ciclo";
 import { LINHAS_DO_COMPARATIVO, O_QUE_NAO_MUDA } from "./_explicador/comparativo";
-import { carregarDados, escolherFonte } from "./cota/dados";
+import { NoRegistro } from "@/components/NoRegistro";
+import { carregarDados, escolherFonte, fonteDeDesenvolvimento } from "./cota/dados";
 import { TabelaBruta } from "./cota/Bruto";
 import { dataHoraLonga, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./cota/formatar";
 import { Selo } from "./cota/Selo";
+import { linkDeProva, linkDoCodigo } from "./verificar/registro";
 import c from "./cota/cota.module.css";
 import s from "./_explicador/explicador.module.css";
 
@@ -32,9 +34,20 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
   const te = await getTranslations("extrato");
   const idioma = idiomaDosNumeros(locale);
 
-  const carga = await carregarDados(
-    escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV }),
-  );
+  const fonte = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
+  // Dados de desenvolvimento são fictícios: nenhum atalho leva ao explorador (contratos e
+  // transações não existem lá). Com os dados da rede, cada dado mostrado leva à sua fonte.
+  const desenvolvimento = fonte === fonteDeDesenvolvimento;
+  const carga = await carregarDados(fonte);
+  // As regras do contrato da cota, no código publicado e verificado (bloco do comparativo).
+  const linkDasRegras = carga.ok
+    ? linkDoCodigo({
+        desenvolvimento,
+        explorador: carga.dados.cache.rede.explorador,
+        chainId: carga.dados.cache.rede.chainId,
+        contrato: carga.dados.cache.contratos.cotaToken,
+      })
+    : null;
   const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
   const decimals = carga.ok ? carga.dados.cache.decimals : 6;
   // O botão principal abre direto o extrato de uma conta de exemplo: um toque, nada para digitar.
@@ -76,6 +89,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
               locale={locale}
               idioma={idioma}
               decimals={decimals}
+              desenvolvimento={desenvolvimento}
             />
           ))}
         </ol>
@@ -104,6 +118,12 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
                 <div className={s.compRegistro}>
                   <p className={s.compRotulo}>{t("comparativo.colunas.registro")}</p>
                   <p className={s.compTexto}>{t(`comparativo.linhas.${linha}.registro`)}</p>
+                  {/* "Quem pode mexer" está escrito no código do contrato: o atalho leva até ele. */}
+                  {linha === "mexer" && linkDasRegras && (
+                    <p className={s.compTexto} data-campo="regras-do-contrato">
+                      <NoRegistro href={linkDasRegras} rotulo={t("comparativo.regras")} />
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -190,6 +210,7 @@ async function PassoDoCiclo({
   locale,
   idioma,
   decimals,
+  desenvolvimento,
 }: {
   numero: number;
   passo: Passo;
@@ -197,6 +218,7 @@ async function PassoDoCiclo({
   locale: string;
   idioma: string;
   decimals: number;
+  desenvolvimento: boolean;
 }) {
   const t = await getTranslations("explicador.ciclo");
   const raiz = await getTranslations();
@@ -205,6 +227,8 @@ async function PassoDoCiclo({
   if (f && typeof f.params["contraparte"] === "string") params["contraparte"] = encurtarEndereco(f.params["contraparte"]);
   const quantidade = f?.bruto.find((b) => b.trecho === "quantidade");
   const conta = quantidade ? unidadesDoBruto(quantidade.valor, decimals) : null;
+  // A transação da movimentação no explorador: data, quantidade e contraparte da frase estão lá.
+  const prova = linkDeProva(f?.linkProva, desenvolvimento);
 
   return (
     <li className={s.passo} id={`passo-${passo}`}>
@@ -247,19 +271,15 @@ async function PassoDoCiclo({
                   {t("conta", {
                     unidades: conta.unidades,
                     cotas: paramsParaTela({ quantidade: conta.cotas }, idioma)["quantidade"] as string,
-                  })}
+                  })}{" "}
+                  <NoRegistro compacto href={prova} rotulo={t("contaNoRegistro")} />
                 </p>
               )}
             </details>
 
             <div className={c.movPe}>
               <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${f.eventoId}`}>{t("verNaCarteira")}</a>
-              {f.linkProva && (
-                <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
-                  {t("verRegistro")}
-                  <span aria-hidden="true">&nbsp;↗</span>
-                </a>
-              )}
+              <NoRegistro href={prova} rotulo={t("verRegistro")} />
             </div>
           </div>
         ) : (
