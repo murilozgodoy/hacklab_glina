@@ -54,7 +54,7 @@
       "linhas": {
         "onde": {
           "pergunta": "Where it is written down",
-          "sempre": "In an internal spreadsheet of the fund manager or the fund administrator.",
+          "sempre": "In the internal system of the fund manager or the fund administrator.",
           "registro": "In a public ledger that anyone can read."
         },
         "quem": {

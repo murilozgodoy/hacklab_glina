@@ -54,7 +54,7 @@
       "linhas": {
         "onde": {
           "pergunta": "Onde fica anotada",
-          "sempre": "Numa planilha interna da gestora ou do administrador do fundo.",
+          "sempre": "No sistema interno da gestora ou do administrador do fundo.",
           "registro": "Num livro público, que qualquer pessoa pode ler."
         },
         "quem": {
