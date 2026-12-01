@@ -57,6 +57,7 @@ function rede(
         const b = blockNumber!;
         if (functionName === "ultimoSnapshot") return b >= 500n ? 2n : b >= 200n ? 1n : 0n;
         if (functionName === "versaoAtual") return args?.[0] === 2n && b >= 600n ? 2 : 1;
+        if (functionName === "motivoDe") return args?.[1] === 2 ? "preço digitado errado" : "";
         if (args?.[0] === 1n) return ["2026-12-01", 10_200_000n, 5_000_000n];
         return ["2026-12-02", args?.[1] === 2 ? 10_300_000n : 10_250_000n, 5_050_000n];
       }
@@ -119,7 +120,14 @@ describe("indexar", () => {
     // preço e câmbio de cada foto, na versão mais nova; a foto 2 foi corrigida
     expect(cache.valores).toEqual({
       "1": { versao: 1, dataISO: "2026-12-01", precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
-      "2": { versao: 2, dataISO: "2026-12-02", precoCotaUSD6: "10300000", cambioBRLporUSD6: "5050000", corrigido: true },
+      "2": {
+        versao: 2,
+        dataISO: "2026-12-02",
+        precoCotaUSD6: "10300000",
+        cambioBRLporUSD6: "5050000",
+        corrigido: true,
+        motivo: "preço digitado errado",
+      },
     });
     expect(cache.anomalias.map((a) => [a.tipo, a.detalhe])).toEqual([
       ["VALOR_DESATUALIZADO", "situacao=CORRIGIDO;snapshotId=2;versao=2"],
