@@ -327,6 +327,9 @@ async function principal(): Promise<void> {
     const recibo = await esperar(hash);
     if (recibo.status === "success") {
       console.log(`snapshot: raiz publicada na transação ${hash}`);
+      // A foto pública guarda o hash da transação (txRaiz, seção 6.3): o /verificar leva direto a ela.
+      // Campo opcional, fora da árvore: validarFoto e raizDaFoto o ignoram.
+      writeFileSync(arquivoDaFoto, JSON.stringify({ ...p.foto, txRaiz: hash }, null, 2) + "\n");
     } else if ((await lerPublicada())[0].toLowerCase() === raiz.toLowerCase()) {
       // Recusada porque OUTRA transação (de uma rodada anterior que parecia perdida) publicou esta mesma foto antes.
       console.log(`snapshot: a transação ${hash} foi recusada porque a foto ${snapshotId} já tinha sido publicada, com esta mesma raiz, por uma transação anterior`);

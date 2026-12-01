@@ -4,39 +4,63 @@
  * Sem fonte externa: a fonte do sistema (SF Pro no iPhone) não depende de licença
  * nem de outro domínio, o que importa nas páginas com COEP (/provar e /verificar).
  */
+/*
+ * Direção (01/12, PRODUCT.md): claro, honesto, acolhedor. Um app de serviço que a Maria já
+ * saberia usar, não banco de luxo nem painel de cripto.
+ * Tema claro sempre: a cena é celular, de dia, leitura de extrato, público acima de 50 anos.
+ * Cor: estratégia contida. Neutros quentes levemente tingidos e uma cor só de marca, o jeans
+ * do macacão da Lina, para ações e seleção. Os selos (verde, âmbar, vermelho) são as únicas
+ * outras cores da tela: nada compete com eles.
+ * Fonte do sistema (SF Pro no iPhone): sem fonte externa nem licença nova (COEP).
+ */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* superfícies */
-  --fundo: #f6f4ef;
-  --superficie: #ffffff;
-  --superficie-2: #eeebe3;
-  --borda: #dcd7cb;
+  /* superfícies: papel quente, nunca branco puro */
+  --fundo: oklch(0.972 0.006 80);
+  --superficie: oklch(0.995 0.003 80);
+  --superficie-2: oklch(0.945 0.008 80);
+  --borda: oklch(0.885 0.01 80);
+  --borda-forte: oklch(0.78 0.012 80);
 
-  /* texto */
-  --texto: #14202e;
-  --suave: #4d5866;
+  /* texto: tinta azul-acinzentada, nunca preto */
+  --texto: oklch(0.255 0.022 240);
+  --suave: oklch(0.46 0.02 240);
 
-  /* marca */
-  --destaque: #0d4f8b;
-  --destaque-forte: #093a67;
-  --sobre-destaque: #ffffff;
-  --destaque-fundo: #e3edf7;
+  /* marca: jeans da Lina */
+  --destaque: oklch(0.47 0.085 228);
+  --destaque-forte: oklch(0.4 0.085 228);
+  --sobre-destaque: oklch(0.99 0.004 228);
+  --destaque-fundo: oklch(0.948 0.022 228);
 
   /* selos (seção 4.1): cor sempre acompanhada de ícone e texto */
-  --comprovado: #146c43;
-  --comprovado-fundo: #e2f3e9;
-  --informado: #8a5a00;
-  --informado-fundo: #fdf1d6;
-  --nao-confirmado: #b03a1a;
-  --nao-confirmado-fundo: #fbe5dd;
+  --comprovado: oklch(0.47 0.11 152);
+  --comprovado-fundo: oklch(0.952 0.035 152);
+  --informado: oklch(0.5 0.1 72);
+  --informado-fundo: oklch(0.955 0.045 85);
+  --nao-confirmado: oklch(0.52 0.15 32);
+  --nao-confirmado-fundo: oklch(0.952 0.03 32);
 
-  /* faixa FICTÍCIO */
-  --aviso: #fff1c7;
-  --sobre-aviso: #5c4300;
+  /* carimbo FICTÍCIO: neutro, para não ser confundido com o selo amarelo */
+  --aviso: oklch(0.945 0.008 80);
+  --sobre-aviso: oklch(0.33 0.02 240);
 
-  --foco: #2f7fd0;
-  --sombra: 0 1px 2px rgb(20 32 46 / 6%), 0 4px 16px rgb(20 32 46 / 6%);
+  --foco: oklch(0.56 0.14 245);
+  --sombra: 0 1px 2px oklch(0.255 0.022 240 / 6%), 0 4px 14px oklch(0.255 0.022 240 / 5%);
+  --sombra-alta: 0 2px 6px oklch(0.255 0.022 240 / 8%), 0 14px 36px oklch(0.255 0.022 240 / 14%);
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  /* títulos: a arredondada do sistema (SF Pro Rounded no iPhone e no Mac) conversa com o traço
+     da Lina; onde não existe, cai na mesma sans. Nada externo. */
+  --titulo: ui-rounded, "SF Pro Rounded", var(--sans);
+
+  /* escala de texto fixa (registro de produto): título, seção, corpo, apoio */
+  --t-h1: 2.125rem;
+  --t-h1-largo: 2.6rem;
+  --t-h2: 1.5rem;
+  --t-h3: 1.2rem;
+  --t-apoio: 1rem; /* texto de apoio nunca abaixo de 16px (público acima de 50 anos) */
 
   /* escala de espaço (4/8) e raio */
   --e1: 4px;
@@ -46,7 +70,7 @@
   --e5: 24px;
   --e6: 32px;
   --e7: 48px;
-  --raio: 16px;
+  --raio: 14px;
   --raio-p: 10px;
   --largura: 720px;
   --toque: 48px;
@@ -55,33 +79,9 @@
   --lateral-esq: max(var(--e4), env(safe-area-inset-left));
   --lateral-dir: max(var(--e4), env(safe-area-inset-right));
 
-  --rapido: 160ms;
-  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #0e141b;
-    --superficie: #16202b;
-    --superficie-2: #1d2935;
-    --borda: #2c3a48;
-    --texto: #eef2f6;
-    --suave: #a9b5c2;
-    --destaque: #7db8f0;
-    --destaque-forte: #a6cff5;
-    --sobre-destaque: #0b1a29;
-    --destaque-fundo: #1a2d40;
-    --comprovado: #6fd39d;
-    --comprovado-fundo: #15301f;
-    --informado: #f2c35b;
-    --informado-fundo: #33280f;
-    --nao-confirmado: #ff9a7a;
-    --nao-confirmado-fundo: #3a1c13;
-    --aviso: #3a2f10;
-    --sobre-aviso: #f6dc8f;
-    --foco: #7db8f0;
-    --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
-  }
+  --rapido: 180ms;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint: respostas ao toque */
+  --curva-expo: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out-expo: entradas */
 }
 
 /* ---------- base ---------- */
@@ -96,6 +96,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 80px;
+  /* a linha fixa do FICTÍCIO no pé nunca cobre o campo ou o botão em foco (teclado aberto) */
+  scroll-padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
 }
 
 body {
@@ -106,9 +108,9 @@ body {
   flex-direction: column;
   background: var(--fundo);
   color: var(--texto);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--sans);
   font-size: 18px;
+  font-variant-numeric: tabular-nums; /* números alinhados, como num extrato */
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -119,22 +121,33 @@ h1,
 h2,
 h3 {
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   overflow-wrap: normal;
   text-wrap: balance;
 }
+h1,
+h2 {
+  font-family: var(--titulo);
+}
 h1 {
-  font-size: clamp(1.9rem, 1.2rem + 3.2vw, 2.75rem);
-  font-weight: 750;
+  font-size: var(--t-h1);
+  font-weight: 800;
+  letter-spacing: -0.025em;
   margin: 0 0 var(--e3);
 }
+@media (min-width: 640px) {
+  h1 {
+    font-size: var(--t-h1-largo);
+  }
+}
 h2 {
-  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
-  font-weight: 700;
+  font-size: var(--t-h2);
+  font-weight: 750;
+  letter-spacing: -0.018em;
   margin: 0 0 var(--e3);
 }
 h3 {
-  font-size: 1.125rem;
+  font-size: var(--t-h3);
   font-weight: 650;
   margin: 0 0 var(--e1);
 }
@@ -147,6 +160,11 @@ a {
   color: var(--destaque);
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  transition: text-decoration-color var(--rapido) var(--curva), color var(--rapido) var(--curva);
+}
+a:hover {
+  text-decoration-color: currentColor;
 }
 a:hover {
   text-decoration-thickness: 2px;
@@ -156,6 +174,17 @@ a:hover {
   outline: 3px solid var(--foco);
   outline-offset: 3px;
   border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible {
+    animation: foco-chega 220ms var(--curva) both;
+  }
+}
+@keyframes foco-chega {
+  from {
+    outline-offset: 7px;
+    outline-color: transparent;
+  }
 }
 
 button,
@@ -192,9 +221,17 @@ button:not(.botao):hover:not(:disabled) {
 }
 button:active:not(:disabled) {
   transform: scale(0.98);
+  transition-duration: 80ms;
 }
-button:disabled {
-  opacity: 0.45;
+/* desabilitado: cinza calmo, não a cor da marca lavada (que parece quebrado) */
+button:disabled,
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  background: var(--superficie-2);
+  border-color: var(--borda);
+  color: var(--suave);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
@@ -208,6 +245,18 @@ textarea {
   border-radius: var(--raio-p);
   background: var(--superficie);
   font-size: max(16px, 1em); /* abaixo de 16px o iPhone dá zoom ao tocar */
+  transition: border-color var(--rapido) var(--curva), box-shadow var(--rapido) var(--curva);
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--borda-forte);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 4px var(--destaque-fundo);
 }
 
 progress {
@@ -239,25 +288,12 @@ ul {
   top: calc(env(safe-area-inset-top) + var(--e2));
 }
 
-.aviso-ficticio {
-  margin: 0;
-  padding: var(--e2) var(--lateral-dir) var(--e2) var(--lateral-esq);
-  padding-top: max(var(--e2), env(safe-area-inset-top));
-  background: var(--aviso);
-  color: var(--sobre-aviso);
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 600;
-  text-align: center;
-}
-
 .cabecalho {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--fundo) 88%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
-  backdrop-filter: saturate(160%) blur(12px);
+  padding-top: env(safe-area-inset-top);
+  background: var(--superficie);
   border-bottom: 1px solid var(--borda);
 }
 .cabecalho-dentro {
@@ -286,6 +322,104 @@ ul {
   flex: none;
   color: var(--destaque);
 }
+.marca span {
+  font-family: var(--titulo);
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+/*
+ * FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela). Linha fina fixa no pé da tela,
+ * em todas as páginas, sem disputar com o cabeçalho nem com os selos. Toque abre a explicação,
+ * que sobe a partir da linha. <details> nativo: funciona sem JavaScript e com COEP.
+ */
+.ficticio-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--superficie);
+  border-top: 1px solid var(--borda);
+  padding: 0 var(--lateral-dir) env(safe-area-inset-bottom) var(--lateral-esq);
+}
+body {
+  padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom)); /* a linha nunca cobre o rodapé */
+}
+.ficticio {
+  max-width: var(--largura);
+  margin: 0 auto;
+}
+.ficticio > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e3);
+  min-height: var(--toque);
+  color: var(--suave);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.ficticio > summary::-webkit-details-marker {
+  display: none;
+}
+.ficticio-mais {
+  flex: none;
+  color: var(--destaque);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+.ficticio[open] .ficticio-mais,
+.ficticio > summary:hover .ficticio-mais {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 420px) {
+  .ficticio-extra {
+    display: none;
+  }
+}
+.ficticio-painel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--e2));
+  transform: translateX(-50%);
+  width: min(var(--largura) - 2 * var(--e4), calc(100% - 2 * var(--e4)));
+  padding: var(--e4) var(--e5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+  color: var(--texto);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.ficticio-painel h2 {
+  font-size: 1.1rem;
+  margin: 0 0 var(--e2);
+}
+.ficticio-painel ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--suave);
+  max-width: 65ch;
+}
+.ficticio-painel li + li {
+  margin-top: var(--e1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ficticio[open] .ficticio-painel {
+    animation: painel-abre 260ms var(--curva-expo) both;
+  }
+}
 
 /* seletor de idioma como controle segmentado */
 .idiomas {
@@ -301,16 +435,17 @@ ul {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--e3);
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
   overflow-wrap: normal;
   color: var(--suave);
+  transition: background-color var(--rapido) var(--curva), color var(--rapido) var(--curva);
 }
 @media (max-width: 360px) {
   .idiomas a,
@@ -341,8 +476,10 @@ main {
 
 .rodape {
   border-top: 1px solid var(--borda);
+  background: var(--superficie-2);
+  margin-top: var(--e6);
   color: var(--suave);
-  font-size: 15px;
+  font-size: 16px;
 }
 .rodape-dentro {
   max-width: var(--largura);
@@ -356,46 +493,20 @@ main {
 
 /* ---------- componentes ---------- */
 
-.rotulo {
-  display: inline-block;
-  margin: 0 0 var(--e2);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--destaque);
-}
-
-.chamada {
-  font-size: 1.15rem;
-  color: var(--suave);
-  max-width: 36ch;
-}
-
+/* cartão: borda fina e respiro, sem sombra (a mesma linguagem do extrato) */
 .cartao {
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   padding: var(--e5);
-  box-shadow: var(--sombra);
 }
-
-.secao {
-  margin-top: var(--e7);
-}
-.secao > p {
-  color: var(--suave);
-}
-
-.acoes {
-  display: grid;
-  gap: var(--e3);
-  margin-top: var(--e5);
-}
-@media (min-width: 560px) {
-  .acoes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 640px) {
+  .cartao {
+    padding: var(--e6);
   }
+}
+.cartao + .cartao {
+  margin-top: var(--e5);
 }
 
 .botao {
@@ -415,10 +526,19 @@ main {
   overflow-wrap: normal;
   cursor: pointer;
   transition: background-color var(--rapido) var(--curva), border-color var(--rapido) var(--curva),
-    transform var(--rapido) var(--curva);
+    box-shadow var(--rapido) var(--curva), transform var(--rapido) var(--curva);
 }
-.botao:active {
-  transform: scale(0.98);
+/* o botão sobe um pouco sob o mouse e afunda no toque: resposta, não enfeite */
+@media (hover: hover) {
+  .botao:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-1px);
+    box-shadow: var(--sombra);
+  }
+}
+.botao:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  transition-duration: 80ms;
 }
 .botao svg {
   flex: none;
@@ -427,206 +547,277 @@ main {
   background: var(--destaque);
   color: var(--sobre-destaque);
 }
-.botao-primario:hover {
+.botao-primario:hover:not(:disabled) {
   background: var(--destaque-forte);
   text-decoration: none;
 }
 .botao-secundario {
   background: var(--superficie);
   color: var(--destaque);
-  border-color: var(--borda);
+  border-color: var(--borda-forte);
 }
-.botao-secundario:hover {
+.botao-secundario:hover:not(:disabled) {
   background: var(--destaque-fundo);
   text-decoration: none;
 }
 
-/* ciclo de vida da cota */
-.ciclo {
-  list-style: none;
-  margin: var(--e5) 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-  counter-reset: passo;
-}
-.ciclo li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: var(--e4);
-  padding-bottom: var(--e5);
-}
-/* linha que liga os passos, como uma linha do tempo */
-.ciclo li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 23px;
-  top: 52px;
-  bottom: 4px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--borda);
-}
-.ciclo-icone {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--destaque-fundo);
-  color: var(--destaque);
-}
-.ciclo h3 {
-  padding-top: var(--e1);
-}
-.ciclo p {
-  margin: 0;
-  color: var(--suave);
-}
-
-/* o que o registro prova e o que não prova */
-.prova-grade {
-  display: grid;
-  gap: var(--e3);
-  margin-top: var(--e4);
-}
-@media (min-width: 560px) {
-  .prova-grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.prova-grade .cartao {
-  padding: var(--e4) var(--e5);
-}
-.prova-grade h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-  margin-bottom: var(--e2);
-}
-.prova-grade ul {
-  margin: 0;
-  padding-left: 1.1em;
-  color: var(--suave);
-}
-.prova-grade li + li {
-  margin-top: var(--e1);
-}
-.prova-sim h3 {
-  color: var(--comprovado);
-}
-.prova-nao h3 {
-  color: var(--nao-confirmado);
-}
-
-/* selos (seção 4.1) */
-.selos {
-  list-style: none;
-  margin: var(--e4) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--e3);
-}
-.selos li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--e3);
-}
-.selos p {
-  margin: 0;
-  color: var(--suave);
-  font-size: 1rem;
-}
+/*
+ * Selo (seção 4.1), o elemento mais importante da tela (PRODUCT.md): etiqueta com fundo
+ * tingido, borda na cor do selo, símbolo próprio e texto. A cor nunca anda sozinha: o
+ * texto diz o selo e cada um tem forma própria (✓, i, !), para quem não distingue cores.
+ * Uso: <span class="selo" data-selo="COMPROVADO">Comprovado pela blockchain</span>
+ */
 .selo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px var(--e3) 6px 10px;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px 4px 5px;
   border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
+  border: 1px solid currentColor;
+  font-size: 1rem; /* 16px: o selo é a estrela e nunca é o menor texto da linha */
+  font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
   overflow-wrap: normal;
+  vertical-align: middle;
 }
-.selo-comprovado {
-  background: var(--comprovado-fundo);
+.selo::before {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cor-selo);
+  color: var(--superficie);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.selo[data-selo="COMPROVADO"] {
+  --cor-selo: var(--comprovado);
   color: var(--comprovado);
+  background: var(--comprovado-fundo);
+  border-color: color-mix(in oklch, var(--comprovado) 35%, transparent);
 }
-.selo-informado {
-  background: var(--informado-fundo);
+.selo[data-selo="COMPROVADO"]::before {
+  content: "✓" / "";
+}
+.selo[data-selo="INFORMADO"] {
+  --cor-selo: var(--informado);
   color: var(--informado);
+  background: var(--informado-fundo);
+  border-color: color-mix(in oklch, var(--informado) 35%, transparent);
 }
-.selo-nao-confirmado {
-  background: var(--nao-confirmado-fundo);
+.selo[data-selo="INFORMADO"]::before {
+  content: "i" / "";
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.selo[data-selo="NAO_CONFIRMADO"] {
+  --cor-selo: var(--nao-confirmado);
   color: var(--nao-confirmado);
+  background: var(--nao-confirmado-fundo);
+  border-color: color-mix(in oklch, var(--nao-confirmado) 35%, transparent);
 }
-@media (max-width: 420px) {
-  .selos li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--e1);
-  }
-  .selos .selo {
-    justify-self: start;
+.selo[data-selo="NAO_CONFIRMADO"]::before {
+  content: "!" / "";
+}
+/* pendente: não é selo de fato, é "ainda não deu para conferir" (rede fora do ar, comprovante
+   incompleto). Neutro, para nunca ser confundido com o vermelho de um comprovante recusado. */
+.selo[data-selo="PENDENTE"] {
+  --cor-selo: var(--suave);
+  color: var(--suave);
+  background: var(--superficie-2);
+  border-color: var(--borda-forte);
+  border-style: dashed;
+}
+.selo[data-selo="PENDENTE"]::before {
+  content: "…" / "";
+}
+@media (max-width: 400px) {
+  .selo {
+    white-space: normal;
   }
 }
 
-/* página ainda em construção */
-.em-breve {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--e3);
-  margin-top: var(--e4);
+/*
+ * Caixa de aviso: borda inteira e fundo tingido, nunca faixa lateral colorida.
+ * Neutra por padrão (informação da página). .caixa-aviso-erro para falha ou recusa.
+ * Nunca usa a cor do selo âmbar: aviso de página não é "informado pela gestora".
+ */
+.caixa-aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--e3);
+  align-items: start;
+  margin: var(--e4) 0;
+  padding: var(--e4);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+  color: var(--texto);
 }
-.em-breve svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--destaque);
+.caixa-aviso::before {
+  content: "i" / "";
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--suave);
+  color: var(--superficie);
+  font: italic 800 14px/1 Georgia, serif;
 }
-.em-breve p {
-  margin: 0;
-  color: var(--suave);
+.caixa-aviso > * {
+  grid-column: 2;
 }
-.voltar {
+.caixa-aviso > :last-child {
+  margin-bottom: 0;
+}
+.caixa-aviso h2,
+.caixa-aviso h3 {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  margin: 0 0 var(--e1);
+}
+.caixa-aviso-erro {
+  border-color: color-mix(in oklch, var(--nao-confirmado) 40%, transparent);
+  background: var(--nao-confirmado-fundo);
+}
+.caixa-aviso-erro::before {
+  content: "!" / "";
+  background: var(--nao-confirmado);
+  font-family: var(--sans);
+  font-style: normal;
+}
+
+/* escolha: um só vocabulário para chips de exemplo, motivos e sugestões (48px) */
+.escolha {
   display: inline-flex;
   align-items: center;
-  gap: var(--e1);
+  gap: var(--e2);
   min-height: var(--toque);
-  margin-bottom: var(--e2);
+  padding: var(--e2) var(--e4);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  color: var(--texto);
   font-weight: 600;
+  font-size: 1rem;
   text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva), background-color var(--rapido) var(--curva);
+}
+.escolha:hover {
+  border-color: var(--destaque);
+}
+.escolha[aria-current="true"],
+.escolha[aria-pressed="true"],
+.escolha:has(input:checked) {
+  border-color: var(--destaque);
+  background: var(--destaque-fundo);
+  color: var(--destaque-forte);
+}
+.escolha input[type="radio"],
+.escolha input[type="checkbox"] {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--destaque);
+}
+
+/* carregando: linha de status com altura reservada (a página não pula quando some) */
+.carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--toque);
+  margin: 0 0 var(--e4);
+  color: var(--suave);
+}
+.carregando::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid var(--borda);
+  border-top-color: var(--destaque);
+  animation: gira 800ms linear infinite;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* barra de progresso (seção 5.2): o texto da etapa em cima e a barra na largura toda, que
+   sem um valor fica correndo. Importa sobretudo para quem gera com uma thread só. */
+.progresso {
+  display: grid;
+  gap: var(--e2);
+  margin: 0 0 var(--e4);
+  color: var(--suave);
+}
+.progresso p {
+  margin: 0;
+}
+.progresso progress {
+  width: 100%;
+  max-width: none;
+  height: 10px;
+  accent-color: var(--destaque);
+}
+
+/* bloco que ainda vai aparecer: forma do conteúdo, sem texto */
+.esqueleto {
+  display: block;
+  height: 1em;
+  border-radius: 6px;
+  background: var(--superficie-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto {
+    animation: respira 1400ms ease-in-out infinite;
+  }
+}
+@keyframes respira {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* texto só para leitor de tela */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---------- movimento ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  main > * {
-    animation: surgir 360ms var(--curva) both;
-  }
-  main > *:nth-child(2) {
-    animation-delay: 40ms;
-  }
-  main > *:nth-child(3) {
-    animation-delay: 80ms;
-  }
-  main > *:nth-child(n + 4) {
-    animation-delay: 120ms;
-  }
-}
-@keyframes surgir {
+@keyframes painel-abre {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(-50%) translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

@@ -6,25 +6,14 @@ import { Selo } from "./Selo";
 import s from "./cota.module.css";
 
 // Saldo (o que o contrato garante) e valor em reais (o que a gestora informa), lado a lado
-// mas com selos diferentes: é a diferença que a Maria precisa enxergar.
+// mas com selos diferentes: é a diferença que a Maria precisa enxergar. É a primeira coisa da tela;
+// o aviso de bloqueio vem logo depois.
 export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: string }) {
   const t = await getTranslations("extrato");
   const { saldo, valor, bloqueio } = extrato;
 
   return (
     <>
-      {bloqueio && (
-        <div className={`${s.aviso} ${s.avisoGestora}`} role="status">
-          <h2>{t("bloqueada.titulo")}</h2>
-          <p>
-            {bloqueio.motivo ? t("bloqueada.comMotivo", { motivo: bloqueio.motivo }) : t("bloqueada.semMotivo")}
-          </p>
-          <p className={s.acaoAviso}>
-            <Selo selo="INFORMADO" />
-          </p>
-        </div>
-      )}
-
       <section className={s.resumo} aria-label={t("saldo.rotulo")}>
         <div className={s.figura}>
           <h2 className={s.rotulo}>{t("saldo.rotulo")}</h2>
@@ -88,6 +77,18 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
           )}
         </div>
       </section>
+
+      {bloqueio && (
+        <div className={`caixa-aviso ${s.aviso}`} role="status">
+          <h2>{t("bloqueada.titulo")}</h2>
+          <p>
+            {bloqueio.motivo ? t("bloqueada.comMotivo", { motivo: bloqueio.motivo }) : t("bloqueada.semMotivo")}
+          </p>
+          <p className={s.acaoAviso}>
+            <Selo selo="INFORMADO" />
+          </p>
+        </div>
+      )}
     </>
   );
 }

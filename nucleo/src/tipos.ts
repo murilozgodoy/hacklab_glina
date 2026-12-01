@@ -93,6 +93,30 @@ export type Papeis = {
   COMPLIANCE: Endereco[];
 };
 
+/**
+ * Uma publicação ou correção do valor da cota no ValorCota (eventos ValorPublicado e ValorCorrigido),
+ * para o histórico do oráculo e a linha do tempo (seção 6.2, campo opcional `historicoValor`).
+ * É informação da gestora: na tela, selo INFORMADO. Valores com 6 casas, em texto.
+ */
+export type EventoDeValor = {
+  /** `txHash:logIndex`, como nos outros eventos. */
+  id: string;
+  tipo: "PUBLICADO" | "CORRIGIDO";
+  snapshotId: number;
+  /** 1 na publicação; sobe a cada correção. */
+  versao: number;
+  /** Dia (em Brasília) do bloco da foto, AAAA-MM-DD. Na correção, o da publicação daquela foto. */
+  dataISO: string;
+  precoCotaUSD6: string;
+  cambioBRLporUSD6: string;
+  /** Motivo da correção, texto livre da gestora. `null` na publicação. */
+  motivo: string | null;
+  bloco: number;
+  logIndex: number;
+  timestamp: number;
+  txHash: Endereco;
+};
+
 export type Cache = {
   rede: { chainId: number; nome: string; explorador: string };
   contratos: { cotaToken: Endereco; cadeados: Endereco; valorCota: Endereco };
@@ -107,6 +131,8 @@ export type Cache = {
   anomalias: Anomalia[];
   /** Opcional: só existe em cache gerado pelo indexador a partir da rede. */
   papeis?: Papeis;
+  /** Opcional: publicações e correções do valor da cota, em ordem de bloco e logIndex. */
+  historicoValor?: EventoDeValor[];
 };
 
 /**

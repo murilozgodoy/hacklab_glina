@@ -36,19 +36,21 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
   );
   const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
   const decimals = carga.ok ? carga.dados.cache.decimals : 6;
+  // O botão principal abre direto o extrato de uma conta de exemplo: um toque, nada para digitar.
+  const primeiroExemplo = carga.ok ? carga.exemplos[0]?.carteira : undefined;
+  const hrefExtrato = primeiroExemplo ? `/${locale}/cota?carteira=${primeiroExemplo}` : `/${locale}/cota`;
 
   return (
     <main id="conteudo" className={c.pagina}>
       <section className={s.abertura} aria-labelledby="titulo">
         {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena (25 KB) */}
-        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={180} height={270} alt="" />
-        <p className={c.rotulo}>{t("rotulo")}</p>
+        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={220} height={330} alt="" />
         <h1 id="titulo" className={s.titulo}>
           {t("titulo")}
         </h1>
         <p className={s.subtitulo}>{t("subtitulo")}</p>
         <div className={s.acoes}>
-          <a className="botao botao-primario" href={`/${locale}/cota`}>
+          <a className="botao botao-primario" href={hrefExtrato}>
             {t("verExtrato")}
           </a>
           {/* <a> comum: /verificar precisa de carregamento completo (ADR 0011). */}
@@ -168,7 +170,8 @@ async function PassoDoCiclo({
           <blockquote>
             <p>{t(`passo.${passo}.texto`)}</p>
           </blockquote>
-          <figcaption className={c.rotulo}>{t("lina")}</figcaption>
+          {/* Quem fala é a Lina: dito ao leitor de tela, sem repetir o nome na vista a cada passo. */}
+          <figcaption className="so-leitor">{t("lina")}</figcaption>
         </figure>
 
         {f && exemplo ? (
@@ -186,7 +189,7 @@ async function PassoDoCiclo({
               </p>
             </div>
 
-            <details className={c.bruto} open={passo === "confere"}>
+            <details className={c.bruto}>
               <summary>{t("noRegistro")}</summary>
               <TabelaBruta frase={f} />
               {conta && (

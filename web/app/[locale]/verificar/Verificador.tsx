@@ -7,15 +7,17 @@
 //
 // Três resultados, nunca dois: confirmado, não confirmado e "não foi possível conferir".
 // Consulta que falha não é comprovante falso.
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@hacklab/nucleo";
-import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
+import { CampoDeCodigo, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { armazenamentoLocal, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarData, formatarReais, formatarUnidades, lerReais } from "@/lib/formatos";
+import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
+import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
+import { ecoDoValor, valorDoPedido } from "./valor";
+import { linksDoRegistro, txDaFotoPublica } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -43,7 +45,16 @@ const AVISOS_SEMPRE: ReadonlySet<Aviso> = new Set<Aviso>(["VALOR_CORRIGIDO_DEPOI
 
 type Veredito = "sim" | "nao" | "indeterminado";
 type PedidoFeito = { pedido: Pedido; codigo: string; guardado: boolean; dataISO: string | null };
-type Conferido = { resultado: ResultadoConferencia; veredito: Veredito; codigo: FalhaDaTela | null; avisos: Aviso[]; grupo: number | null; ms: number };
+type Conferido = {
+  resultado: ResultadoConferencia;
+  veredito: Veredito;
+  codigo: FalhaDaTela | null;
+  avisos: Aviso[];
+  grupo: number | null;
+  ms: number;
+  /** Hash da transação que publicou a raiz, lido da foto pública já conferida (seção 6.3). */
+  txDaFoto?: string | undefined;
+};
 
 function julgar(resultado: ResultadoConferencia): { veredito: Veredito; codigo: FalhaDaTela | null } {
   if (resultado.confirmado) return { veredito: "sim", codigo: null };
@@ -71,6 +82,16 @@ function lembrarNestaAba(marca: string): void {
   }
 }
 
+/** Leva a vista até o próximo passo, sem pulo brusco para quem pediu menos movimento. */
+function levarAte(seletor: string) {
+  requestAnimationFrame(() => {
+    const alvo = document.querySelector<HTMLElement>(seletor);
+    if (!alvo) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  });
+}
+
 export function Verificador({ locale }: { locale: string }) {
   const t = useTranslations("verificar");
   const tc = useTranslations("comprovante");
@@ -91,22 +112,34 @@ export function Verificador({ locale }: { locale: string }) {
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [conferindo, setConferindo] = useState(false);
   const [conferido, setConferido] = useState<Conferido | null>(null);
+  // O resultado aparece na vista sozinho, inclusive quando chega pelo link do comprovante.
+  useEffect(() => {
+    if (conferido) levarAte("[data-campo=resultado]");
+  }, [conferido]);
   const [falhaDaConferencia, setFalhaDaConferencia] = useState<{ veredito: Veredito; codigo: FalhaDaTela } | null>(null);
   const jaAbriuOLink = useRef(false);
+  // Atalho da demonstração: depois de gerar o pedido de exemplo, leva a pessoa ao "fazer as duas partes".
+  const [viaAtalho, setViaAtalho] = useState(false);
+  const duasPartes = useRef<HTMLAnchorElement>(null);
+  const [podeGuardar, setPodeGuardar] = useState(false);
+  useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
   const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
 
-  async function gerarPedido(evento?: FormEvent) {
+  // `exemplo` vem do atalho da demonstração: o estado da tela ainda não mudou quando ele chama.
+  async function gerarPedido(evento?: FormEvent, exemplo?: { motivo: Motivo; valor: string }) {
     evento?.preventDefault();
     if (!pronto || semDados || gerando) return;
+    const motivoUsado = exemplo?.motivo ?? motivo;
     setFalhaDoPedido(null);
     setFeito(null);
-    const valorBRL6 = lerReais(valor);
+    // Sempre lerReais (via valorDoPedido), nunca o eco mostrado na tela.
+    const valorBRL6 = valorDoPedido(exemplo?.valor ?? valor);
     if (valorBRL6 === null) {
       setFalhaDoPedido("VALOR_DO_PEDIDO_INVALIDO");
       return;
     }
-    if (motivo === "INVESTIDOR_QUALIFICADO" && valorBRL6 < PISO_QUALIFICADO_BRL6) {
+    if (motivoUsado === "INVESTIDOR_QUALIFICADO" && valorBRL6 < PISO_QUALIFICADO_BRL6) {
       setFalhaDoPedido("VALOR_BAIXO_PARA_QUALIFICADO");
       return;
     }
@@ -128,7 +161,7 @@ export function Verificador({ locale }: { locale: string }) {
       }
       let pedido: Pedido;
       try {
-        pedido = await nucleo.criarPedido({ motivo, valorBRL6, snapshotId: foto, valor: publicado });
+        pedido = await nucleo.criarPedido({ motivo: motivoUsado, valorBRL6, snapshotId: foto, valor: publicado });
       } catch {
         // O valor digitado já foi conferido acima: o que sobra é o preço publicado estar errado.
         setFalhaDoPedido("VALOR_INVALIDO");
@@ -211,18 +244,20 @@ export function Verificador({ locale }: { locale: string }) {
       // Grupo de anonimato: quantos cadeados tinham pelo menos aquele mínimo. Só com a foto
       // conferida contra a raiz publicada, senão o número não vale nada.
       let grupo: number | null = null;
+      let txDaFoto: string | undefined;
       if (veredito === "sim" && resultado.dados?.minimo != null) {
         try {
           const id = resultado.dados.snapshotId;
           const fotoBaixada = await dados.foto(id);
           if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(id))) {
             grupo = nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), resultado.dados.minimo);
+            txDaFoto = txDaFotoPublica(fotoBaixada);
           }
         } catch {
           grupo = null;
         }
       }
-      setConferido({ resultado, veredito, codigo, avisos, grupo, ms });
+      setConferido({ resultado, veredito, codigo, avisos, grupo, ms, txDaFoto });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalhaDaConferencia({ veredito: "indeterminado", codigo: "ERRO_INESPERADO" });
@@ -259,8 +294,43 @@ export function Verificador({ locale }: { locale: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto]);
 
+  function usarAtalho() {
+    const exemplo = { motivo: "ALUGUEL" as Motivo, valor: SUGESTOES.ALUGUEL[0]! };
+    valorDigitado.current = false;
+    setMotivo(exemplo.motivo);
+    setValor(exemplo.valor);
+    setViaAtalho(true);
+    void gerarPedido(undefined, exemplo);
+  }
+
+  // Pedido de exemplo pronto: leva a vista e o foco ao "Fazer as duas partes nesta tela".
+  useEffect(() => {
+    if (!viaAtalho || gerando) return;
+    if (feito?.dataISO && duasPartes.current) {
+      const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      duasPartes.current.scrollIntoView({ block: "center", behavior: semMovimento ? "auto" : "smooth" });
+      duasPartes.current.focus({ preventScroll: true });
+    }
+    if (feito?.dataISO || falhaDoPedido || semDados) setViaAtalho(false);
+  }, [viaAtalho, gerando, feito, falhaDoPedido, semDados]);
+
+  const eco = ecoDoValor(valor, locale);
+  const dicaDoPedido = semDados ? null : !pronto ? t("estadoPreparando") : valor.trim() === "" ? t("dica.valorVazio") : null;
+  const dicaDaConferencia = semDados ? null : !pronto ? t("estadoPreparando") : colado.trim() === "" ? t("dica.colarVazio") : null;
+  const marca = (pedaco: ReactNode) => <span className={estilos.glifo}>{pedaco}</span>;
+
   const linkDoPedido = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/provar#${feito.codigo}` : "";
   const dados = conferido?.resultado.dados ?? null;
+  // "Confira você mesmo no registro público": links para a fonte do resultado (só com dados da rede).
+  const registro = linksDoRegistro({
+    origem,
+    chainId: process.env.NEXT_PUBLIC_CHAIN_ID,
+    explorador: process.env.NEXT_PUBLIC_EXPLORADOR_URL,
+    cadeados: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
+    valorCota: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
+    snapshotId: dados?.snapshotId,
+    txDaFoto: conferido?.txDaFoto,
+  });
   const fim = conferido ? { veredito: conferido.veredito, codigo: conferido.codigo } : falhaDaConferencia;
   const semRegistro = conferido?.resultado.avisos.includes("REGISTRO_INDISPONIVEL") ?? false;
 
@@ -268,13 +338,36 @@ export function Verificador({ locale }: { locale: string }) {
     <div className={estilos.bloco}>
       <h1>{t("titulo")}</h1>
       <p>{t("explicacao")}</p>
-      {origem === "desenvolvimento" && <p className={estilos.aviso}>{tc("dadosDeDesenvolvimento")}</p>}
-      {isolamento === "sem-isolamento" && <p className={estilos.aviso}>{tc("semIsolamento")}</p>}
-      {!pronto && <p role="status">{tc("preparando")}</p>}
-      {semDados && (
-        <p role="alert" className={estilos.aviso} data-campo="sem-dados">
-          {tc("semDados")}
+      {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
+      {semDados ? (
+        <p role="alert" className="caixa-aviso" data-campo="sem-dados">
+          <span>{tc("semDados")}</span>
         </p>
+      ) : (
+        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+          {pronto ? t("estadoPronto") : t("estadoPreparando")}
+        </p>
+      )}
+      {origem === "desenvolvimento" && (
+        <p className="caixa-aviso">
+          <span>{tc("dadosDeDesenvolvimento")}</span>
+        </p>
+      )}
+      {isolamento === "sem-isolamento" && (
+        <p className="caixa-aviso">
+          <span>{tc("semIsolamento")}</span>
+        </p>
+      )}
+
+      {/* Sem onde guardar o pedido, o "fazer as duas partes" não é oferecido: o atalho também não. */}
+      {!semDados && podeGuardar && (
+        <section className={estilos.atalho} aria-labelledby="atalho">
+          <h2 id="atalho">{t("atalho.titulo")}</h2>
+          <p>{t("atalho.texto")}</p>
+          <button type="button" className="botao botao-secundario" disabled={!pronto || gerando} onClick={usarAtalho}>
+            {t("atalho.botao")}
+          </button>
+        </section>
       )}
 
       <section className="cartao" aria-labelledby="passo-1">
@@ -283,7 +376,7 @@ export function Verificador({ locale }: { locale: string }) {
           <fieldset className={estilos.opcoes}>
             <legend>{t("motivo")}</legend>
             {MOTIVOS.map((m) => (
-              <label key={m} className={estilos.opcao}>
+              <label key={m} className="escolha">
                 <input
                   type="radio"
                   name="motivo"
@@ -301,24 +394,35 @@ export function Verificador({ locale }: { locale: string }) {
           </fieldset>
           <div className={estilos.campo}>
             <label htmlFor="valor">{t("valor")}</label>
-            <input
-              id="valor"
-              className={estilos.texto}
-              inputMode="decimal"
-              autoComplete="off"
-              value={valor}
-              onChange={(evento) => {
-                valorDigitado.current = true;
-                setValor(evento.target.value);
-              }}
-            />
+            <div className={estilos.reais}>
+              <span className={estilos.prefixo} aria-hidden="true">
+                {t("prefixoReais")}
+              </span>
+              <input
+                id="valor"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-describedby="valor-eco"
+                value={valor}
+                onChange={(evento) => {
+                  valorDigitado.current = true;
+                  setValor(evento.target.value);
+                }}
+              />
+            </div>
+            {/* Eco do que vai no pedido, com ponto de milhar. O campo não é reescrito enquanto a pessoa digita. */}
+            <p id="valor-eco" className={estilos.eco} data-campo="valor-eco">
+              {eco.tipo === "ok" && t("valorLido", { valor: eco.texto })}
+              {eco.tipo === "ilegivel" && t("valorIlegivel")}
+            </p>
             <p className={estilos.linha}>
               <span className={estilos.suave}>{t("sugestoes")}</span>
               {SUGESTOES[motivo].map((s) => (
                 <button
                   key={s}
                   type="button"
-                  className="botao botao-secundario"
+                  className="escolha"
+                  aria-pressed={eco.tipo === "ok" && eco.valorBRL6 === BigInt(s) * 1_000_000n}
                   onClick={() => {
                     valorDigitado.current = false;
                     setValor(s);
@@ -329,14 +433,24 @@ export function Verificador({ locale }: { locale: string }) {
               ))}
             </p>
           </div>
-          <p>
-            <button type="submit" className="botao botao-primario" disabled={!pronto || semDados || gerando}>
+          <p className={estilos.acao}>
+            <button
+              type="submit"
+              className="botao botao-primario"
+              disabled={!pronto || semDados || gerando || valor.trim() === ""}
+              aria-describedby={dicaDoPedido ? "dica-pedido" : undefined}
+            >
               {gerando ? t("gerando") : t("gerarPedido")}
             </button>
           </p>
+          {dicaDoPedido && (
+            <p id="dica-pedido" className={estilos.dica}>
+              {dicaDoPedido}
+            </p>
+          )}
           {falhaDoPedido && (
-            <p role="alert" className={estilos.aviso} data-campo="falha-do-pedido" data-codigo={falhaDoPedido}>
-              {tc(`falha.${falhaDoPedido}`)}
+            <p role="alert" className="caixa-aviso caixa-aviso-erro" data-campo="falha-do-pedido" data-codigo={falhaDoPedido}>
+              <span>{tc(`falha.${falhaDoPedido}`)}</span>
             </p>
           )}
         </form>
@@ -364,7 +478,7 @@ export function Verificador({ locale }: { locale: string }) {
               <>
                 {/* <a> comum: a página de destino precisa carregar o documento de novo (ADR 0011). */}
                 <p>
-                  <a className="botao botao-secundario" href={linkDoPedido} data-campo="duas-partes">
+                  <a ref={duasPartes} className="botao botao-secundario" href={linkDoPedido} data-campo="duas-partes">
                     {t("duasPartes")}
                   </a>
                 </p>
@@ -372,8 +486,8 @@ export function Verificador({ locale }: { locale: string }) {
               </>
             ) : (
               // Sem onde guardar o pedido, sair desta aba perderia o pedido: o botão não é oferecido.
-              <p className={estilos.aviso} data-campo="nao-guardou">
-                {t("naoGuardou")}
+              <p className="caixa-aviso" data-campo="nao-guardou">
+                <span>{t("naoGuardou")}</span>
               </p>
             )}
           </div>
@@ -393,25 +507,63 @@ export function Verificador({ locale }: { locale: string }) {
             <label htmlFor="colado">{t("colar")}</label>
             <textarea id="colado" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
           </div>
-          <p>
-            <button type="submit" className="botao botao-primario" disabled={!pronto || semDados || conferindo || colado.trim() === ""}>
+          <p className={estilos.acao}>
+            <button
+              type="submit"
+              className="botao botao-primario"
+              disabled={!pronto || semDados || conferindo || colado.trim() === ""}
+              aria-describedby={dicaDaConferencia ? "dica-conferencia" : undefined}
+            >
               {conferindo ? t("conferindo") : t("conferir")}
             </button>
           </p>
+          {dicaDaConferencia && (
+            <p id="dica-conferencia" className={estilos.dica}>
+              {dicaDaConferencia}
+            </p>
+          )}
         </form>
         {etapa && conferindo && (
-          <p role="status">
-            {tc(`etapa.${etapa}`)} <progress aria-label={tc(`etapa.${etapa}`)} />
-          </p>
+          <div className="progresso" role="status">
+            <p id="etapa-conferir">{tc(`etapa.${etapa}`)}</p>
+            <progress aria-labelledby="etapa-conferir" />
+          </div>
         )}
+      </section>
 
-        {/* O resultado mora sempre dentro desta região: assim o leitor de tela anuncia quando ele chega. */}
-        <div aria-live="polite">
-          {fim && (
-            <div className={estilos.bloco} data-campo="resultado" data-confirmado={fim.veredito} data-codigo={fim.codigo ?? ""}>
+      {/* O resultado mora sempre dentro desta região: assim o leitor de tela anuncia quando ele chega. */}
+      <div aria-live="polite">
+        {fim && (
+          <div className={estilos.bloco} data-campo="resultado" data-confirmado={fim.veredito} data-codigo={fim.codigo ?? ""}>
+            {/* Certidão: o resultado em destaque, com o carimbo da data e do motivo. */}
+            <div className={estilos.certidao} data-veredito={fim.veredito}>
+              <div className={estilos.cabeca}>
+                <IconeDoResultado veredito={fim.veredito} />
+                {fim.veredito === "sim" && (
+                  <span className="selo" data-selo="COMPROVADO">
+                    {t("certidao.seloSim")}
+                  </span>
+                )}
+                {fim.veredito === "nao" && (
+                  <span className="selo" data-selo="NAO_CONFIRMADO">
+                    {t("certidao.seloNao")}
+                  </span>
+                )}
+                {fim.veredito === "indeterminado" && (
+                  <span className="selo" data-selo="PENDENTE">
+                    {t("certidao.seloPendente")}
+                  </span>
+                )}
+                {fim.veredito === "sim" && dados && (
+                  // Lina do kit oficial, nas proporções originais (2:3). Enfeite: o leitor de tela pula.
+                  <img className={estilos.lina} src="/lina/lina-ola.webp" width={56} height={84} alt="" />
+                )}
+              </div>
+              {/* A frase é o primeiro parágrafo do resultado (roteiros de navegador e leitor de tela). */}
               {fim.veredito === "sim" && dados && (
-                <p className={`${estilos.resultado} ${estilos.sim}`}>
-                  {t("confirmado", {
+                <p className={estilos.frase}>
+                  {t.rich("confirmado", {
+                    marca,
                     comparacao: comparacao(dados.estrito),
                     valor: formatarReais(dados.valorBRL6, locale),
                     data: dados.dataISO ? formatarData(dados.dataISO, locale) : "",
@@ -419,82 +571,131 @@ export function Verificador({ locale }: { locale: string }) {
                   })}
                 </p>
               )}
+              {fim.veredito === "sim" && dados && (
+                <dl className={estilos.carimbo}>
+                  {dados.dataISO && (
+                    <div>
+                      <dt>{t("certidao.data")}</dt>
+                      <dd>{formatarData(dados.dataISO, locale)}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>{t("certidao.motivo")}</dt>
+                    <dd>{tc(`motivo.${dados.motivo}`)}</dd>
+                  </div>
+                </dl>
+              )}
               {fim.veredito === "nao" && (
                 <>
-                  <p className={`${estilos.resultado} ${estilos.nao}`}>{t("naoConfirmado")}</p>
-                  <p>{tc(`falha.${fim.codigo ?? "ERRO_INESPERADO"}`)}</p>
+                  <p className={estilos.frase}>{t.rich("naoConfirmado", { marca })}</p>
+                  <p className={estilos.explicacaoDoResultado}>{tc(`falha.${fim.codigo ?? "ERRO_INESPERADO"}`)}</p>
                 </>
               )}
               {fim.veredito === "indeterminado" && (
                 <>
-                  <p className={`${estilos.resultado} ${estilos.neutro}`}>{t("naoConferido")}</p>
-                  <p>
+                  <p className={estilos.frase}>{t("naoConferido")}</p>
+                  <p className={estilos.explicacaoDoResultado}>
                     {tc(`falha.${fim.codigo ?? "ERRO_INESPERADO"}`)} {tc("naoQuerDizerFalso")}
                   </p>
                 </>
               )}
-              {conferido?.avisos.map((aviso) => (
-                <p key={aviso} className={estilos.aviso} data-aviso={aviso}>
-                  {tc(`aviso.${aviso}`)}
-                </p>
-              ))}
-
-              {conferido && (
-                <details className={estilos.detalhes}>
-                  <summary>{t("comoFunciona.titulo")}</summary>
-                  <div>
-                    {/* A frase que afirma só aparece quando a conferência confirmou. */}
-                    {conferido.veredito === "sim" && dados?.minimo != null && dados.dataISO && (
-                      <p data-campo="frase">
-                        {t("comoFunciona.frase", {
-                          comparacao: comparacao(dados.estrito),
-                          cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
-                          data: formatarData(dados.dataISO, locale),
-                        })}
-                      </p>
-                    )}
-                    {dados?.minimo != null && dados.precoCotaUSD6 != null && dados.cambioBRLporUSD6 != null && dados.dataISO && (
-                      <p data-campo="conversao">
-                        {t(dados.estrito ? "comoFunciona.conversaoEstrita" : "comoFunciona.conversao", {
-                          valor: formatarReais(dados.valorBRL6, locale),
-                          // "Mais de": a igualdade é com o piso; o comprovante exige uma unidade acima.
-                          cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
-                          preco: formatarUnidades(dados.precoCotaUSD6, locale, 6, 2),
-                          cambio: formatarUnidades(dados.cambioBRLporUSD6, locale, 6, 2),
-                          data: formatarData(dados.dataISO, locale),
-                          versao: dados.versaoValor,
-                        })}
-                      </p>
-                    )}
-                    {conferido.grupo !== null && (
-                      <p data-campo="grupo" data-tamanho={conferido.grupo}>
-                        {t("comoFunciona.grupo", { n: conferido.grupo })}
-                        {conferido.grupo < 5 && <strong> {t("comoFunciona.grupoPequeno")}</strong>}
-                      </p>
-                    )}
-                    <h3>{t("comoFunciona.checagens")}</h3>
-                    <ul className={estilos.lista}>
-                      {conferido.resultado.checagens.map((c) => {
-                        // Sem conseguir ler o histórico, a repetição não foi conferida: não leva "✓".
-                        const estado = c.item === "NULLIFIER" && semRegistro ? "naoLido" : c.ok ? "passou" : "falhou";
-                        return (
-                          <li key={c.item} data-item={c.item} data-ok={estado === "passou" ? "sim" : estado === "falhou" ? "nao" : "nao-lido"}>
-                            <span aria-hidden="true">{estado === "passou" ? "✓" : estado === "falhou" ? "✗" : "?"}</span>{" "}
-                            {t(`comoFunciona.item.${c.item}`)} <span className={estilos.soLeitor}>({t(`comoFunciona.${estado}`)})</span>
-                            {!c.ok && c.codigo && <span>: {tc(`falha.${c.codigo}`)}</span>}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <p className={estilos.suave}>{t("comoFunciona.tempo", { ms: conferido.ms })}</p>
-                    {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
-                  </div>
-                </details>
-              )}
+              {/* "O que quem pediu não viu" só faz sentido quando houve algo a não ver: o confirmado. */}
+              {fim.veredito === "sim" && <NaoViu />}
             </div>
-          )}
-        </div>
-      </section>
+
+            {conferido?.avisos.map((aviso) => (
+              <p key={aviso} className="caixa-aviso" data-aviso={aviso}>
+                <span>{tc(`aviso.${aviso}`)}</span>
+              </p>
+            ))}
+
+            {conferido && registro && dados && (
+              <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
+                <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
+                <p className={estilos.suave}>{t("registro.explicacao")}</p>
+                <ul className={estilos.lista}>
+                  <li>
+                    <a href={registro.foto} target="_blank" rel="noopener noreferrer" data-link="foto">
+                      {t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.preco} target="_blank" rel="noopener noreferrer" data-link="preco">
+                      {t("registro.preco")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.codigo} target="_blank" rel="noopener noreferrer" data-link="codigo">
+                      {t("registro.codigo")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.arquivoDaFoto} download data-link="arquivo">
+                      {t("registro.arquivo")}
+                    </a>
+                  </li>
+                </ul>
+              </section>
+            )}
+
+            {conferido && (
+              <details className={estilos.detalhes}>
+                <summary>{t("comoFunciona.titulo")}</summary>
+                <div>
+                  {/* A frase que afirma só aparece quando a conferência confirmou. */}
+                  {conferido.veredito === "sim" && dados?.minimo != null && dados.dataISO && (
+                    <p data-campo="frase">
+                      {t("comoFunciona.frase", {
+                        comparacao: comparacao(dados.estrito),
+                        cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
+                        data: formatarData(dados.dataISO, locale),
+                      })}
+                    </p>
+                  )}
+                  {dados?.minimo != null && dados.precoCotaUSD6 != null && dados.cambioBRLporUSD6 != null && dados.dataISO && (
+                    <p data-campo="conversao">
+                      {t(dados.estrito ? "comoFunciona.conversaoEstrita" : "comoFunciona.conversao", {
+                        valor: formatarReais(dados.valorBRL6, locale),
+                        // "Mais de": a igualdade é com o piso; o comprovante exige uma unidade acima.
+                        cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
+                        preco: formatarUnidades(dados.precoCotaUSD6, locale, 6, 2),
+                        cambio: formatarUnidades(dados.cambioBRLporUSD6, locale, 6, 2),
+                        data: formatarData(dados.dataISO, locale),
+                        versao: dados.versaoValor,
+                      })}
+                    </p>
+                  )}
+                  {conferido.grupo !== null && (
+                    <p data-campo="grupo" data-tamanho={conferido.grupo}>
+                      {t("comoFunciona.grupo", { n: conferido.grupo })}
+                      {conferido.grupo < 5 && <strong> {t("comoFunciona.grupoPequeno")}</strong>}
+                    </p>
+                  )}
+                  <h3>{t("comoFunciona.checagens")}</h3>
+                  <ul className={estilos.lista}>
+                    {conferido.resultado.checagens.map((c) => {
+                      // Sem conseguir ler o histórico, a repetição não foi conferida: não leva "✓".
+                      const estado = c.item === "NULLIFIER" && semRegistro ? "naoLido" : c.ok ? "passou" : "falhou";
+                      return (
+                        <li key={c.item} data-item={c.item} data-ok={estado === "passou" ? "sim" : estado === "falhou" ? "nao" : "nao-lido"}>
+                          <span aria-hidden="true">{estado === "passou" ? "✓" : estado === "falhou" ? "✗" : "?"}</span>{" "}
+                          {t(`comoFunciona.item.${c.item}`)} <span className={estilos.soLeitor}>({t(`comoFunciona.${estado}`)})</span>
+                          {!c.ok && c.codigo && <span>: {tc(`falha.${c.codigo}`)}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className={estilos.suave}>{t("comoFunciona.tempo", { ms: conferido.ms })}</p>
+                  {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+      </div>
 
       {conferido && conferido.veredito !== "indeterminado" && <NaoMostra />}
     </div>

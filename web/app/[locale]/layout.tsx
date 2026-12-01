@@ -18,10 +18,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e141b" },
-  ],
+  // Tema claro sempre (PRODUCT.md): a barra do navegador acompanha o cabeçalho.
+  themeColor: "#fdfcfa",
 };
 
 export async function generateMetadata({
@@ -56,7 +54,6 @@ export default async function Layout({
         <a className="pular" href="#conteudo">
           {t("pular")}
         </a>
-        <p className="aviso-ficticio">{t("ficticio")}</p>
         <header className="cabecalho">
           <div className="cabecalho-dentro">
             {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
@@ -73,6 +70,26 @@ export default async function Layout({
             <p>{t("rodape")}</p>
           </div>
         </footer>
+        {/* FICTÍCIO sempre visível (seção 2.7): linha fina fixa no pé da tela, fora do caminho.
+            <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
+        <div className="ficticio-barra">
+          <details className="ficticio">
+            <summary>
+              <span>
+                {t("ficticio.etiqueta")} <span className="ficticio-extra">{t("ficticio.extra")}</span>
+              </span>
+              <span className="ficticio-mais">{t("ficticio.mais")}</span>
+            </summary>
+            <div className="ficticio-painel">
+              <h2>{t("ficticio.titulo")}</h2>
+              <ul>
+                <li>{t("ficticio.rede")}</li>
+                <li>{t("ficticio.dados")}</li>
+                <li>{t("ficticio.investimento")}</li>
+              </ul>
+            </div>
+          </details>
+        </div>
       </body>
     </html>
   );

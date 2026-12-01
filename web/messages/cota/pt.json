@@ -38,12 +38,16 @@
   },
   "extrato": {
     "titulo": "Verifique sua cota",
-    "intro": "Digite o endereço de uma carteira para ver o extrato das cotas em português simples. Cada movimentação pode ser conferida no registro público.",
+    "intro": "Escolha uma conta de exemplo para ver o extrato das cotas em português simples. Cada movimentação pode ser conferida no registro público.",
     "busca": {
+      "uma": "Consultar uma carteira",
+      "outra": "Consultar outra carteira",
       "rotulo": "Endereço da carteira",
       "dica": "Começa com 0x, seguido de 40 letras e números.",
       "botao": "Ver o extrato",
       "exemplos": "Carteiras de exemplo (fictícias)",
+      "escolhaExemplo": "Escolha uma conta de exemplo (fictícia)",
+      "ouDigite": "Ou digite o endereço de uma carteira",
       "exemplo": {
         "aportes": "Com aportes",
         "bloqueio": "Que já foi bloqueada",
@@ -220,6 +224,7 @@
       "titulo": "Precisa mostrar que tem uma reserva?",
       "texto": "Para alugar um imóvel ou pedir um financiamento, mostre que tem pelo menos um valor em cotas sem enviar este extrato. Quem recebe vê só a confirmação.",
       "botao": "Comprovar meu patrimônio sem mostrar meu extrato",
+      "atalho": "Comprovar este patrimônio para alguém",
       "semSaldo": "Esta carteira não tem cotas agora, então não há patrimônio para comprovar.",
       "naoConfere": "O saldo desta carteira não foi confirmado. Enquanto isso não for resolvido, o comprovante não é oferecido.",
       "semCadeado": "Esta carteira ainda não foi preparada para emitir comprovantes. A preparação é feita uma vez, pela própria carteira.",

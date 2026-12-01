@@ -1,1 +1,251 @@
-{}
+{
+  "evento": {
+    "emissao": {
+      "recebida": "You received {n, plural, one {{quantidade} share issued} other {{quantidade} shares issued}} by this contract.",
+      "semReferencia": "You received {n, plural, one {{quantidade} share issued} other {{quantidade} shares issued}} by this contract.",
+      "semMovimentacao": "There is an issuance record of {n, plural, one {{quantidade} share} other {{quantidade} shares}} for you, but the arrival of these shares does not appear in the history."
+    },
+    "transferencia": {
+      "enviada": "You sent {n, plural, one {{quantidade} share} other {{quantidade} shares}} to account {contraparte}.",
+      "recebida": "You received {n, plural, one {{quantidade} share} other {{quantidade} shares}} from account {contraparte}.",
+      "paraSiMesma": "You sent {n, plural, one {{quantidade} share} other {{quantidade} shares}} to your own account. The balance did not change."
+    },
+    "bloqueio": {
+      "comMotivo": "Your account was frozen.",
+      "semMotivo": "Your account was frozen."
+    },
+    "desbloqueio": {
+      "feito": "Your account was unfrozen."
+    },
+    "resgate": {
+      "feito": "You redeemed {n, plural, one {{quantidade} share} other {{quantidade} shares}}.",
+      "semMovimentacao": "There is a redemption record of {n, plural, one {{quantidade} share} other {{quantidade} shares}}, but the departure of these shares does not appear in the history."
+    },
+    "tentativa": {
+      "suaCarteiraBloqueada": "You tried to send {n, plural, one {{quantidade} share} other {{quantidade} shares}} to account {contraparte}, but your account was frozen. Nothing was moved.",
+      "destinoBloqueado": "You tried to send {n, plural, one {{quantidade} share} other {{quantidade} shares}} to account {contraparte}, but that account was frozen. Nothing was moved.",
+      "recebimentoRecusado": "Account {contraparte} tried to send you {n, plural, one {{quantidade} share} other {{quantidade} shares}}, but your account was frozen. Nothing was moved.",
+      "origemBloqueada": "Account {contraparte} tried to send you {n, plural, one {{quantidade} share} other {{quantidade} shares}}, but that account was frozen. Nothing was moved.",
+      "emissaoRecusada": "There was an attempt to issue {n, plural, one {{quantidade} share} other {{quantidade} shares}} to you, but your account was frozen. Nothing was issued.",
+      "resgateRecusado": "You tried to redeem {n, plural, one {{quantidade} share} other {{quantidade} shares}}, but your account was frozen. Nothing was redeemed."
+    },
+    "complemento": {
+      "referenciaInformada": "The fund manager reported a payment reference. The record does not prove that a payment was made.",
+      "referenciaAusente": "The issuance came without a payment reference.",
+      "motivoDoBloqueio": "Reason reported by the fund manager: {motivo}.",
+      "motivoAusente": "No reason was given."
+    }
+  },
+  "extrato": {
+    "titulo": "Check your fund shares",
+    "intro": "Choose a sample account to see its fund share statement in plain language. Every transaction can be checked in the public record.",
+    "busca": {
+      "uma": "Look up an account",
+      "outra": "Look up another account",
+      "rotulo": "Account address",
+      "dica": "Starts with 0x, followed by 40 letters and numbers.",
+      "botao": "See the statement",
+      "exemplos": "Sample accounts (fictitious)",
+      "escolhaExemplo": "Choose a sample account (fictitious)",
+      "ouDigite": "Or type an account address",
+      "exemplo": {
+        "aportes": "With investments",
+        "bloqueio": "That was frozen",
+        "atencao": "With points of attention",
+        "zerada": "That redeemed everything",
+        "sem-movimentacao": "With no movements at all",
+        "acima-de-1-milhao": "With more than R$ 1 million"
+      }
+    },
+    "erro": {
+      "ENDERECO_INVALIDO": {
+        "titulo": "This does not look like an account address",
+        "texto": "An account address starts with 0x and has 40 more letters and numbers (0 to 9 and a to f). Check that it was copied in full."
+      },
+      "ENDERECO_COM_ERRO_DE_DIGITACAO": {
+        "titulo": "There seems to be a typo",
+        "texto": "In this address, upper and lower case letters work as a check, and the check failed. A letter was probably changed. Copy the address again."
+      },
+      "FONTE_INDISPONIVEL": {
+        "titulo": "We could not read the record right now",
+        "texto": "The lookup failed. This does not mean the account is empty, only that it could not be read. Try again in a few minutes."
+      },
+      "REDE_ERRADA": {
+        "titulo": "The data came from another network",
+        "texto": "The answer came from a network different from the one this page uses. We show nothing so as not to mix different records."
+      },
+      "DADOS_INVALIDOS": {
+        "titulo": "The data arrived incomplete",
+        "texto": "The copy of the data did not come in the expected format. We would rather show nothing than show something wrong. Try again in a few minutes."
+      },
+      "tentarDeNovo": "Try again",
+      "ENDERECO_ZERO": {
+        "titulo": "This is the zero address",
+        "texto": "The record uses this address to create shares on issuance and to destroy them on redemption. It belongs to no one. Type the address of an account."
+      },
+      "SEM_DADOS": {
+        "titulo": "The test network data has not been published yet",
+        "texto": "This page does not have the copy of the test network's public record yet. We would rather show nothing than show made-up data."
+      }
+    },
+    "semEventos": {
+      "titulo": "No movements in this account",
+      "texto": "Account {carteira} has never received or sent shares of this fund, up to {dataHora}.",
+      "naoEErro": "The lookup worked and found nothing. That is different from a failure: if the lookup had failed, you would see an error message.",
+      "link": "See this account in the public record"
+    },
+    "origem": {
+      "copia": "Copy from {dataHora}",
+      "aoVivo": "Live: read at {dataHora}",
+      "explicaCopia": "The data comes from a copy of the public record made at that time. Anything that happened later does not show here yet."
+    },
+    "carteira": {
+      "rotulo": "Account",
+      "link": "Public record"
+    },
+    "bloqueada": {
+      "titulo": "This account is frozen",
+      "comMotivo": "While the freeze lasts, no shares go out or come in. Reason reported by the fund manager: {motivo}.",
+      "semMotivo": "While the freeze lasts, no shares go out or come in. The fund manager did not give a reason."
+    },
+    "saldo": {
+      "rotulo": "Balance",
+      "cotas": "{n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}",
+      "confere": "Read from the fund's contract and checked against the sum of the movements.",
+      "naoConfere": "The contract says {nContrato, plural, =0 {{contrato} shares} one {{contrato} share} other {{contrato} shares}}, but the sum of the movements gives {nHistorico, plural, =0 {{historico} shares} one {{historico} share} other {{historico} shares}}. The two should be equal.",
+      "naoLido": "Not confirmed",
+      "naoLidoTexto": "We could not read this account's balance from the contract. Based on the sum of the movements, it would be {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}."
+    },
+    "valor": {
+      "rotulo": "Estimated value",
+      "texto": "Share at {preco} and dollar at {cambio}, prices published by the fund manager for {data}. Fictitious in this demo.",
+      "naoGarante": "The record stores the price, but does not check whether it is right.",
+      "atrasado": "This price is from {dias, plural, one {# day} other {# days}} ago. It may be out of date.",
+      "corrigido": "The fund manager corrected this price after publishing it. The value above already uses the correction.",
+      "ausente": "The fund manager has not published the share price yet. Without it, we do not show the value in reais.",
+      "semSaldo": "Without the balance from the contract, we do not calculate the value in reais.",
+      "indisponivel": "Unavailable",
+      "corrigidoComMotivo": "The fund manager corrected this price after publishing it. Reason reported by the fund manager: {motivo}. The value above already uses the correction."
+    },
+    "selo": {
+      "COMPROVADO": "Proven on the blockchain",
+      "INFORMADO": "Reported by the manager",
+      "NAO_CONFIRMADO": "Could not be confirmed"
+    },
+    "linha": {
+      "titulo": "Movements",
+      "intro": "From oldest to newest. The label on each line says who stands behind the information.",
+      "saldoDepois": "Balance: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}",
+      "aguardando": "Waiting for confirmation",
+      "aguardandoExplica": "This movement is very recent. In a few minutes the network confirms that it will not be undone.",
+      "tentativa": "A refused attempt leaves no movement in the record. It shows here because it was reported in a published list, and the link shows the refused transaction.",
+      "verRegistro": "See the original record",
+      "verAtencao": "See the point of attention",
+      "vazia": "No movements in this account's history.",
+      "semMovimento": "Nothing was moved"
+    },
+    "bruto": {
+      "abrir": "As it is in the record",
+      "explica": "This is how the public record stores this movement. Amounts are in the smallest units: 1 share = 1,000,000 units.",
+      "campo": "Field",
+      "valor": "Value in the record",
+      "naFrase": "In the sentence",
+      "trecho": {
+        "quantidade": "the amount",
+        "voce": "your account",
+        "contraparte": "the other account",
+        "data": "the date",
+        "motivo": "the reason",
+        "refPagamento": "the payment reference",
+        "nenhum": "does not appear"
+      }
+    },
+    "atencao": {
+      "titulo": "Points of attention",
+      "intro": "Things that do not match or that the record cannot confirm. It does not mean there was fraud: it means it is worth checking.",
+      "nenhum": "We found nothing unusual in this account.",
+      "verRegistro": "See the original record",
+      "verNaLinha": "See it in the timeline",
+      "tipo": {
+        "EMISSAO_SEM_REFERENCIA": "Shares were issued to you without a payment reference. The record does not show which payment this issuance relates to.",
+        "DESTINO_SEM_CADASTRO": "You sent shares to account {contraparte}, which is not registered with the fund.",
+        "ORIGEM_DESCONHECIDA": "You received shares from account {contraparte}, which is not registered with the fund.",
+        "TENTATIVA_COM_BLOQUEIO": "Someone tried to move the shares while your account was frozen. The network refused and nothing was moved.",
+        "SALDO_DIVERGENTE": "The contract balance does not match the sum of the history (contract: {onChain}; history: {reconstruido}, in shares).",
+        "EVENTO_DUPLICADO": "A movement appeared twice in the reading. It was counted only once.",
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}"
+      }
+    },
+    "papeis": {
+      "titulo": "Who can act on the shares",
+      "intro": "The rules are written in the fund's contract, and anyone can read them. Only you, or someone you authorize, can send your shares. The fund manager cannot take shares out of your account: at most, it can freeze it.",
+      "EMISSOR": {
+        "nome": "Issuer",
+        "texto": "Can create new shares and deliver them to an account."
+      },
+      "COMPLIANCE": {
+        "nome": "Registration (compliance)",
+        "texto": "Can freeze and unfreeze accounts. While an account is frozen, no shares go out or come in."
+      },
+      "ADMIN": {
+        "nome": "Administrator",
+        "texto": "Can grant and remove the roles above. Does not touch the shares directly."
+      },
+      "quem": "Accounts with this role:",
+      "ninguem": "none",
+      "semDados": "This copy of the data does not say yet which accounts have each role. You can check directly in the contract.",
+      "verContrato": "See the contract in the public record"
+    },
+    "limites": {
+      "titulo": "What the public record confirms and what it cannot confirm",
+      "sim": {
+        "titulo": "The record confirms",
+        "1": "that the account holds the shares",
+        "2": "where the shares have been, with date and amount",
+        "3": "who can issue and freeze shares"
+      },
+      "nao": {
+        "titulo": "The record cannot confirm",
+        "explica": "This is not stored in the public record. It is not something missing from this page: to know it, you need to ask the fund manager and read the fund's rules.",
+        "1": "whether the shares were paid for",
+        "2": "whether the fund's assets exist or were audited",
+        "3": "how much the share will earn",
+        "4": "what your rights as a shareholder are"
+      }
+    },
+    "glossario": {
+      "titulo": "What each thing means",
+      "cota": "Fund share: your part of the fund. It is what you bought.",
+      "registro": "Share record: the entry for your share in the public ledger (the blockchain). It says how many shares your account holds.",
+      "carteira": "Account: your address in the public ledger, starting with 0x. The record does not show your name.",
+      "regulamento": "Fund rules: the document with your rights as a shareholder. It is kept outside the public ledger."
+    },
+    "comprovar": {
+      "titulo": "Need to show you have savings?",
+      "texto": "To rent a home or apply for a mortgage, show that you have at least a certain amount in fund shares without sending this statement. The person who receives it sees only the confirmation.",
+      "botao": "Prove my assets without showing my statement",
+      "atalho": "Prove these assets to someone",
+      "semSaldo": "This account has no shares right now, so there are no assets to prove.",
+      "naoConfere": "The balance of this account was not confirmed. Until this is resolved, the certificate is not offered.",
+      "semCadeado": "This account has not been set up to issue certificates yet. The setup is done once, by the account itself.",
+      "bloqueada": "This account is frozen. While the freeze lasts, the certificate is not offered."
+    },
+    "aoVivo": {
+      "conferindo": "Checking the network now…",
+      "igual": "Checked on the network just now{fontes, plural, =2 {, in two sources that agree} other {}}: the balance and the freeze status are the same as in the copy.{de, plural, =2 {{fontes, plural, =1 { One of the two sources did not respond.} other {}}} other {}}",
+      "mudouTitulo": "Changed after the copy",
+      "saldoAgora": "Now, read from the contract: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}.",
+      "bloqueadaAgora": "The account is frozen right now.",
+      "liberadaAgora": "The account is not frozen right now.",
+      "novasTitulo": "Movements after the copy",
+      "semNovas": "We could not read the new movements right now. The balance above is already the current one, read from the contract.",
+      "nenhumaNova": "No new movement from this account showed up in the reading.",
+      "discordam": "The two network sources gave different balances ({a} and {b} shares). We cannot confirm right now: the statement below is the copy.",
+      "redeErrada": "The check answered from another network. The statement below is the copy.",
+      "indisponivel": "We could not check the network right now. The statement below is the copy.",
+      "copiaSemSaldo": "The copy did not have this account's balance. Now, read from the contract: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}.",
+      "discordamBloqueio": "The two network sources disagree about whether this account is frozen. We cannot confirm right now: the statement below is the copy.",
+      "aguardandoSaldo": "Waiting for network confirmation"
+    }
+  }
+}
