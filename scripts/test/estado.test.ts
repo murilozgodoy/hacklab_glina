@@ -13,6 +13,7 @@ import {
   conferirEstado,
   hashesDoPasso,
   comConflito,
+  comReciboDeFora,
   ErroDeEstado,
   conflitosPendentes,
   resolvidoSemMinerar,
@@ -231,6 +232,38 @@ describe("estado do setup: CONFLITO (a vez foi usada e nenhuma transação do pa
     expect(vezesDeFora(e, `0x${"b2".repeat(20)}`)).toEqual([]);
     expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
     expect(() => resolvidoSemMinerar(estadoPelaMetade(), "fase:003:c", { vezNaRede: 5, em: "x" })).toThrow(ErroDeEstado);
+  });
+
+  it("--nao-minerou <hash> com outra chamada: o histórico guarda o hash conferido; hash do próprio passo é recusado", () => {
+    const antes = emConflito();
+    const e = resolvidoSemMinerar(antes, "fase:003:c", { vezNaRede: 5, em: "2026-12-01T09:00:00.000Z", hashDaVez: hash(0xf0) });
+    expect(e.conflitosResolvidos).toEqual([
+      { passo: "fase:003:c", como: "nao-minerou", vezNaRede: 5, hashDaVez: hash(0xf0), em: "2026-12-01T09:00:00.000Z", registro: antes.passos["fase:003:c"] },
+    ]);
+    expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
+    expect(() => resolvidoSemMinerar(antes, "fase:003:c", { vezNaRede: 5, em: "x", hashDaVez: hash(2) })).toThrow(/é do próprio passo/);
+    const ruim = JSON.parse(JSON.stringify(e));
+    ruim.conflitosResolvidos[0].hashDaVez = "0x12";
+    expect(() => conferirEstado(ruim, CHAIN, ASSINATURA)).toThrow(ErroDeEstado);
+  });
+
+  it("--nao-minerou <hash> com a MESMA chamada assinada fora: o passo fica feito com o hash de fora, marcado, com os nossos em hashesAnteriores", () => {
+    const e = comReciboDeFora(emConflito(), "fase:003:c", { ...recibo(12, "success"), hash: hash(0xf0) });
+    const c = e.passos["fase:003:c"]!;
+    expect(c).toMatchObject({ situacao: "minerada", nonce: 2, hash: hash(0xf0), hashesAnteriores: [hash(90), hash(2)], bloco: 12, assinadaFora: true });
+    expect(c.conflito).toBeUndefined();
+    expect(c.bruta).toBeUndefined();
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("feito");
+    expect(e.conflitosResolvidos).toBeUndefined();
+    // nenhuma vez de fora: a vez do passo é dele mesmo
+    expect(vezesDeFora(e, DE)).toEqual([]);
+    expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
+    // só sai de CONFLITO
+    expect(() => comReciboDeFora(estadoPelaMetade(), "fase:003:c", { ...recibo(12, "success"), hash: hash(0xf0) })).toThrow(ErroDeEstado);
+    // "assinadaFora" só em passo minerado
+    const ruim = JSON.parse(JSON.stringify(emConflito()));
+    ruim.passos["fase:003:c"].assinadaFora = true;
+    expect(() => conferirEstado(ruim, CHAIN, ASSINATURA)).toThrow(ErroDeEstado);
   });
 
   it("CONFLITO sem motivo, ou histórico fora do formato, é estado inválido", () => {

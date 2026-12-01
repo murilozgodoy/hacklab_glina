@@ -11,8 +11,10 @@
 // das transações dele foi achada (nem pelo recibo, nem pela própria transação, em cada RPC). Pode ser
 // só um RPC atrasado, ou outra transação na vez dele. O registro fica INTEIRO (hashes, vez, motivo):
 // apagar e assinar de novo numa vez nova repetiria o passo se a transação antiga estiver minerada.
-// O setup resolve sozinho só quando acha uma das transações minerada; vez nova, só com a pessoa
-// dizendo que conferiu no explorador (--resolver-conflito <passo> --nao-minerou).
+// O setup resolve sozinho só quando acha uma das transações minerada. Fora isso, só com a pessoa
+// informando o hash da transação que ocupa a vez (--resolver-conflito <passo> --nao-minerou <hash>):
+// se ela é a MESMA chamada do passo (outra execução com as mesmas chaves), o passo fica feito com
+// esse hash; se é outra chamada, o passo é assinado de novo numa vez nova, uma vez só.
 //
 // Um passo pode ter mais de uma transação assinada, todas com a MESMA vez (nonce): quando a taxa-base
 // passa do preço máximo assinado, ou quando um passo minerado some da rede, o setup reassina com a
@@ -69,6 +71,11 @@ export type RegistroDePasso = {
   recusa?: string;
   /** Só na situação "conflito". */
   conflito?: MotivoDoConflito;
+  /**
+   * A transação minerada (`hash`) não foi assinada por esta execução: é a MESMA chamada do passo,
+   * assinada fora (outra execução com as mesmas chaves) e achada pelo --nao-minerou <hash>.
+   */
+  assinadaFora?: true;
 };
 
 /** Passo que saiu do CONFLITO porque a pessoa conferiu no explorador que nenhuma transação dele entrou em bloco. */
@@ -77,6 +84,8 @@ export type ConflitoResolvido = {
   como: "nao-minerou";
   /** Vezes (nonce) usadas pela carteira na rede quando foi resolvido: a vez do registro foi usada por outra transação. */
   vezNaRede: number;
+  /** A transação que ocupa a vez do registro, informada pela pessoa e conferida em cada RPC (em bloco finalizado). */
+  hashDaVez?: Hex;
   em: string;
   /** O registro inteiro, com todos os hashes, como estava no CONFLITO. */
   registro: RegistroDePasso;
@@ -290,16 +299,46 @@ export function voltarAEsperar(estado: Estado, id: string): Estado {
 }
 
 /**
- * A PESSOA conferiu no explorador que nenhuma transação do passo entrou em bloco e que a vez dele foi
- * usada por outra (--resolver-conflito <passo> --nao-minerou). O registro vai inteiro para o histórico
- * (conflitosResolvidos) e o passo volta a ser novo: a próxima assinatura usa uma vez nova, uma vez só.
+ * A vez (nonce) do passo foi usada por OUTRA chamada: a pessoa informou o hash dela
+ * (--resolver-conflito <passo> --nao-minerou <hash>) e o setup conferiu, em cada RPC, quem assinou,
+ * a vez, o bloco finalizado e que a chamada é outra. O registro vai inteiro para o histórico
+ * (conflitosResolvidos), com o hash conferido, e o passo volta a ser novo: a próxima assinatura usa
+ * uma vez nova, uma vez só.
  */
-export function resolvidoSemMinerar(estado: Estado, id: string, dados: { vezNaRede: number; em: string }): Estado {
+export function resolvidoSemMinerar(estado: Estado, id: string, dados: { vezNaRede: number; em: string; hashDaVez?: Hex }): Estado {
   const r = estado.passos[id];
   if (r?.situacao !== "conflito") throw new ErroDeEstado(`o passo ${id} não está em CONFLITO`);
+  if (dados.hashDaVez !== undefined && hashesDoPasso(r).includes(dados.hashDaVez)) {
+    throw new ErroDeEstado(`a transação ${dados.hashDaVez} é do próprio passo ${id}: não ocupa a vez dele por fora`);
+  }
   const { [id]: _tirado, ...passos } = estado.passos;
-  const resolvido: ConflitoResolvido = { passo: id, como: "nao-minerou", vezNaRede: dados.vezNaRede, em: dados.em, registro: r };
+  const resolvido: ConflitoResolvido = {
+    passo: id,
+    como: "nao-minerou",
+    vezNaRede: dados.vezNaRede,
+    ...(dados.hashDaVez !== undefined ? { hashDaVez: dados.hashDaVez } : {}),
+    em: dados.em,
+    registro: r,
+  };
   return { ...estado, passos, conflitosResolvidos: [...(estado.conflitosResolvidos ?? []), resolvido] };
+}
+
+/**
+ * A vez (nonce) do passo em CONFLITO foi ocupada pela MESMA chamada do passo (mesmo destino e mesmos
+ * dados), assinada fora desta execução: outra execução com as mesmas chaves. O passo está feito com a
+ * transação dela: grava o recibo com esse hash e marca `assinadaFora`. As transações deste setup
+ * ficam em `hashesAnteriores` (nenhuma pode entrar: a vez já foi usada). Nada é reassinado.
+ */
+export function comReciboDeFora(estado: Estado, id: string, recibo: Recibo & { hash: Hex }): Estado {
+  const anterior = estado.passos[id];
+  if (anterior?.situacao !== "conflito") throw new ErroDeEstado(`o passo ${id} não está em CONFLITO`);
+  const { bruta: _b, reassinar: _r, hashesAnteriores: _h, conflito: _c, ...resto } = anterior;
+  const { hash, ...dados } = recibo;
+  const nossas = hashesDoPasso(anterior).filter((h) => h !== hash);
+  return {
+    ...estado,
+    passos: { ...estado.passos, [id]: { ...resto, hash, hashesAnteriores: nossas, situacao: "minerada", assinadaFora: true, ...dados } },
+  };
 }
 
 /** Grava o motivo da recusa de um passo minerado com status 0. */
@@ -339,6 +378,7 @@ export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano
     (r["hashesAnteriores"] === undefined ||
       (Array.isArray(r["hashesAnteriores"]) && r["hashesAnteriores"].every((h) => typeof h === "string" && HASH.test(h)))) &&
     (r["recusa"] === undefined || typeof r["recusa"] === "string") &&
+    (r["assinadaFora"] === undefined || (r["assinadaFora"] === true && r["situacao"] === "minerada")) &&
     (r["situacao"] === "conflito"
       ? ehObjeto(r["conflito"]) && typeof r["conflito"]["motivo"] === "string" && typeof r["conflito"]["em"] === "string"
       : r["conflito"] === undefined) &&
@@ -351,7 +391,14 @@ export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano
     !(
       Array.isArray(resolvidos) &&
       resolvidos.every(
-        (c) => ehObjeto(c) && typeof c["passo"] === "string" && c["como"] === "nao-minerou" && Number.isSafeInteger(c["vezNaRede"]) && typeof c["em"] === "string" && registroValido(c["registro"]),
+        (c) =>
+          ehObjeto(c) &&
+          typeof c["passo"] === "string" &&
+          c["como"] === "nao-minerou" &&
+          Number.isSafeInteger(c["vezNaRede"]) &&
+          (c["hashDaVez"] === undefined || (typeof c["hashDaVez"] === "string" && HASH.test(c["hashDaVez"]))) &&
+          typeof c["em"] === "string" &&
+          registroValido(c["registro"]),
       )
     )
   ) {
