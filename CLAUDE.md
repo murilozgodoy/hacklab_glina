@@ -537,6 +537,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | `noir-lang/poseidon` v0.4.0 (Poseidon2 do circuito; no Noir 1.0 ele saiu da biblioteca padrão) | Apache-2.0 | Permitido. Conferido em 30/11: `Poseidon2(1, 2)` = `0x038682aa…ed7383` igual no Noir e no `@aztec-foundation/bb.js` 6.0.0 |
 | `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
 | `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
+| Lina (imagens do kit oficial do evento, em `web/public/lina/`) | Não é código aberto: permissão da Glina aos participantes ("Use a Lina no seu projeto do Hacklab [...]. Mantenha as proporções e as cores da personagem.") | Permitido pelo kit. Declarar no README e nos detalhes do projeto que a Lina é personagem da Glina e não está sob a licença MIT do repositório. Origem e sha256 do zip em `web/public/lina/ORIGEM.txt` |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
 | web3.js | LGPL-3.0 | **Proibido** |
 

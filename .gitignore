@@ -46,3 +46,6 @@ circuits/Prover.toml
 
 # Gerado pelo "next dev" (instruções do Next para agentes de IA; não sobe)
 web/AGENTS.md
+
+# Kit da Lina baixado do site do evento (12 MB): só as imagens usadas entram, em web/public/lina/
+Lina_kit_Hacklab_Glina.zip
