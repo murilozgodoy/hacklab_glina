@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import type { CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { armazenamentoLocal, obterDados, type OrigemDosDados } from "@/lib/dados";
+import { armazenamentoLocal, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
@@ -36,6 +36,15 @@ export function Verificador({ locale }: { locale: string }) {
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
+  // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
+  const [semDados, setSemDados] = useState(false);
+  useEffect(() => {
+    if (!pronto) return;
+    obterDados().then(
+      (dados) => setOrigem(dados.origem),
+      (erro) => setSemDados(ehSemDados(erro)),
+    );
+  }, [pronto]);
   const [motivo, setMotivo] = useState<Motivo>("ALUGUEL");
   const [reais, setReais] = useState("60000");
   const [gerando, setGerando] = useState(false);
@@ -163,6 +172,11 @@ export function Verificador({ locale }: { locale: string }) {
       {origem === "desenvolvimento" && <p className={estilos.aviso}>{tc("dadosDeDesenvolvimento")}</p>}
       {isolamento === "sem-isolamento" && <p className={estilos.aviso}>{tc("semIsolamento")}</p>}
       {!pronto && <p role="status">{tc("preparando")}</p>}
+      {semDados && (
+        <p role="alert" className={estilos.aviso} data-campo="sem-dados">
+          {tc("semDados")}
+        </p>
+      )}
 
       <section className="cartao" aria-labelledby="passo-1">
         <div className={estilos.bloco}>
@@ -205,7 +219,7 @@ export function Verificador({ locale }: { locale: string }) {
             </p>
           </div>
           <p>
-            <button type="button" className="botao botao-primario" disabled={!pronto || gerando} onClick={gerarPedido}>
+            <button type="button" className="botao botao-primario" disabled={!pronto || semDados || gerando} onClick={gerarPedido}>
               {gerando ? t("gerando") : t("gerarPedido")}
             </button>
           </p>
@@ -257,7 +271,7 @@ export function Verificador({ locale }: { locale: string }) {
             <button
               type="button"
               className="botao botao-primario"
-              disabled={!pronto || conferindo || colado.trim() === ""}
+              disabled={!pronto || semDados || conferindo || colado.trim() === ""}
               onClick={() => conferir(colado)}
             >
               {conferindo ? t("conferindo") : t("conferir")}

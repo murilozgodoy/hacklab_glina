@@ -248,6 +248,7 @@
       "NULLIFIER_REPETIDO": "Este comprovante já foi conferido aqui antes, para este mesmo pedido.",
       "VERSAO_ATUAL_INDISPONIVEL": "Não foi possível saber se o preço da cota foi corrigido depois do pedido.",
       "REGISTRO_INDISPONIVEL": "Este navegador não deixou guardar o histórico. Não dá para saber se este comprovante já foi apresentado antes."
-    }
+    },
+    "semDados": "Os dados desta demonstração ainda não foram publicados na rede de teste. Assim que forem, esta tela passa a funcionar."
   }
 }

@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
+import { ehSemDados, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
@@ -27,6 +27,15 @@ export function Provador({ locale }: { locale: string }) {
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
+  // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
+  const [semDados, setSemDados] = useState(false);
+  useEffect(() => {
+    if (!pronto) return;
+    obterDados().then(
+      (dados) => setOrigem(dados.origem),
+      (erro) => setSemDados(ehSemDados(erro)),
+    );
+  }, [pronto]);
   const [colado, setColado] = useState("");
   const [abrindo, setAbrindo] = useState(false);
   const [aberto, setAberto] = useState<PedidoAberto | null>(null);
@@ -140,6 +149,11 @@ export function Provador({ locale }: { locale: string }) {
       {origem === "desenvolvimento" && <p className={estilos.aviso}>{tc("dadosDeDesenvolvimento")}</p>}
       {isolamento === "sem-isolamento" && <p className={estilos.aviso}>{tc("semIsolamento")}</p>}
       {!pronto && <p role="status">{tc("preparando")}</p>}
+      {semDados && (
+        <p role="alert" className={estilos.aviso} data-campo="sem-dados">
+          {tc("semDados")}
+        </p>
+      )}
 
       {!aberto && (
         <section className="cartao">
@@ -158,7 +172,7 @@ export function Provador({ locale }: { locale: string }) {
               <button
                 type="button"
                 className="botao botao-primario"
-                disabled={!pronto || abrindo || colado.trim() === ""}
+                disabled={!pronto || semDados || abrindo || colado.trim() === ""}
                 onClick={() => abrirPedido(colado)}
               >
                 {t("abrirPedido")}
@@ -214,7 +228,7 @@ export function Provador({ locale }: { locale: string }) {
                 </fieldset>
                 <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
                 <p>
-                  <button type="button" className="botao botao-primario" disabled={!pronto || gerando || escolhido === null} onClick={gerar}>
+                  <button type="button" className="botao botao-primario" disabled={!pronto || semDados || gerando || escolhido === null} onClick={gerar}>
                     {gerando ? t("gerando") : t("gerar")}
                   </button>
                 </p>

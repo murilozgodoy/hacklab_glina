@@ -1,7 +1,8 @@
 // Clica no ciclo do comprovante num navegador de verdade (sem janela), contra o site rodando.
 // Dono: C (Murilo). Não faz parte do build nem do npm test: o Playwright não é dependência do
 // projeto. Para rodar:
-//   cd web && npm run build && npx next start -p 3111        (num terminal)
+//   cd web && NEXT_PUBLIC_DADOS_DEV=1 npm run build && npx next start -p 3111    (num terminal)
+//   (sem NEXT_PUBLIC_DADOS_DEV=1, o build de produção não mostra dados fictícios e o ciclo não roda)
 //   cd web/testes-navegador
 //   npm install --no-save playwright && npx playwright install chromium-headless-shell
 //   node ciclo-comprovante.mjs                                (BASE=http://... para outro endereço)
