@@ -191,8 +191,11 @@ export async function auditarFoto(e: {
 
   let refeita: Auditoria["refeita"] = null;
   if (e.cache !== undefined) {
-    if (e.cache.blocoFinal !== foto.bloco) {
-      throw new ErroSnapshot("BLOCO_DIFERENTE", `a foto é do bloco ${foto.bloco} e o cache vai até o bloco ${e.cache.blocoFinal}`);
+    // O bloco certo é o que o contrato guarda; sem ele, o do arquivo. (Arquivo com o bloco trocado
+    // já saiu em `diferencas`, e ainda dá para comparar as linhas com o cache do bloco certo.)
+    const blocoDaFoto = e.publicada?.bloco ?? foto.bloco;
+    if (e.cache.blocoFinal !== blocoDaFoto) {
+      throw new ErroSnapshot("BLOCO_DIFERENTE", `a foto é do bloco ${blocoDaFoto} e o cache vai até o bloco ${e.cache.blocoFinal}`);
     }
     const esperada = (await fotoDoCache(e.cache, { snapshotId: foto.snapshotId, dataISO: foto.dataISO })).foto;
     // Em minúsculas: a raiz não muda com maiúsculas no hexadecimal, e a comparação também não pode mudar.

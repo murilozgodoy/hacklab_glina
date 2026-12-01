@@ -9,7 +9,7 @@
 #   cd web/testes-navegador && npm install --no-save playwright && npx playwright install chromium-headless-shell
 #   ./rede/rodar.sh
 # Usa as portas 18551 (Anvil) e 3112 (site). Os dois arquivos que o site precisa em web/public
-# (fotos/1.json e exemplos.json) são trocados durante o teste e DEVOLVIDOS no fim, como estavam.
+# (fotos/1.json, fotos/1.cache.json e exemplos.json) são trocados durante o teste e DEVOLVIDOS no fim, como estavam.
 # Saídas em SAIDA (pasta temporária).
 # A chave usada para publicar é a conta de teste 0 do próprio Anvil, lida do log dele.
 set -u
@@ -20,13 +20,13 @@ limpar() {
   [ -n "$APID" ] && kill $APID 2>/dev/null
   for p in $(ss -ltnp 2>/dev/null | grep ":3112 " | grep -oE "pid=[0-9]+" | cut -d= -f2 | sort -u); do kill $p 2>/dev/null; done
   # Devolve o que já existia em web/public; o que foi criado só para o teste é apagado.
-  for arquivo in fotos/1.json exemplos.json; do
+  for arquivo in fotos/1.json fotos/1.cache.json exemplos.json; do
     if [ -f "$R/guardado/$arquivo" ]; then cp "$R/guardado/$arquivo" "$W/public/$arquivo"; else rm -f "$W/public/$arquivo"; fi
   done
 }
 trap limpar EXIT
 mkdir -p "$R/guardado/fotos"
-for arquivo in fotos/1.json exemplos.json; do [ -f "$W/public/$arquivo" ] && cp "$W/public/$arquivo" "$R/guardado/$arquivo"; done
+for arquivo in fotos/1.json fotos/1.cache.json exemplos.json; do [ -f "$W/public/$arquivo" ] && cp "$W/public/$arquivo" "$R/guardado/$arquivo"; done
 (cd $RAIZ/scripts && ../node_modules/.bin/tsx $AQUI/impressoes.mts > $R/impressoes.json) || { echo "falhou ao calcular os cadeados"; exit 1; }
 cd $RAIZ/contracts && forge build >/dev/null 2>&1
 anvil --port 18551 > $R/anvil.log 2>&1 & APID=$!
