@@ -1,119 +1,207 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { Icone, type NomeIcone } from "@/components/Icone";
+import { paramsParaTela } from "@hacklab/nucleo";
+import { exemplosDoCiclo, PASSOS, unidadesDoBruto, type ExemploDoPasso, type Passo } from "./_explicador/ciclo";
+import { carregarDados, escolherFonte } from "./cota/dados";
+import { TabelaBruta } from "./cota/Bruto";
+import { dataHoraLonga, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./cota/formatar";
+import { Selo } from "./cota/Selo";
+import c from "./cota/cota.module.css";
+import s from "./_explicador/explicador.module.css";
 
-// Explicador do ciclo de vida da cota (seção 3.2): parte central, não enfeite.
-// Responde à pergunta do card: como a cota nasce, muda de mão, é resgatada, e como conferir sozinho.
+// Explicador do ciclo de vida da cota (seção 3.2): parte central, não enfeite. Responde à
+// pergunta do card do D-5: como a cota nasce, muda de mão, é resgatada, e como conferir sozinho.
+// Cada passo mostra uma movimentação real dos dados, com a mesma frase da /cota.
 
-const passos: { chave: string; icone: NomeIcone }[] = [
-  { chave: "nasce", icone: "nasce" },
-  { chave: "muda", icone: "muda" },
-  { chave: "bloqueio", icone: "bloqueio" },
-  { chave: "resgate", icone: "resgate" },
-  { chave: "confere", icone: "confere" },
-];
-
-const selos: { chave: string; classe: string; icone: NomeIcone }[] = [
-  { chave: "comprovado", classe: "selo-comprovado", icone: "certo" },
-  { chave: "informado", classe: "selo-informado", icone: "informado" },
-  { chave: "naoConfirmado", classe: "selo-nao-confirmado", icone: "alerta" },
-];
+/** Imagem da Lina (kit oficial), quando o kit for conferido e copiado para web/public/lina. */
+const LINA: { src: string; largura: number; altura: number } | null = null;
 
 export default async function Inicio({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("inicio");
+  const t = await getTranslations("explicador");
+  const te = await getTranslations("extrato");
+  const idioma = idiomaDosNumeros(locale);
+
+  const carga = await carregarDados(
+    escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV }),
+  );
+  const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
+  const decimals = carga.ok ? carga.dados.cache.decimals : 6;
 
   return (
-    <main id="conteudo">
-      <section aria-labelledby="titulo">
-        <p className="rotulo">{t("rotulo")}</p>
-        <h1 id="titulo">{t("titulo")}</h1>
-        <p className="chamada">{t("subtitulo")}</p>
-        <div className="acoes">
-          <Link className="botao botao-primario" href="/cota">
-            <Icone nome="extrato" />
-            {t("verMinhaCota")}
-          </Link>
-          {/* <a> comum: /verificar precisa de carregamento completo (seção 5.2) */}
+    <main id="conteudo" className={c.pagina}>
+      <section className={s.abertura} aria-labelledby="titulo">
+        <p className={c.rotulo}>{t("rotulo")}</p>
+        <h1 id="titulo" className={s.titulo}>
+          {t("titulo")}
+        </h1>
+        <p className={s.subtitulo}>{t("subtitulo")}</p>
+        <div className={s.acoes}>
+          <a className="botao botao-primario" href={`/${locale}/cota`}>
+            {t("verExtrato")}
+          </a>
+          {/* <a> comum: /verificar precisa de carregamento completo (ADR 0011). */}
           <a className="botao botao-secundario" href={`/${locale}/verificar`}>
-            <Icone nome="confere" />
             {t("verificar")}
           </a>
         </div>
       </section>
 
-      <section className="secao" aria-labelledby="ciclo">
-        <h2 id="ciclo">{t("ciclo.titulo")}</h2>
-        <p>{t("ciclo.intro")}</p>
-        <ol className="ciclo">
-          {passos.map(({ chave, icone }) => (
-            <li key={chave}>
-              <span className="ciclo-icone">
-                <Icone nome={icone} />
-              </span>
-              <div>
-                <h3>{t(`ciclo.${chave}.titulo`)}</h3>
-                <p>{t(`ciclo.${chave}.texto`)}</p>
-              </div>
-            </li>
+      <section className={c.secao} aria-labelledby="titulo-ciclo">
+        <h2 id="titulo-ciclo" className={c.secaoTitulo}>
+          {t("ciclo.titulo")}
+        </h2>
+        <p className={c.secaoIntro}>{t("ciclo.intro")}</p>
+        <ol className={s.passos}>
+          {PASSOS.map((passo, i) => (
+            <PassoDoCiclo
+              key={passo}
+              numero={i + 1}
+              passo={passo}
+              exemplo={exemplos[passo]}
+              locale={locale}
+              idioma={idioma}
+              decimals={decimals}
+            />
           ))}
         </ol>
       </section>
 
-      <section className="secao" aria-labelledby="registro">
-        <h2 id="registro">{t("registro.titulo")}</h2>
-        <p>{t("registro.intro")}</p>
-        <div className="prova-grade">
-          <div className="cartao prova-sim">
-            <h3>
-              <Icone nome="certo" />
-              {t("registro.sim.titulo")}
-            </h3>
+      <section className={c.secao} aria-labelledby="titulo-selos">
+        <h2 id="titulo-selos" className={c.secaoTitulo}>
+          {t("selos.titulo")}
+        </h2>
+        <p className={c.secaoIntro}>{t("selos.intro")}</p>
+        <dl className={s.selos}>
+          {(["COMPROVADO", "INFORMADO", "NAO_CONFIRMADO"] as const).map((selo) => (
+            <div key={selo} className={s.seloLinha}>
+              <dt>
+                <Selo selo={selo} />
+              </dt>
+              <dd>{t(`selos.${selo}`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className={c.secao} aria-labelledby="titulo-limites">
+        <h2 id="titulo-limites" className={c.secaoTitulo}>
+          {te("limites.titulo")}
+        </h2>
+        <div className={c.limites}>
+          <div className={c.sim}>
+            <h3 className={c.rotulo}>{te("limites.sim.titulo")}</h3>
             <ul>
-              <li>{t("registro.sim.1")}</li>
-              <li>{t("registro.sim.2")}</li>
-              <li>{t("registro.sim.3")}</li>
+              {["1", "2", "3"].map((n) => (
+                <li key={n}>{te(`limites.sim.${n}`)}</li>
+              ))}
             </ul>
           </div>
-          <div className="cartao prova-nao">
-            <h3>
-              <Icone nome="nao" />
-              {t("registro.nao.titulo")}
-            </h3>
+          <div className={c.nao}>
+            <h3 className={c.rotulo}>{te("limites.nao.titulo")}</h3>
+            <p className={c.limitesExplica}>{te("limites.nao.explica")}</p>
             <ul>
-              <li>{t("registro.nao.1")}</li>
-              <li>{t("registro.nao.2")}</li>
-              <li>{t("registro.nao.3")}</li>
+              {["1", "2", "3", "4"].map((n) => (
+                <li key={n}>{te(`limites.nao.${n}`)}</li>
+              ))}
             </ul>
           </div>
         </div>
       </section>
 
-      <section className="secao" aria-labelledby="selos">
-        <h2 id="selos">{t("selos.titulo")}</h2>
-        <p>{t("selos.intro")}</p>
-        <ul className="selos">
-          {selos.map(({ chave, classe, icone }) => (
-            <li key={chave}>
-              <span className={`selo ${classe}`}>
-                <Icone nome={icone} tamanho={18} />
-                {t(`selos.${chave}.nome`)}
-              </span>
-              <p>{t(`selos.${chave}.texto`)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="secao cartao" aria-labelledby="comprovar">
-        <h2 id="comprovar">{t("comprovar.titulo")}</h2>
+      <section className={c.comprovar} aria-labelledby="titulo-comprovar">
+        <h2 id="titulo-comprovar">{t("comprovar.titulo")}</h2>
         <p>{t("comprovar.texto")}</p>
-        <Link className="botao botao-primario" href="/cota">
+        <a className="botao botao-primario" href={`/${locale}/cota`}>
           {t("comprovar.botao")}
-          <Icone nome="seta" />
-        </Link>
+        </a>
       </section>
     </main>
+  );
+}
+
+async function PassoDoCiclo({
+  numero,
+  passo,
+  exemplo,
+  locale,
+  idioma,
+  decimals,
+}: {
+  numero: number;
+  passo: Passo;
+  exemplo: ExemploDoPasso | null;
+  locale: string;
+  idioma: string;
+  decimals: number;
+}) {
+  const t = await getTranslations("explicador.ciclo");
+  const raiz = await getTranslations();
+  const f = exemplo?.frase;
+  const params = f ? paramsParaTela(f.params, idioma) : {};
+  if (f && typeof f.params["contraparte"] === "string") params["contraparte"] = encurtarEndereco(f.params["contraparte"]);
+  const quantidade = f?.bruto.find((b) => b.trecho === "quantidade");
+  const conta = quantidade ? unidadesDoBruto(quantidade.valor, decimals) : null;
+
+  return (
+    <li className={s.passo} id={`passo-${passo}`}>
+      <div className={s.numero} aria-hidden="true">
+        {numero}
+      </div>
+      <div className={s.corpo}>
+        <h3 className={s.passoTitulo}>{t(`passo.${passo}.titulo`)}</h3>
+
+        <figure className={s.fala}>
+          {LINA && (
+            // eslint-disable-next-line @next/next/no-img-element -- imagem local pequena, sem otimização
+            <img className={s.lina} src={LINA.src} width={LINA.largura} height={LINA.altura} alt="" />
+          )}
+          <blockquote>
+            <p>{t(`passo.${passo}.texto`)}</p>
+          </blockquote>
+          <figcaption className={c.rotulo}>{t("lina")}</figcaption>
+        </figure>
+
+        {f && exemplo ? (
+          <div className={s.camadas}>
+            <p className={c.rotulo}>{t("noExtrato")}</p>
+            <div className={s.linhaExtrato}>
+              {f.params["dataHora"] && (
+                <p className={c.movData}>
+                  <time dateTime={f.params["dataHora"]}>{dataHoraLonga(f.params["dataHora"], idioma)}</time>
+                </p>
+              )}
+              <p className={c.movTexto}>{raiz(f.chave, params)}</p>
+              <p className={s.selo}>
+                <Selo selo={f.selo} />
+              </p>
+            </div>
+
+            <details className={c.bruto} open={passo === "confere"}>
+              <summary>{t("noRegistro")}</summary>
+              <TabelaBruta frase={f} />
+              {conta && (
+                <p className={c.movNota}>
+                  {t("conta", {
+                    unidades: conta.unidades,
+                    cotas: paramsParaTela({ quantidade: conta.cotas }, idioma)["quantidade"] as string,
+                  })}
+                </p>
+              )}
+            </details>
+
+            <div className={c.movPe}>
+              <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${f.eventoId}`}>{t("verNaCarteira")}</a>
+              <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                {t("verRegistro")}
+                <span aria-hidden="true">&nbsp;↗</span>
+              </a>
+            </div>
+          </div>
+        ) : (
+          <p className={c.nota}>{t("semExemplo")}</p>
+        )}
+      </div>
+    </li>
   );
 }

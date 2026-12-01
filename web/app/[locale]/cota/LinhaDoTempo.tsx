@@ -3,10 +3,8 @@ import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
 import type { FraseNaTela } from "./extrato";
 import { dataHoraLonga, encurtarEndereco } from "./formatar";
 import { Selo } from "./Selo";
+import { TabelaBruta } from "./Bruto";
 import s from "./cota.module.css";
-
-/** Nome do parâmetro que o campo explica -> rótulo no catálogo. */
-const TRECHOS = new Set(["quantidade", "voce", "contraparte", "data", "motivo", "refPagamento"]);
 
 /** Parâmetros prontos para o catálogo: quantidades no idioma e a outra carteira encurtada. */
 function paramsDaFrase(params: Record<string, string>, idioma: string): Record<string, string | number> {
@@ -77,33 +75,7 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                 <details className={s.bruto}>
                   <summary>{te("bruto.abrir")}</summary>
                   <p className={s.movNota}>{te("bruto.explica")}</p>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th scope="col">{te("bruto.campo")}</th>
-                        <th scope="col">{te("bruto.valor")}</th>
-                        <th scope="col">{te("bruto.naFrase")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {f.bruto.map((b) => {
-                        // Só aponta para a frase o trecho que ela de fato usa.
-                        const usado = TRECHOS.has(b.trecho) && (b.trecho === "voce" || b.trecho === "data" || b.trecho in f.params);
-                        const visivel = usado && (b.trecho !== "refPagamento" || f.chave.includes("refPagamento"));
-                        return (
-                          <tr key={b.campo} className={visivel ? s.usado : undefined}>
-                            <td>
-                              <code>{b.campo}</code>
-                            </td>
-                            <td>
-                              <code>{b.valor}</code>
-                            </td>
-                            <td>{te(`bruto.trecho.${visivel ? b.trecho : "nenhum"}`)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                  <TabelaBruta frase={f} />
                 </details>
               </li>
             ))}

@@ -1,0 +1,141 @@
+/* Explicador do ciclo de vida da cota (rota /). Mesma linguagem visual da /cota: linhas finas,
+   hierarquia pela tipografia, cores só pelos tokens do globals.css. */
+
+.abertura {
+  padding-bottom: var(--e6);
+  border-bottom: 2px solid var(--texto);
+}
+.titulo {
+  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+  letter-spacing: -0.03em;
+  margin-bottom: var(--e3);
+}
+.subtitulo {
+  color: var(--suave);
+  font-size: 1.15rem;
+  max-width: 46ch;
+}
+.acoes {
+  display: grid;
+  gap: var(--e2);
+  margin-top: var(--e5);
+}
+@media (min-width: 560px) {
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* passos numerados, ligados por uma linha vertical */
+.passos {
+  list-style: none;
+  margin: var(--e4) 0 0;
+  padding: 0;
+}
+.passo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--e4);
+  padding-bottom: var(--e6);
+  scroll-margin-top: 80px;
+}
+.passo:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 44px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--borda);
+}
+.numero {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--texto);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.passoTitulo {
+  font-size: 1.25rem;
+  margin: 4px 0 var(--e3);
+}
+
+/* a fala da Lina: explica, nunca recomenda (seção 4.2) */
+.fala {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--e3);
+  margin: 0 0 var(--e4);
+}
+.fala blockquote {
+  grid-column: 2;
+  margin: 0;
+}
+.fala blockquote p {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.fala figcaption {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: var(--e1);
+}
+.lina {
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: auto;
+  align-self: start;
+}
+.fala:not(:has(.lina)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fala:not(:has(.lina)) blockquote,
+.fala:not(:has(.lina)) figcaption {
+  grid-column: 1;
+}
+.fala:not(:has(.lina)) blockquote {
+  padding-left: var(--e3);
+  border-left: 3px solid var(--destaque);
+}
+
+/* as camadas: a frase do extrato e o registro bruto */
+.camadas {
+  padding: var(--e4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+}
+.linhaExtrato {
+  padding: var(--e2) 0 var(--e3);
+  border-bottom: 1px solid var(--borda);
+}
+.selo {
+  margin: var(--e2) 0 0;
+}
+
+/* selos */
+.selos {
+  margin: 0;
+  border-top: 1px solid var(--borda);
+}
+.seloLinha {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e3) 0;
+  border-bottom: 1px solid var(--borda);
+}
+@media (min-width: 640px) {
+  .seloLinha {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--e4);
+  }
+}
+.seloLinha dd {
+  margin: 0;
+  color: var(--suave);
+}
