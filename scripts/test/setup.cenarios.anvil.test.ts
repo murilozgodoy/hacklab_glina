@@ -144,7 +144,12 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     copyFileSync(join(pasta, "estado-velho.json"), join(pasta, "estado.json"));
     const erro = (await executarSetup(opcoes).catch((e: unknown) => e)) as Error;
     // A mensagem diz a carteira exata, a vez na rede, a conta do estado e a causa provável, sem prometer que rodar de novo resolve.
-    expect(erro.message).toMatch(new RegExp(`trava de vez \\(nonce\\), carteira ${plano.emissor.endereco} \\(EMISSOR\\): na rede ela tem \\d+ transações em bloco`));
+    // Quatro carteiras são conferidas em paralelo: a primeira a acusar varia, mas é sempre uma das que andaram, pelo nome.
+    const acusada = /trava de vez \(nonce\), carteira (0x[0-9a-f]{40}) \(([^)]+)\): na rede ela tem (\d+) transações em bloco/.exec(erro.message);
+    expect(acusada, erro.message).not.toBeNull();
+    const [, endereco, nome, naRede] = acusada!;
+    expect(nome).toBe(endereco === plano.emissor.endereco ? "EMISSOR" : endereco === plano.compliance.endereco ? "COMPLIANCE" : plano.carteiras.find((w) => w.endereco === endereco)!.nome);
+    expect(Number(naRede)).toBe(antes[todas.indexOf(endereco as Endereco)]);
     expect(erro.message).toMatch(/o estado.json registra 0 \(0 mineradas, 0 assinadas sem recibo\).*cópia velha.*Nada foi enviado/s);
     expect(erro.message).not.toMatch(/rode de novo/i);
     expect(await nonces()).toEqual(antes);
