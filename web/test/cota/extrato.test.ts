@@ -12,8 +12,16 @@ const ZERADA = "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0"; // emitiu e resgato
 const COM_ANOMALIA = "0xe9b1df7b47484276cb6a59fc061603aa5754ef19"; // envio para carteira sem cadastro
 const DESCONHECIDA = "0x1111111111111111111111111111111111111111";
 
+/**
+ * O cache de desenvolvimento com uma foto só (a de 30/11), sem a segunda foto corrigida e sem o
+ * histórico do valor: estes testes são do extrato com um preço. O histórico do valor e a correção
+ * são testados em valor-da-cota.test.ts, com o cache inteiro.
+ */
 function copiaDoCache(): Cache {
-  return structuredClone(cacheDev) as unknown as Cache;
+  const cache = structuredClone(cacheDev) as unknown as Cache;
+  delete cache.historicoValor;
+  cache.valores = { "1": cache.valores["1"]! };
+  return cache;
 }
 
 function dados(cache: Cache = copiaDoCache(), extra: Partial<DadosDaCota> = {}): DadosDaCota {

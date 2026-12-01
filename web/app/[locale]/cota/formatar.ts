@@ -8,11 +8,11 @@ export function idiomaIntl(locale: string): string {
 }
 
 /**
- * Idiomas que já têm os textos da /cota traduzidos. Enquanto um idioma não tem (seção 4.9: en e es
- * entram na quinta), a tela cai no português e os números e datas também ficam em português:
- * senão a página sai misturada ("Cópia de 11/30/2026").
+ * Idiomas que têm os textos da /cota traduzidos: números e datas seguem o idioma dos textos.
+ * Um idioma fora daqui cai no português, textos e números juntos, para a página não sair misturada
+ * ("Cópia de 11/30/2026" no meio de frases em português). en e es entraram em 01/12 (PR 35).
  */
-const TRADUZIDOS = new Set<string>(["pt"]);
+const TRADUZIDOS = new Set<string>(["pt", "en", "es"]);
 
 /** Idioma do Intl para números e datas, sempre o mesmo dos textos que estão na tela. */
 export function idiomaDosNumeros(locale: string): string {

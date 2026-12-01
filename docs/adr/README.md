@@ -25,7 +25,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0015](0015-leitura-de-eventos.md) | Só eventos confirmados; tentativas recusadas vindas do setup | Proposta |
 | [0016](0016-sem-ia-em-tempo-de-execucao.md) | Sem IA gerando texto na demo | Proposta |
 | [0017](0017-estrutura-do-monorepo.md) | Estrutura do monorepo e versões fixadas | Aceita |
-| [0018](0018-dependencias-com-licenca-nao-permissiva.md) | `sharp`/libvips (LGPL) e `lightningcss` (MPL) fora da instalação | Aplicada em 01/12; falta conferir na Vercel |
+| [0018](0018-dependencias-com-licenca-nao-permissiva.md) | `sharp`/libvips (LGPL) e `lightningcss` (MPL) fora da instalação | Aplicada em 01/12; conferida na Vercel em 01/12 |
 | [0019](0019-reforcos-propostos.md) | Reforços da seção 4.8 | Parte proposta, parte aberta |
 | [0020](0020-divisao-igual-dos-papeis.md) | Divisão igual dos papéis: A = Gabriel, B = Nader, C = Murilo | Aceita |
 | [0021](0021-etherscan-so-no-desenvolvimento.md) | Etherscan só no desenvolvimento (MCP sem chave e verificação), nunca na demo | Proposta |

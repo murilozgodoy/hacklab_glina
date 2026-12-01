@@ -147,3 +147,113 @@
   margin: 0;
   color: var(--suave);
 }
+
+/* comparativo "cota de sempre × cota no registro público": celular primeiro (empilhado),
+   duas colunas a partir de 640px. Sem animação: nada a reduzir para quem pede menos movimento. */
+.comparativo {
+  border-top: 2px solid var(--texto);
+}
+.compCabecalho {
+  display: none;
+}
+.compLinha {
+  padding: var(--e4) 0;
+  border-bottom: 1px solid var(--borda);
+}
+.compPergunta {
+  font-size: 1.1rem;
+  margin: 0 0 var(--e2);
+}
+.compCelulas {
+  display: grid;
+  gap: var(--e2);
+}
+.compSempre,
+.compRegistro {
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+}
+/* a coluna de sempre fica neutra; a do registro leva o destaque do site, sem julgar a outra */
+.compSempre {
+  background: var(--superficie-2);
+}
+.compRegistro {
+  background: var(--destaque-fundo);
+  box-shadow: inset 3px 0 0 var(--destaque);
+}
+.compRotulo {
+  margin: 0 0 var(--e1);
+  font-size: var(--t-apoio);
+  font-weight: 650;
+  color: var(--suave);
+}
+.compTexto {
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .compCabecalho {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e4);
+    padding: var(--e3) 0 0;
+  }
+  .compColuna {
+    margin: 0;
+    padding: 0 var(--e3);
+    font-weight: 700;
+  }
+  .compColunaRegistro {
+    color: var(--destaque);
+  }
+  .compCelulas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e4);
+  }
+  /* no computador o cabeçalho já diz a coluna: o rótulo de cada resposta fica só para o leitor de tela */
+  .compRotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* o que não muda: o registro mostra cotas e movimentações, não pagamento, lastro nem rendimento */
+.naoMuda {
+  margin-top: var(--e5);
+  padding: var(--e4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+}
+.naoMuda ul {
+  list-style: none;
+  margin: var(--e3) 0;
+  padding: 0;
+}
+.naoMuda li {
+  position: relative;
+  padding-left: 1.5em;
+}
+.naoMuda li + li {
+  margin-top: var(--e2);
+}
+.naoMuda li::before {
+  content: "✕";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--nao-confirmado);
+}
+
+.compFecho {
+  margin-top: var(--e5);
+}
+.compFecho p {
+  font-family: var(--titulo);
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 0 0 var(--e3);
+}

@@ -38,7 +38,8 @@ describe("catálogo da tela /cota", () => {
   it("toda chave que o tradutor do núcleo devolve tem texto", () => {
     const t = tradutor();
     for (const chave of Object.values(CHAVES)) {
-      expect(() => t(chave, paramsParaTela({ quantidade: "1", contraparte: "0x1", motivo: "x" }, "pt-BR"))).not.toThrow();
+      const params = { quantidade: "1", contraparte: "0x1", motivo: "x", dataFoto: "2026-12-01", preco: "10200000", cambio: "5000000", valorPosicao: "51000000" };
+      expect(() => t(chave, paramsParaTela(params, "pt-BR"))).not.toThrow();
     }
   });
 

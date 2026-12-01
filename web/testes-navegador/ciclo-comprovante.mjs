@@ -6,13 +6,17 @@
 //   cd web/testes-navegador
 //   npm install --no-save playwright && npx playwright install chromium-headless-shell
 //   node ciclo-comprovante.mjs                                (BASE=http://... para outro endereço)
-// Usa os dados de desenvolvimento de web/public/dev. Grava capturas de tela em SAIDA (padrão: aqui).
+// Usa os dados de desenvolvimento de web/public/dev. Com DADOS=rede, roda contra o site lendo os
+// contratos, como a demo publicada (ver dados-do-site.mjs). Grava capturas de tela em SAIDA (padrão: aqui).
 import { chromium } from "playwright";
-import { readFileSync } from "node:fs";
+import { dadosDoSite } from "./dados-do-site.mjs";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3111";
 const PASTA = process.env.SAIDA ?? ".";
-const exemplos = JSON.parse(readFileSync(new URL("../public/dev/exemplos.json", import.meta.url), "utf8")).exemplos;
+const dados = await dadosDoSite(BASE);
+const exemplos = dados.exemplos;
+const DATA_RE = dados.dataRe;
+console.log(`dados: ${dados.modo}; foto de ${dados.data}; carteiras ${["passa-60-mil", "nao-passa", "passa-1-milhao"].map(dados.rotulo).join(", ")}`);
 const resultados = [];
 const ok = (nome, condicao, detalhe = "") => {
   resultados.push({ nome, ok: !!condicao });
@@ -24,7 +28,8 @@ const contexto = await navegador.newContext({ viewport: { width: 390, height: 84
 const pagina = await contexto.newPage();
 const pedidos = [];
 const errosDaPagina = [];
-pagina.on("request", (r) => pedidos.push(r.url()));
+// O endereço e o corpo de cada pedido de rede (o corpo das chamadas ao RPC também não pode levar carteira).
+pagina.on("request", (r) => pedidos.push(`${r.url()} ${r.postData() ?? ""}`));
 pagina.on("pageerror", (e) => errosDaPagina.push(String(e)));
 pagina.on("console", (m) => m.type() === "error" && errosDaPagina.push(m.text()));
 
@@ -54,8 +59,8 @@ await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/provar/);
 await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
 const pediram = await pagina.locator("[data-campo=pedido] p").first().innerText();
-ok("a tela de quem comprova mostra o que foi pedido", /pelo menos R\$ 60\.000 em cotas em 30\/11\/2026\. Motivo: aluguel/.test(pediram), pediram);
-await gerar("passa-60-mil");
+ok("a tela de quem comprova mostra o que foi pedido", new RegExp(`pelo menos R\\$ 60\\.000 em cotas em ${DATA_RE}\\. Motivo: aluguel`).test(pediram), pediram);
+await gerar(dados.rotulo("passa-60-mil"));
 ok("comprovante gerado no navegador", await pagina.locator("[data-campo=comprovante]").count() === 1);
 const comprovante = await pagina.locator("#texto-do-comprovante").inputValue();
 const tempo = await pagina.locator("[data-campo=comprovante] p").last().innerText();
@@ -68,7 +73,7 @@ await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const frase = await pagina.locator("[data-campo=resultado] p").first().innerText();
 ok("quem pediu vê CONFIRMADO", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim", frase);
-ok("a frase é a da seção 4.7", frase === "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30 de novembro de 2026. Motivo: aluguel.", frase);
+ok("a frase é a da seção 4.7", new RegExp(`^✓ Confirmado: tem pelo menos R\\$ 60\\.000 em cotas em ${DATA_RE}\\. Motivo: aluguel\\.$`).test(frase), frase);
 ok("o bloco 'o que este comprovante não mostra' aparece com 7 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 7);
 const textoVerificar = await pagina.locator("main").innerText(); // detalhes fechados: só a tela principal
 const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
@@ -150,7 +155,7 @@ ok("texto qualquer: não confirmado, comprovante ilegível", true);
 await fazerPedido("ALUGUEL", "60000");
 await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/provar/);
-await gerar("nao-passa");
+await gerar(dados.rotulo("nao-passa"));
 ok("saldo abaixo do pedido: nada é gerado", (await pagina.locator("[data-campo=situacao]").getAttribute("data-codigo")) === "SALDO_INSUFICIENTE" && (await pagina.locator("[data-campo=comprovante]").count()) === 0);
 await pagina.screenshot({ path: `${PASTA}/5-saldo-insuficiente.png`, fullPage: true });
 
@@ -158,12 +163,13 @@ await pagina.screenshot({ path: `${PASTA}/5-saldo-insuficiente.png`, fullPage: t
 await fazerPedido("INVESTIDOR_QUALIFICADO", "1000000");
 await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/provar/);
-await gerar("passa-1-milhao");
+await gerar(dados.rotulo("passa-1-milhao"));
 await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const fraseIQ = await pagina.locator("[data-campo=resultado] p").first().innerText();
-ok("investidor qualificado: 'mais de R$ 1.000.000'", fraseIQ === "✓ Confirmado: tem mais de R$ 1.000.000 em cotas em 30 de novembro de 2026. Motivo: investidor qualificado.", fraseIQ);
+const linkIQ = pagina.url();
+ok("investidor qualificado: 'mais de R$ 1.000.000'", new RegExp(`^✓ Confirmado: tem mais de R\\$ 1\\.000\\.000 em cotas em ${DATA_RE}\\. Motivo: investidor qualificado\\.$`).test(fraseIQ), fraseIQ);
 
 // 8. Comprovante de um pedido apresentado a quem não fez esse pedido (outro navegador)
 const outro = await (await navegador.newContext()).newPage();
@@ -211,24 +217,36 @@ await pagina.goto(`${BASE}/pt/provar#conteudo`);
 await pagina.locator("#pedido").waitFor();
 ok("/provar#conteudo: nenhuma falha na tela", (await pagina.locator("[data-campo=falha]").count()) === 0);
 // 9g. Registro público que não baixa: "não foi possível conferir", e não "não confirmado"
-await pagina.route("**/dev/foto-1.json", (rota) => rota.abort());
-await pagina.route("**/dev/fontes.json", (rota) => rota.abort());
+await pagina.route(dados.eFonte, (rota) => rota.abort());
 await pagina.goto("about:blank");
 await pagina.goto(linkDoComprovante);
 await pagina.locator("[data-campo=resultado], [data-campo=sem-dados]").first().waitFor({ timeout: 120000 });
 const semFonte = await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado").catch(() => null);
 ok("fonte fora do ar: a tela não diz 'não confirmado'", semFonte !== "nao" && semFonte !== "sim", `estado: ${semFonte}`);
-await pagina.unroute("**/dev/foto-1.json");
-await pagina.unroute("**/dev/fontes.json");
+await pagina.unroute(dados.eFonte);
+// 9h. Outro link na mesma aba (só o "#" muda): a tela troca de resultado, sem ficar com o velho
+await pagina.goto("about:blank");
+await pagina.goto(linkDoComprovante);
+await pagina.locator("[data-campo=resultado] p", { hasText: "pelo menos R$ 60.000" }).first().waitFor({ timeout: 120000 });
+await pagina.goto(linkIQ); // mesmo documento: o navegador só troca o "#"
+await pagina.locator("[data-campo=resultado] p", { hasText: "mais de R$ 1.000.000" }).first().waitFor({ timeout: 120000 }).catch(() => {});
+ok("outro link na mesma aba: a tela mostra o resultado novo", /mais de R\$ 1\.000\.000/.test(await pagina.locator("[data-campo=resultado] p").first().innerText()));
+// O atalho de pular para o conteúdo também muda o "#", e não pode recarregar a página
+const antesDoAtalho = await pagina.evaluate(() => performance.getEntriesByType("navigation").length && performance.timeOrigin);
+await pagina.evaluate(() => { location.hash = "conteudo"; });
+await pagina.waitForTimeout(1500);
+ok("o atalho #conteudo não recarrega a página", (await pagina.evaluate(() => performance.timeOrigin)) === antesDoAtalho);
 // As duas falhas de rede acima foram provocadas pelo próprio teste: não contam como erro da página.
 for (let i = errosDaPagina.length - 1; i >= 0; i--) if (/ERR_FAILED|Failed to load resource/.test(errosDaPagina[i])) errosDaPagina.splice(i, 1);
 
 // 10. Privacidade: nenhum pedido de rede leva carteira, segredo ou impressão, e nada sai do site
 const sensiveis = exemplos.flatMap((e) => [e.carteira.toLowerCase(), e.segredo.toLowerCase()]);
 const vazou = pedidos.filter((u) => sensiveis.some((s) => u.toLowerCase().includes(s.slice(2))));
-const foraDoSite = pedidos.filter((u) => !u.startsWith(BASE) && !u.startsWith("about:") && !u.startsWith("blob:") && !u.startsWith("data:"));
+const foraDoSite = pedidos.filter(
+  (u) => !u.startsWith(BASE) && !u.startsWith("about:") && !u.startsWith("blob:") && !u.startsWith("data:") && !dados.origensDeFora.some((o) => u.startsWith(`${o}/`)),
+);
 ok("nenhum pedido de rede leva carteira ou segredo", vazou.length === 0, `${pedidos.length} pedidos de rede no total`);
-ok("nenhum pedido de rede sai do próprio site", foraDoSite.length === 0, foraDoSite.slice(0, 2).join(" "));
+ok(dados.modo === "rede" ? "nenhum pedido de rede sai do site, fora os RPCs" : "nenhum pedido de rede sai do próprio site", foraDoSite.length === 0, foraDoSite.slice(0, 2).join(" "));
 ok("sem erro de JavaScript na página", errosDaPagina.length === 0, errosDaPagina.slice(0, 2).join(" | "));
 
 await navegador.close();

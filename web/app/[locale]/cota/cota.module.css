@@ -736,3 +736,71 @@
   font-size: 1rem;
   font-weight: 650;
 }
+/* ---------- a Lina explica (camada expandida de cada frase) ---------- */
+.linaExplica {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--e3);
+  align-items: start;
+  margin: var(--e2) 0 var(--e3);
+  font-size: var(--t-apoio);
+}
+.linaExplica figcaption {
+  margin: 0;
+}
+/* proporção 2:3 do kit, sem cortar nem esticar */
+.linaExplicaImg {
+  width: 40px;
+  height: auto;
+}
+
+/* ---------- histórico do valor da cota ---------- */
+.historicoValor {
+  list-style: none;
+  margin: var(--e3) 0 0;
+  padding: 0;
+  border-top: var(--linha);
+}
+.fotoValor {
+  padding: var(--e4) 0;
+  border-bottom: var(--linha);
+}
+.fotoValorTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e2);
+  margin: 0;
+  font-size: 1.05rem;
+}
+.fotoValorVersao,
+.fotoValorCorrigido {
+  font-size: var(--t-apoio);
+  font-weight: 500;
+  color: var(--suave);
+}
+.fotoValorCorrigido {
+  color: var(--informado);
+  font-weight: 600;
+}
+.fotoValorAtual {
+  margin: var(--e1) 0 0;
+  font-weight: 600;
+}
+.registrosValor {
+  margin: var(--e2) 0 0;
+  padding-left: var(--e4);
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.registrosValor li {
+  margin-top: var(--e1);
+}
+.registrosValor li > * + * {
+  margin-left: var(--e2);
+}
+.registrosValor a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

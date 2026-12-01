@@ -29,12 +29,12 @@ Recomendação desta sessão: "Selo e Cadeado". Antes de fechar, conferir na gal
 
 ## 2. Resumo
 
-**Total em 01/12: 1.517 caracteres com os 4 marcadores `[PENDENTE]`; 1.351 sem eles.** O limite informado na live é 1.500. Com os marcadores o texto passa do limite; sem eles cabe, com folga de 149 caracteres para o nome e o resultado do teste com pessoas. Contar de novo antes de colar.
+**Total em 01/12, 13h07: 1.503 caracteres com os 3 marcadores `[PENDENTE]`; 1.351 sem eles.** O limite informado na live é 1.500. Com os marcadores o texto passa do limite; sem eles cabe, com folga de 149 caracteres para o nome e o resultado do teste com pessoas. Contar de novo antes de colar.
 
 ```text
 O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. O registro é público, mas está escrito em código.
 
-[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate. [PENDENTE P3]
+[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
@@ -48,7 +48,7 @@ Notas para o time:
 - "De 69 a 136 ms" junta as duas medidas do Chrome: de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma.
 - O resumo não usa palavra técnica. Os outros casos de uso (garantia de empréstimo e investidor qualificado) ficaram nos detalhes, por falta de espaço.
 - Os números de testes são os da `main` no commit `a6783bf`, de 01/12, 09h20 (P14). Medir de novo na versão final.
-- O marcador `[PENDENTE P3]` do segundo parágrafo sai quando a demo publicada ler a rede de teste. Os contratos já estão lá desde 01/12; falta o site ler o cache do indexador.
+- O marcador `[PENDENTE P3]` do segundo parágrafo saiu em 01/12: a demo publicada lê a rede de teste.
 
 ---
 
@@ -58,13 +58,13 @@ Notas para o time:
 | --- | --- | --- |
 | Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
 | Repositório público | PENDENTE (P10) | O remoto atual é `https://github.com/murilozgodoy/hacklab_glina`. Falta confirmar que é este o link e que ele abre em aba anônima; criar o arquivo `LICENSE` na raiz; completar o README (seção 15); fechar a pendência do ADR 0018; conferir que não há chave nem `.env` no histórico. |
-| Demo | PENDENTE (P6) | Ligar o repositório na Vercel com `web/` como raiz. Depende dos contratos publicados (P2), do extrato (P3) e das telas do comprovante (P4). Depois: abrir `/pt/diagnostico` na demo publicada e conferir "Página isolada: sim" e "Parâmetros de criptografia: servidos pelo site"; testar em aba anônima e no celular; congelar o deploy na sexta às 20h. |
+| Demo | https://hacklab-glina.vercel.app | No ar desde 01/12 (Vercel, raiz `web/`, lendo a Sepolia). Conferido em 01/12: todas as páginas abrem sem login; isolamento só em `/provar`, `/verificar` e `/diagnostico`; ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade. Falta: celular, link no WhatsApp, e congelar o deploy na sexta às 20h. |
 
 ---
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 09h29: 15.649 caracteres com os 17 marcadores `[PENDENTE]`; 14.628 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 372 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 13h07: 15.239 caracteres com os 8 marcadores `[PENDENTE]`; 14.815 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 185 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -74,7 +74,6 @@ O problema. O investidor não sabe o que a cota tokenizada representa, como ela 
 O projeto tem duas partes. A primeira é o produto. A segunda é a continuação dela.
 
 1. O EXTRATO: a página "verifique sua cota"
-[PENDENTE P3: os contratos estão na rede de teste e o indexador já leu os dados deles (35 de 35 carteiras com o saldo igual ao do contrato). Falta o site publicado ler esse cache.]
 - A pessoa toca numa carteira de exemplo ou digita um endereço.
 - A página lê o saldo e os eventos do contrato na rede de teste e monta uma linha do tempo em português simples: emissão, transferência, bloqueio, desbloqueio e resgate, em ordem, com data, quantidade e contraparte.
 - Cada frase tem o link "ver registro original", que abre a transação no explorador da rede.
@@ -97,7 +96,6 @@ O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e
 A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica.
 
 COMO O COMPROVANTE FUNCIONA (na demo, fica atrás de "Como isso funciona?")
-[PENDENTE P5: contratos e cadeados já estão na rede de teste. Falta a primeira foto.]
 - Cadeado. Os saldos são públicos: se bastasse a carteira, qualquer pessoa comprovaria o saldo de outra. Por isso cada investidor guarda um segredo no aparelho e registra no contrato a "impressão" dele, um número do qual ninguém volta ao segredo.
 - Foto do dia. A gestora publica a lista "cadeado e saldo" de uma data, e só o resumo dela, a raiz, vai para o contrato. O navegador baixa a lista inteira, refaz a conta e só segue se der o mesmo resultado. Como ele acha sozinho a linha do investidor, nenhum servidor fica sabendo quem está comprovando.
 - O comprovante é uma prova de conhecimento zero. Mostra quatro coisas sem revelar o segredo, o saldo nem a posição na lista: quem gerou conhece o segredo de um cadeado; esse cadeado está na foto com aquele saldo; o saldo é maior ou igual ao mínimo; e o comprovante foi feito para aquele pedido.
@@ -112,12 +110,11 @@ POR QUE NÃO UMA CARTA ASSINADA PELA GESTORA?
 
 COMO TESTAR EM 1 MINUTO
 
-[PENDENTE P6: este roteiro só vale com a demo no ar. Os nomes dos botões foram conferidos na `main` em 01/12; conferir de novo na demo.]
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador.
-1. Abra [PENDENTE P6: endereço da demo].
-2. Toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+1. Abra https://hacklab-glina.vercel.app
+2. Toque em "Ver o extrato de uma carteira": abre o extrato de uma carteira de exemplo. Leia a linha do tempo e os selos.
 3. Em qualquer frase, toque em "Ver registro original". A transação abre no explorador da rede de teste.
-4. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com anomalia. Digite um endereço inválido para ver a mensagem de erro.
+4. Em "Consultar outra carteira", troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
 5. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a carteira, toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 6. Repita com a carteira de exemplo que tem menos que isso. A página explica que nada foi gerado. Ou comece pelo fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
 7. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
@@ -129,7 +126,7 @@ TECNOLOGIAS
 - Rede de teste Sepolia, chainId 11155111, explorador sepolia.etherscan.io. CotaToken 0xbd22b28d7c385d2beff628c93584759f0abee8b4; Cadeados 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71; ValorCota 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004; bloco inicial 12249860.
 - Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador. O hash é o Poseidon2.
 - Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts e no site e é testada uma vez só.
-- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel [PENDENTE P6], em português, inglês e espanhol [PENDENTE P12].
+- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel, em português, inglês e espanhol.
 
 TESTES FEITOS
 
@@ -144,7 +141,7 @@ Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: med
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
 - [PENDENTE P7: nada foi medido em celular.]
 - [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
-- Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras. [PENDENTE P5: auditoria da raiz na rede de teste.]
+- Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria da foto 1 refez a raiz publicada: 28 de 28 linhas iguais.
 
 LIMITAÇÕES
 
@@ -192,11 +189,11 @@ No site e nos contratos:
 - OpenZeppelin Contracts 5.7.0: MIT.
 Só no desenvolvimento:
 - forge-std 1.17.0: MIT ou Apache-2.0. TypeScript 6.0.3: Apache-2.0. vitest 5.1.2 e tsx 4.23.15: MIT.
-- Foundry 1.10.1, nargo 1.0.0 e bb 6.0.0. [PENDENTE P11: conferir a licença de cada um]
+- Foundry 1.10.1 e nargo 1.0.0 (MIT ou Apache-2.0) e bb 6.0.0 (Apache-2.0).
 Arquivos que não são código:
 - web/public/crs/bn254_g1.dat (524.288 bytes, sha256 d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0) e web/public/crs/bn254_g2.dat (128 bytes, sha256 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f). São parâmetros públicos de criptografia, resultado de uma cerimônia pública. O site serve os dois, para a demo não depender de outro domínio durante a avaliação. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita. Se a organização preferir, apagamos a pasta: a demo continua funcionando e volta a baixar os parâmetros do domínio da Aztec.
 - Lina (web/public/lina/, 6 poses): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença MIT do repositório.
-Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois. [PENDENTE P11: conferir na Vercel]
+Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois.
 O verificador de licenças não lista GPL, AGPL, LGPL nem MPL (resultado no README). Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.
 Inspiração: o Semaphore, pelo padrão de segredo, árvore e código contra reuso. Não é dependência do projeto.
 ```
@@ -222,9 +219,9 @@ FERRAMENTAS
 PARA QUE USAMOS
 - Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do time (o arquivo CLAUDE.md do repositório).
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Pedimos os testes antes da implementação.
-- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. [PENDENTE P17: a revisão independente do circuito ainda está por fazer]
+- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. A revisão do circuito, em 01/12, não achou como comprovar o que não é verdade, e as duas lacunas de teste que apontou foram fechadas.
 - Rascunhar os textos desta página e do README.
-- Traduzir o site para inglês e espanhol, num lote só, a partir do texto final em português, com revisão de uma pessoa do time. [PENDENTE P12: ainda não feito]
+- Traduzir o site para inglês e espanhol, num lote só, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas). [PENDENTE P12: revisão de uma pessoa do time]
 
 O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
 - As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o nome de quem decidiu, o contexto e as alternativas descartadas. São 26 registros até 30/11/2026. A IA ajuda a redigir o registro; a decisão é de quem assina.
@@ -238,6 +235,19 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 ---
 
 ## 6. O que ainda falta para este texto ficar verdadeiro
+
+### Atualização de 01/12/2026, 12h41 (Murilo)
+
+- **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
+- **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
+- **P3 (extrato): resolvida (13h07).** A demo publicada lê a Sepolia; saíram os marcadores do resumo e da parte 1.
+- **P17, em parte:** a revisão independente do circuito foi feita pelo Nader em 01/12 (`docs/revisoes/circuito-01-12.md`: nenhum defeito que permita comprovar o que não é verdade). Continuam os dois marcadores de cada integrante confirmar ferramentas e o que conferiu.
+- **P11 (licenças): resolvida.** Conferido na Vercel: o primeiro deploy instalou sem o `sharp` e sem o `lightningcss` (ADR 0018). Licenças das ferramentas, conferidas nos repositórios: Foundry e nargo MIT ou Apache-2.0, bb Apache-2.0. Saíram os dois marcadores da P11.
+
+### Atualização de 01/12/2026, 12h05 (Murilo)
+
+- **P5 (foto e auditoria): resolvida.** O Gabriel publicou a foto 1 na Sepolia (bloco 12249980, 28 cadeados, 18 e 9 nos grupos) e corrigiu o preço de US$ 10,02 para US$ 10,20 com motivo. A auditoria, refeita só lendo em outra máquina, aprovou com 28 de 28 linhas iguais. Os dois marcadores da P5 saíram do texto.
+- **P3 (extrato):** o `cache.json` real está na `main`, agora com o `historicoValor`. Falta só o site publicado (P6, Vercel, com o Murilo).
 
 ### Atualização de 01/12/2026, 09h28 (Murilo)
 

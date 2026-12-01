@@ -29,11 +29,16 @@
       "emissaoRecusada": "Houve uma tentativa de emitir {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a sua carteira estava bloqueada. Nada foi emitido.",
       "resgateRecusado": "Você tentou resgatar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a sua carteira estava bloqueada. Nada foi resgatado."
     },
+    "valor": {
+      "publicado": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
+      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}."
+    },
     "complemento": {
       "referenciaInformada": "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",
       "referenciaAusente": "A emissão veio sem referência de pagamento.",
       "motivoDoBloqueio": "Motivo informado pela gestora: {motivo}.",
-      "motivoAusente": "O motivo não foi informado."
+      "motivoAusente": "O motivo não foi informado.",
+      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}."
     }
   },
   "extrato": {
@@ -142,11 +147,27 @@
       "verRegistro": "Ver registro original",
       "verAtencao": "Ver o ponto de atenção",
       "vazia": "Nenhuma movimentação no histórico desta carteira.",
-      "semMovimento": "Nada foi movido"
+      "semMovimento": "Nada foi movido",
+      "posicao": "≈ {valor}"
+    },
+    "historico": {
+      "titulo": "Histórico do valor da cota",
+      "intro": "A gestora publica o valor da cota de cada dia. Se errar, publica uma correção, e nada é apagado: as versões antigas continuam no registro.",
+      "naoComprova": "O registro guarda o preço que a gestora publicou, mas não confere se ele está certo. Preço publicado não comprova que os bens do fundo existem ou foram auditados.",
+      "foto": "Valor de {data}",
+      "vale": "{preco} por cota, com o dólar a {cambio}",
+      "versao": "Versão {versao}",
+      "corrigido": "Corrigido",
+      "motivo": "Motivo informado pela gestora: {motivo}.",
+      "semMotivo": "A gestora não informou o motivo da correção.",
+      "publicacao": "Publicado em {dataHora}: {preco} por cota, com o dólar a {cambio}",
+      "correcao": "Corrigido em {dataHora} (versão {versao}): {preco} por cota, com o dólar a {cambio}",
+      "verRegistro": "Ver registro original"
     },
     "bruto": {
       "abrir": "Como está no registro",
       "explica": "É assim que o registro público guarda esta movimentação. As quantidades ficam em unidades mínimas: 1 cota = 1.000.000 unidades.",
+      "explicaValor": "É assim que o registro público guarda este valor. Preço e dólar ficam com 6 casas decimais e sem vírgula: 10200000 quer dizer 10,20.",
       "campo": "Campo",
       "valor": "Valor no registro",
       "naFrase": "Na frase",
@@ -157,8 +178,22 @@
         "data": "a data",
         "motivo": "o motivo",
         "refPagamento": "a referência de pagamento",
+        "dataFoto": "a data do valor",
+        "preco": "o preço da cota",
+        "cambio": "o dólar",
         "nenhum": "não aparece"
       }
+    },
+    "lina": {
+      "rotulo": "A Lina explica",
+      "emissao": "Uma emissão é o nascimento de cotas novas, entregues a uma carteira. O registro mostra que as cotas chegaram, mas não comprova que houve pagamento por elas.",
+      "transferencia": "Uma transferência é a cota mudando de mão, de uma carteira para outra. O registro mostra quem enviou, quem recebeu e quanto, mas não mostra o motivo nem se houve pagamento entre as duas.",
+      "bloqueio": "Um bloqueio congela a carteira: enquanto ele durar, as cotas não saem nem entram. O registro mostra que o bloqueio aconteceu. O motivo é o que a gestora escreveu, e o registro não confere se ele é verdadeiro.",
+      "desbloqueio": "Um desbloqueio libera a carteira de novo. O registro mostra quando isso aconteceu, mas não explica por quê.",
+      "resgate": "Um resgate é a saída do fundo: as cotas deixam de existir no registro. O registro mostra que elas saíram, mas não comprova que o dinheiro do resgate foi pago.",
+      "tentativa": "Uma tentativa recusada não muda nada: a rede recusou e as cotas ficaram onde estavam. Ela aparece aqui porque está numa lista publicada, não porque o registro de movimentações a mostre.",
+      "valorPublicado": "Este é o preço que a gestora publicou para aquele dia. O registro guarda o número e a data, mas não confere se o preço está certo, nem comprova que os bens do fundo existem.",
+      "valorCorrigido": "Uma correção não apaga o preço antigo: as duas versões ficam no registro, e qualquer pessoa pode comparar. O registro não confere qual dos números está certo."
     },
     "atencao": {
       "titulo": "Pontos de atenção",

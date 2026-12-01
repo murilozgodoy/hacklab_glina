@@ -45,6 +45,48 @@
       "INFORMADO": "The fund manager published it, but the record cannot check whether it is right. For example, the share price.",
       "NAO_CONFIRMADO": "Something does not match or is missing. The page says what could and could not be checked."
     },
+    "comparativo": {
+      "titulo": "Traditional fund share × fund share in the public record",
+      "intro": "The share is the same: a part of the fund. What changes is where it is written down and who can check it.",
+      "colunas": {
+        "sempre": "Traditional fund share",
+        "registro": "Fund share in the public record"
+      },
+      "linhas": {
+        "onde": {
+          "pergunta": "Where it is written down",
+          "sempre": "In the internal system of the fund manager or the fund administrator.",
+          "registro": "In a public ledger that anyone can read."
+        },
+        "quem": {
+          "pergunta": "Who can check it",
+          "sempre": "Only the fund manager and whoever it chooses to show.",
+          "registro": "Anyone, at any time, without asking for permission."
+        },
+        "como": {
+          "pergunta": "How you check it",
+          "sempre": "You ask for a statement and trust what you get.",
+          "registro": "You open the record and check each movement. Here, each one is translated into plain sentences."
+        },
+        "mexer": {
+          "pergunta": "Who can change it",
+          "sempre": "The fund manager, inside its own system. From the outside, no one sees.",
+          "registro": "Only those with a role in the contract, such as issuing or freezing (in practice, the fund manager). Every change is recorded."
+        }
+      },
+      "naoMuda": {
+        "titulo": "What does not change",
+        "explica": "The public record shows the shares and where they have been. It has no way to show:",
+        "pagamento": "that the shares were paid for;",
+        "lastro": "that the fund holds the assets behind the shares (the backing);",
+        "rendimento": "how much the fund will earn.",
+        "direitos": "Your rights are still in the fund's documents, outside the record."
+      },
+      "fecho": {
+        "texto": "Your share is a line in a public ledger. Here it is.",
+        "link": "See the shares of a sample account (fictitious)"
+      }
+    },
     "comprovar": {
       "titulo": "Need to show you have savings to rent or get a mortgage?",
       "texto": "At the end of the statement, you show that you have at least a certain amount in fund shares without sending the whole statement. The person who receives it sees only the confirmation.",

@@ -4,6 +4,7 @@
 import { getAddress } from "viem";
 import {
   detectarAnomalias,
+  eventoDeValorLegivel,
   lerDetalhe,
   normalizarEndereco,
   precoECambio,
@@ -13,6 +14,7 @@ import {
   type Anomalia,
   type Cache,
   type Endereco,
+  type EventoDeValor,
   type FraseTraduzida,
   type Selo,
   type TipoAnomalia,
@@ -97,6 +99,32 @@ export type Saldo =
       selo: "NAO_CONFIRMADO";
     };
 
+/** Uma publicação ou correção do valor de uma foto, para o bloco "Histórico do valor da cota". */
+export type RegistroDoValor = {
+  tipo: "PUBLICADO" | "CORRIGIDO";
+  versao: number;
+  precoCotaUSD6: string;
+  cambioBRLporUSD6: string;
+  /** Motivo da correção, limpo e cortado. `null` na publicação ou quando a gestora não informou. */
+  motivo: string | null;
+  /** Hora da transação, ISO em UTC ("" se ilegível). */
+  dataHora: string;
+  /** Transação no explorador; "" sem explorador (rede local). */
+  linkProva: string;
+  confirmada: boolean;
+};
+
+/** O valor de uma foto: a versão que vale agora e todas as versões, da publicação às correções. */
+export type FotoDoValor = {
+  snapshotId: number;
+  dataISO: string;
+  selo: "INFORMADO";
+  /** A versão mais alta: é a que vale. */
+  atual: RegistroDoValor;
+  corrigido: boolean;
+  registros: RegistroDoValor[];
+};
+
 export type MotivoSemComprovante = "SEM_SALDO" | "NAO_CONFERE" | "SEM_CADEADO" | "BLOQUEADA";
 
 export type Extrato = {
@@ -107,6 +135,8 @@ export type Extrato = {
   bloqueio: { motivo: string | null } | null;
   frases: FraseNaTela[];
   anomalias: AnomaliaNaTela[];
+  /** Histórico do valor da cota, foto por foto. `null` quando o cache não traz `historicoValor`. */
+  historicoValor: FotoDoValor[] | null;
   podeComprovar: boolean;
   /** Por que o comprovante não é oferecido. `null` quando é. */
   semComprovante: MotivoSemComprovante | null;
@@ -199,6 +229,82 @@ function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string):
   };
 }
 
+/** `cache.historicoValor` legível, ou `undefined` se o cache não traz (campo opcional da seção 6.2). */
+function historicoDoCache(cache: Cache): EventoDeValor[] | undefined {
+  const h: unknown = (cache as { historicoValor?: unknown }).historicoValor;
+  return Array.isArray(h) ? h.filter((v) => eventoDeValorLegivel(v as EventoDeValor)) : undefined;
+}
+
+/** Publicações e correções agrupadas por foto, da foto mais antiga para a mais nova. */
+export function montarHistoricoDoValor(
+  historico: readonly EventoDeValor[] | undefined,
+  explorador: string,
+  blocoSeguro: number,
+): FotoDoValor[] | null {
+  if (historico === undefined || historico.length === 0) return null;
+  const porFoto = new Map<number, Map<string, EventoDeValor>>();
+  for (const v of historico) {
+    const daFoto = porFoto.get(v.snapshotId) ?? new Map<string, EventoDeValor>();
+    daFoto.set(v.id.toLowerCase(), v); // o mesmo registro repetido conta uma vez
+    porFoto.set(v.snapshotId, daFoto);
+  }
+  return [...porFoto.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([snapshotId, daFoto]) => {
+      const registros = [...daFoto.values()]
+        .sort((a, b) => a.versao - b.versao || a.bloco - b.bloco || a.logIndex - b.logIndex)
+        .map(
+          (v): RegistroDoValor => ({
+            tipo: v.tipo,
+            versao: v.versao,
+            precoCotaUSD6: v.precoCotaUSD6,
+            cambioBRLporUSD6: v.cambioBRLporUSD6,
+            motivo: v.tipo === "CORRIGIDO" ? limparMotivo(v.motivo) : null,
+            dataHora: dataHoraDe(v.timestamp),
+            linkProva: explorador === "" ? "" : `${explorador}/tx/${v.txHash}`,
+            confirmada: v.bloco <= blocoSeguro,
+          }),
+        );
+      const atual = registros[registros.length - 1]!;
+      // A data da foto é a da publicação (a correção repete a mesma).
+      const dataISO = [...daFoto.values()].find((v) => v.tipo === "PUBLICADO")?.dataISO ?? [...daFoto.values()][0]!.dataISO;
+      return { snapshotId, dataISO, selo: "INFORMADO" as const, atual, corrigido: atual.versao > 1, registros };
+    });
+}
+
+function dataHoraDe(timestamp: number): string {
+  const d = new Date(timestamp * 1000);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 19) + "Z";
+}
+
+/** O que a Lina explica na camada expandida: um texto por tipo de frase (catálogo `extrato.lina`). */
+export type TipoParaALina =
+  | "emissao"
+  | "transferencia"
+  | "bloqueio"
+  | "desbloqueio"
+  | "resgate"
+  | "tentativa"
+  | "valorPublicado"
+  | "valorCorrigido";
+
+export function tipoParaALina(chave: string): TipoParaALina | null {
+  if (chave === "evento.valor.publicado") return "valorPublicado";
+  if (chave === "evento.valor.corrigido") return "valorCorrigido";
+  const tipo = chave.split(".")[1];
+  switch (tipo) {
+    case "emissao":
+    case "transferencia":
+    case "bloqueio":
+    case "desbloqueio":
+    case "resgate":
+    case "tentativa":
+      return tipo;
+    default:
+      return null;
+  }
+}
+
 function ancoraDe(eventoId: string): string {
   return `evento-${eventoId}`;
 }
@@ -270,11 +376,13 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
   const explorador = cache.rede.explorador.replace(/\/+$/, "");
   const decimals = cache.decimals;
 
+  const historicoValor = historicoDoCache(cache);
   const traduzidas = traduzir(cache.eventos, {
     carteira,
     explorador,
     decimals,
     tentativasRecusadas: cache.tentativasRecusadas,
+    historicoValor,
   });
 
   // Anomalias da carteira. As do valor da cota são recalculadas com a data de hoje, pela mesma
@@ -348,6 +456,7 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
       bloqueio: bloqueada ? { motivo: ultimoBloqueio?.params["motivo"] ?? null } : null,
       frases,
       anomalias: minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals)),
+      historicoValor: montarHistoricoDoValor(historicoValor, explorador, dados.blocoSeguro),
       podeComprovar: semComprovante === null,
       semComprovante,
     },

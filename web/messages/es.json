@@ -14,7 +14,11 @@
     "descricao": "Entiende tu cuota en palabras simples y revisa cada movimiento en el registro público.",
     "pular": "Saltar al contenido",
     "voltar": "Inicio",
-    "rodape": "Desafío D-5 del Hacklab Glina 2026. Datos ficticios en red de prueba: nada de esto es una inversión real ni una recomendación."
+    "rodape": "Desafío D-5 del Hacklab Glina 2026. Datos ficticios en red de prueba: nada de esto es una inversión real ni una recomendación.",
+    "noRegistro": {
+      "rotulo": "Comprobar en el registro público",
+      "novaAba": "(se abre en otra pestaña)"
+    }
   },
   "provar": {
     "titulo": "Comprobar mi patrimonio sin mostrar mi extracto",

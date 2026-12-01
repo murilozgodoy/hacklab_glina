@@ -29,11 +29,16 @@
       "emissaoRecusada": "There was an attempt to issue {n, plural, one {{quantidade} share} other {{quantidade} shares}} to you, but your account was frozen. Nothing was issued.",
       "resgateRecusado": "You tried to redeem {n, plural, one {{quantidade} share} other {{quantidade} shares}}, but your account was frozen. Nothing was redeemed."
     },
+    "valor": {
+      "publicado": "The fund manager published the share value for {dataFoto}: {preco} per share, with the dollar at {cambio}. At that value, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth about {valorPosicao}.",
+      "corrigido": "The fund manager corrected the share value for {dataFoto} to {preco} per share, with the dollar at {cambio}. With the correction, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth about {valorPosicao}."
+    },
     "complemento": {
       "referenciaInformada": "The fund manager reported a payment reference. The record does not prove that a payment was made.",
       "referenciaAusente": "The issuance came without a payment reference.",
       "motivoDoBloqueio": "Reason reported by the fund manager: {motivo}.",
-      "motivoAusente": "No reason was given."
+      "motivoAusente": "No reason was given.",
+      "motivoDaCorrecao": "Reason given by the fund manager: {motivo}."
     }
   },
   "extrato": {
@@ -142,11 +147,27 @@
       "verRegistro": "See the original record",
       "verAtencao": "See the point of attention",
       "vazia": "No movements in this account's history.",
-      "semMovimento": "Nothing was moved"
+      "semMovimento": "Nothing was moved",
+      "posicao": "≈ {valor}"
+    },
+    "historico": {
+      "titulo": "Share value history",
+      "intro": "The fund manager publishes the share value for each day. If it makes a mistake, it publishes a correction, and nothing is erased: the old versions stay in the record.",
+      "naoComprova": "The record keeps the price the fund manager published, but it does not check whether it is right. A published price does not confirm that the fund's assets exist or were audited.",
+      "foto": "Value for {data}",
+      "vale": "{preco} per share, with the dollar at {cambio}",
+      "versao": "Version {versao}",
+      "corrigido": "Corrected",
+      "motivo": "Reason given by the fund manager: {motivo}.",
+      "semMotivo": "The fund manager did not give a reason for the correction.",
+      "publicacao": "Published on {dataHora}: {preco} per share, with the dollar at {cambio}",
+      "correcao": "Corrected on {dataHora} (version {versao}): {preco} per share, with the dollar at {cambio}",
+      "verRegistro": "See original record"
     },
     "bruto": {
       "abrir": "As it is in the record",
       "explica": "This is how the public record stores this movement. Amounts are in the smallest units: 1 share = 1,000,000 units.",
+      "explicaValor": "This is how the public record stores this value. Price and dollar rate have 6 decimal places and no separator: 10200000 means 10.20.",
       "campo": "Field",
       "valor": "Value in the record",
       "naFrase": "In the sentence",
@@ -157,8 +178,22 @@
         "data": "the date",
         "motivo": "the reason",
         "refPagamento": "the payment reference",
+        "dataFoto": "the date of the value",
+        "preco": "the share price",
+        "cambio": "the dollar rate",
         "nenhum": "does not appear"
       }
+    },
+    "lina": {
+      "rotulo": "Lina explains",
+      "emissao": "An issuance is the birth of new shares, delivered to an account. The record shows that the shares arrived, but it does not confirm that they were paid for.",
+      "transferencia": "A transfer is a share changing hands, from one account to another. The record shows who sent, who received and how much, but not the reason or whether any payment was made between them.",
+      "bloqueio": "A freeze locks the account: while it lasts, no shares go out or come in. The record shows that the freeze happened. The reason is what the fund manager wrote, and the record does not check whether it is true.",
+      "desbloqueio": "An unfreeze releases the account again. The record shows when it happened, but not why.",
+      "resgate": "A redemption is leaving the fund: the shares stop existing in the record. The record shows that they left, but it does not confirm that the redemption money was paid.",
+      "tentativa": "A refused attempt changes nothing: the network refused it and the shares stayed where they were. It appears here because it is on a published list, not because the record of movements shows it.",
+      "valorPublicado": "This is the price the fund manager published for that day. The record keeps the number and the date, but it does not check whether the price is right, nor does it confirm that the fund's assets exist.",
+      "valorCorrigido": "A correction does not erase the old price: both versions stay in the record, and anyone can compare them. The record does not check which number is right."
     },
     "atencao": {
       "titulo": "Points of attention",

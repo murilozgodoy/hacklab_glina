@@ -2,6 +2,7 @@
 // Devolve chave de mensagem + parâmetros, nunca a frase pronta: o texto mora nos catálogos
 // (pt, en, es) e os números e as datas são formatados pelo site com Intl.
 import { DECIMALS } from "./constantes";
+import { valorEmBRL6 } from "./conversao";
 import {
   ENDERECO_ZERO,
   enderecoOuNull,
@@ -10,7 +11,15 @@ import {
   temReferencia,
   type Movimento,
 } from "./movimentos";
-import type { ComplementoDaFrase, Endereco, Evento, FraseTraduzida, Selo, TentativaRecusada } from "./tipos";
+import type {
+  ComplementoDaFrase,
+  Endereco,
+  Evento,
+  EventoDeValor,
+  FraseTraduzida,
+  Selo,
+  TentativaRecusada,
+} from "./tipos";
 
 /** Todas as chaves que o tradutor pode devolver. Cada uma precisa existir nos catálogos. */
 export const CHAVES = {
@@ -32,6 +41,9 @@ export const CHAVES = {
   TENTATIVA_ORIGEM_BLOQUEADA: "evento.tentativa.origemBloqueada",
   TENTATIVA_EMISSAO_RECUSADA: "evento.tentativa.emissaoRecusada",
   TENTATIVA_RESGATE_RECUSADO: "evento.tentativa.resgateRecusado",
+  // Valor da cota publicado ou corrigido pela gestora (ValorCota; vem de `cache.historicoValor`)
+  VALOR_PUBLICADO: "evento.valor.publicado",
+  VALOR_CORRIGIDO: "evento.valor.corrigido",
 } as const;
 
 /**
@@ -44,6 +56,7 @@ export const CHAVES_DE_COMPLEMENTO = {
   REFERENCIA_AUSENTE: "evento.complemento.referenciaAusente",
   MOTIVO_DO_BLOQUEIO: "evento.complemento.motivoDoBloqueio",
   MOTIVO_AUSENTE: "evento.complemento.motivoAusente",
+  MOTIVO_DA_CORRECAO: "evento.complemento.motivoDaCorrecao",
 } as const;
 
 export type ContextoTraducao = {
@@ -59,6 +72,12 @@ export type ContextoTraducao = {
    * publicada pelo script de setup, e o link leva à transação recusada no explorador.
    */
   tentativasRecusadas?: readonly TentativaRecusada[];
+  /**
+   * Publicações e correções do valor da cota (`cache.historicoValor`). Cada uma entra na ordem
+   * de bloco e logIndex, junto com as movimentações, com o selo INFORMADO, mas só quando a
+   * carteira tinha cotas naquele ponto: carteira sem cotas não recebe linha de preço.
+   */
+  historicoValor?: readonly EventoDeValor[];
 };
 
 /**
@@ -87,13 +106,51 @@ export function formatarCotas(quantidade: string, idioma: string): string {
   return `${m[1]}${inteiro}${virgula}${m[3]}`;
 }
 
+/**
+ * Valor com 6 casas decimais (texto, unidades mínimas) -> moeda no formato do idioma, exato:
+ * centavos sempre, e mais casas só quando existem ("US$ 10,20", "US$ 10,2345"). Com `inteiro`,
+ * só a parte inteira, arredondada para baixo ("R$ 76.500"), para os valores "cerca de".
+ * O Intl recebe só a parte inteira, como BigInt; as casas decimais são escritas à mão.
+ */
+export function formatarMoeda6(
+  valor6: string,
+  moeda: "BRL" | "USD",
+  idioma: string,
+  opcoes: { inteiro?: boolean } = {},
+): string {
+  if (!/^\d+$/.test(valor6)) return valor6;
+  const v = BigInt(valor6);
+  const fracao = (v % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "").padEnd(2, "0");
+  const casas = opcoes.inteiro ? 0 : fracao.length;
+  const partes = new Intl.NumberFormat(idioma, {
+    style: "currency",
+    currency: moeda,
+    // Como na tela /cota: em espanhol o padrão escreve "BRL"; narrowSymbol dá "R$".
+    currencyDisplay: moeda === "BRL" ? "narrowSymbol" : "symbol",
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
+  }).formatToParts(v / 1_000_000n);
+  return partes.map((p) => (p.type === "fraction" ? fracao : p.value)).join("");
+}
+
+/** "2026-12-01" -> "1 de dezembro de 2026" no idioma. É um dia do calendário: não muda com o fuso. */
+export function formatarDataLonga(dataISO: string, idioma: string): string {
+  const m = dataISO.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return dataISO;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (d.toISOString().slice(0, 10) !== dataISO) return dataISO;
+  return new Intl.DateTimeFormat(idioma, { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+
 /** Parâmetros que são quantidade de cotas. */
 const PARAMS_DE_COTAS = ["quantidade", "saldoDepois"] as const;
 
 /**
  * Prepara os `params` de uma frase para o catálogo (next-intl):
  * - `quantidade` e `saldoDepois` saem formatados no idioma, exatos (`formatarCotas`);
- * - entra `n`, um número usado SÓ para o catálogo escolher singular ou plural.
+ * - entra `n`, um número usado SÓ para o catálogo escolher singular ou plural;
+ * - nas frases do valor da cota: `preco` (US$) e `cambio` (R$) exatos, `valorPosicao` (R$) só
+ *   a parte inteira, porque a frase diz "cerca de", e `dataFoto` por extenso.
  * O catálogo escreve `{n, plural, one {{quantidade} cota} other {{quantidade} cotas}}`.
  * Não usar `{quantidade, plural, ... #}`: o "#" converte para ponto flutuante e arredonda para 3 casas.
  */
@@ -104,6 +161,12 @@ export function paramsParaTela(params: Readonly<Record<string, string>>, idioma:
     if (valor !== undefined) saida[nome] = formatarCotas(valor, idioma);
   }
   if (params["quantidade"] !== undefined) saida["n"] = Number(params["quantidade"]);
+  if (params["preco"] !== undefined) saida["preco"] = formatarMoeda6(params["preco"], "USD", idioma);
+  if (params["cambio"] !== undefined) saida["cambio"] = formatarMoeda6(params["cambio"], "BRL", idioma);
+  if (params["valorPosicao"] !== undefined) {
+    saida["valorPosicao"] = formatarMoeda6(params["valorPosicao"], "BRL", idioma, { inteiro: true });
+  }
+  if (params["dataFoto"] !== undefined) saida["dataFoto"] = formatarDataLonga(params["dataFoto"], idioma);
   return saida;
 }
 
@@ -274,6 +337,89 @@ function fraseDaTentativa(
   };
 }
 
+const POSITIVO_6 = /^[1-9]\d{0,77}$/;
+
+/** Publicação ou correção legível: posição inteira, preço e câmbio positivos em texto e data AAAA-MM-DD. */
+export function eventoDeValorLegivel(v: EventoDeValor): boolean {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    (v.tipo === "PUBLICADO" || v.tipo === "CORRIGIDO") &&
+    Number.isSafeInteger(v.bloco) &&
+    Number.isSafeInteger(v.logIndex) &&
+    Number.isSafeInteger(v.snapshotId) &&
+    Number.isSafeInteger(v.versao) &&
+    typeof v.id === "string" &&
+    typeof v.txHash === "string" &&
+    typeof v.dataISO === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(v.dataISO) &&
+    typeof v.precoCotaUSD6 === "string" &&
+    POSITIVO_6.test(v.precoCotaUSD6) &&
+    typeof v.cambioBRLporUSD6 === "string" &&
+    POSITIVO_6.test(v.cambioBRLporUSD6)
+  );
+}
+
+/**
+ * Frase de uma publicação ou correção do valor da cota, vista por quem tinha `saldo` cotas
+ * naquele ponto. Tudo nela é o que a gestora informou: selo INFORMADO, inclusive a posição em
+ * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1).
+ */
+function fraseDoValor(v: EventoDeValor, saldo: bigint, explorador: string, decimals: number): FraseTraduzida {
+  const corrigido = v.tipo === "CORRIGIDO";
+  const motivo = typeof v.motivo === "string" ? v.motivo.trim() : "";
+  const params: Record<string, string> = {
+    ...datas(v.timestamp),
+    dataFoto: v.dataISO,
+    preco: v.precoCotaUSD6,
+    cambio: v.cambioBRLporUSD6,
+    // A cota tem `decimals` casas e o preço e o câmbio têm 6: o valor em reais sai com 6 casas.
+    valorPosicao: (
+      (valorEmBRL6(saldo, BigInt(v.precoCotaUSD6), BigInt(v.cambioBRLporUSD6)) * 10n ** 6n) /
+      10n ** BigInt(decimals)
+    ).toString(),
+    quantidade: unidadesParaCotas(saldo, decimals),
+    saldoDepois: unidadesParaCotas(saldo, decimals),
+    ...(corrigido && motivo !== "" ? { motivo } : {}),
+  };
+  const evento = corrigido ? "ValorCorrigido" : "ValorPublicado";
+  const bruto: Bruto[] = corrigido
+    ? [
+        // O ValorCorrigido não repete a data: ela vem da foto, que o snapshotId identifica.
+        { campo: `${evento}.snapshotId`, valor: String(v.snapshotId), trecho: "dataFoto" },
+        { campo: `${evento}.versao`, valor: String(v.versao), trecho: "" },
+        { campo: `${evento}.novoPrecoCotaUSD6`, valor: v.precoCotaUSD6, trecho: "preco" },
+        { campo: `${evento}.novoCambioBRLporUSD6`, valor: v.cambioBRLporUSD6, trecho: "cambio" },
+        { campo: `${evento}.motivo`, valor: typeof v.motivo === "string" ? v.motivo : "", trecho: "motivo" in params ? "motivo" : "" },
+      ]
+    : [
+        { campo: `${evento}.snapshotId`, valor: String(v.snapshotId), trecho: "" },
+        { campo: `${evento}.versao`, valor: String(v.versao), trecho: "" },
+        { campo: `${evento}.dataISO`, valor: v.dataISO, trecho: "dataFoto" },
+        { campo: `${evento}.precoCotaUSD6`, valor: v.precoCotaUSD6, trecho: "preco" },
+        { campo: `${evento}.cambioBRLporUSD6`, valor: v.cambioBRLporUSD6, trecho: "cambio" },
+      ];
+  const complementos: ComplementoDaFrase[] | undefined = !corrigido
+    ? undefined
+    : motivo === ""
+      ? [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }]
+      : [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO, params: { motivo }, selo: "INFORMADO" }];
+  return {
+    eventoId: v.id,
+    chave: corrigido ? CHAVES.VALOR_CORRIGIDO : CHAVES.VALOR_PUBLICADO,
+    params,
+    selo: "INFORMADO",
+    linkProva: `${explorador}/tx/${v.txHash}`,
+    bruto: [
+      ...bruto,
+      { campo: "timestamp", valor: String(v.timestamp), trecho: "data" },
+      { campo: "bloco", valor: String(v.bloco), trecho: "" },
+      { campo: "txHash", valor: v.txHash, trecho: "" },
+    ],
+    ...(complementos ? { complementos } : {}),
+  };
+}
+
 /**
  * Monta a linha do tempo da carteira, do evento mais antigo para o mais novo.
  *
@@ -281,6 +427,11 @@ function fraseDaTentativa(
  * - Evento repetido aparece uma vez. Transfer de valor zero não aparece.
  * - Com `contexto.tentativasRecusadas`, cada tentativa recusada da carteira entra depois dos
  *   eventos do bloco dela, sem mexer no saldo. Tentativa sem bloco não entra (fica só nas anomalias).
+ * - Com `contexto.historicoValor`, cada publicação ou correção do valor da cota entra na ordem de
+ *   bloco e logIndex, mas só se a carteira tinha cotas ali (saldo reconstruído até aquele ponto).
+ *   Selo INFORMADO; `params`: `dataFoto`, `preco` e `cambio` (6 casas), `valorPosicao` (R$ com 6
+ *   casas, aritmética inteira), `quantidade` e `saldoDepois` (as cotas que a carteira tinha) e, na
+ *   correção, `motivo`. O motivo da correção também vem num complemento (🟡), ou o aviso de que falta (⚠️).
  * - `params`: `data` (AAAA-MM-DD, UTC), `dataHora` (ISO, UTC), `quantidade` e `saldoDepois`
  *   (cotas, em texto exato) e, conforme a frase, `contraparte`, `motivo` e `refPagamento`.
  *   Para mostrar a data no fuso de quem lê, formatar `dataHora` com Intl (a `data` é UTC).
@@ -314,7 +465,29 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
     }
   };
 
+  // Publicações e correções do valor: uma por id, em ordem de bloco e logIndex. Se duas cópias
+  // do mesmo id divergem, fica sempre a mesma, seja qual for a ordem de entrada.
+  const porId = new Map<string, EventoDeValor>();
+  for (const v of contexto.historicoValor ?? []) {
+    if (!eventoDeValorLegivel(v)) continue;
+    const id = v.id.toLowerCase();
+    const visto = porId.get(id);
+    if (visto === undefined || JSON.stringify(v) < JSON.stringify(visto)) porId.set(id, v);
+  }
+  const valores = [...porId.values()].sort((a, b) => a.bloco - b.bloco || a.logIndex - b.logIndex);
+  let proximoValor = 0;
+  /** Valores publicados antes da posição (bloco, logIndex), com o saldo que a carteira tinha ali. */
+  const valoresAntes = (bloco: number, logIndex: number) => {
+    for (; proximoValor < valores.length; proximoValor++) {
+      const v = valores[proximoValor]!;
+      if (v.bloco > bloco || (v.bloco === bloco && v.logIndex >= logIndex)) break;
+      tentativasAte(v.bloco - 1);
+      if (saldo > 0n) frases.push(fraseDoValor(v, saldo, explorador, decimals));
+    }
+  };
+
   for (const m of montarMovimentos(eventos)) {
+    valoresAntes(m.bloco, m.logIndex);
     tentativasAte(m.bloco - 1);
     if (m.de !== voce && m.para !== voce) continue;
     if (m.transfer !== null) {
@@ -346,6 +519,7 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
       ...(complementos ? { complementos } : {}),
     });
   }
+  valoresAntes(Number.MAX_SAFE_INTEGER, 0);
   tentativasAte(Number.MAX_SAFE_INTEGER);
   return frases;
 }

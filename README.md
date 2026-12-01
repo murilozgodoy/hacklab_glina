@@ -2,15 +2,19 @@
 
 Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
 
-> Projeto em construção. Os contratos estão publicados na rede de teste desde 01/12 (endereços abaixo). O link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
+> **Demo: https://hacklab-glina.vercel.app** (rede de teste Sepolia, dados fictícios). Projeto em construção: o resultado do teste com pessoas entra até sexta, 04/12.
+
+**In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
+
+**En español.** Un extracto claro para cuotas tokenizadas: la página lee saldos y eventos de un contrato en la red de prueba Sepolia y cuenta la historia en frases con fecha, cada parte con un sello (comprobado por la blockchain, informado por la gestora o no se pudo confirmar) y un enlace a la transacción original. Desde el extracto, la inversora puede demostrar a una inmobiliaria o a un banco que tiene al menos cierto monto en cuotas en una fecha, sin revelar su cuenta, su saldo exacto ni su historial: una prueba de conocimiento cero generada en su propio navegador y verificada contra una raíz publicada en la red. Demuestra patrimonio en una fecha, no ingresos, pago ni respaldo. Solo red de prueba; todos los datos son ficticios. El sitio está en español en https://hacklab-glina.vercel.app/es.
 
 ## Como testar em 1 minuto
 
-Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. O endereço da demo entra aqui quando ela estiver no ar.
+Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. Demo: https://hacklab-glina.vercel.app
 
-1. Na página inicial, toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+1. Na página inicial, toque em "Ver o extrato de uma carteira": abre o extrato de uma carteira de exemplo. Leia a linha do tempo e os selos.
 2. Em qualquer frase, toque em "Ver registro original": a transação abre no explorador da rede de teste.
-3. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
+3. Em "Consultar outra carteira", troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
 4. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a "Carteira com aportes", toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 5. Repita com a "Carteira com pontos de atenção", que tem menos que isso: a página explica que nada foi gerado. O mesmo caminho começa no fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
 6. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
@@ -179,7 +183,20 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 | Bloco inicial (publicação do `CotaToken`) | 12249860 |
 | ABI | `nucleo/src/abis.ts` (`abiCotaToken`, `abiCadeados`, `abiValorCota`), gerado a partir do `forge build` por `npm run gerar-abis -w scripts` |
 
-Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código verificado no Etherscan (dá para conferir pelos links). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
+Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código-fonte verificado no Etherscan na publicação (dá para conferir pelos links). Num segundo explorador, independente, o Blockscout da Sepolia (`eth-sepolia.blockscout.com`), os três aparecem verificados com os nomes certos (conferido em 01/12). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
+
+## Audite a foto você mesmo
+
+Qualquer pessoa confere, só com dados públicos, que a raiz publicada no contrato é a da foto que o site usa. Não precisa de chave, de carteira nem de Foundry, só de Node 22 ou mais novo:
+
+```bash
+git clone https://github.com/murilozgodoy/hacklab_glina.git && cd hacklab_glina
+npm install
+cp .env.example .env          # traz os endereços da Sepolia e RPCs públicos; nenhuma chave
+npm run auditar-raiz -w scripts -- 1
+```
+
+Tem de terminar em `APROVADA`: a raiz recalculada é a publicada no contrato `Cadeados`, e as linhas da foto batem com as refeitas a partir dos saldos e dos cadeados. Em 01/12, num clone limpo: 28 de 28 linhas iguais.
 
 ## Como reproduzir o extrato, a foto e a auditoria
 
@@ -205,17 +222,17 @@ Sem contratos publicados, dá para ver o formato dos dados com os arquivos de de
 
 ## Testes e resultados
 
-Conferidos em 01/12/2026, depois da revisão adversarial do circuito (`docs/revisoes/circuito-01-12.md`). O `main.nr` não mudou desde 30/11; o `testes.nr` ganhou o teste da árvore cheia.
+Conferidos em 01/12/2026, por volta das 13h20, no Linux (WSL), com Anvil e Foundry instalados, depois da revisão adversarial do circuito (`docs/revisoes/circuito-01-12.md`). O `main.nr` não mudou desde 30/11; o `testes.nr` ganhou o teste da árvore cheia.
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 635 testes: no Mac sem Anvil, 612 passam e os 23 que pedem um Anvil ficam pulados |
-| Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 249 de 249 no Linux (WSL). No macOS, 3 testes da trava do setup falham porque leem `/proc`, que só existe no Linux |
-| Site (TypeScript) | `npm test -w web` | 132 passam e 17 pulados. Os 17 rodam só com uma rede local preparada (5, que passaram 5 de 5 em 01/12) ou depois dos textos em inglês e espanhol (12) |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 662 de 662 no Linux. Num Mac sem Anvil, os que pedem um Anvil ficam pulados |
+| Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 259 de 259 no Linux (WSL). No macOS, 3 testes da trava do setup falham porque leem `/proc`, que só existe no Linux |
+| Site (TypeScript) | `npm test -w web` | 174 passam e 11 pulados. Os 5 da conferência ao vivo rodam só com uma rede local preparada (5 de 5 em 01/12); os 6 de paridade dos catálogos ligam quando o `pt.json` congelar, na quinta |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
 | Circuito (Noir) | `cd circuits && nargo test` | 40 de 40 |
 
-Dos 597 testes do núcleo, 199 são do motor de dados:
+Dos 662 testes do núcleo, 208 são do motor de dados:
 
 | Arquivo | O que confere | Resultado |
 | --- | --- | --- |
@@ -223,7 +240,8 @@ Dos 597 testes do núcleo, 199 são do motor de dados:
 | `tradutor.test.ts` | uma frase por tipo de evento, em português; um selo para cada parte; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 36 de 36 |
 | `anomalias.test.ts` | cada tipo de anomalia, e a história normal sem nenhuma | 16 de 16 |
 | `eventos.test.ts` | faixas de blocos, bloco finalizado (e se ele veio da rede ou da margem fixa), sem duplicar, RPC fora do ar como erro | 25 de 25 |
-| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato, endereço de outro contrato e consulta que falha como erros distintos; histórico que não fecha com o contrato (bloco inicial errado, lista de eventos incompleta, cache anterior furado, bloqueio ou papel diferente) não vira cache; aviso de até onde leu | 20 de 20 |
+| `indexar.test.ts` | saldo, cadeado e preço lidos no mesmo bloco; rede errada, endereço sem contrato, endereço de outro contrato e consulta que falha como erros distintos; histórico que não fecha com o contrato (bloco inicial errado, lista de eventos incompleta, cache anterior furado, bloqueio ou papel diferente) não vira cache; aviso de até onde leu; histórico do valor da cota | 22 de 22 |
+| `historico-valor.test.ts` | publicações e correções do valor da cota em ordem, com a data da publicação na correção; continuar sem repetir; histórico que não fecha com o valor atual de cada foto é acusado | 7 de 7 |
 | `cache.test.ts` e `dev-cache.test.ts` | formato do `cache.json`; divergência proposital detectada | 13 de 13 |
 | `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada; carteira bloqueada fora; arquivo com número, bloco, linhas ou data diferentes do contrato reprovado; saldo divergente em qualquer carteira recusa a foto | 23 de 23 |
 | `conferir-cache.test.ts` | o cache relido da rede no bloco da foto: carteira com cotas que não está no cache, saldo, cadeado ou bloqueio diferentes; consulta que falha não vira "está igual" | 4 de 4 |
@@ -235,7 +253,7 @@ Dos 597 testes do núcleo, 199 são do motor de dados:
 
 **Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e o preço, corrige o preço e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
 
-**Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada, todos corrigidos: 9 no mesmo dia e os 2 que tinham ficado em parte, a leitura da lista de carteiras da estrutura e dois testes fracos, logo depois). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Na Sepolia, o indexador já rodou, só lendo (abaixo); o snapshot e a auditoria ainda não.
+**Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada, todos corrigidos: 9 no mesmo dia e os 2 que tinham ficado em parte, a leitura da lista de carteiras da estrutura e dois testes fracos, logo depois). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Na Sepolia, os três rodaram em 01/12 (abaixo).
 
 **O ciclo do comprovante num navegador de verdade.** Dois roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`). O navegador fica numa pasta fora do repositório: `web/testes-navegador/preparar-navegador.sh <pasta>` instala o Playwright e o Chromium lá, sem `sudo`, e diz como rodar cada roteiro. Na última rodada, em 01/12 depois dos merges do dia, os dois primeiros deram 36 de 36 e 6 de 6:
 
@@ -245,13 +263,17 @@ Dos 597 testes do núcleo, 199 são do motor de dados:
 | `jornada-do-extrato.mjs` | do botão do extrato ao "confirmado", sem colar nada | 6 de 6 |
 | `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
 
+**Na demo publicada.** Com `DADOS=rede`, os dois primeiros roteiros rodam contra o site lendo os contratos (`web/testes-navegador/dados-do-site.mjs` acha as carteiras de exemplo e a data da foto mais recente). Em 01/12, contra https://hacklab-glina.vercel.app, lendo a Sepolia: `ciclo-comprovante.mjs` 36 de 36 e `jornada-do-extrato.mjs` 6 de 6. O ciclo ganhou depois dois passos (outro link aberto na mesma aba troca o resultado; o atalho `#conteudo` não recarrega) e passou a ter 38 conferências. O comprovante (19.692 caracteres) foi gerado em 1,8 segundo, com grupo de anonimato de 18 cadeados. Dos 697 pedidos de rede, nenhum levou carteira ou segredo, nem no endereço nem no corpo das chamadas ao RPC, e nenhum saiu do site além dos dois RPCs públicos.
+
 Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
 
 **Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta). No mesmo dia, uma consulta de estado em bloco antigo (`totalSupply` de um contrato público) foi respondida pelo publicnode no bloco final e em 200 blocos atrás, e recusada em 1.000 blocos atrás; o thirdweb respondeu até 100.000 blocos atrás. O indexador e o snapshot leem o estado no bloco final, que os dois RPCs respondem.
 
 **O indexador com os contratos deste projeto na Sepolia, só lendo (01/12).** Rodado logo depois do setup, sem chave e sem gravar nada no site: 87 eventos, 35 carteiras com saldo igual ao do contrato (35 de 35), soma dos saldos igual ao total de cotas, 30 cadeados, 5 de 5 tentativas recusadas, 3 de 3 papéis iguais aos do setup. Com o preço e o câmbio fictícios da demo, 28 carteiras entram na foto, 18 delas com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão, os mesmos números da conferência do setup. O ensaio mostrou um defeito, já corrigido: o RPC de reserva (thirdweb) recusa chamadas seguidas (HTTP 429, depois de umas 36 chamadas em 3,5 segundos, pedindo nova tentativa "em 0 segundos"), e o indexador e a releitura do snapshot falhavam com ele. Agora os três comandos esperam e repetem só nesse caso (`scripts/rpc.ts`, testado com um servidor local que imita o thirdweb), e com ele passaram 2 de 2 vezes cada, mais devagar (cerca de 40 segundos, contra 8 no publicnode). O terminal do indexador também diz se parou no bloco final informado pela rede ou na margem fixa.
 
-**O que ainda não foi testado:** a primeira foto ainda não foi publicada na Sepolia, então o extrato e o comprovante ainda não rodaram lá, e a demo ainda não está no ar. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
+**A foto 1 na Sepolia (01/12).** O Gabriel publicou a foto 1 na máquina dele, pelo roteiro `docs/entrega/rodar-na-sepolia.md`: bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados (ficaram fora 1 zerada, 5 sem cadeado e 1 bloqueada), 18 deles com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. O preço da foto foi publicado com um erro de propósito (US$ 10,02) e corrigido para US$ 10,20, com o motivo, para a demo mostrar uma correção; o cache traz as duas versões em `historicoValor`. A auditoria, refeita só lendo a rede em outra máquina, aprovou: a raiz recalculada é a publicada e 28 de 28 linhas são iguais às refeitas a partir dos saldos e dos cadeados.
+
+**O que ainda não foi testado:** as telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
 ## Limitações do extrato e da foto
 
@@ -269,6 +291,9 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 | `web/public/crs/bn254_g1.dat` (524.288 bytes, sha256 `d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0`) | Parâmetros públicos de criptografia (CRS): os primeiros 8.192 pontos, sem compressão | `crs.aztec-cdn.foundation`, os mesmos bytes que o `bb.js` baixa sozinho | Sem licença escrita. Parâmetros públicos de uma cerimônia (ADR 0024) |
 | `web/public/crs/bn254_g2.dat` (128 bytes, sha256 `01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f`) | Idem, ponto G2 | Idem | Idem |
 | `noir-lang/poseidon` v0.4.0 | Poseidon2 do circuito, baixado pelo `nargo` | github.com/noir-lang/poseidon | Apache-2.0 |
+| Foundry 1.10.1 (`forge`, `anvil`, `cast`) | Ferramentas para compilar, testar e publicar os contratos; não vão no site | github.com/foundry-rs/foundry | MIT ou Apache-2.0 (os dois arquivos estão no repositório) |
+| `nargo` 1.0.0 | Compilador e testes do circuito; não vai no site | github.com/noir-lang/noir | MIT ou Apache-2.0 (idem) |
+| `bb` 6.0.0 (Barretenberg) | Ferramenta que gera e confere provas fora do navegador; no site vai o `@aztec-foundation/bb.js` (MIT) | github.com/AztecProtocol/aztec-packages, pasta `barretenberg` | Apache-2.0 |
 | `web/public/lina/*.webp` (6 imagens, 75.014 bytes no total) | A Lina, personagem da Glina, no explicador da página inicial | Kit oficial dos participantes do Hacklab Glina 2026 (`Lina_kit_Hacklab_Glina.zip`, sha256 `f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005`) | Não é código aberto e **não está sob a licença MIT deste repositório**. O kit permite usar a Lina no projeto do Hacklab, mantendo as proporções e as cores |
 
 A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem cortar nem mudar proporções ou cores; os detalhes estão em `web/public/lina/ORIGEM.txt`.
@@ -307,7 +332,7 @@ Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepoli
 - o `sharp`, que o `next` pede para otimizar imagens e que traz a libvips (LGPL-3.0-or-later). O projeto não usa essa função;
 - o `lightningcss` (MPL-2.0), que a ferramenta de testes pede e os testes não usam.
 
-No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o build do site e o ciclo do comprovante no navegador continuam passando. Falta conferir a instalação na Vercel.
+No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o build do site e o ciclo do comprovante no navegador continuam passando. Na Vercel, o primeiro deploy (01/12) instalou e fez o build; a mesma instalação, refeita num clone limpo dentro de `web/`, usa os pacotes vazios, sem a libvips (ADR 0018).
 
 ## Uso de IA
 
@@ -315,6 +340,7 @@ O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na dem
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; 9 foram corrigidos por inteiro, com teste, e 2 em parte (a lista de carteiras cadastradas ainda aceita qualquer endereço que apareça no arquivo, e dois testes antigos continuam fracos). As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+- **Traduções (Nader e Murilo):** os catálogos em inglês e espanhol do site e os resumos em inglês e espanhol no topo deste README foram gerados com o Claude a partir do texto em português, seguindo o glossário do projeto (`CLAUDE.md`, seção 4.9). Nos catálogos, um teste confere que os três idiomas têm as mesmas chaves e os mesmos parâmetros; a revisão de uma pessoa do time ainda falta.
 
 ## Créditos
 

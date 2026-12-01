@@ -12,7 +12,7 @@ describe("fonte de dados da tela /cota", () => {
   it("cache de desenvolvimento: cópia com a data de geração e todos os eventos confirmados", async () => {
     const carga = await carregarDados(fonteDeDesenvolvimento, SEPOLIA);
     if (!carga.ok) throw new Error(carga.erro);
-    expect(carga.dados.origem).toEqual({ tipo: "COPIA", geradoEm: "2026-11-30T12:00:00Z" });
+    expect(carga.dados.origem).toEqual({ tipo: "COPIA", geradoEm: "2026-12-01T12:00:00Z" });
     expect(carga.dados.blocoSeguro).toBe(cacheDev.blocoFinal);
     expect(carga.dados.papeis).toBeNull();
     expect(carga.exemplos.map((e) => e.chave)).toEqual(["aportes", "bloqueio", "atencao", "zerada", "sem-movimentacao"]);

@@ -14,7 +14,11 @@
     "descricao": "Entenda a sua cota em português simples e confira cada movimentação no registro público.",
     "pular": "Pular para o conteúdo",
     "voltar": "Início",
-    "rodape": "Desafio D-5 do Hacklab Glina 2026. Dados fictícios em rede de teste: nada aqui é investimento real nem recomendação."
+    "rodape": "Desafio D-5 do Hacklab Glina 2026. Dados fictícios em rede de teste: nada aqui é investimento real nem recomendação.",
+    "noRegistro": {
+      "rotulo": "Conferir no registro público",
+      "novaAba": "(abre em outra aba)"
+    }
   },
   "provar": {
     "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",

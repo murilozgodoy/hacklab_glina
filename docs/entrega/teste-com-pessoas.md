@@ -16,10 +16,10 @@ Preencher uma vez, e usar o mesmo em todos os testes:
 
 | Item | Valor |
 | --- | --- |
-| Endereço da demo | `[preencher depois de publicar na Vercel]` |
-| Carteira de exemplo usada | `[preencher: a de "aportes", com cerca de 1.500 cotas]` |
-| Endereço dessa carteira no explorador | `[preencher: https://sepolia.etherscan.io/token/<contrato>?a=<carteira>]` |
-| Saldo certo dessa carteira, em cotas | `[preencher, lendo da demo no dia]` |
+| Endereço da demo | https://hacklab-glina.vercel.app |
+| Carteira de exemplo usada | a "Carteira com aportes", `0xb57008298531c3b24c2f747b43eac31e1d0eabcd`. Extrato direto: https://hacklab-glina.vercel.app/pt/cota?carteira=0xb57008298531c3b24c2f747b43eac31e1d0eabcd |
+| Endereço dessa carteira no explorador | https://sepolia.etherscan.io/token/0xbd22b28d7c385d2beff628c93584759f0abee8b4?a=0xb57008298531c3b24c2f747b43eac31e1d0eabcd |
+| Saldo certo dessa carteira, em cotas | 1.500 cotas (lido em 01/12; confira na demo no dia do teste, porque o setup pode mudar) |
 
 **Quem convidar.** Pessoas com mais de 50 anos, de fora do time, que não trabalhem com tecnologia nem com mercado financeiro. Vale pai, mãe, tia, vizinho. Não vale quem já ouviu a explicação do projeto.
 
@@ -75,7 +75,7 @@ Dizer:
 
 Ligar o cronômetro. A tarefa termina quando aparecer "Confirmado" na tela de quem pediu, ou quando a pessoa desistir.
 
-Como a pessoa precisa de um pedido, quem conduz faz o papel da imobiliária **antes** de entregar o celular: no mesmo celular, abre "Conferir um comprovante" e gera o pedido de aluguel de R$ 60 mil. Depois volta ao extrato da carteira e entrega o celular. O caminho da pessoa é: botão "Comprovar meu patrimônio sem mostrar meu extrato" no fim do extrato, "Usar este pedido", "Gerar comprovante" e "Abrir como quem pediu, nesta tela". `[Conferir este caminho na demo publicada antes do primeiro teste.]`
+Como a pessoa precisa de um pedido, quem conduz faz o papel da imobiliária **antes** de entregar o celular: no mesmo celular, abre "Conferir um comprovante" e gera o pedido de aluguel de R$ 60 mil. Depois volta ao extrato da carteira e entrega o celular. O caminho da pessoa é: botão "Comprovar este patrimônio para alguém", logo abaixo do saldo (ou "Comprovar meu patrimônio sem mostrar meu extrato", no fim do extrato), "Usar este pedido", "Gerar comprovante" e "Abrir como quem pediu, nesta tela". Caminho conferido na demo publicada em 01/12 por um roteiro de navegador (`jornada-do-extrato.mjs`, 6 de 6). Se o fluxo mudar antes do teste (o PR 41 do Nader mexe nele), confira de novo.
 
 Anotar: concluiu sozinha? Em quanto tempo? Onde travou?
 

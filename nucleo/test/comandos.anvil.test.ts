@@ -351,7 +351,7 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(r.codigo, r.saida).toBe(1);
     expect(r.saida).toMatch(/NÃO publicou nada.*ainda não é final/);
     expect(await ultimaFoto(cadeados)).toBe(1n);
-  });
+  }, 60_000); // roda dois comandos de verdade: sob carga (várias suítes ao mesmo tempo) passava dos 5 s padrão
 
   it("indexador: cache anterior com evento a menos não é continuado às cegas: lê tudo de novo e fecha", async () => {
     await minerar(70);
