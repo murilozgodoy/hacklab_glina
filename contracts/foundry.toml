@@ -13,6 +13,11 @@ remappings = [
   "forge-std/=lib/forge-std/src/",
 ]
 
+# O operador dos testes de invariante trata todas as recusas esperadas do contrato e nunca deveria reverter.
+# Se reverter, é defeito do teste e precisa aparecer, em vez de a chamada ser descartada em silêncio.
+[invariant]
+fail_on_revert = true
+
 [rpc_endpoints]
 sepolia = "${SEPOLIA_RPC_URL}"
 
