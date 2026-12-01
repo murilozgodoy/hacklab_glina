@@ -44,7 +44,7 @@ export type FotoMontada = {
   fora: { carteira: Endereco; motivo: MotivoForaDaFoto }[];
 };
 
-export type CodigoErroSnapshot = "CADEADOS_DEMAIS" | "FOTO_VAZIA" | "SALDO_DIVERGENTE";
+export type CodigoErroSnapshot = "CADEADOS_DEMAIS" | "FOTO_VAZIA" | "SALDO_DIVERGENTE" | "BLOCO_DIFERENTE";
 
 export class ErroSnapshot extends Error {
   readonly codigo: CodigoErroSnapshot;
@@ -122,4 +122,62 @@ export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; data
     carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao };
   }
   return montarFoto({ snapshotId: onde.snapshotId, bloco: cache.blocoFinal, dataISO: onde.dataISO, carteiras });
+}
+
+export type Auditoria = {
+  snapshotId: number;
+  bloco: number;
+  folhas: number;
+  /** Raiz recalculada a partir da foto, "0x" + 64 algarismos. */
+  raizCalculada: string;
+  /** Raiz que está no contrato. `null`: não há raiz publicada para esta foto. */
+  raizPublicada: string | null;
+  raizBate: boolean;
+  /**
+   * Só quando se informa o cache: a foto refeita a partir dos saldos e dos cadeados lidos da
+   * rede tem as mesmas linhas? `faltando`: linhas que deveriam estar na foto e não estão;
+   * `sobrando`: linhas que estão na foto e não saem dos dados.
+   */
+  refeita: { igual: boolean; faltando: [string, string][]; sobrando: [string, string][] } | null;
+  /** A raiz bate e, se a foto foi refeita, as linhas são as mesmas. */
+  aprovada: boolean;
+};
+
+/**
+ * Auditoria que qualquer pessoa consegue fazer com dados públicos (seção 5.2):
+ * 1. recalcula a raiz a partir da foto e compara com a raiz publicada no contrato;
+ * 2. se receber o cache do indexador NO MESMO BLOCO da foto, refaz a foto a partir dos saldos e
+ *    dos cadeados e compara linha a linha. Isso pega uma foto bem formada, com a raiz certa,
+ *    mas com o saldo de alguém trocado antes da publicação.
+ * Foto malformada lança ErroFoto.
+ */
+export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | null; cache?: Cache }): Promise<Auditoria> {
+  const foto = validarFoto(e.foto);
+  const raizCalculada = await raizDaFoto(foto);
+  const raizBate = e.raizPublicada !== null && e.raizPublicada === raizCalculada;
+
+  let refeita: Auditoria["refeita"] = null;
+  if (e.cache !== undefined) {
+    if (e.cache.blocoFinal !== foto.bloco) {
+      throw new ErroSnapshot("BLOCO_DIFERENTE", `a foto é do bloco ${foto.bloco} e o cache vai até o bloco ${e.cache.blocoFinal}`);
+    }
+    const esperada = (await fotoDoCache(e.cache, { snapshotId: foto.snapshotId, dataISO: foto.dataISO })).foto;
+    const linha = (f: [string, string]) => `${f[0]}:${f[1]}`;
+    const naFoto = new Set(foto.folhas.map(linha));
+    const nosDados = new Set(esperada.folhas.map(linha));
+    const faltando = esperada.folhas.filter((f) => !naFoto.has(linha(f)));
+    const sobrando = foto.folhas.filter((f) => !nosDados.has(linha(f)));
+    refeita = { igual: faltando.length === 0 && sobrando.length === 0, faltando, sobrando };
+  }
+
+  return {
+    snapshotId: foto.snapshotId,
+    bloco: foto.bloco,
+    folhas: foto.folhas.length,
+    raizCalculada: campoParaHex(raizCalculada),
+    raizPublicada: e.raizPublicada === null ? null : campoParaHex(e.raizPublicada),
+    raizBate,
+    refeita,
+    aprovada: raizBate && (refeita === null || refeita.igual),
+  };
 }

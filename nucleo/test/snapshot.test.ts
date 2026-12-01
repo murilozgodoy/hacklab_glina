@@ -6,9 +6,11 @@ import { readFileSync } from "node:fs";
 import { montarArvore, raiz as raizDaArvore } from "../src/arvore";
 import { campoParaHex, localizarNaFoto, raizDaFoto, validarFoto } from "../src/foto";
 import { impressao } from "../src/poseidon";
-import { ErroSnapshot, diaEmBrasilia, fotoDoCache, montarFoto, type EntradaDaFoto } from "../src/snapshot";
+import { montarCache } from "../src/cache";
+import { fontesDeDados } from "../src/conferencia";
+import { ErroSnapshot, auditarFoto, diaEmBrasilia, fotoDoCache, montarFoto, type EntradaDaFoto } from "../src/snapshot";
 import type { Cache, Endereco } from "../src/tipos";
-import { ANA, ESTRANHO, JOAO, MARIA } from "./apoio/fabrica";
+import { ANA, ESTRANHO, EXPLORADOR, JOAO, MARIA, REF, cotas, emissao } from "./apoio/fabrica";
 
 const OUTRA = `0x${"d4".repeat(20)}` as Endereco;
 const cadeado = async (segredo: bigint) => campoParaHex(await impressao(segredo));
@@ -147,5 +149,74 @@ describe("diaEmBrasilia", () => {
     expect(diaEmBrasilia(Date.UTC(2026, 11, 2, 1, 30) / 1000)).toBe("2026-12-01"); // 22h30 de 01/12 em Brasília
     expect(diaEmBrasilia(Date.UTC(2026, 11, 2, 3, 0) / 1000)).toBe("2026-12-02"); // meia-noite em Brasília
     expect(diaEmBrasilia(Date.UTC(2026, 11, 2, 15, 0) / 1000)).toBe("2026-12-02");
+  });
+});
+
+describe("auditarFoto", () => {
+  const ler = (nome: string) => JSON.parse(readFileSync(new URL(`../../web/public/dev/${nome}`, import.meta.url), "utf8"));
+  const fotoDev = ler("foto-1.json");
+  const fontes = fontesDeDados(ler("fontes.json"));
+
+  it("raiz recalculada igual à publicada: aprovada (N de N com os dados de desenvolvimento)", async () => {
+    const auditoria = await auditarFoto({ foto: fotoDev, raizPublicada: await fontes.raizPublicada(1) });
+    expect(auditoria).toMatchObject({ snapshotId: 1, folhas: fotoDev.folhas.length, raizBate: true, refeita: null, aprovada: true });
+    expect(auditoria.raizCalculada).toBe(ler("fontes.json").raizes["1"]);
+    expect(auditoria.raizPublicada).toBe(auditoria.raizCalculada);
+  });
+
+  it("foto adulterada (um saldo trocado) é reprovada: a raiz não bate", async () => {
+    const adulterada = { ...fotoDev, folhas: fotoDev.folhas.map((f: [string, string], i: number) => (i === 0 ? [f[0], "999"] : f)) };
+    const auditoria = await auditarFoto({ foto: adulterada, raizPublicada: await fontes.raizPublicada(1) });
+    expect(auditoria).toMatchObject({ raizBate: false, aprovada: false });
+  });
+
+  it("sem raiz publicada para a foto: reprovada", async () => {
+    const auditoria = await auditarFoto({ foto: fotoDev, raizPublicada: await fontes.raizPublicada(2) });
+    expect(auditoria).toMatchObject({ raizPublicada: null, raizBate: false, aprovada: false });
+  });
+
+  describe("refazendo a foto a partir do cache", () => {
+    const IMP_MARIA = campoParaHex(123n);
+    const IMP_JOAO = campoParaHex(456n);
+    const cache = montarCache({
+      rede: { chainId: 11155111, nome: "Sepolia", explorador: EXPLORADOR },
+      contratos: { cotaToken: `0x${"70".repeat(20)}`, cadeados: `0x${"71".repeat(20)}`, valorCota: `0x${"72".repeat(20)}` },
+      blocoInicial: 5,
+      blocoFinal: 20,
+      geradoEm: "2026-12-02T18:00:00Z",
+      eventos: [
+        ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+        ...emissao({ tx: 2, bloco: 11, logIndex: 0, para: JOAO, quantidade: cotas(50), ref: REF }),
+      ],
+      saldosOnChain: { [MARIA]: 100_000_000n, [JOAO]: 50_000_000n },
+      impressoes: { [MARIA]: IMP_MARIA, [JOAO]: IMP_JOAO },
+    });
+
+    it("mesmas linhas e mesma raiz: aprovada", async () => {
+      const { foto, raiz } = await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-02" });
+      const auditoria = await auditarFoto({ foto, raizPublicada: raiz, cache });
+      expect(auditoria.refeita).toEqual({ igual: true, faltando: [], sobrando: [] });
+      expect(auditoria.aprovada).toBe(true);
+    });
+
+    it("foto bem formada e com a raiz dela publicada, mas com um saldo trocado: reprovada, e diz qual linha", async () => {
+      const honesta = (await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-02" })).foto;
+      const trocada = { ...honesta, folhas: honesta.folhas.map((f) => (f[0] === IMP_JOAO ? [f[0], "50000001"] : f)) as [string, string][] };
+      const auditoria = await auditarFoto({ foto: trocada, raizPublicada: await raizDaFoto(trocada), cache });
+      expect(auditoria.raizBate).toBe(true); // a raiz é a da foto trocada: só refazendo se descobre
+      expect(auditoria.refeita).toEqual({
+        igual: false,
+        faltando: [[IMP_JOAO, "50000000"]],
+        sobrando: [[IMP_JOAO, "50000001"]],
+      });
+      expect(auditoria.aprovada).toBe(false);
+    });
+
+    it("cache de outro bloco não serve para refazer a foto", async () => {
+      const { foto, raiz } = await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-02" });
+      await expect(auditarFoto({ foto, raizPublicada: raiz, cache: { ...cache, blocoFinal: 21 } })).rejects.toMatchObject({
+        codigo: "BLOCO_DIFERENTE",
+      });
+    });
   });
 });
