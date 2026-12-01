@@ -72,11 +72,9 @@ describe("traduzir: emissão", () => {
       trecho: "quantidade",
     });
     expect(campo(frase, "Emissao.qtd")?.trecho).toBe("quantidade");
-    expect(campo(frase, "Emissao.refPagamento")).toEqual({
-      campo: "Emissao.refPagamento",
-      valor: REF,
-      trecho: "refPagamento",
-    });
+    // A referência vai nos parâmetros, mas nenhuma frase a mostra: o campo bruto não aponta trecho.
+    expect(frase.params["refPagamento"]).toBe(REF);
+    expect(campo(frase, "Emissao.refPagamento")).toEqual({ campo: "Emissao.refPagamento", valor: REF, trecho: "" });
     expect(campo(frase, "timestamp")).toEqual({
       campo: "timestamp",
       valor: String(1796083200 + 120),

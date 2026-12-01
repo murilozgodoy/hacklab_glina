@@ -119,7 +119,8 @@ function brutoDoLog(log: Evento, voce: Endereco, params: Record<string, string>)
       return [
         { campo: "Emissao.para", valor: enderecoOuNull(log.para) ?? "", trecho: parte(log.para) },
         { campo: "Emissao.qtd", valor: log.quantidade, trecho: seExiste("quantidade") },
-        { campo: "Emissao.refPagamento", valor: log.extra?.["refPagamento"] ?? "", trecho: seExiste("refPagamento") },
+        // Nenhuma frase do catálogo mostra a referência: o campo aparece no registro bruto, sem trecho.
+        { campo: "Emissao.refPagamento", valor: log.extra?.["refPagamento"] ?? "", trecho: "" },
       ];
     case "RESGATE": {
       const carteira = log.de ?? log.para;

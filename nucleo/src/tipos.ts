@@ -47,6 +47,12 @@ export type ValorPublicado = {
   precoCotaUSD6: string;
   cambioBRLporUSD6: string;
   corrigido: boolean;
+  /**
+   * Opcional: motivo da correção que criou esta versão, como a gestora escreveu no contrato
+   * (`ValorCota.motivoDe`). Só existe quando `corrigido` é verdadeiro. É texto informado pela
+   * gestora: a tela mostra com o selo 🟡, escapado e cortado.
+   */
+  motivo?: string;
 };
 
 /**

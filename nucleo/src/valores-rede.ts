@@ -12,6 +12,7 @@ export const ABI_VALOR_COTA_LEITURA = parseAbi([
   "function ultimoSnapshot() view returns (uint64)",
   "function versaoAtual(uint64 snapshotId) view returns (uint32)",
   "function valorDe(uint64 snapshotId, uint32 versao) view returns (string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)",
+  "function motivoDe(uint64 snapshotId, uint32 versao) view returns (string)",
   "function publicar(uint64 snapshotId, string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)",
 ]);
 
@@ -64,6 +65,14 @@ export async function lerValores(leitor: LeitorDeSaldo, valorCota: Endereco, blo
       cambioBRLporUSD6: cambio.toString(),
       corrigido: versao > 1,
     };
+    if (versao > 1) {
+      // Motivo da correção, para a tela mostrar sem buscar o evento. É texto da gestora.
+      const motivo = await consultar(leitor, valorCota, "motivoDe", [BigInt(snapshotId), versao], bloco);
+      if (typeof motivo !== "string") {
+        throw new ErroDeLeitura(`resposta inesperada de motivoDe(${snapshotId}, ${versao})`, { codigo: "RESPOSTA_INVALIDA" });
+      }
+      publicado.motivo = motivo;
+    }
     valores[String(snapshotId)] = publicado;
   }
   return valores;

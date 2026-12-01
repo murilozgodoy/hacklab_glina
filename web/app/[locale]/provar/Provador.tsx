@@ -48,6 +48,9 @@ export function Provador({ locale }: { locale: string }) {
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const [feito, setFeito] = useState<{ codigo: string; ms: number } | null>(null);
   const jaAbriuOLink = useRef(false);
+  // Vindo do extrato (/cota), o link traz "#carteira=0x...": a carteira fica depois do "#",
+  // que não vai para o servidor, e serve só para já deixar escolhida a carteira de exemplo.
+  const carteiraDoLink = useRef<string | null>(null);
 
   const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
 
@@ -77,7 +80,8 @@ export function Provador({ locale }: { locale: string }) {
       setAberto({ pedido, dados: conferencia.dados });
       const lista = await dados.exemplos();
       setExemplos(lista);
-      setEscolhido(lista[0]?.rotulo ?? null);
+      const doExtrato = lista.find((e) => e.carteira.toLowerCase() === carteiraDoLink.current);
+      setEscolhido((doExtrato ?? lista[0])?.rotulo ?? null);
     } catch {
       setFalha("FONTE_INDISPONIVEL");
     } finally {
@@ -133,7 +137,10 @@ export function Provador({ locale }: { locale: string }) {
     if (!pronto || jaAbriuOLink.current) return;
     jaAbriuOLink.current = true;
     const doLink = extrairCodigo(window.location.hash);
-    if (doLink !== "") {
+    if (doLink.startsWith("carteira=")) {
+      const carteira = new URLSearchParams(doLink).get("carteira") ?? "";
+      carteiraDoLink.current = /^0x[0-9a-fA-F]{40}$/.test(carteira) ? carteira.toLowerCase() : null;
+    } else if (doLink !== "") {
       setColado(doLink);
       void abrirPedido(doLink);
     }

@@ -352,6 +352,36 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     });
     // e as telas leem o mesmo valor pelo fontes-rede.ts
     expect(await fontes.valor(1, 1)).toMatchObject({ precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000" });
+
+    // A gestora corrige o preço: o cache passa a trazer a versão 2, marcada como corrigida, com o motivo.
+    const artefatoValor = JSON.parse(readFileSync(`${PASTA_CONTRATOS}out/ValorCota.sol/ValorCota.json`, "utf8"));
+    const correcao = await carteira.writeContract({
+      address: valorCota,
+      abi: artefatoValor.abi,
+      functionName: "corrigir",
+      args: [1n, 10_300_000n, 5_000_000n, "preço digitado errado"],
+      account: admin,
+    });
+    expect((await publico.waitForTransactionReceipt({ hash: correcao })).status).toBe("success");
+    const corrigido = await indexar({
+      cliente: publico,
+      rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+      contratos: { cotaToken, cadeados, valorCota },
+      blocoInicial: 0,
+      geradoEm: "2026-12-01T00:00:00Z",
+      opcoesLeitura: { confirmacoes: 0 },
+    });
+    expect(corrigido.valores["1"]).toEqual({
+      versao: 2,
+      dataISO: preparado.foto.dataISO,
+      precoCotaUSD6: "10300000",
+      cambioBRLporUSD6: "5000000",
+      corrigido: true,
+      motivo: "preço digitado errado",
+    });
+    expect(corrigido.anomalias.map((a) => a.tipo)).toContain("VALOR_DESATUALIZADO");
+    // o pedido feito antes da correção continua valendo com a versão 1 (seção 4.5)
+    expect(await fontes.valor(1, 1)).toMatchObject({ precoCotaUSD6: "10200000" });
     await expect(
       prepararSnapshot({ leitor: publico, cadeados, cache: { ...cache, blocoFinal: cache.blocoFinal - 1 }, dataISO: "2026-12-01" }),
     ).rejects.toMatchObject({ name: "ErroSnapshot" });
