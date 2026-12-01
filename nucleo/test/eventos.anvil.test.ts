@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, http, type Abi, type Hex } from "viem";
 import { anvil } from "viem/chains";
 import { montarCache } from "../src/cache";
-import { ABI_EVENTOS_COTA_TOKEN, juntarEventos, lerEventos, type LeituraDeEventos } from "../src/eventos";
+import { ABI_EVENTOS_COTA_TOKEN, ErroDeLeitura, juntarEventos, lerEventos, type LeituraDeEventos } from "../src/eventos";
+import { indexar } from "../src/indexar";
 import { reconstruirBloqueios, reconstruirSaldos } from "../src/saldos";
 import { traduzir } from "../src/tradutor";
 import type { Endereco } from "../src/tipos";
@@ -197,6 +198,44 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     expect(confirmada.ateBloco).toBe(leitura.blocoAtual - 2);
     expect(confirmada.eventos.some((e) => e.tipo === "RESGATE")).toBe(false);
     expect(confirmada.eventos).toEqual(leitura.eventos.filter((e) => e.bloco <= confirmada.ateBloco));
+  });
+
+  it("indexar: lê eventos e saldos da rede e monta o cache; endereço sem contrato é erro, não cache vazio", async () => {
+    const base = {
+      cliente: publico,
+      rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+      blocoInicial: 0,
+      geradoEm: "2026-12-01T00:00:00Z",
+      opcoesLeitura: { confirmacoes: 0 },
+      opcoesAnomalias: { cadastradas: [] },
+    };
+    const cache = await indexar({ ...base, contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken } });
+    expect(cache.blocoFinal).toBe(leitura.blocoAtual);
+    expect(cache.eventos).toEqual(leitura.eventos);
+    expect(cache.carteiras).toEqual({
+      [joao]: { saldoOnChain: u(60).toString(), saldoReconstruido: u(60).toString(), consistente: true, bloqueada: false, impressao: null },
+      [maria]: { saldoOnChain: u(70).toString(), saldoReconstruido: u(70).toString(), consistente: true, bloqueada: false, impressao: null },
+    });
+
+    // Um bloco antes do resgate, o João ainda tinha 80: o saldo é lido no bloco em que a leitura parou.
+    const antes = await indexar({
+      ...base,
+      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+      opcoesLeitura: { confirmacoes: 1 },
+    });
+    expect(antes.carteiras[joao]).toMatchObject({ saldoOnChain: u(80).toString(), consistente: true });
+
+    const vazio = `0x${"12".repeat(20)}` as Endereco;
+    const erro = await indexar({ ...base, contratos: { cotaToken: vazio, cadeados: vazio, valorCota: vazio } }).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ErroDeLeitura);
+    expect((erro as ErroDeLeitura).codigo).toBe("SEM_CONTRATO");
+
+    const redeErrada = await indexar({
+      ...base,
+      rede: { chainId: 11155111, nome: "Sepolia", explorador: "" },
+      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+    }).catch((e: unknown) => e);
+    expect((redeErrada as ErroDeLeitura).codigo).toBe("REDE_ERRADA");
   });
 
   it("o cache montado com os saldos do contrato sai consistente, com as anomalias esperadas", async () => {
