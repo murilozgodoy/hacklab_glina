@@ -90,7 +90,8 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                 {/* Depois, os complementos: o que a gestora informou ou o que faltou, cada parte com o seu selo. */}
                 {f.complementos?.map((c) => (
                   <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
-                    <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
+                    {/* Selo igual ao da frase (ex.: correção 🟡 com motivo 🟡) não se repete na tela. */}
+                    {c.selo !== f.selo && <Selo selo={c.selo} />} {t(c.chave, paramsDaFrase(c.params, idioma))}
                   </p>
                 ))}
                 {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}

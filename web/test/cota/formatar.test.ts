@@ -60,10 +60,14 @@ describe("data por extenso", () => {
 });
 
 describe("idioma dos números", () => {
-  it("enquanto en e es não têm os textos da /cota, números e datas seguem o português da tela", async () => {
-    const { idiomaDosNumeros } = await import("../../app/[locale]/cota/formatar");
+  it("com os textos da /cota em pt, en e es, números e datas seguem o idioma da tela; idioma sem textos cai no português", async () => {
+    const { idiomaDosNumeros, moeda6 } = await import("../../app/[locale]/cota/formatar");
     expect(idiomaDosNumeros("pt")).toBe("pt-BR");
-    expect(idiomaDosNumeros("en")).toBe("pt-BR");
-    expect(idiomaDosNumeros("es")).toBe("pt-BR");
+    expect(idiomaDosNumeros("en")).toBe("en-US");
+    expect(idiomaDosNumeros("es")).toBe("es");
+    expect(idiomaDosNumeros("fr")).toBe("pt-BR");
+    // A revisão de 01/12 viu "R$ 75.150" e "1.500 shares" em inglês: o separador de milhar é o do idioma.
+    expect(moeda6("75150000000", "BRL", idiomaDosNumeros("en"))).toContain("75,150.00");
+    expect(moeda6("75150000000", "BRL", idiomaDosNumeros("pt"))).toContain("75.150,00");
   });
 });
