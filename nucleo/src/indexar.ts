@@ -11,6 +11,7 @@ import { montarCache } from "./cache";
 import { lerImpressoes } from "./cadeados-rede";
 import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type OpcoesLeitura } from "./eventos";
 import { normalizarEndereco } from "./movimentos";
+import { aplicarPapeis } from "./papeis";
 import { reconstruirSaldos } from "./saldos";
 import { lerValores } from "./valores-rede";
 import type { Cache, Endereco, TentativaRecusada } from "./tipos";
@@ -156,6 +157,8 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     saldosOnChain,
     impressoes,
     valores,
+    // Quem pode mexer nas cotas: o estado do cache anterior mais os papéis concedidos e revogados desde então.
+    papeis: aplicarPapeis(e.anterior?.papeis, leitura.eventosDePapel),
     ...(e.tentativasRecusadas ? { tentativasRecusadas: e.tentativasRecusadas } : {}),
     ...(e.opcoesAnomalias ? { opcoesAnomalias: e.opcoesAnomalias } : {}),
   });
