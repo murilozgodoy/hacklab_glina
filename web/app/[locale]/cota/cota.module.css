@@ -213,37 +213,7 @@
   margin-top: var(--e1);
 }
 
-/* ---------- selo: ponto colorido + texto ---------- */
-.selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.3;
-}
-.selo::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.seloCOMPROVADO {
-  color: var(--comprovado);
-}
-.seloINFORMADO {
-  color: var(--informado);
-}
-.seloNAO_CONFIRMADO {
-  color: var(--nao-confirmado);
-}
-/* "não confirmado" ganha forma além da cor: anel em vez de ponto */
-.seloNAO_CONFIRMADO::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px currentColor;
-}
+/* selo: classe global .selo (globals.css) */
 
 /* ---------- seções ---------- */
 .secao {

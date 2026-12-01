@@ -14,7 +14,11 @@ import s from "./cota.module.css";
 
 function SeloCliente({ selo }: { selo: Selo }) {
   const t = useTranslations("extrato.selo");
-  return <span className={`${s.selo} ${s[`selo${selo}`]}`}>{t(selo)}</span>;
+  return (
+    <span className="selo" data-selo={selo}>
+      {t(selo)}
+    </span>
+  );
 }
 
 export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {

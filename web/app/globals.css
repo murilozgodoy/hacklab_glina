@@ -51,6 +51,16 @@
 
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  /* títulos: a arredondada do sistema (SF Pro Rounded no iPhone e no Mac) conversa com o traço
+     da Lina; onde não existe, cai na mesma sans. Nada externo. */
+  --titulo: ui-rounded, "SF Pro Rounded", var(--sans);
+
+  /* escala de texto fixa (registro de produto): título, seção, corpo, apoio */
+  --t-h1: 2.125rem;
+  --t-h1-largo: 2.6rem;
+  --t-h2: 1.5rem;
+  --t-h3: 1.2rem;
+  --t-apoio: 1rem; /* texto de apoio nunca abaixo de 16px (público acima de 50 anos) */
 
   /* escala de espaço (4/8) e raio */
   --e1: 4px;
@@ -113,25 +123,29 @@ h3 {
   overflow-wrap: normal;
   text-wrap: balance;
 }
+h1,
+h2 {
+  font-family: var(--titulo);
+}
 h1 {
-  font-size: 2rem;
-  font-weight: 750;
-  letter-spacing: -0.022em;
+  font-size: var(--t-h1);
+  font-weight: 800;
+  letter-spacing: -0.025em;
   margin: 0 0 var(--e3);
 }
 @media (min-width: 640px) {
   h1 {
-    font-size: 2.4rem;
+    font-size: var(--t-h1-largo);
   }
 }
 h2 {
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: var(--t-h2);
+  font-weight: 750;
+  letter-spacing: -0.018em;
   margin: 0 0 var(--e3);
 }
 h3 {
-  font-size: 1.2rem;
+  font-size: var(--t-h3);
   font-weight: 650;
   margin: 0 0 var(--e1);
 }
@@ -207,8 +221,15 @@ button:active:not(:disabled) {
   transform: scale(0.98);
   transition-duration: 80ms;
 }
-button:disabled {
-  opacity: 0.45;
+/* desabilitado: cinza calmo, não a cor da marca lavada (que parece quebrado) */
+button:disabled,
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  background: var(--superficie-2);
+  border-color: var(--borda);
+  color: var(--suave);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
@@ -300,8 +321,10 @@ ul {
   color: var(--destaque);
 }
 .marca span {
-  font-size: 1.08rem;
-  letter-spacing: -0.012em;
+  font-family: var(--titulo);
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
 }
 
 /* marca + etiqueta FICTÍCIO empilhadas: cabe ao lado do seletor de idioma num celular de 360 px */
@@ -329,22 +352,23 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 2px 10px;
-  margin: -2px 0 2px -10px;
+  min-height: 36px;
+  padding: 4px 12px;
+  margin: 0 0 2px -12px;
   border-radius: 6px;
   border: 1px dashed var(--borda-forte); /* tracejado: cara de carimbo "amostra" */
   background: var(--aviso);
   color: var(--sobre-aviso);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.2;
   white-space: nowrap;
   overflow-wrap: normal;
   cursor: pointer;
   user-select: none;
+  position: relative;
   touch-action: manipulation;
   transition: border-color var(--rapido) var(--curva), background-color var(--rapido) var(--curva);
 }
@@ -352,6 +376,11 @@ ul {
 .ficticio[open] > summary {
   border-color: var(--suave);
   background: var(--superficie-2);
+}
+.ficticio > summary::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px; /* alvo de toque de 48px sem crescer o desenho */
 }
 .ficticio > summary::-webkit-details-marker {
   display: none;
@@ -376,7 +405,7 @@ ul {
   text-transform: none;
   opacity: 0.85;
 }
-@media (max-width: 380px) {
+@media (max-width: 400px) {
   .ficticio-extra {
     display: none;
   }
@@ -487,46 +516,20 @@ main {
 
 /* ---------- componentes ---------- */
 
-.rotulo {
-  display: inline-block;
-  margin: 0 0 var(--e2);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--destaque);
-}
-
-.chamada {
-  font-size: 1.15rem;
-  color: var(--suave);
-  max-width: 36ch;
-}
-
+/* cartão: borda fina e respiro, sem sombra (a mesma linguagem do extrato) */
 .cartao {
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   padding: var(--e5);
-  box-shadow: var(--sombra);
 }
-
-.secao {
-  margin-top: var(--e7);
-}
-.secao > p {
-  color: var(--suave);
-}
-
-.acoes {
-  display: grid;
-  gap: var(--e3);
-  margin-top: var(--e5);
-}
-@media (min-width: 560px) {
-  .acoes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 640px) {
+  .cartao {
+    padding: var(--e6);
   }
+}
+.cartao + .cartao {
+  margin-top: var(--e5);
 }
 
 .botao {
@@ -550,12 +553,12 @@ main {
 }
 /* o botão sobe um pouco sob o mouse e afunda no toque: resposta, não enfeite */
 @media (hover: hover) {
-  .botao:hover {
+  .botao:hover:not(:disabled):not([aria-disabled="true"]) {
     transform: translateY(-1px);
     box-shadow: var(--sombra);
   }
 }
-.botao:active {
+.botao:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
   box-shadow: none;
   transition-duration: 80ms;
@@ -567,176 +570,224 @@ main {
   background: var(--destaque);
   color: var(--sobre-destaque);
 }
-.botao-primario:hover {
+.botao-primario:hover:not(:disabled) {
   background: var(--destaque-forte);
   text-decoration: none;
 }
 .botao-secundario {
   background: var(--superficie);
   color: var(--destaque);
-  border-color: var(--borda);
+  border-color: var(--borda-forte);
 }
-.botao-secundario:hover {
+.botao-secundario:hover:not(:disabled) {
   background: var(--destaque-fundo);
   text-decoration: none;
 }
 
-/* ciclo de vida da cota */
-.ciclo {
-  list-style: none;
-  margin: var(--e5) 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-  counter-reset: passo;
-}
-.ciclo li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: var(--e4);
-  padding-bottom: var(--e5);
-}
-/* linha que liga os passos, como uma linha do tempo */
-.ciclo li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 23px;
-  top: 52px;
-  bottom: 4px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--borda);
-}
-.ciclo-icone {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--destaque-fundo);
-  color: var(--destaque);
-}
-.ciclo h3 {
-  padding-top: var(--e1);
-}
-.ciclo p {
-  margin: 0;
-  color: var(--suave);
-}
-
-/* o que o registro prova e o que não prova */
-.prova-grade {
-  display: grid;
-  gap: var(--e3);
-  margin-top: var(--e4);
-}
-@media (min-width: 560px) {
-  .prova-grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.prova-grade .cartao {
-  padding: var(--e4) var(--e5);
-}
-.prova-grade h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-  margin-bottom: var(--e2);
-}
-.prova-grade ul {
-  margin: 0;
-  padding-left: 1.1em;
-  color: var(--suave);
-}
-.prova-grade li + li {
-  margin-top: var(--e1);
-}
-.prova-sim h3 {
-  color: var(--comprovado);
-}
-.prova-nao h3 {
-  color: var(--nao-confirmado);
-}
-
-/* selos (seção 4.1) */
-.selos {
-  list-style: none;
-  margin: var(--e4) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--e3);
-}
-.selos li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--e3);
-}
-.selos p {
-  margin: 0;
-  color: var(--suave);
-  font-size: 1rem;
-}
+/*
+ * Selo (seção 4.1), o elemento mais importante da tela (PRODUCT.md): etiqueta com fundo
+ * tingido, borda na cor do selo, símbolo próprio e texto. A cor nunca anda sozinha: o
+ * texto diz o selo e cada um tem forma própria (✓, i, !), para quem não distingue cores.
+ * Uso: <span class="selo" data-selo="COMPROVADO">Comprovado pela blockchain</span>
+ */
 .selo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px var(--e3) 6px 10px;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px 4px 5px;
   border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
+  border: 1px solid currentColor;
+  font-size: 0.875rem; /* 15,75px: 18 x 0,875 */
+  font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
   overflow-wrap: normal;
+  vertical-align: middle;
 }
-.selo-comprovado {
-  background: var(--comprovado-fundo);
+.selo::before {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--superficie);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.selo[data-selo="COMPROVADO"] {
   color: var(--comprovado);
+  background: var(--comprovado-fundo);
+  border-color: color-mix(in oklch, var(--comprovado) 35%, transparent);
 }
-.selo-informado {
-  background: var(--informado-fundo);
+.selo[data-selo="COMPROVADO"]::before {
+  content: "✓" / "";
+}
+.selo[data-selo="INFORMADO"] {
   color: var(--informado);
+  background: var(--informado-fundo);
+  border-color: color-mix(in oklch, var(--informado) 35%, transparent);
 }
-.selo-nao-confirmado {
-  background: var(--nao-confirmado-fundo);
+.selo[data-selo="INFORMADO"]::before {
+  content: "i" / "";
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.selo[data-selo="NAO_CONFIRMADO"] {
   color: var(--nao-confirmado);
+  background: var(--nao-confirmado-fundo);
+  border-color: color-mix(in oklch, var(--nao-confirmado) 35%, transparent);
 }
-@media (max-width: 420px) {
-  .selos li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--e1);
-  }
-  .selos .selo {
-    justify-self: start;
+.selo[data-selo="NAO_CONFIRMADO"]::before {
+  content: "!" / "";
+}
+@media (max-width: 400px) {
+  .selo {
+    white-space: normal;
   }
 }
 
-/* página ainda em construção */
-.em-breve {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--e3);
-  margin-top: var(--e4);
+/*
+ * Caixa de aviso: borda inteira e fundo tingido, nunca faixa lateral colorida.
+ * Neutra por padrão (informação da página). .caixa-aviso-erro para falha ou recusa.
+ * Nunca usa a cor do selo âmbar: aviso de página não é "informado pela gestora".
+ */
+.caixa-aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--e3);
+  align-items: start;
+  margin: var(--e4) 0;
+  padding: var(--e4);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+  color: var(--texto);
 }
-.em-breve svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--destaque);
+.caixa-aviso::before {
+  content: "i" / "";
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--suave);
+  color: var(--superficie);
+  font: italic 800 14px/1 Georgia, serif;
 }
-.em-breve p {
-  margin: 0;
-  color: var(--suave);
+.caixa-aviso > * {
+  grid-column: 2;
 }
-.voltar {
+.caixa-aviso > :last-child {
+  margin-bottom: 0;
+}
+.caixa-aviso h2,
+.caixa-aviso h3 {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  margin: 0 0 var(--e1);
+}
+.caixa-aviso-erro {
+  border-color: color-mix(in oklch, var(--nao-confirmado) 40%, transparent);
+  background: var(--nao-confirmado-fundo);
+}
+.caixa-aviso-erro::before {
+  content: "!" / "";
+  background: var(--nao-confirmado);
+  font-family: var(--sans);
+  font-style: normal;
+}
+
+/* escolha: um só vocabulário para chips de exemplo, motivos e sugestões (48px) */
+.escolha {
   display: inline-flex;
   align-items: center;
-  gap: var(--e1);
+  gap: var(--e2);
   min-height: var(--toque);
-  margin-bottom: var(--e2);
+  padding: var(--e2) var(--e4);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  color: var(--texto);
   font-weight: 600;
+  font-size: 1rem;
   text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva), background-color var(--rapido) var(--curva);
+}
+.escolha:hover {
+  border-color: var(--destaque);
+}
+.escolha[aria-current="true"],
+.escolha[aria-pressed="true"],
+.escolha:has(input:checked) {
+  border-color: var(--destaque);
+  background: var(--destaque-fundo);
+  color: var(--destaque-forte);
+}
+.escolha input[type="radio"],
+.escolha input[type="checkbox"] {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--destaque);
+}
+
+/* carregando: linha de status com altura reservada (a página não pula quando some) */
+.carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--toque);
+  margin: 0 0 var(--e4);
+  color: var(--suave);
+}
+.carregando::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid var(--borda);
+  border-top-color: var(--destaque);
+  animation: gira 800ms linear infinite;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* bloco que ainda vai aparecer: forma do conteúdo, sem texto */
+.esqueleto {
+  display: block;
+  height: 1em;
+  border-radius: 6px;
+  background: var(--superficie-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto {
+    animation: respira 1400ms ease-in-out infinite;
+  }
+}
+@keyframes respira {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* texto só para leitor de tela */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---------- movimento ---------- */
@@ -757,5 +808,6 @@ main {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
