@@ -444,11 +444,13 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 | --- | --- | --- |
 | Contratos `CotaToken`, `Cadeados` + raízes, `ValorCota` | A | Solidity, OpenZeppelin 5.x, Foundry ou Hardhat |
 | Script de setup: 30 a 50 carteiras, transações normais e anômalas, cadastro dos cadeados | A | TypeScript (viem) |
-| Indexador, cache, consistência, anomalias (lógica no `nucleo/`) | A | TypeScript (viem), Node |
+| Indexador, cache, consistência, anomalias (lógica no `nucleo/`, exceto o tradutor) | A | TypeScript (viem), Node |
 | Snapshot, `foto.json`, publicação da raiz, script `auditar-raiz` | A + B | TypeScript |
-| Circuito ZK, `/provar`, `/verificar`, conversão reais para cotas | B | Noir, noir_js, bb.js (UltraHonk) |
+| Circuito ZK, árvore, conversão reais para cotas e as funções `gerarComprovante` e `verificarComprovante` no `nucleo/` (o motor de `/provar` e `/verificar`) | B | Noir, noir_js, bb.js (UltraHonk) |
 | Site, extrato, selos, idiomas, explicador | C | Next.js, viem |
-| Página do projeto, teste com 5 pessoas, vídeo | C | — |
+| Tradutor de eventos (`traduzir` no `nucleo/`) e os testes de tradução de cada tipo de evento (seção 8, item 1) | C | TypeScript |
+| Telas de `/provar` e `/verificar`: fluxo do pedido e da resposta, link no fragmento, copiar e baixar, lista de nullifiers no navegador, conferência de `crossOriginIsolated`, barra de progresso e modo "fazer as duas partes nesta tela". Usa as funções de B | C | Next.js |
+| Página do projeto, teste com 5 pessoas, vídeo, README (seção 15), declaração de IA e relatório de licenças | C | — |
 
 ### 5.2 Detalhes que não podem ser esquecidos
 
@@ -798,21 +800,21 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 **Ter 01/12 (sem mentoria)**
 - A: contratos publicados e verificados, incluindo `ValorCota`; script de setup rodado, com transações reais e cadeados registrados
 - B: circuito completo provando e verificando em Node, com a raiz do TypeScript igual à do circuito (teste de vetor cruzado, seção 5.2). Teste "sabe tudo menos o segredo" falhando como deve
-- C: `/cota` lendo eventos ao vivo e mostrando a linha do tempo, ainda sem acabamento. Demo no ar, mesmo crua
+- C: `/cota` lendo eventos ao vivo e mostrando a linha do tempo, ainda sem acabamento. Demo no ar, mesmo crua; tradutor no `nucleo/` com os testes de cada tipo de evento
 - **23h, decisão do ZK:** se a prova não fecha, vai o plano B e B passa a ajudar A e C
 
 **Qua 02/12**
 - A: indexador, cache, consistência, anomalias; snapshot, `foto.json`, raiz e `auditar-raiz` publicados
-- B: comprovante gerado no navegador; `/verificar` com pedido, conversão e nullifier
-- C: selos, valor em reais, carteiras de exemplo, erros distintos, explicador
+- B: `gerarComprovante` e `verificarComprovante` no `nucleo/` funcionando no navegador; conversão e nullifier
+- C: selos, valor em reais, carteiras de exemplo, erros distintos, explicador; telas de `/provar` e `/verificar` ligadas às funções de B
 - **18h:** base publicada. Mostrar na mentoria
 - **Noite:** preencher todos os campos da página do projeto com um vídeo rascunho não listado, para garantir o selo cedo. Começar os testes com pessoas
 
 **Qui 03/12**
 - Corrigir o que os testes com pessoas mostraram
 - B: testes de comprovantes inválidos, desempenho, aviso de grupo de anonimato pequeno
-- A: testes de tradução, relatório de consistência, licenças no README
-- C: reforços aprovados da seção 4.8; 14h: congelar o `pt.json` e gerar e revisar `en` e `es` (seção 4.9); roteiro e gravação do vídeo
+- A: relatório de consistência, testes do indexador e do snapshot; ajudar C com o teste das 5 pessoas se os contratos estiverem fechados
+- C: reforços aprovados da seção 4.8; 14h: congelar o `pt.json` e gerar e revisar `en` e `es` (seção 4.9); roteiro e gravação do vídeo; README, licenças e declaração de IA
 - Mentoria às 19h: pedir crítica da demo
 - **22h:** limite final para o selo, se não saiu na quarta
 
@@ -935,6 +937,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
 | 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
 | 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
+| 30/11 | C recebe o tradutor de eventos (de A), as telas de `/provar` e `/verificar` (de B, que fica com o motor) e o README (ADR 0020) | Proposta, falta o ok do time |
 | — | Quem é A, B e C | Aberta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
@@ -960,7 +963,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Indexador e cache | A | A fazer | Quarta |
 | Snapshot, `foto.json`, `auditar-raiz` | A + B | A fazer | Quarta |
 | Circuito ZK | B | A fazer | Teste de hash compatível |
-| `/provar`, `/verificar`, conversão | B | A fazer | Quarta |
+| Motor do comprovante (`gerarComprovante`, `verificarComprovante`) e conversão | B | A fazer | Quarta |
+| Telas de `/provar` e `/verificar` | C | A fazer | Quarta, depois do motor de B |
+| Tradutor de eventos e testes | C | A fazer | Terça, junto com `/cota` |
 | `/cota`, selos, valor em reais | C | A fazer | Linha do tempo com dados falsos no formato 6.2 |
 | Catálogos `en` e `es` | C | A fazer | Quinta |
 | Teste com 5 pessoas acima de 50 anos | C | A fazer | Quarta à noite |
