@@ -8,7 +8,7 @@ import { campoParaHex, localizarNaFoto, raizDaFoto, validarFoto } from "../src/f
 import { impressao } from "../src/poseidon";
 import { montarCache } from "../src/cache";
 import { fontesDeDados } from "../src/conferencia";
-import { ErroSnapshot, auditarFoto, diaEmBrasilia, fotoDoCache, montarFoto, type EntradaDaFoto } from "../src/snapshot";
+import { ErroSnapshot, FAIXAS_DA_DEMO, auditarFoto, diaEmBrasilia, fotoDoCache, gruposPorFaixa, montarFoto, type EntradaDaFoto } from "../src/snapshot";
 import type { Cache, Endereco } from "../src/tipos";
 import { ANA, ESTRANHO, EXPLORADOR, JOAO, MARIA, REF, cotas, emissao } from "./apoio/fabrica";
 
@@ -150,6 +150,28 @@ describe("fotoDoCache", () => {
     await expect(fotoDoCache(adulterado, { snapshotId: 1, dataISO: "2026-11-30" })).rejects.toMatchObject({
       codigo: "SALDO_DIVERGENTE",
     });
+  });
+});
+
+describe("gruposPorFaixa", () => {
+  const fotoDev = validarFoto(JSON.parse(readFileSync(new URL("../../web/public/dev/foto-1.json", import.meta.url), "utf8")));
+  const preco = { precoCotaUSD6: 10_200_000n, cambioBRLporUSD6: 5_000_000n };
+
+  it("conta quantos cadeados da foto alcançam cada valor usado na demo", () => {
+    // Os mesmos números que o dev-foto.ts garante: 11 com pelo menos R$ 60 mil e 6 com mais de R$ 1 milhão.
+    expect(gruposPorFaixa(fotoDev, preco)).toEqual([
+      { faixa: "PELO_MENOS_60_MIL", valorBRL6: 60_000_000_000n, estrito: false, minimo: 1_176_470_589n, cadeados: 11, pequeno: false },
+      { faixa: "MAIS_DE_1_MILHAO", valorBRL6: 1_000_000_000_000n, estrito: true, minimo: 19_607_843_138n, cadeados: 6, pequeno: false },
+    ]);
+    expect(FAIXAS_DA_DEMO.map((f) => f.faixa)).toEqual(["PELO_MENOS_60_MIL", "MAIS_DE_1_MILHAO"]);
+  });
+
+  it("grupo com menos de 5 cadeados é marcado como pequeno, mesmo com a foto cheia", () => {
+    // Com a cota valendo dez vezes menos, quase ninguém passa de R$ 1 milhão.
+    const barato = { precoCotaUSD6: 1_020_000n, cambioBRLporUSD6: 5_000_000n };
+    const grupos = gruposPorFaixa(fotoDev, barato);
+    expect(fotoDev.folhas.length).toBeGreaterThanOrEqual(5);
+    expect(grupos[1]).toMatchObject({ faixa: "MAIS_DE_1_MILHAO", cadeados: 0, pequeno: true });
   });
 });
 

@@ -11,7 +11,8 @@
 // - carteira bloqueada NÃO entra. É para combinar com a tela /cota, que não oferece o comprovante
 //   a carteira bloqueada: se ela estivesse na foto, daria para gerar o comprovante por fora.
 import { MAX_FOLHAS } from "./constantes";
-import { campoParaHex, hexParaCampo, raizDaFoto, validarFoto } from "./foto";
+import { converterBRLparaCotas } from "./conversao";
+import { GRUPO_MINIMO_DE_ANONIMATO, campoParaHex, grupoDeAnonimato, hexParaCampo, raizDaFoto, validarFoto } from "./foto";
 import { normalizarEndereco } from "./movimentos";
 import type { Cache, Endereco, Foto } from "./tipos";
 
@@ -185,4 +186,39 @@ export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | nu
     refeita,
     aprovada: raizBate && (refeita === null || refeita.igual),
   };
+}
+
+/** Os dois valores usados na demo (seção 4.3): reserva para aluguel e investidor qualificado. */
+export const FAIXAS_DA_DEMO = [
+  { faixa: "PELO_MENOS_60_MIL", valorBRL6: 60_000_000_000n, estrito: false },
+  { faixa: "MAIS_DE_1_MILHAO", valorBRL6: 1_000_000_000_000n, estrito: true },
+] as const;
+
+export type GrupoDaFaixa = {
+  faixa: string;
+  valorBRL6: bigint;
+  /** true: "mais de" (investidor qualificado). */
+  estrito: boolean;
+  /** Mínimo em unidades mínimas de cota, com o preço e o câmbio informados. */
+  minimo: bigint;
+  /** Quantos cadeados da foto alcançam esse mínimo: é o grupo de anonimato de quem comprova. */
+  cadeados: number;
+  /** Menos de 5: um comprovante dessa faixa teria privacidade fraca. */
+  pequeno: boolean;
+};
+
+/**
+ * Tamanho do grupo de anonimato de cada faixa de valor, antes de publicar a foto. Uma foto com
+ * muitos cadeados ainda pode ter pouca gente acima de um valor alto: o aviso tem de olhar por faixa.
+ */
+export function gruposPorFaixa(
+  foto: Foto,
+  preco: { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint },
+  faixas: readonly { faixa: string; valorBRL6: bigint; estrito: boolean }[] = FAIXAS_DA_DEMO,
+): GrupoDaFaixa[] {
+  return faixas.map((f) => {
+    const minimo = converterBRLparaCotas({ valorBRL6: f.valorBRL6, ...preco, estrito: f.estrito });
+    const cadeados = grupoDeAnonimato(foto, minimo);
+    return { faixa: f.faixa, valorBRL6: f.valorBRL6, estrito: f.estrito, minimo, cadeados, pequeno: cadeados < GRUPO_MINIMO_DE_ANONIMATO };
+  });
 }

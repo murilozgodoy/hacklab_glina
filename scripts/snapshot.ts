@@ -31,6 +31,7 @@ import {
   GRUPO_MINIMO_DE_ANONIMATO,
   auditarFoto,
   diaEmBrasilia,
+  gruposPorFaixa,
   prepararSnapshot,
   ultimoSnapshotComValor,
   unidadesParaCotas,
@@ -116,6 +117,11 @@ async function principal(): Promise<void> {
     console.log(
       `  valor da foto (FICTÍCIO): cota a US$ ${unidadesParaCotas(valor.preco, 6)}, câmbio a R$ ${unidadesParaCotas(valor.cambio, 6)} por dólar`,
     );
+    // Grupo de anonimato por faixa de valor: foto com muitos cadeados ainda pode ter pouca gente acima de um valor alto.
+    for (const g of gruposPorFaixa(p.foto, { precoCotaUSD6: valor.preco, cambioBRLporUSD6: valor.cambio })) {
+      const rotulo = `${g.estrito ? "mais de" : "pelo menos"} R$ ${unidadesParaCotas(g.valorBRL6, 6)}`;
+      console.log(`  grupo de anonimato para ${rotulo}: ${g.cadeados} cadeados${g.pequeno ? `  AVISO: menos de ${GRUPO_MINIMO_DE_ANONIMATO}, privacidade fraca nessa faixa` : ""}`);
+    }
   } else {
     console.log("  valor da foto: não informado (PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6); só a raiz será publicada");
   }
