@@ -253,6 +253,20 @@ async function ExtratoNaTela({
     <div className={s.extrato}>
       {/* A resposta primeiro: saldo e valor. A carteira consultada vem logo abaixo, secundária. */}
       <Resumo extrato={extrato} idioma={idioma} />
+      {extrato.podeComprovar && (
+        // Atalho: o próximo passo sem precisar rolar o extrato inteiro. <a> comum (ADR 0011);
+        // a carteira vai no fragmento e sem Referer (seção 5.2).
+        <p className={s.atalhoComprovar}>
+          <a
+            className="botao botao-secundario"
+            href={`/${locale}/provar#carteira=${extrato.carteira}`}
+            referrerPolicy="no-referrer"
+            rel="noreferrer"
+          >
+            {t("comprovar.atalho")}
+          </a>
+        </p>
+      )}
       <div className={s.cabecalho}>
         <p className={s.conta}>
           <span className={s.rotulo}>{t("carteira.rotulo")}</span>

@@ -38,7 +38,7 @@
   },
   "extrato": {
     "titulo": "Check your fund shares",
-    "intro": "Type an account address to see its fund share statement in plain language. Every movement can be checked in the public record.",
+    "intro": "Choose a sample account to see its fund share statement in plain language. Every transaction can be checked in the public record.",
     "busca": {
       "uma": "Look up an account",
       "outra": "Look up another account",
@@ -46,6 +46,8 @@
       "dica": "Starts with 0x, followed by 40 letters and numbers.",
       "botao": "See the statement",
       "exemplos": "Sample accounts (fictitious)",
+      "escolhaExemplo": "Choose a sample account (fictitious)",
+      "ouDigite": "Or type an account address",
       "exemplo": {
         "aportes": "With investments",
         "bloqueio": "That was frozen",
@@ -222,6 +224,7 @@
       "titulo": "Need to show you have savings?",
       "texto": "To rent a home or apply for a mortgage, show that you have at least a certain amount in fund shares without sending this statement. The person who receives it sees only the confirmation.",
       "botao": "Prove my assets without showing my statement",
+      "atalho": "Prove these assets to someone",
       "semSaldo": "This account has no shares right now, so there are no assets to prove.",
       "naoConfere": "The balance of this account was not confirmed. Until this is resolved, the certificate is not offered.",
       "semCadeado": "This account has not been set up to issue certificates yet. The setup is done once, by the account itself.",

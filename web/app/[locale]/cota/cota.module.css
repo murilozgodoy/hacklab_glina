@@ -580,3 +580,46 @@
 .aoVivoOk {
   color: var(--comprovado);
 }
+
+/* ---------- caminho curto (celular, público acima de 50 anos) ---------- */
+/* sem carteira na tela: contas de exemplo primeiro, uma por linha, alvo grande */
+.exemplosPrimeiro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e2);
+}
+.exemplosPrimeiro :global(.escolha) {
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  font-size: 1.05rem;
+}
+.exemplosPrimeiro :global(.escolha)::after {
+  content: "›" / "";
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--destaque);
+}
+@media (min-width: 640px) {
+  .exemplosPrimeiro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ouDigite {
+  margin: var(--e5) 0 var(--e2);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--borda);
+  color: var(--suave);
+}
+/* atalho para comprovar, logo abaixo do saldo */
+.atalhoComprovar {
+  margin: var(--e4) 0 var(--e5);
+}
+.atalhoComprovar :global(.botao) {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .atalhoComprovar :global(.botao) {
+    width: auto;
+  }
+}

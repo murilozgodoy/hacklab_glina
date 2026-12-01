@@ -36,6 +36,9 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
   );
   const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
   const decimals = carga.ok ? carga.dados.cache.decimals : 6;
+  // O botão principal abre direto o extrato de uma conta de exemplo: um toque, nada para digitar.
+  const primeiroExemplo = carga.ok ? carga.exemplos[0]?.carteira : undefined;
+  const hrefExtrato = primeiroExemplo ? `/${locale}/cota?carteira=${primeiroExemplo}` : `/${locale}/cota`;
 
   return (
     <main id="conteudo" className={c.pagina}>
@@ -47,7 +50,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
         </h1>
         <p className={s.subtitulo}>{t("subtitulo")}</p>
         <div className={s.acoes}>
-          <a className="botao botao-primario" href={`/${locale}/cota`}>
+          <a className="botao botao-primario" href={hrefExtrato}>
             {t("verExtrato")}
           </a>
           {/* <a> comum: /verificar precisa de carregamento completo (ADR 0011). */}

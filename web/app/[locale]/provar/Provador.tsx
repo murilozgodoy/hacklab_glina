@@ -15,11 +15,13 @@ import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 
-type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE";
+type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
 type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
 // Rótulos do dev-foto e do script de setup. Rótulo desconhecido vira "carteira de exemplo".
 const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao", "aportes", "bloqueio", "atencao", "zerada", "acima-de-1-milhao"];
+/** R$ 60.000,00 com 6 casas (seção 4.5): o pedido de exemplo de aluguel. */
+const VALOR_DE_EXEMPLO_BRL6 = 60_000_000_000n;
 const encurtar = (endereco: string) => `${endereco.slice(0, 6)}…${endereco.slice(-4)}`;
 
 // O que esta aba lembra, só no navegador (sessionStorage), nunca no servidor:
@@ -59,6 +61,16 @@ function guardarComprovante(desafio: string, codigo: string): void {
   naSessao(CHAVE_GERADOS, JSON.stringify({ [desafio.toLowerCase()]: codigo }));
 }
 
+/** Leva a vista até o próximo passo, sem pulo brusco para quem pediu menos movimento. */
+function levarAte(seletor: string) {
+  requestAnimationFrame(() => {
+    const alvo = document.querySelector<HTMLElement>(seletor);
+    if (!alvo) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  });
+}
+
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
   const tc = useTranslations("comprovante");
@@ -80,6 +92,8 @@ export function Provador({ locale }: { locale: string }) {
   const [grupo, setGrupo] = useState<number | null>(null);
   // Pedidos feitos neste mesmo navegador (modo demonstração): poupam o colar.
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
+  // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
+  const [simulando, setSimulando] = useState(false);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [gerando, setGerando] = useState(false);
@@ -91,6 +105,14 @@ export function Provador({ locale }: { locale: string }) {
   const carteiraDoLink = useRef<string | null>(null);
 
   const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
+
+  // Cada passo novo aparece na vista sozinho: a pessoa não precisa procurar onde continuar.
+  useEffect(() => {
+    if (aberto) levarAte("[data-campo=pedido]");
+  }, [aberto]);
+  useEffect(() => {
+    if (feito && feito.ms !== null) levarAte("[data-campo=comprovante]");
+  }, [feito]);
 
   async function abrirPedido(texto: string) {
     if (semDados || abrindo) return;
@@ -152,6 +174,48 @@ export function Provador({ locale }: { locale: string }) {
       else setFalha("FONTE_INDISPONIVEL");
     } finally {
       setAbrindo(false);
+    }
+  }
+
+  /**
+   * Pedido de exemplo com um toque (demonstração): o mesmo que /verificar faria para uma
+   * imobiliária pedindo pelo menos R$ 60 mil para aluguel, com o preço publicado da foto atual.
+   * Fica guardado neste navegador, como qualquer pedido feito aqui, e abre na hora.
+   */
+  async function simularPedido() {
+    if (!pronto || semDados || simulando || abrindo) return;
+    setFalha(null);
+    setSimulando(true);
+    try {
+      const nucleo = await import("@hacklab/nucleo");
+      const dados = await obterDados();
+      const foto = await dados.fotoAtual();
+      if (foto === null) {
+        setFalha("SEM_FOTO");
+        return;
+      }
+      const versao = await dados.fontes.versaoAtual(foto);
+      const publicado = versao === null ? null : await dados.fontes.valor(foto, versao);
+      if (publicado === null) {
+        setFalha("VALOR_AUSENTE");
+        return;
+      }
+      const pedido = await nucleo.criarPedido({
+        motivo: "ALUGUEL",
+        valorBRL6: VALOR_DE_EXEMPLO_BRL6,
+        snapshotId: foto,
+        valor: publicado,
+      });
+      nucleo.criarRegistroLocal(armazenamentoLocal()).guardarPedido(pedido);
+      const codigo = nucleo.codificarPedido(pedido);
+      setColado(codigo);
+      setSimulando(false);
+      await abrirPedido(codigo);
+    } catch (erro) {
+      if (ehSemDados(erro)) setSemDados(true);
+      else setFalha("FONTE_INDISPONIVEL");
+    } finally {
+      setSimulando(false);
     }
   }
 
@@ -276,8 +340,34 @@ export function Provador({ locale }: { locale: string }) {
         </p>
       )}
 
+      {!aberto && !semDados && (
+        <section className="cartao" data-campo="simular">
+          <div className={estilos.bloco}>
+            <h2>{t("simular.titulo")}</h2>
+            <p>{t("simular.texto")}</p>
+            <p className={estilos.acao}>
+              <button
+                type="button"
+                className="botao botao-primario"
+                disabled={!pronto || simulando || abrindo}
+                aria-describedby={!pronto ? "dica-simular" : undefined}
+                onClick={simularPedido}
+              >
+                {simulando || abrindo ? t("simular.abrindo") : t("simular.botao")}
+              </button>
+            </p>
+            {!pronto && (
+              <p id="dica-simular" className={estilos.dica}>
+                {t("estadoPreparando")}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
       {!aberto && (
         <section className="cartao">
+          <h2>{t("jaRecebeu")}</h2>
           <form
             className={estilos.bloco}
             onSubmit={(evento) => {
@@ -431,14 +521,20 @@ export function Provador({ locale }: { locale: string }) {
             <div className={estilos.bloco}>
               <h2>{t("pronto")}</h2>
               <p>{t("prontoExplicacao")}</p>
-              <CampoDeCodigo id="link-do-comprovante" rotulo={t("linkDoComprovante")} valor={linkDoComprovante} />
-              <p className={estilos.suave}>{t("seCortar")}</p>
-              <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
-              <p>
-                <a className="botao botao-secundario" href={linkDoComprovante} data-campo="duas-partes">
+              {/* O próximo passo da demonstração vem primeiro, num toque. <a> comum (ADR 0011). */}
+              <p className={estilos.acao}>
+                <a className="botao botao-primario" href={linkDoComprovante} data-campo="duas-partes">
                   {t("duasPartes")}
                 </a>
               </p>
+              <details className={estilos.enviar}>
+                <summary>{t("enviar")}</summary>
+                <div className={estilos.bloco}>
+                  <CampoDeCodigo id="link-do-comprovante" rotulo={t("linkDoComprovante")} valor={linkDoComprovante} />
+                  <p className={estilos.suave}>{t("seCortar")}</p>
+                  <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
+                </div>
+              </details>
               <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { ms: feito.ms })}</p>
             </div>
           </section>

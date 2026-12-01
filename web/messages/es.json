@@ -19,7 +19,14 @@
   "provar": {
     "titulo": "Comprobar mi patrimonio sin mostrar mi extracto",
     "explicacao": "Compruebas que tienes al menos un valor en cuotas. Quien lo pidió no ve tu cuenta, tu saldo exacto ni tu historial. Todo se calcula en este dispositivo.",
+    "simular": {
+      "titulo": "¿Todavía no recibiste una solicitud?",
+      "texto": "Mira cómo funciona con una solicitud de ejemplo: una inmobiliaria que te pide comprobar al menos R$ 60.000 en cuotas para alquilar una vivienda.",
+      "botao": "Usar una solicitud de ejemplo",
+      "abrindo": "Preparando la solicitud de ejemplo…"
+    },
     "semPedido": "Para comprobar, necesitas una solicitud. Pega aquí el enlace o el código que recibiste.",
+    "jaRecebeu": "¿Ya recibiste una solicitud?",
     "colarPedido": "Enlace o código de la solicitud",
     "abrirPedido": "Abrir solicitud",
     "criarPedido": "¿No tienes una solicitud? Crea una para probar.",
@@ -52,6 +59,7 @@
     "seCortar": "Si la aplicación de mensajes corta el enlace, copia el comprobante completo aquí abajo y pide que lo peguen en la pantalla de revisión.",
     "comprovante": "Comprobante (texto completo)",
     "duasPartes": "Abrir como quien lo pidió, en esta pantalla",
+    "enviar": "Enviar por mensaje (enlace y texto del comprobante)",
     "tempo": "Generado en {ms} ms, en este dispositivo.",
     "semExemplos": "No hay cuentas de ejemplo disponibles.",
     "pedidosDaqui": "Solicitudes hechas en este navegador",

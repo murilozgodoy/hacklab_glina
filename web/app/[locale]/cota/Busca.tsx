@@ -26,56 +26,67 @@ export async function Busca({
 }) {
   const t = await getTranslations("extrato.busca");
   const atual = digitado.trim().toLowerCase();
+  const semResposta = !temResposta && exemplos.length > 0;
+
+  const formulario = (
+    <form action={`/${locale}/cota`} method="get" role="search">
+      {semResposta && <p className={s.ouDigite}>{t("ouDigite")}</p>}
+      <label htmlFor="carteira">{t("rotulo")}</label>
+      <p id="dica-carteira" className={s.dica}>
+        {t("dica")}
+      </p>
+      <div className={s.campoLinha}>
+        <input
+          id="carteira"
+          name="carteira"
+          className={s.campo}
+          defaultValue={digitado}
+          placeholder="0x…"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-invalid={idErro ? "true" : undefined}
+          aria-describedby={idErro ? `dica-carteira ${idErro}` : "dica-carteira"}
+        />
+        <button type="submit" className="botao botao-primario">
+          {t("botao")}
+        </button>
+      </div>
+    </form>
+  );
+
+  const exemplosBloco =
+    exemplos.length === 0 ? null : (
+      <>
+        <p className={s.exemplosTitulo} id="titulo-exemplos">
+          {t(semResposta ? "escolhaExemplo" : "exemplos")}
+        </p>
+        <ul className={`${s.exemplos} ${semResposta ? s.exemplosPrimeiro : ""}`} aria-labelledby="titulo-exemplos">
+          {exemplos.map((e) => (
+            <li key={e.carteira}>
+              <a
+                className="escolha"
+                href={`/${locale}/cota?carteira=${e.carteira}`}
+                title={encurtarEndereco(e.carteira)}
+                aria-current={atual === e.carteira ? "true" : undefined}
+              >
+                {t(`exemplo.${e.chave}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+
   return (
     <details className={s.busca} open={aberta}>
       <summary>{t(temResposta ? "outra" : "uma")}</summary>
       <div className={s.buscaCorpo}>
-        <form action={`/${locale}/cota`} method="get" role="search">
-          <label htmlFor="carteira">{t("rotulo")}</label>
-          <p id="dica-carteira" className={s.dica}>
-            {t("dica")}
-          </p>
-          <div className={s.campoLinha}>
-            <input
-              id="carteira"
-              name="carteira"
-              className={s.campo}
-              defaultValue={digitado}
-              placeholder="0x…"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-invalid={idErro ? "true" : undefined}
-              aria-describedby={idErro ? `dica-carteira ${idErro}` : "dica-carteira"}
-            />
-            <button type="submit" className="botao botao-primario">
-              {t("botao")}
-            </button>
-          </div>
-        </form>
-
-        {exemplos.length > 0 && (
-          <>
-            <p className={s.exemplosTitulo} id="titulo-exemplos">
-              {t("exemplos")}
-            </p>
-            <ul className={s.exemplos} aria-labelledby="titulo-exemplos">
-              {exemplos.map((e) => (
-                <li key={e.carteira}>
-                  <a
-                    className="escolha"
-                    href={`/${locale}/cota?carteira=${e.carteira}`}
-                    title={encurtarEndereco(e.carteira)}
-                    aria-current={atual === e.carteira ? "true" : undefined}
-                  >
-                    {t(`exemplo.${e.chave}`)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        {/* Sem resposta na tela, as contas de exemplo vêm primeiro: um toque, nada para digitar. */}
+        {semResposta && exemplosBloco}
+        {formulario}
+        {!semResposta && exemplosBloco}
       </div>
     </details>
   );

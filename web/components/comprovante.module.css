@@ -99,6 +99,12 @@
 .acao {
   margin: 0;
 }
+/* no celular, o botão do próximo passo ocupa a largura toda: mais fácil de acertar com o polegar */
+@media (max-width: 559px) {
+  .acao :global(.botao) {
+    width: 100%;
+  }
+}
 
 /* ---------- campo de valor em reais ---------- */
 
@@ -340,4 +346,21 @@
 }
 .naoViu li:nth-child(3) .tampa {
   width: 70%;
+}
+
+/* "Enviar por mensagem": link e texto do comprovante recolhidos; o próximo passo vem antes */
+.enviar {
+  border-top: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+}
+.enviar > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  color: var(--destaque);
+  font-weight: 650;
+  cursor: pointer;
+}
+.enviar[open] > summary {
+  margin-bottom: var(--e3);
 }

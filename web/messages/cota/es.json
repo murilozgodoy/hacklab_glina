@@ -38,7 +38,7 @@
   },
   "extrato": {
     "titulo": "Verifica tu cuota",
-    "intro": "Escribe la dirección de una cuenta para ver el extracto de las cuotas en palabras simples. Cada movimiento se puede revisar en el registro público.",
+    "intro": "Elige una cuenta de ejemplo para ver el extracto de tus cuotas en lenguaje sencillo. Cada movimiento se puede revisar en el registro público.",
     "busca": {
       "uma": "Consultar una cuenta",
       "outra": "Consultar otra cuenta",
@@ -46,6 +46,8 @@
       "dica": "Empieza con 0x, seguido de 40 letras y números.",
       "botao": "Ver el extracto",
       "exemplos": "Cuentas de ejemplo (ficticias)",
+      "escolhaExemplo": "Elige una cuenta de ejemplo (ficticia)",
+      "ouDigite": "O escribe la dirección de una cuenta",
       "exemplo": {
         "aportes": "Con aportes",
         "bloqueio": "Que ya fue bloqueada",
@@ -222,6 +224,7 @@
       "titulo": "¿Necesitas mostrar que tienes una reserva?",
       "texto": "Para alquilar un inmueble o pedir un financiamiento, muestra que tienes al menos un valor en cuotas sin enviar este extracto. Quien lo recibe ve solo la confirmación.",
       "botao": "Comprobar mi patrimonio sin mostrar mi extracto",
+      "atalho": "Comprobar este patrimonio a alguien",
       "semSaldo": "Esta cuenta no tiene cuotas ahora, así que no hay patrimonio para comprobar.",
       "naoConfere": "El saldo de esta cuenta no se confirmó. Mientras eso no se resuelva, no se ofrece el comprobante.",
       "semCadeado": "Esta cuenta todavía no está preparada para emitir comprobantes. La preparación se hace una sola vez, desde la propia cuenta.",

@@ -72,6 +72,16 @@ function lembrarNestaAba(marca: string): void {
   }
 }
 
+/** Leva a vista até o próximo passo, sem pulo brusco para quem pediu menos movimento. */
+function levarAte(seletor: string) {
+  requestAnimationFrame(() => {
+    const alvo = document.querySelector<HTMLElement>(seletor);
+    if (!alvo) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  });
+}
+
 export function Verificador({ locale }: { locale: string }) {
   const t = useTranslations("verificar");
   const tc = useTranslations("comprovante");
@@ -92,6 +102,10 @@ export function Verificador({ locale }: { locale: string }) {
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [conferindo, setConferindo] = useState(false);
   const [conferido, setConferido] = useState<Conferido | null>(null);
+  // O resultado aparece na vista sozinho, inclusive quando chega pelo link do comprovante.
+  useEffect(() => {
+    if (conferido) levarAte("[data-campo=resultado]");
+  }, [conferido]);
   const [falhaDaConferencia, setFalhaDaConferencia] = useState<{ veredito: Veredito; codigo: FalhaDaTela } | null>(null);
   const jaAbriuOLink = useRef(false);
   // Atalho da demonstração: depois de gerar o pedido de exemplo, leva a pessoa ao "fazer as duas partes".

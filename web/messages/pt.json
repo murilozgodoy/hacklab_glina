@@ -19,7 +19,14 @@
   "provar": {
     "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
     "explicacao": "Você comprova que tem pelo menos um valor em cotas. Quem pediu não vê sua carteira, seu saldo exato nem seu histórico. Tudo é calculado neste aparelho.",
+    "simular": {
+      "titulo": "Ainda não recebeu um pedido?",
+      "texto": "Veja como funciona com um pedido de exemplo: uma imobiliária pedindo que você comprove pelo menos R$ 60.000 em cotas para alugar um imóvel.",
+      "botao": "Usar um pedido de exemplo",
+      "abrindo": "Preparando o pedido de exemplo…"
+    },
     "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
+    "jaRecebeu": "Já recebeu um pedido?",
     "colarPedido": "Link ou código do pedido",
     "abrirPedido": "Abrir pedido",
     "criarPedido": "Não tem um pedido? Crie um para testar.",
@@ -52,6 +59,7 @@
     "seCortar": "Se o link for cortado no aplicativo de mensagens, copie o comprovante inteiro abaixo e peça para colarem na tela de conferência.",
     "comprovante": "Comprovante (texto completo)",
     "duasPartes": "Abrir como quem pediu, nesta tela",
+    "enviar": "Enviar por mensagem (link e texto do comprovante)",
     "tempo": "Gerado em {ms} ms, neste aparelho.",
     "semExemplos": "Não há carteiras de exemplo disponíveis.",
     "pedidosDaqui": "Pedidos feitos neste navegador",
