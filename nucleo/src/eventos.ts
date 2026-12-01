@@ -1,8 +1,8 @@
 // Leitura dos eventos do CotaToken pelo RPC, com viem (seções 5.2 e 6.1, ADR 0015).
 //
-// PENDENTE: `lerEventos` ainda não foi testado contra o CotaToken de verdade. Os testes de
-// hoje usam um cliente de mentira (test/eventos.test.ts). Falta o teste no Anvil, quando o
-// contrato do Gabriel chegar na main.
+// Testes: test/eventos.test.ts (cliente de mentira: faixas, confirmações, falhas) e
+// test/eventos.anvil.test.ts (o CotaToken de verdade publicado no Anvil). Ainda não foi
+// testado contra a Sepolia, porque os contratos não foram publicados lá.
 //
 // Regras de leitura do ADR 0026 (RPCs públicos da Sepolia medidos em 30/11): só grava até o
 // bloco `finalized` (margem fixa de 96 blocos se o RPC não aceitar a etiqueta), faixas de

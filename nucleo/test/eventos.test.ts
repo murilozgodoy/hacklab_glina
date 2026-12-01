@@ -1,6 +1,6 @@
 // lerEventos: faixas de blocos, id txHash:logIndex, sem duplicar, só blocos confirmados.
-// Aqui o RPC é um cliente de mentira. PENDENTE: o teste contra o CotaToken de verdade no
-// Anvil, quando o contrato chegar na main (ver o it.todo no fim).
+// Aqui o RPC é um cliente de mentira. O teste contra o CotaToken de verdade, no Anvil,
+// fica em eventos.anvil.test.ts.
 import { describe, expect, it } from "vitest";
 import { createPublicClient, http } from "viem";
 import {
@@ -326,6 +326,4 @@ describe("lerEventos", () => {
       "Resgate",
     ]);
   });
-
-  it.todo("PENDENTE: contra o CotaToken de verdade no Anvil (emissão, transferência, bloqueio, resgate)");
 });
