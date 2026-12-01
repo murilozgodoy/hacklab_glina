@@ -9,7 +9,7 @@ import { abiCadeados, abiCotaToken, abiValorCota } from "./abis";
 import type { OpcoesAnomalias } from "./anomalias";
 import { montarCache } from "./cache";
 import { lerImpressoes } from "./cadeados-rede";
-import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type OpcoesLeitura } from "./eventos";
+import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type LeituraDeEventos, type OpcoesLeitura } from "./eventos";
 import { normalizarEndereco } from "./movimentos";
 import { PAPEL, aplicarPapeis } from "./papeis";
 import { reconstruirBloqueios, reconstruirSaldos } from "./saldos";
@@ -195,7 +195,15 @@ export type EntradaDoIndexador = {
   tentativasRecusadas?: readonly TentativaRecusada[];
   opcoesLeitura?: OpcoesLeitura;
   opcoesAnomalias?: OpcoesAnomalias;
+  /**
+   * Chamada depois da leitura dos eventos: até onde ela foi e de onde veio o limite (o bloco final
+   * informado pela rede ou a margem fixa). O cache não guarda isso (seção 6.2); o comando mostra
+   * no terminal, porque o snapshot exige bloco final.
+   */
+  aoLer?: (sobre: SobreALeitura) => void;
 };
+
+export type SobreALeitura = Pick<LeituraDeEventos, "ateBloco" | "blocoAtual" | "blocoSeguro" | "origemDoBlocoSeguro">;
 
 /**
  * Lê os eventos confirmados, lê o saldo de cada carteira no mesmo bloco e monta o cache.
@@ -230,6 +238,12 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
   const anterior = e.anterior?.papeis ? e.anterior : undefined;
   const jaLido = anterior?.blocoFinal ?? e.blocoInicial - 1;
   const leitura = await lerEventos(e.cliente, e.contratos, BigInt(jaLido + 1), undefined, e.opcoesLeitura);
+  e.aoLer?.({
+    ateBloco: leitura.ateBloco,
+    blocoAtual: leitura.blocoAtual,
+    blocoSeguro: leitura.blocoSeguro,
+    origemDoBlocoSeguro: leitura.origemDoBlocoSeguro,
+  });
   const eventos = juntarEventos(anterior?.eventos ?? [], leitura.eventos);
   const blocoFinal = Math.max(jaLido, leitura.ateBloco);
   const papeis = aplicarPapeis(anterior?.papeis, leitura.eventosDePapel);

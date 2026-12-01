@@ -47,6 +47,8 @@ function rede(
     naoEh?: "token" | "cadeados" | "valor";
     /** O contrato diz que ninguém tem papel (os eventos de papel do histórico ficaram velhos). */
     semPapeis?: boolean;
+    /** O RPC não aceita a etiqueta "finalized": a leitura cai na margem fixa de 96 blocos. */
+    semFinalizado?: boolean;
   } = {
     blocoAtual: 1000,
   },
@@ -57,6 +59,7 @@ function rede(
     getCode: async () => (opcoes.semContrato ? "0x" : "0x6080"),
     getBlockNumber: async () => BigInt(opcoes.blocoAtual),
     getBlock: async (pedido) => {
+      if ("blockTag" in pedido && opcoes.semFinalizado) throw new Error("invalid block tag: finalized");
       const numero = "blockTag" in pedido ? BigInt(opcoes.blocoAtual - 85) : pedido.blockNumber;
       return { number: numero, timestamp: BigInt(T0) + numero * 12n };
     },
@@ -173,6 +176,20 @@ describe("indexar", () => {
     expect(cache.eventos).toHaveLength(3);
     expect(Object.keys(cache.valores)).toEqual(["1"]); // no bloco 365 só existia o valor da foto 1
     expect(cache.carteiras[MARIA]).toMatchObject({ saldoOnChain: u(70).toString(), consistente: true });
+  });
+
+  it("avisa até onde leu e de onde veio o limite: o bloco final da rede ou a margem de 96 blocos", async () => {
+    const avisos: unknown[] = [];
+    const final = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente, { aoLer: (sobre) => avisos.push(sobre) }));
+    expect(final.blocoFinal).toBe(915);
+    expect(avisos).toEqual([{ ateBloco: 915, blocoAtual: 1000, blocoSeguro: 915, origemDoBlocoSeguro: "FINALIZADO" }]);
+
+    avisos.length = 0;
+    const margem = await indexar(entrada(rede({ blocoAtual: 1000, semFinalizado: true }).cliente, { aoLer: (sobre) => avisos.push(sobre) }));
+    expect(margem.blocoFinal).toBe(904);
+    expect(avisos).toEqual([{ ateBloco: 904, blocoAtual: 1000, blocoSeguro: 904, origemDoBlocoSeguro: "MARGEM" }]);
+    // o cache não muda de formato (seção 6.2): a origem só vai para quem chamou
+    expect(Object.keys(margem)).toEqual(Object.keys(final));
   });
 
   it("continuar de um cache anterior não duplica nada", async () => {
