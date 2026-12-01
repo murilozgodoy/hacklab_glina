@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, Vm} from "forge-std/Test.sol";
 import {ValorCota} from "../src/ValorCota.sol";
 
 /// Faz publicações e correções aleatórias, às vezes válidas e às vezes não, em poucos snapshots.
 /// Guarda o histórico que a regra manda ter e anota toda "surpresa": o contrato aceitou o que devia recusar,
 /// recusou o que devia aceitar, ou subiu a versão em outro passo que não 1.
+/// Em paralelo, monta um segundo histórico só com os eventos emitidos, como o indexador faz, sem olhar o que
+/// foi pedido ao contrato.
 contract Gestora is Test {
     ValorCota internal valor;
     address internal admin;
@@ -25,6 +27,25 @@ contract Gestora is Test {
 
     uint256 public surpresas;
     string public ultimaSurpresa;
+
+    // ---- histórico montado só com os eventos (ValorPublicado e ValorCorrigido)
+
+    /// O que os eventos disseram de uma versão. `eventos` conta quantos eventos citaram essa versão.
+    struct Linha {
+        uint256 eventos;
+        bool publicacao;
+        uint256 preco;
+        uint256 cambio;
+    }
+
+    mapping(uint64 snapshotId => mapping(uint32 versao => Linha)) public linhaPorEvento;
+    mapping(uint64 snapshotId => uint256) public eventosDoSnapshot;
+    mapping(uint64 snapshotId => uint256) public publicacoesPorEvento;
+    mapping(uint64 snapshotId => uint32) public maiorVersaoPorEvento;
+    mapping(uint64 snapshotId => string) public dataPorEvento;
+    /// Log de outro contrato, com outro formato, de outro snapshot que não o da chamada, numa chamada recusada,
+    /// ou mais de um log numa chamada aceita.
+    uint256 public logsInesperados;
 
     constructor(ValorCota _valor, address _admin) {
         valor = _valor;
@@ -60,6 +81,47 @@ contract Gestora is Test {
         return ("2026-13-01", false);
     }
 
+    /// Vazio (sempre recusado), um byte só, ou um texto que muda de uma correção para outra.
+    function _motivo(uint256 x) internal pure returns (string memory) {
+        uint256 k = x % 5;
+        if (k == 0) return "";
+        if (k == 1) return "x";
+        return string.concat("FICTICIO: correcao ", vm.toString((x >> 8) % 1000));
+    }
+
+    /// Lê os logs de uma chamada como o indexador: só o endereço do contrato, os tópicos e os dados.
+    function _reproduzir(Vm.Log[] memory logs, uint64 idDaChamada, bool aceitou) internal {
+        if (logs.length != (aceitou ? 1 : 0)) logsInesperados++;
+        for (uint256 i = 0; i < logs.length; i++) {
+            Vm.Log memory log = logs[i];
+            if (log.emitter != address(valor) || log.topics.length != 2) {
+                logsInesperados++;
+                continue;
+            }
+            uint64 id = uint64(uint256(log.topics[1]));
+            if (id != idDaChamada) logsInesperados++;
+
+            uint32 versao;
+            Linha memory linha;
+            if (log.topics[0] == ValorCota.ValorPublicado.selector) {
+                string memory data;
+                (versao, data, linha.preco, linha.cambio) = abi.decode(log.data, (uint32, string, uint256, uint256));
+                linha.publicacao = true;
+                publicacoesPorEvento[id]++;
+                dataPorEvento[id] = data;
+            } else if (log.topics[0] == ValorCota.ValorCorrigido.selector) {
+                (versao, linha.preco, linha.cambio,) = abi.decode(log.data, (uint32, uint256, uint256, string));
+            } else {
+                logsInesperados++;
+                continue;
+            }
+            linha.eventos = linhaPorEvento[id][versao].eventos + 1;
+            linhaPorEvento[id][versao] = linha;
+            eventosDoSnapshot[id]++;
+            if (versao > maiorVersaoPorEvento[id]) maiorVersaoPorEvento[id] = versao;
+        }
+    }
+
     function _surpresa(string memory o_que) internal {
         surpresas++;
         ultimaSurpresa = o_que;
@@ -76,21 +138,28 @@ contract Gestora is Test {
             quem == admin && id != 0 && esperado[id].length == 0 && preco != 0 && cambio != 0 && dataValida;
         uint32 antes = valor.versaoAtual(id);
 
+        bool aceitou;
+        vm.recordLogs();
         vm.prank(quem);
         try valor.publicar(id, data, preco, cambio) {
-            if (!deveAceitar) return _surpresa("publicar aceitou o que devia recusar");
-            if (valor.versaoAtual(id) != antes + 1) return _surpresa("publicar nao subiu a versao em 1");
-            esperado[id].push(Par(preco, cambio));
-            dataEsperada[id] = data;
-        } catch {
+            aceitou = true;
+        } catch {}
+        _reproduzir(vm.getRecordedLogs(), id, aceitou);
+
+        if (!aceitou) {
             if (deveAceitar) _surpresa("publicar recusou o que devia aceitar");
+            return;
         }
+        if (!deveAceitar) return _surpresa("publicar aceitou o que devia recusar");
+        if (valor.versaoAtual(id) != antes + 1) return _surpresa("publicar nao subiu a versao em 1");
+        esperado[id].push(Par(preco, cambio));
+        dataEsperada[id] = data;
     }
 
     function corrigir(uint256 semente, uint256 p, uint256 c) external {
         uint64 id = uint64(semente % N_FOTOS);
         address quem = (semente >> 64) % 8 == 0 ? intruso : admin;
-        string memory motivo = (semente >> 128) % 5 == 0 ? "" : "FICTICIO: correcao";
+        string memory motivo = _motivo(semente >> 128);
         uint256 preco = _quantia(p);
         uint256 cambio = _quantia(c);
 
@@ -99,14 +168,21 @@ contract Gestora is Test {
         bool deveAceitar = quem == admin && n > 0 && preco != 0 && cambio != 0 && bytes(motivo).length > 0 && mudou;
         uint32 antes = valor.versaoAtual(id);
 
+        bool aceitou;
+        vm.recordLogs();
         vm.prank(quem);
         try valor.corrigir(id, preco, cambio, motivo) {
-            if (!deveAceitar) return _surpresa("corrigir aceitou o que devia recusar");
-            if (valor.versaoAtual(id) != antes + 1) return _surpresa("corrigir nao subiu a versao em 1");
-            esperado[id].push(Par(preco, cambio));
-        } catch {
+            aceitou = true;
+        } catch {}
+        _reproduzir(vm.getRecordedLogs(), id, aceitou);
+
+        if (!aceitou) {
             if (deveAceitar) _surpresa("corrigir recusou o que devia aceitar");
+            return;
         }
+        if (!deveAceitar) return _surpresa("corrigir aceitou o que devia recusar");
+        if (valor.versaoAtual(id) != antes + 1) return _surpresa("corrigir nao subiu a versao em 1");
+        esperado[id].push(Par(preco, cambio));
     }
 }
 
@@ -152,6 +228,30 @@ contract ValorCotaInvariantTest is Test {
             }
             _vazio(id, 0);
             _vazio(id, uint32(n + 1));
+        }
+    }
+
+    /// O histórico montado só com os eventos é igual ao que as consultas devolvem: cada versão de 1 até a atual
+    /// tem exatamente um evento (a 1 é a publicação, as outras são correções), com a mesma versão, data, preço
+    /// e câmbio de `valorDe`. É o que garante que o indexador (eventos) e o verificador (consulta) veem o mesmo.
+    function invariant_eventos_reconstroem_o_valorDe() public view {
+        assertEq(gestora.logsInesperados(), 0, "log inesperado");
+        for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
+            uint32 n = valor.versaoAtual(id);
+            assertEq(gestora.eventosDoSnapshot(id), n, "eventos do snapshot != versao atual");
+            assertEq(gestora.maiorVersaoPorEvento(id), n, "maior versao nos eventos != versao atual");
+            assertEq(gestora.publicacoesPorEvento(id), n == 0 ? 0 : 1, "publicacoes do snapshot");
+            string memory dataPorEvento = gestora.dataPorEvento(id);
+            for (uint32 v = 1; v <= n; v++) {
+                (uint256 eventos, bool publicacao, uint256 precoPorEvento, uint256 cambioPorEvento) =
+                    gestora.linhaPorEvento(id, v);
+                assertEq(eventos, 1, "versao sem evento ou com mais de um");
+                assertEq(publicacao, v == 1, "so a versao 1 vem de ValorPublicado");
+                (string memory data, uint256 preco, uint256 cambio) = valor.valorDe(id, v);
+                assertEq(data, dataPorEvento, "dataISO do evento != valorDe");
+                assertEq(preco, precoPorEvento, "preco do evento != valorDe");
+                assertEq(cambio, cambioPorEvento, "cambio do evento != valorDe");
+            }
         }
     }
 
