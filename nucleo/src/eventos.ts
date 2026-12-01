@@ -1,0 +1,248 @@
+// Leitura dos eventos do CotaToken pelo RPC, com viem (seções 5.2 e 6.1, ADR 0015).
+//
+// PENDENTE: `lerEventos` ainda não foi testado contra o CotaToken de verdade. Os testes de
+// hoje usam um cliente de mentira (test/eventos.test.ts). Falta o teste no Anvil, quando o
+// contrato do Gabriel chegar na main. O tamanho da faixa e o número de confirmações são
+// provisórios até sair a checagem dos RPCs públicos da Sepolia.
+//
+// Este arquivo roda no navegador: nada de APIs do Node aqui.
+import { parseAbi } from "viem";
+import { ENDERECO_ZERO, enderecoOuNull, normalizarEndereco, organizarEventos } from "./movimentos";
+import type { Endereco, Evento } from "./tipos";
+
+/** Eventos do CotaToken que entram no extrato (seção 6.1). O Approval fica de fora. */
+export const ABI_EVENTOS_COTA_TOKEN = parseAbi([
+  "event Transfer(address indexed from, address indexed to, uint256 value)",
+  "event Emissao(address indexed para, uint256 qtd, bytes32 refPagamento)",
+  "event Bloqueio(address indexed carteira, string motivo)",
+  "event Desbloqueio(address indexed carteira)",
+  "event Resgate(address indexed carteira, uint256 qtd)",
+]);
+
+/** O que usamos de um log já decodificado pelo viem. */
+export type LogLido = {
+  eventName: string;
+  args: Readonly<Record<string, unknown>>;
+  blockNumber: bigint | null;
+  logIndex: number | null;
+  transactionHash: Endereco | null;
+  /** Hora do bloco, quando o RPC já manda junto com o log. */
+  blockTimestamp?: bigint | null | undefined;
+  /** `true` quando o log foi desfeito por uma reorganização da rede. */
+  removed?: boolean | undefined;
+};
+
+/** O pedaço do cliente público do viem que a leitura usa. Um `createPublicClient(...)` serve. */
+export type ClienteLeitura = {
+  getBlockNumber: () => Promise<bigint>;
+  getLogs: (pedido: {
+    address: Endereco;
+    events: typeof ABI_EVENTOS_COTA_TOKEN;
+    fromBlock: bigint;
+    toBlock: bigint;
+    strict: true;
+  }) => Promise<readonly LogLido[]>;
+  getBlock: (pedido: { blockNumber: bigint }) => Promise<{ timestamp: bigint }>;
+};
+
+export type OpcoesLeitura = {
+  /** Quantos blocos esperar antes de aceitar um evento (contra reorganizações). Padrão: 5. */
+  confirmacoes?: number;
+  /** Quantos blocos por consulta. RPC público tem limite. Padrão: 1000. */
+  tamanhoFaixa?: bigint;
+  /** Se o RPC recusar uma faixa, ela é dividida ao meio até este tamanho. Padrão: 10. */
+  faixaMinima?: bigint;
+};
+
+export type LeituraDeEventos = {
+  /** Um item por log, sem repetição, em ordem de bloco e logIndex. */
+  eventos: Evento[];
+  deBloco: number;
+  /** Último bloco de fato lido. Fica em `deBloco - 1` quando ainda não havia bloco confirmado. */
+  ateBloco: number;
+  /** Bloco mais recente da rede na hora da leitura. */
+  blocoAtual: number;
+};
+
+/** A consulta falhou. É diferente de "não há eventos", que devolve lista vazia. */
+export class ErroDeLeitura extends Error {
+  constructor(mensagem: string, opcoes?: { cause?: unknown }) {
+    super(mensagem, opcoes);
+    this.name = "ErroDeLeitura";
+  }
+}
+
+export const CONFIRMACOES_PADRAO = 5;
+export const TAMANHO_FAIXA_PADRAO = 1000n;
+export const FAIXA_MINIMA_PADRAO = 10n;
+
+/** Corta [de, ate] em pedaços de até `tamanho` blocos. */
+export function dividirEmFaixas(de: bigint, ate: bigint, tamanho: bigint): [bigint, bigint][] {
+  if (tamanho < 1n) throw new RangeError("o tamanho da faixa precisa ser pelo menos 1");
+  const faixas: [bigint, bigint][] = [];
+  for (let inicio = de; inicio <= ate; inicio += tamanho) {
+    const fim = inicio + tamanho - 1n;
+    faixas.push([inicio, fim < ate ? fim : ate]);
+  }
+  return faixas;
+}
+
+function endereco(valor: unknown, campo: string): Endereco | null {
+  if (typeof valor !== "string") throw new ErroDeLeitura(`log sem o campo ${campo}`);
+  return enderecoOuNull(valor);
+}
+
+function quantidade(valor: unknown, campo: string): string {
+  if (typeof valor !== "bigint") throw new ErroDeLeitura(`log sem o campo ${campo}`);
+  return valor.toString();
+}
+
+/**
+ * Log decodificado -> evento no formato da seção 6.2. Devolve `null` se não for um evento
+ * do extrato ou se o log ainda não estiver num bloco.
+ * Endereços em minúsculas; o endereço zero vira `null`; a quantidade vira texto.
+ */
+export function logParaEvento(log: LogLido, timestamp: number): Evento | null {
+  if (log.blockNumber === null || log.logIndex === null || log.transactionHash === null) return null;
+  const txHash = normalizarEndereco(log.transactionHash);
+  const comum = {
+    id: `${txHash}:${log.logIndex}`,
+    bloco: Number(log.blockNumber),
+    logIndex: log.logIndex,
+    timestamp,
+    txHash,
+  };
+  const a = log.args;
+  switch (log.eventName) {
+    case "Transfer":
+      return {
+        ...comum,
+        tipo: "TRANSFERENCIA",
+        de: endereco(a["from"], "from"),
+        para: endereco(a["to"], "to"),
+        quantidade: quantidade(a["value"], "value"),
+      };
+    case "Emissao":
+      return {
+        ...comum,
+        tipo: "EMISSAO",
+        de: null,
+        para: endereco(a["para"], "para"),
+        quantidade: quantidade(a["qtd"], "qtd"),
+        extra: { refPagamento: typeof a["refPagamento"] === "string" ? a["refPagamento"] : "" },
+      };
+    case "Resgate":
+      return {
+        ...comum,
+        tipo: "RESGATE",
+        de: endereco(a["carteira"], "carteira"),
+        para: null,
+        quantidade: quantidade(a["qtd"], "qtd"),
+      };
+    case "Bloqueio":
+      return {
+        ...comum,
+        tipo: "BLOQUEIO",
+        de: null,
+        para: endereco(a["carteira"], "carteira"),
+        quantidade: "0",
+        extra: { motivo: typeof a["motivo"] === "string" ? a["motivo"] : "" },
+      };
+    case "Desbloqueio":
+      return { ...comum, tipo: "DESBLOQUEIO", de: null, para: endereco(a["carteira"], "carteira"), quantidade: "0" };
+    default:
+      return null;
+  }
+}
+
+/** Junta o que já se tinha com uma leitura nova, sem duplicar e em ordem. */
+export function juntarEventos(antigos: readonly Evento[], novos: readonly Evento[]): Evento[] {
+  return organizarEventos([...antigos, ...novos]).unicos;
+}
+
+/**
+ * Lê os eventos do CotaToken de `deBloco` até `ateBloco` (ou até o último bloco confirmado,
+ * o que for menor).
+ *
+ * - Em faixas, porque RPC público limita o tamanho da consulta. Faixa recusada é dividida ao meio.
+ * - Só blocos com `confirmacoes` blocos por cima. No Anvil, usar `confirmacoes: 0`.
+ * - Id de cada evento: `txHash:logIndex`. Log repetido ou removido não entra.
+ * - Falha de rede vira `ErroDeLeitura`. Lista vazia quer dizer que não há eventos.
+ */
+export async function lerEventos(
+  cliente: ClienteLeitura,
+  contratos: { cotaToken: Endereco },
+  deBloco: bigint,
+  ateBloco?: bigint,
+  opcoes: OpcoesLeitura = {},
+): Promise<LeituraDeEventos> {
+  const confirmacoes = BigInt(opcoes.confirmacoes ?? CONFIRMACOES_PADRAO);
+  const tamanhoFaixa = opcoes.tamanhoFaixa ?? TAMANHO_FAIXA_PADRAO;
+  const faixaMinima = opcoes.faixaMinima ?? FAIXA_MINIMA_PADRAO;
+
+  let blocoAtual: bigint;
+  try {
+    blocoAtual = await cliente.getBlockNumber();
+  } catch (causa) {
+    throw new ErroDeLeitura("não foi possível consultar o bloco atual da rede", { cause: causa });
+  }
+  const confirmado = blocoAtual - confirmacoes;
+  const fim = ateBloco !== undefined && ateBloco < confirmado ? ateBloco : confirmado;
+
+  async function lerFaixa(de: bigint, ate: bigint): Promise<LogLido[]> {
+    try {
+      return [
+        ...(await cliente.getLogs({
+          address: contratos.cotaToken,
+          events: ABI_EVENTOS_COTA_TOKEN,
+          fromBlock: de,
+          toBlock: ate,
+          strict: true,
+        })),
+      ];
+    } catch (causa) {
+      const tamanho = ate - de + 1n;
+      if (tamanho <= faixaMinima) {
+        throw new ErroDeLeitura(`o RPC não respondeu a leitura dos blocos ${de} a ${ate}`, { cause: causa });
+      }
+      const meio = de + tamanho / 2n - 1n;
+      return [...(await lerFaixa(de, meio)), ...(await lerFaixa(meio + 1n, ate))];
+    }
+  }
+
+  const horas = new Map<bigint, number>();
+  async function horaDoBloco(bloco: bigint): Promise<number> {
+    const conhecida = horas.get(bloco);
+    if (conhecida !== undefined) return conhecida;
+    try {
+      const hora = Number((await cliente.getBlock({ blockNumber: bloco })).timestamp);
+      horas.set(bloco, hora);
+      return hora;
+    } catch (causa) {
+      throw new ErroDeLeitura(`não foi possível consultar a hora do bloco ${bloco}`, { cause: causa });
+    }
+  }
+
+  const eventos: Evento[] = [];
+  for (const [de, ate] of dividirEmFaixas(deBloco, fim, tamanhoFaixa)) {
+    for (const log of await lerFaixa(de, ate)) {
+      if (log.removed === true || log.blockNumber === null) continue;
+      if (log.blockNumber < de || log.blockNumber > ate) continue; // RPC devolveu fora do pedido
+      const hora =
+        log.blockTimestamp !== undefined && log.blockTimestamp !== null
+          ? Number(log.blockTimestamp)
+          : await horaDoBloco(log.blockNumber);
+      const evento = logParaEvento(log, hora);
+      if (evento !== null) eventos.push(evento);
+    }
+  }
+
+  return {
+    eventos: juntarEventos([], eventos),
+    deBloco: Number(deBloco),
+    ateBloco: Number(fim < deBloco ? deBloco - 1n : fim),
+    blocoAtual: Number(blocoAtual),
+  };
+}
+
+export { ENDERECO_ZERO };
