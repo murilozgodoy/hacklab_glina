@@ -69,6 +69,15 @@ export function formatarCotasInteiras(unidades: bigint, locale: string): string 
   return new Intl.NumberFormat(idiomaIntl(locale)).format(unidades / 1_000_000n);
 }
 
+/**
+ * As cotas inteiras de um pedido, no mesmo número no bloco do pedido e no resultado (revisão de
+ * 01/12): o mínimo arredondado para baixo ("cerca de 1.176" e "pelo menos 1.176"). No "mais de",
+ * o mínimo é o piso mais uma unidade (ADR 0025): a unidade sai antes, e fica 19.607.
+ */
+export function cotasInteirasDoPedido(minimo: bigint, estrito: boolean, locale: string): string {
+  return formatarCotasInteiras(estrito ? minimo - 1n : minimo, locale);
+}
+
 /** Separadores do idioma da tela: pt e es, "." no milhar e "," nos centavos; en, o contrário. */
 function separadores(locale: string): { milhar: string; decimal: string } {
   const partes = new Intl.NumberFormat(idiomaIntl(locale)).formatToParts(1234567.5);
@@ -121,10 +130,4 @@ export function extrairCodigo(texto: string): CodigoColado | null {
   const m = resto.match(/^([pr])1\.[A-Za-z0-9_\-.]*\.\d+/);
   if (!m) return null;
   return { tipo: m[1] === "p" ? "PEDIDO" : "RESPOSTA", codigo: m[0] };
-}
-
-/** Unidades mínimas (6 casas) -> cotas inteiras, arredondando para cima, ainda em unidades mínimas. */
-export function cotasInteirasParaCima(unidades: bigint): bigint {
-  const cota = 1_000_000n;
-  return ((unidades + cota - 1n) / cota) * cota;
 }

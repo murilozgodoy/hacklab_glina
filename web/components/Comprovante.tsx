@@ -3,7 +3,7 @@
 // Peças comuns das telas /provar e /verificar. Dono: C (Murilo).
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { cotasInteirasParaCima, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
+import { cotasInteirasDoPedido, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
 import { NoRegistro } from "./NoRegistro";
 import estilos from "./comprovante.module.css";
 
@@ -108,8 +108,8 @@ export function CampoDeCodigo({ id, rotulo, valor }: { id: string; rotulo: strin
 }
 
 /**
- * A conversão de reais para cotas de um pedido, com o preço e o câmbio usados (seção 4.5), e o
- * atalho para o preço publicado no registro público (pedido do Gabriel, 01/12).
+ * A conversão de reais para cotas de um pedido, com o preço e o câmbio usados (seção 4.5).
+ * O atalho para o preço publicado fica só em `AtalhosDoPedido`, logo abaixo (revisão de 01/12).
  * "Mais de": a igualdade é com o piso; o comprovante exige uma unidade acima.
  */
 export function ConversaoDoPedido({
@@ -119,9 +119,7 @@ export function ConversaoDoPedido({
   precoCotaUSD6,
   cambioBRLporUSD6,
   dataISO,
-  versao,
   locale,
-  linkDoPreco,
 }: {
   valorBRL6: bigint;
   minimo: bigint;
@@ -129,22 +127,20 @@ export function ConversaoDoPedido({
   precoCotaUSD6: bigint;
   cambioBRLporUSD6: bigint;
   dataISO: string;
-  versao: number;
   locale: string;
-  linkDoPreco: string | null | undefined;
 }) {
   const t = useTranslations("comprovante");
   return (
     <p className={estilos.suave} data-campo="conversao-do-pedido">
-      {/* Na tela principal, cotas inteiras ("cerca de 1.177"): as 6 casas exatas ficam em "Como isso funciona?". */}
+      {/* Na tela principal, cotas inteiras ("cerca de 1.176"), arredondadas para baixo como no resultado:
+          as 6 casas exatas ficam em "Como isso funciona?". */}
       {t(estrito ? "conversaoTelaEstrita" : "conversaoTela", {
         valor: formatarReais(valorBRL6, locale),
-        cotas: formatarUnidades(cotasInteirasParaCima(estrito ? minimo - 1n : minimo), locale),
+        cotas: cotasInteirasDoPedido(minimo, estrito, locale),
         preco: formatarUnidades(precoCotaUSD6, locale, 6, 2),
         cambio: formatarUnidades(cambioBRLporUSD6, locale, 6, 2),
         data: formatarData(dataISO, locale),
-      })}{" "}
-      <NoRegistro compacto href={linkDoPreco} rotulo={t("noRegistro.precoCambio", { versao })} />
+      })}
     </p>
   );
 }

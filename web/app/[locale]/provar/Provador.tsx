@@ -497,9 +497,7 @@ export function Provador({ locale }: { locale: string }) {
                   precoCotaUSD6={aberto.dados.precoCotaUSD6}
                   cambioBRLporUSD6={aberto.dados.cambioBRLporUSD6}
                   dataISO={aberto.dados.dataISO}
-                  versao={aberto.dados.versaoValor}
                   locale={locale}
-                  linkDoPreco={registro?.preco}
                 />
               )}
             <AtalhosDoPedido foto={registro?.foto} preco={registro?.preco} />

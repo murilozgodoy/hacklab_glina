@@ -131,13 +131,3 @@ describe("linkDeProva (o 'ver registro original' de cada passo da página inicia
     expect(linkDeProva("javascript:alert(1)", false)).toBeNull();
   });
 });
-
-describe("cotasInteirasParaCima (conversão na tela principal do pedido)", () => {
-  it("arredonda para a cota inteira de cima, sem perder o exato", async () => {
-    const { cotasInteirasParaCima } = await import("../../lib/formatos");
-    expect(cotasInteirasParaCima(1_176_470_589n)).toBe(1_177_000_000n);
-    expect(cotasInteirasParaCima(1_177_000_000n)).toBe(1_177_000_000n);
-    expect(cotasInteirasParaCima(1n)).toBe(1_000_000n);
-    expect(cotasInteirasParaCima(0n)).toBe(0n);
-  });
-});
