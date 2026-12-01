@@ -461,10 +461,10 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 
 **Contratos**
 - `CotaToken`: ERC-20 com `decimals = 6` e papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`. `emitir(para, qtd, refPagamento)`, `bloquear(carteira, motivo)`, `desbloquear(carteira)`, `resgatar(qtd)`. Transferência de carteira bloqueada reverte com mensagem.
-- `registrar(bytes32 impressao)`: chamado pela própria carteira. Recusa impressão zero e impressão já usada.
-- `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos.
+- `registrar(bytes32 impressao)`: chamado pela própria carteira, um cadeado por carteira. Recusa impressão zero, impressão já usada por qualquer carteira (inclusive uma antiga, já trocada) e impressão maior ou igual ao módulo do BN254 (ADR 0023). Sem isso, uma impressão inválida faria o snapshot recusar a foto inteira.
+- `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos. Mesmas recusas do `registrar` (ADR 0023).
 - O contrato não calcula Poseidon. Só guarda a impressão.
-- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve.
+- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. Consulta: `raizDe(snapshotId)` (seção 6.1, ADR 0023).
 - `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos.
 - Contratos verificados no explorador.
 
@@ -569,7 +569,28 @@ event ValorPublicado(uint64 indexed snapshotId, uint32 versao, string dataISO, u
 event ValorCorrigido(uint64 indexed snapshotId, uint32 versao, uint256 novoPrecoCotaUSD6, uint256 novoCambioBRLporUSD6, string motivo);
 ```
 
-Regras: emissão também gera `Transfer` vindo do endereço zero; resgate queima e gera `Transfer` para o endereço zero. O tradutor junta os dois logs da mesma transação em **uma** frase, sem duplicar.
+Regras: emissão também gera `Transfer` vindo do endereço zero; resgate queima e gera `Transfer` para o endereço zero. Na mesma transação, o `Transfer` vem **antes** do evento próprio. O tradutor junta os dois logs da mesma transação em **uma** frase, sem duplicar.
+
+Eventos de papéis do OpenZeppelin, emitidos pelo `CotaToken` e usados pelo site em "quem pode mexer nas cotas" (ADR 0023). `ADMIN` é `0x00`; `EMISSOR` e `COMPLIANCE` são `keccak256` do nome:
+
+```solidity
+event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
+event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
+event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
+error CarteiraBloqueada(address carteira); // seletor 0xb68e07ad: transferência, emissão ou resgate com carteira bloqueada (envio ou recebimento)
+```
+
+Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), sem varrer blocos; os eventos continuam para o histórico e o indexador:
+
+```solidity
+// CotaToken
+function bloqueada(address carteira) external view returns (bool);
+// Cadeados: raiz zero = foto não publicada
+function raizDe(uint64 snapshotId) external view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas);
+// ValorCota: versaoAtual zero = nada publicado; valorDe devolve zeros se a versão não existe e nunca reverte
+function versaoAtual(uint64 snapshotId) external view returns (uint32);
+function valorDe(uint64 snapshotId, uint32 versao) external view returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
+```
 
 ### 6.2 Cache do indexador (`public/cache.json`)
 
@@ -963,6 +984,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
+| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; emitir ou resgatar zero recusado; bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
+| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `versaoAtual`, `valorDe`, `bloqueada` (ADR 0023, pedido do Nader) | Fechada |
+| 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
@@ -971,7 +995,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 21h56, por Gabriel (`CotaToken` pronto em branch e em revisão). Antes: 21h55, Nader (sessão de agentes em andamento no resto da parte do B; ver a linha "Conversão, pedido, conferência e telas").
+Última atualização: 30/11, 22h00, por Gabriel (ADR 0023 com as decisões dos contratos e a leitura por consulta; vetor cruzado publicado como branch; `Cadeados` e `ValorCota` começando). Antes: 21h56, Gabriel; 21h55, Nader (sessão de agentes no resto da parte do B).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -981,12 +1005,12 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken` pronto na branch `contratos/cota-token`** (30/11, 21h56), ainda fora da main: 34 de 34 testes (33 de unidade e fuzz, 1 invariante), ciclo inteiro conferido no Anvil (emissão com e sem referência, transferência, bloqueio, tentativa recusada com status 0 e erro `CarteiraBloqueada`, desbloqueio, resgate). Em revisão por sessão nova (seção 7.2). Escolhas a confirmar pelo Gabriel: bloqueio vale para enviar **e receber**; `ADMIN` = `DEFAULT_ADMIN_ROLE` (0x00); referência de pagamento e motivo podem vir vazios. `Cadeados` e `ValorCota` não começaram | Revisão, decisões do Gabriel e merge; depois `Cadeados` (com `registrar` e `trocarCadeado` recusando impressão zero, repetida ou fora do campo) e `ValorCota` |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken` pronto na branch `contratos/cota-token`**, ainda fora da main: 34 de 34 testes, ciclo inteiro conferido no Anvil, escolhas confirmadas pelo Gabriel (ADR 0023). Em revisão por sessão nova (seção 7.2). **`Cadeados` e `ValorCota` começando agora** (30/11, 22h), em branches próprias, com as funções de consulta do ADR 0023 | `CotaToken`: aplicar a revisão e fixar o compilador; depois merge. `Cadeados` e `ValorCota`: testes, Anvil, revisão |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
-| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde na branch `zk/vetor-cruzado`** (30/11), ainda não está na main: TS 25 de 25, Noir 10 de 10, mais a referência externa `Poseidon2(4, 8)` publicada pelo próprio bb.js. Em revisão por sessão nova (seção 7.2). Foi feito antes do ADR 0022 e precisa de ajuste: usar `poseidon.ts` e as funções do `main.nr`, sem duplicar constantes | Adaptar ao ADR 0022 e juntar na main |
-| Árvore em TypeScript | C | **Feita na branch `zk/vetor-cruzado`** (`nucleo/src/arvore.ts`: `montarArvore`, `caminho`, `raiz`, `raizPeloCaminho`), junto com o vetor cruzado. Murilo: não reescrever | Entra na main com o vetor cruzado; C revisa e usa no snapshot. **Gabriel: subir a branch `zk/vetor-cruzado` para o GitHub.** Até a `arvore.ts` chegar na main, o `nucleo/src/foto.ts` do B calcula a árvore com uma função interna pequena (mesma especificação da seção 5.2), marcada para ser trocada |
+| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde e publicado como branch `zk/vetor-cruzado-adr22`** (commit `8cb0ebb`), ainda fora da main. Adaptado ao ADR 0022: hash só pelo `poseidon.ts`, testes chamam as funções do `main.nr` (só entram as linhas `mod vetores; mod vetor_cruzado;`). Núcleo 57 de 57, nargo 26 de 26. Vetores novos: nullifier (3 entradas) e Poseidon2 de 5 entradas (formato do `desafio`). Teste que falha se `vetores.json` e `vetores.nr` divergirem. Tipos do Node separados: `nucleo/src` não compila com `Buffer` ou `process` (mexe em `nucleo/tsconfig.json`, `nucleo/package.json` e `scripts/package.json`). Revisão independente: nada grave | Merge na main quando o Gabriel liberar e depois do commit do B (para não conflitar em `nucleo/package.json`) |
+| Árvore em TypeScript | C | **Feita**, na branch `zk/vetor-cruzado-adr22`: `nucleo/src/arvore.ts` (`folha`, `montarArvore`, `raiz`, `posicao`, `caminho`, `raizPeloCaminho`, assíncronas, sobre o `poseidon.ts`), importável por `@hacklab/nucleo/arvore`. Murilo: não reescrever | Entra na main com o vetor cruzado. B troca a função interna do `foto.ts` por ela; C usa no snapshot |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | **Pronto** (30/11): 4 restrições, **3.790 portas** (eram 4.357; a revisão do Gabriel achou que o `if/else` fazia dois hashes por nível, e agora é um só, o que deixa o circuito abaixo de 4.096), 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
 | Motor do comprovante (`criarMotor` → `gerarComprovante`, `verificarComprovante`) | B | **Funciona no Node** (30/11): 6 de 6 testes com prova real (válido aceito; mínimo acima do saldo e segredo errado recusados ao gerar; prova com 1 byte trocado, outro mínimo e outro código de pedido recusados ao verificar). 94 ms para gerar no Mac (backend nativo), 14.656 bytes | Medir no navegador e no iPhone; CRS servido pelo próprio site |
