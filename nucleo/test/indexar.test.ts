@@ -9,6 +9,8 @@ import { EXPLORADOR, JOAO, MARIA, REF, T0, tx } from "./apoio/fabrica";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const TOKEN = `0x${"70".repeat(20)}` as Endereco;
+const CADEADOS = `0x${"71".repeat(20)}` as Endereco;
+const IMPRESSAO_MARIA = `0x${"0a".repeat(32)}`;
 const u = (n: number) => BigInt(n) * 1_000_000n;
 
 function log(tx_: number, bloco: number, logIndex: number, eventName: string, args: Record<string, unknown>): LogLido {
@@ -23,7 +25,11 @@ const LOGS = [
 ];
 
 /** Rede de mentira: o saldo de cada carteira num bloco é a soma dos Transfer até aquele bloco. */
-function rede(opcoes: { blocoAtual: number; chainId?: number; semContrato?: boolean; saldoFalha?: string; saldoErrado?: string } = { blocoAtual: 1000 }) {
+function rede(
+  opcoes: { blocoAtual: number; chainId?: number; semContrato?: boolean; saldoFalha?: string; saldoErrado?: string; cadeadoFalha?: boolean } = {
+    blocoAtual: 1000,
+  },
+) {
   const blocosDoSaldo: bigint[] = [];
   const cliente: ClienteDoIndexador = {
     getChainId: async () => opcoes.chainId ?? 11155111,
@@ -35,8 +41,13 @@ function rede(opcoes: { blocoAtual: number; chainId?: number; semContrato?: bool
     },
     getLogs: async ({ fromBlock, toBlock }) =>
       LOGS.filter((l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock),
-    readContract: async ({ args, blockNumber }) => {
+    readContract: async ({ address, args, blockNumber }) => {
       const carteira = String(args?.[0]);
+      if (address === CADEADOS) {
+        // Cadeados de mentira: só a Maria tem cadeado, registrado no bloco 120.
+        if (opcoes.cadeadoFalha) throw new Error("fetch failed");
+        return carteira === MARIA && blockNumber! >= 120n ? IMPRESSAO_MARIA.toUpperCase().replace("0X", "0x") : `0x${"00".repeat(32)}`;
+      }
       blocosDoSaldo.push(blockNumber!);
       if (carteira === opcoes.saldoFalha) throw new Error("pruned history unavailable");
       let saldo = 0n;
@@ -55,7 +66,7 @@ function entrada(cliente: ClienteDoIndexador, mudancas: Partial<EntradaDoIndexad
   return {
     cliente,
     rede: { chainId: 11155111, nome: "Sepolia", explorador: EXPLORADOR },
-    contratos: { cotaToken: TOKEN, cadeados: TOKEN, valorCota: TOKEN },
+    contratos: { cotaToken: TOKEN, cadeados: CADEADOS, valorCota: TOKEN },
     blocoInicial: 90,
     geradoEm: "2026-12-02T18:00:00Z",
     // Nesta história o João só recebe por transferência; sem isto, cada envio a ele seria "destino sem cadastro".
@@ -84,8 +95,8 @@ describe("indexar", () => {
     const cache = await indexar(entrada(cliente));
     expect(cache).toMatchObject({ blocoInicial: 90, blocoFinal: 915, geradoEm: "2026-12-02T18:00:00Z" });
     expect(cache.eventos).toHaveLength(4);
-    expect(cache.carteiras[MARIA]).toMatchObject({ saldoOnChain: u(60).toString(), consistente: true });
-    expect(cache.carteiras[JOAO]).toMatchObject({ saldoOnChain: u(40).toString(), consistente: true });
+    expect(cache.carteiras[MARIA]).toMatchObject({ saldoOnChain: u(60).toString(), consistente: true, impressao: IMPRESSAO_MARIA });
+    expect(cache.carteiras[JOAO]).toMatchObject({ saldoOnChain: u(40).toString(), consistente: true, impressao: null });
     expect(new Set(blocosDoSaldo)).toEqual(new Set([915n])); // o bloco finalizado, não a ponta
     expect(cache.anomalias).toEqual([]);
   });
@@ -126,10 +137,20 @@ describe("indexar", () => {
     const semContrato = await erro({ blocoAtual: 1000, semContrato: true });
     expect((semContrato as ErroDeLeitura).codigo).toBe("SEM_CONTRATO");
 
+    // Cadeado que não pôde ser lido não vira "sem cadeado": tiraria a carteira da foto.
+    const semCadeado = await erro({ blocoAtual: 1000, cadeadoFalha: true });
+    expect(semCadeado).toBeInstanceOf(ErroDeLeitura);
+    expect((semCadeado as ErroDeLeitura).message).toMatch(/cadeado/);
+
     const semSaldo = await erro({ blocoAtual: 1000, saldoFalha: MARIA });
     expect(semSaldo).toBeInstanceOf(ErroDeLeitura);
     expect((semSaldo as ErroDeLeitura).codigo).toBe("FONTE_INDISPONIVEL");
     expect((semSaldo as ErroDeLeitura).message).toMatch(/1 de 2 carteiras/);
+  });
+
+  it("passar impressoes pula a leitura do contrato Cadeados", async () => {
+    const cache = await indexar(entrada(rede({ blocoAtual: 1000, cadeadoFalha: true }).cliente, { impressoes: {} }));
+    expect(cache.carteiras[MARIA]?.impressao).toBeNull();
   });
 
   it("o cliente público do viem serve como ClienteDoIndexador (conferência de tipos)", () => {

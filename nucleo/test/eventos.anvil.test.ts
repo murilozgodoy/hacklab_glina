@@ -11,6 +11,11 @@ import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, http, type Abi, type Hex } from "viem";
 import { anvil } from "viem/chains";
 import { montarCache } from "../src/cache";
+import { ABI_CADEADOS, prepararSnapshot } from "../src/cadeados-rede";
+import { criarFontesDaRede } from "../src/fontes-rede";
+import { campoParaHex } from "../src/foto";
+import { impressao } from "../src/poseidon";
+import { auditarFoto, diaEmBrasilia } from "../src/snapshot";
 import { ABI_EVENTOS_COTA_TOKEN, ErroDeLeitura, juntarEventos, lerEventos, type LeituraDeEventos } from "../src/eventos";
 import { indexar } from "../src/indexar";
 import { reconstruirBloqueios, reconstruirSaldos } from "../src/saldos";
@@ -42,6 +47,9 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
   let processo: ChildProcess;
   let abi: Abi;
   let cotaToken: Endereco;
+  let cadeados: Endereco;
+  let admin: Endereco;
+  let abiCadeados: Abi;
   let maria: Endereco;
   let joao: Endereco;
   let leitura: LeituraDeEventos;
@@ -77,7 +85,8 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       }
     }
 
-    const [admin, contaMaria, contaJoao] = (await carteira.getAddresses()) as [Endereco, Endereco, Endereco];
+    const [contaAdmin, contaMaria, contaJoao] = (await carteira.getAddresses()) as [Endereco, Endereco, Endereco];
+    admin = contaAdmin;
     maria = contaMaria.toLowerCase() as Endereco;
     joao = contaJoao.toLowerCase() as Endereco;
 
@@ -89,6 +98,25 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       account: admin,
     });
     cotaToken = (await publico.waitForTransactionReceipt({ hash: publicacao })).contractAddress as Endereco;
+
+    const artefatoCadeados = JSON.parse(readFileSync(`${PASTA_CONTRATOS}out/Cadeados.sol/Cadeados.json`, "utf8"));
+    abiCadeados = artefatoCadeados.abi;
+    const publicacaoCadeados = await carteira.deployContract({
+      abi: abiCadeados,
+      bytecode: artefatoCadeados.bytecode.object,
+      args: [admin],
+      account: admin,
+    });
+    cadeados = (await publico.waitForTransactionReceipt({ hash: publicacaoCadeados })).contractAddress as Endereco;
+    // Só o João registra um cadeado (segredo 22). A Maria fica sem.
+    const registro = await carteira.writeContract({
+      address: cadeados,
+      abi: abiCadeados,
+      functionName: "registrar",
+      args: [campoParaHex(await impressao(22n))],
+      account: joao,
+    });
+    expect((await publico.waitForTransactionReceipt({ hash: registro })).status).toBe("success");
 
     await enviar(admin, "emitir", [maria, u(100), REF]);
     await enviar(admin, "emitir", [joao, u(50), SEM_REF]);
@@ -211,18 +239,24 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       opcoesLeitura: { confirmacoes: 0 },
       opcoesAnomalias: { cadastradas: [] },
     };
-    const cache = await indexar({ ...base, contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken } });
+    const cache = await indexar({ ...base, contratos: { cotaToken, cadeados, valorCota: cotaToken } });
     expect(cache.blocoFinal).toBe(leitura.blocoAtual);
     expect(cache.eventos).toEqual(leitura.eventos);
     expect(cache.carteiras).toEqual({
-      [joao]: { saldoOnChain: u(60).toString(), saldoReconstruido: u(60).toString(), consistente: true, bloqueada: false, impressao: null },
+      [joao]: {
+        saldoOnChain: u(60).toString(),
+        saldoReconstruido: u(60).toString(),
+        consistente: true,
+        bloqueada: false,
+        impressao: campoParaHex(await impressao(22n)), // lido do contrato Cadeados
+      },
       [maria]: { saldoOnChain: u(70).toString(), saldoReconstruido: u(70).toString(), consistente: true, bloqueada: false, impressao: null },
     });
 
     // Um bloco antes do resgate, o João ainda tinha 80: o saldo é lido no bloco em que a leitura parou.
     const antes = await indexar({
       ...base,
-      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados, valorCota: cotaToken },
       opcoesLeitura: { confirmacoes: 1 },
     });
     expect(antes.carteiras[joao]).toMatchObject({ saldoOnChain: u(80).toString(), consistente: true });
@@ -235,9 +269,56 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     const redeErrada = await indexar({
       ...base,
       rede: { chainId: 11155111, nome: "Sepolia", explorador: "" },
-      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados, valorCota: cotaToken },
     }).catch((e: unknown) => e);
     expect((redeErrada as ErroDeLeitura).codigo).toBe("REDE_ERRADA");
+  });
+
+  it("snapshot de ponta a ponta: indexa, monta a foto, publica a raiz no Cadeados e a auditoria aprova", async () => {
+    // Um bloco a mais, para o bloco da foto já ter passado (o contrato exige).
+    await publico.request({ method: "evm_mine" as never, params: [] as never });
+    const cache = await indexar({
+      cliente: publico,
+      rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+      contratos: { cotaToken, cadeados, valorCota: cotaToken },
+      blocoInicial: 0,
+      geradoEm: "2026-12-01T00:00:00Z",
+      opcoesLeitura: { confirmacoes: 1 },
+    });
+    const bloco = await publico.getBlock({ blockNumber: BigInt(cache.blocoFinal) });
+    const preparado = await prepararSnapshot({ leitor: publico, cadeados, cache, dataISO: diaEmBrasilia(Number(bloco.timestamp)) });
+
+    // Só o João tem cadeado e saldo: a foto tem uma linha, e a Maria fica fora por não ter cadeado.
+    expect(preparado.foto).toMatchObject({ snapshotId: 1, bloco: cache.blocoFinal });
+    expect(preparado.foto.folhas).toEqual([[campoParaHex(await impressao(22n)), u(60).toString()]]);
+    expect(preparado.fora).toEqual([{ carteira: maria, motivo: "SEM_CADEADO" }]);
+
+    const publicacao = await carteira.writeContract({
+      address: cadeados,
+      abi: ABI_CADEADOS,
+      functionName: "publicarRaiz",
+      args: preparado.argumentos,
+      account: admin,
+    });
+    expect((await publico.waitForTransactionReceipt({ hash: publicacao })).status).toBe("success");
+
+    // A auditoria lê a raiz do contrato pelo mesmo caminho das telas (fontes-rede.ts).
+    const fontes = criarFontesDaRede({ leitores: [publico], enderecos: { cadeados, valorCota: cotaToken } });
+    expect(await fontes.ultimoSnapshot()).toBe(1);
+    const auditoria = await auditarFoto({ foto: preparado.foto, raizPublicada: await fontes.raizPublicada(1), cache });
+    expect(auditoria).toMatchObject({ raizBate: true, aprovada: true, raizCalculada: preparado.raizHex });
+    expect(auditoria.refeita).toEqual({ igual: true, faltando: [], sobrando: [] });
+
+    // Foto adulterada contra a mesma raiz publicada: reprovada.
+    const adulterada = { ...preparado.foto, folhas: [[preparado.foto.folhas[0]![0], u(61).toString()]] };
+    expect((await auditarFoto({ foto: adulterada, raizPublicada: await fontes.raizPublicada(1) })).aprovada).toBe(false);
+
+    // A foto seguinte é a 2, e um cache mais antigo que a foto 1 é recusado antes de publicar.
+    const seguinte = await prepararSnapshot({ leitor: publico, cadeados, cache, dataISO: "2026-12-01" });
+    expect(seguinte.argumentos[0]).toBe(2n);
+    await expect(
+      prepararSnapshot({ leitor: publico, cadeados, cache: { ...cache, blocoFinal: cache.blocoFinal - 1 }, dataISO: "2026-12-01" }),
+    ).rejects.toMatchObject({ name: "ErroSnapshot" });
   });
 
   it("o cache montado com os saldos do contrato sai consistente, com as anomalias esperadas", async () => {
