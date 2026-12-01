@@ -183,7 +183,7 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 | Bloco inicial (publicação do `CotaToken`) | 12249860 |
 | ABI | `nucleo/src/abis.ts` (`abiCotaToken`, `abiCadeados`, `abiValorCota`), gerado a partir do `forge build` por `npm run gerar-abis -w scripts` |
 
-Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código verificado no Etherscan (dá para conferir pelos links). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
+Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código-fonte verificado no Etherscan na publicação (dá para conferir pelos links). Num segundo explorador, independente, o Blockscout da Sepolia (`eth-sepolia.blockscout.com`), os três aparecem verificados com os nomes certos (conferido em 01/12). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
 ## Audite a foto você mesmo
 
