@@ -14,7 +14,7 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 
 | Fato | Valor | De onde |
 | --- | --- | --- |
-| Carteira de exemplo "aportes" | 1.500 cotas. Entraram 1.000, 300 e 250; saíram 45, 5 e 5; houve um resgate de 5 | `web/public/cache.json` |
+| Carteira de exemplo "aportes" | 1.500 cotas. Entraram 1.000, 300 e 250 (emissões); saíram 45 numa transferência e 5 num resgate; houve também uma transferência de 5 para a própria conta, que não muda o saldo (conferido no cache em 01/12, 15h48) | `web/public/cache.json` |
 | Valor em reais da "aportes" | R$ 76.500 (1.500 × US$ 10,20 × R$ 5,00, preço e câmbio **fictícios**) | `ValorCota`, foto 1, versão 2 |
 | Bloqueio | Motivo "Revisão cadastral pendente (dado fictício)", com 4 tentativas recusadas ligadas à carteira | cache, `tentativasRecusadas` |
 | Preço corrigido | De US$ 10,02 para US$ 10,20, com o motivo "Erro de digitação no preço da cota (dado fictício)" | `ValorCota`, versões 1 e 2 |
@@ -44,26 +44,27 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 ### 3. 0:35–1:20 · O extrato que ela entende
 - **Tela:** `/pt/cota`, botão da carteira "aportes".
 - **Fala:**
-  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 76 mil reais, e o site confere sozinho, na hora, se o registro público ainda diz o mesmo. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 1.000 cotas emitidas neste contrato'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque e ela vê a frase lado a lado com o registro original, e mais um, a transação no explorador."
+  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 76 mil reais, e o site confere sozinho, na hora, se o registro público ainda diz o mesmo. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 1.000 cotas emitidas neste contrato'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque em 'Ver registro original' abre a transação no explorador; em 'Ver detalhes', ela vê a frase lado a lado com o registro."
 - **Ações na tela, nesta ordem:**
   1. o saldo e o valor em reais;
   2. a linha do tempo com os selos;
-  3. abrir uma frase na leitura em duas camadas;
+  3. abrir "Ver detalhes" numa frase (a frase lado a lado com o registro);
   4. o preço corrigido com o motivo;
-  5. "ver registro original", que abre o Etherscan, e voltar.
+  5. "Ver registro original", à vista em cada frase, que abre o Etherscan, e voltar.
 - **Corte rápido para a carteira "bloqueio":** "Se a carteira for bloqueada, ela vê quando, o motivo informado, e as tentativas de movimentação que o contrato recusou."
 - **Legenda de apoio:** "✅ o registro garante · 🟡 a gestora informa".
 
 ### 4. 1:20–2:05 · Comprovar sem mostrar o extrato
 - **Tela:** o fim do extrato da "aportes", o botão "Comprovar meu patrimônio sem mostrar meu extrato", e depois `/pt/verificar`.
 - **Fala:**
-  > "Agora, a imobiliária. Em vez do extrato, ela faz um pedido: aluguel, pelo menos 60 mil reais. A Maria abre o pedido, toca em gerar, e em cerca de 2 segundos devolve um link. A imobiliária vê: confirmado, tem pelo menos 60 mil reais em cotas em 1º de dezembro. Não vê a carteira, nem o saldo, nem o histórico."
+  > "Agora, a imobiliária. Em vez do extrato, ela faz um pedido: aluguel, pelo menos 60 mil reais. A Maria abre o pedido, toca em gerar, e em cerca de 2 segundos devolve um link. A imobiliária vê: confirmado, tem pelo menos 60 mil reais em cotas em [data da foto]. Não vê a carteira, nem o saldo, nem o histórico."
+  - **A data é a da foto mais recente:** com as fotos de 02 a 04/12, quem gravar na quarta ou na quinta vê outra data na tela. Ler a que aparecer.
 - **Ações na tela:**
   1. "Gerar pedido" com aluguel e R$ 60.000;
   2. `/pt/provar` com a carteira "aportes" e "Gerar comprovante";
   3. a resposta em `/pt/verificar` com "✓ Confirmado";
   4. o bloco "O que este comprovante não mostra".
-- **Na troca de idioma, mostrar o espanhol** (em inglês a data sai 12/01/2026, mês/dia, e no vídeo pode parecer 12 de janeiro).
+- **Na troca de idioma, mostrar o espanhol.** Em inglês, a data já sai por extenso em `/verificar` ("December 1, 2026"), mas ainda sai "12/01/2026", mês/dia, na `/cota`, e no vídeo pode parecer 12 de janeiro.
 - **Uma frase só, com a troca de idioma na tela:** "O mesmo serve para a entrada de um financiamento. E, para quem se declara investidor qualificado, o comprovante reforça a declaração: mostra mais de 1 milhão de reais em cotas. Em português, inglês ou espanhol."
   - Conferido em 01/12 no texto consolidado da Resolução CVM 30/2021, art. 12, **inciso II**: "investimentos financeiros em valor superior a R$ 1.000.000,00 [...] e que, adicionalmente, atestem por escrito sua condição de investidor qualificado mediante termo próprio" (https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol030consolid.pdf). A revisão do conceito está na Agenda Regulatória de 2026 da CVM, mas ainda não virou regra.
   - Por isso: sempre "mais de" (nunca "ou mais"); "em cotas", porque a regra fala de todos os investimentos financeiros e o comprovante só cobre este fundo; e nunca dizer que o comprovante torna alguém qualificado ou substitui o termo escrito.
@@ -81,6 +82,12 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 - **Fala:**
   > "`[PENDENTE: x]` de 5 pessoas acima de 50 anos entenderam o extrato; `[PENDENTE: x]` de 5 geraram o comprovante sozinhas. Transparência que o investidor entende, privacidade que ele controla. `[NOME]`, demonstração em rede de teste, com dados fictícios."
 - **Legenda fixa no fim:** o link da demo e o do repositório.
+
+## Sugestões do Murilo (15h48), para o Gabriel decidir
+
+- **Cena 4 com o pedido por WhatsApp** (PR 41, na main). Em vez de "Gerar pedido" e "Fazer as duas partes nesta tela", mostrar o caminho real: a imobiliária abre `/pt/pedir`, toca em "Enviar por WhatsApp", e a mensagem chega à Maria. Ela abre o link, toca em "Gerar comprovante" e devolve pelo WhatsApp; a imobiliária vê o "✓ Confirmado". É o que torna a cena crível para quem aluga ou empresta. Conferido na demo: `pedido-de-comprovacao.mjs` 15 de 15. O link de volta tem cerca de 23,7 mil caracteres: testar no WhatsApp de verdade antes de gravar.
+- **Uma frase para a Glina, no fecho:** "Quem guarda patrimônio fora do país quer discrição. Aqui, ele prova o que tem sem entregar o extrato, e qualquer um confere no registro público." O cliente da Glina busca proteção patrimonial e sucessão (seção 2.6 do `CLAUDE.md`).
+- **Auditoria em uma tomada, na cena 5:** `npm run auditar-raiz -w scripts -- 1` terminando em `APROVADA`, 28 de 28 (README, "Audite a foto você mesmo").
 
 ## Rascunho de quarta × versão final de quinta
 
