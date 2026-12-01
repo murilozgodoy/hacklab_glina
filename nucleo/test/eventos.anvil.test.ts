@@ -1,0 +1,219 @@
+// lerEventos contra o CotaToken DE VERDADE, numa rede local (Anvil, do Foundry).
+// Publica o contrato de contracts/src/CotaToken.sol, faz o ciclo inteiro (emissão com e sem
+// referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada,
+// desbloqueio, resgate) e confere a leitura, os saldos e a linha do tempo.
+// Precisa de `anvil` e `forge` instalados. Sem eles, o teste é pulado (e avisa).
+// As contas são as de teste do próprio Anvil, que assina por elas: não há chave neste arquivo.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createPublicClient, createWalletClient, http, type Abi, type Hex } from "viem";
+import { anvil } from "viem/chains";
+import { montarCache } from "../src/cache";
+import { ABI_EVENTOS_COTA_TOKEN, juntarEventos, lerEventos, type LeituraDeEventos } from "../src/eventos";
+import { reconstruirBloqueios, reconstruirSaldos } from "../src/saldos";
+import { traduzir } from "../src/tradutor";
+import type { Endereco } from "../src/tipos";
+import { frasePt } from "./apoio/renderizar";
+
+function temFoundry(): boolean {
+  try {
+    execFileSync("anvil", ["--version"], { stdio: "ignore" });
+    execFileSync("forge", ["--version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const PORTA = 18545;
+const URL_RPC = `http://127.0.0.1:${PORTA}`;
+const PASTA_CONTRATOS = fileURLToPath(new URL("../../contracts/", import.meta.url));
+const REF = `0x${"7f".repeat(32)}` as Hex;
+const SEM_REF = `0x${"00".repeat(32)}` as Hex;
+const u = (n: number) => BigInt(n) * 1_000_000n;
+
+const comFoundry = temFoundry();
+if (!comFoundry) console.warn("eventos.anvil.test.ts PULADO: anvil ou forge não encontrados");
+
+describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
+  let processo: ChildProcess;
+  let abi: Abi;
+  let cotaToken: Endereco;
+  let maria: Endereco;
+  let joao: Endereco;
+  let leitura: LeituraDeEventos;
+  let hashRecusada: Hex;
+
+  // cacheTime 0: o viem guarda o número do bloco por 4 s, e aqui lemos logo depois de escrever.
+  const publico = createPublicClient({ chain: anvil, transport: http(URL_RPC), cacheTime: 0 });
+  const carteira = createWalletClient({ chain: anvil, transport: http(URL_RPC) });
+
+  async function enviar(de: Endereco, functionName: string, args: unknown[]): Promise<Hex> {
+    const hash = await carteira.writeContract({ address: cotaToken, abi, functionName, args, account: de });
+    const recibo = await publico.waitForTransactionReceipt({ hash });
+    expect(recibo.status, functionName).toBe("success");
+    return hash;
+  }
+  const saldoNoContrato = (dono: Endereco) =>
+    publico.readContract({ address: cotaToken, abi, functionName: "balanceOf", args: [dono] }) as Promise<bigint>;
+
+  beforeAll(async () => {
+    execFileSync("forge", ["build"], { cwd: PASTA_CONTRATOS, stdio: "ignore" });
+    const artefato = JSON.parse(readFileSync(`${PASTA_CONTRATOS}out/CotaToken.sol/CotaToken.json`, "utf8"));
+    abi = artefato.abi;
+
+    processo = spawn("anvil", ["--port", String(PORTA), "--silent"], { stdio: "ignore" });
+    for (let tentativa = 0; ; tentativa++) {
+      try {
+        await publico.getBlockNumber();
+        break;
+      } catch (erro) {
+        if (tentativa > 100) throw erro;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+
+    const [admin, contaMaria, contaJoao] = (await carteira.getAddresses()) as [Endereco, Endereco, Endereco];
+    maria = contaMaria.toLowerCase() as Endereco;
+    joao = contaJoao.toLowerCase() as Endereco;
+
+    // Um endereço só faz os três papéis (ADMIN, EMISSOR, COMPLIANCE): basta para este teste.
+    const publicacao = await carteira.deployContract({
+      abi,
+      bytecode: artefato.bytecode.object,
+      args: [admin, admin, admin],
+      account: admin,
+    });
+    cotaToken = (await publico.waitForTransactionReceipt({ hash: publicacao })).contractAddress as Endereco;
+
+    await enviar(admin, "emitir", [maria, u(100), REF]);
+    await enviar(admin, "emitir", [joao, u(50), SEM_REF]);
+    await enviar(maria, "transfer", [joao, u(30)]);
+    await enviar(maria, "transfer", [maria, u(5)]);
+    await enviar(admin, "bloquear", [joao, "revisão cadastral"]);
+    // Tentativa recusada: a carteira bloqueada tenta enviar. Vai para o bloco com status 0 e sem eventos.
+    hashRecusada = await carteira.writeContract({
+      address: cotaToken,
+      abi,
+      functionName: "transfer",
+      args: [maria, u(1)],
+      account: joao,
+      gas: 200_000n,
+    });
+    expect((await publico.waitForTransactionReceipt({ hash: hashRecusada })).status).toBe("reverted");
+    await enviar(admin, "desbloquear", [joao]);
+    await enviar(joao, "resgatar", [u(20)]);
+
+    leitura = await lerEventos(publico, { cotaToken }, 0n, undefined, { confirmacoes: 0 });
+  }, 120_000);
+
+  afterAll(() => {
+    processo?.kill();
+  });
+
+  it("os eventos que o núcleo lê têm a mesma assinatura no contrato compilado", () => {
+    const doContrato = (abi as { type: string; name?: string; inputs?: { name: string; type: string; indexed?: boolean }[] }[]).filter(
+      (item) => item.type === "event",
+    );
+    for (const esperado of ABI_EVENTOS_COTA_TOKEN) {
+      const real = doContrato.find((e) => e.name === esperado.name);
+      expect(real, esperado.name).toBeDefined();
+      expect(real!.inputs!.map((i) => [i.name, i.type, i.indexed === true]), esperado.name).toEqual(
+        esperado.inputs.map((i) => [i.name, i.type, "indexed" in i && i.indexed === true]),
+      );
+    }
+  });
+
+  it("lê um item por log, em ordem, com o Transfer logo antes do evento próprio", () => {
+    expect(leitura.eventos.map((e) => e.tipo)).toEqual([
+      "TRANSFERENCIA", // emissão para a Maria
+      "EMISSAO",
+      "TRANSFERENCIA", // emissão para o João
+      "EMISSAO",
+      "TRANSFERENCIA", // Maria -> João
+      "TRANSFERENCIA", // Maria -> Maria
+      "BLOQUEIO",
+      "DESBLOQUEIO",
+      "TRANSFERENCIA", // resgate do João
+      "RESGATE",
+    ]);
+    const [transfer, emissao] = leitura.eventos;
+    expect(emissao!.txHash).toBe(transfer!.txHash);
+    expect(emissao!.logIndex).toBe(transfer!.logIndex + 1);
+    expect(transfer).toMatchObject({ de: null, para: maria, quantidade: u(100).toString() });
+    expect(emissao).toMatchObject({ para: maria, quantidade: u(100).toString(), extra: { refPagamento: REF } });
+    expect(emissao!.id).toBe(`${emissao!.txHash}:${emissao!.logIndex}`);
+    expect(leitura.eventos.find((e) => e.tipo === "BLOQUEIO")).toMatchObject({
+      para: joao,
+      extra: { motivo: "revisão cadastral" },
+    });
+    for (const e of leitura.eventos) expect(e.timestamp).toBeGreaterThan(1_600_000_000);
+    // a tentativa recusada não deixa nenhum evento
+    expect(leitura.eventos.some((e) => e.txHash === hashRecusada)).toBe(false);
+  });
+
+  it("o saldo reconstruído pelos eventos é igual ao balanceOf de cada carteira", async () => {
+    const saldos = reconstruirSaldos(leitura.eventos);
+    expect(saldos).toEqual({ [maria]: u(70), [joao]: u(60) });
+    expect(await saldoNoContrato(maria)).toBe(saldos[maria]);
+    expect(await saldoNoContrato(joao)).toBe(saldos[joao]);
+    expect(reconstruirBloqueios(leitura.eventos)).toEqual({ [joao]: false });
+    expect(await publico.readContract({ address: cotaToken, abi, functionName: "bloqueada", args: [joao] })).toBe(false);
+  });
+
+  it("a linha do tempo de cada carteira sai em português, com emissão e resgate numa frase só", () => {
+    const explorador = "https://sepolia.etherscan.io";
+    const daMaria = traduzir(leitura.eventos, { carteira: maria, explorador });
+    expect(daMaria.map((f) => frasePt(f))).toEqual([
+      "Você recebeu 100 cotas emitidas neste contrato.",
+      `Você enviou 30 cotas para a carteira ${joao}.`,
+      "Você enviou 5 cotas para a sua própria carteira. O saldo não mudou.",
+    ]);
+    expect(daMaria.map((f) => f.selo)).toEqual(["COMPROVADO", "COMPROVADO", "COMPROVADO"]);
+    expect(daMaria[2]!.params["saldoDepois"]).toBe("70");
+
+    const doJoao = traduzir(leitura.eventos, { carteira: joao, explorador });
+    expect(doJoao.map((f) => frasePt(f))).toEqual([
+      "Você recebeu 50 cotas emitidas neste contrato. A emissão veio sem referência de pagamento.",
+      `Você recebeu 30 cotas da carteira ${maria}.`,
+      "Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral.",
+      "Sua carteira foi desbloqueada.",
+      "Você resgatou 20 cotas.",
+    ]);
+    expect(doJoao[4]!.params["saldoDepois"]).toBe("60");
+  });
+
+  it("ler de novo não duplica, e ler em faixas pequenas dá o mesmo resultado", async () => {
+    const deNovo = await lerEventos(publico, { cotaToken }, 0n, undefined, { confirmacoes: 0 });
+    expect(juntarEventos(leitura.eventos, deNovo.eventos)).toEqual(leitura.eventos);
+    const emFaixas = await lerEventos(publico, { cotaToken }, 0n, undefined, { confirmacoes: 0, tamanhoFaixa: 2n });
+    expect(emFaixas.eventos).toEqual(leitura.eventos);
+  });
+
+  it("só blocos confirmados: com 2 confirmações, o resgate do último bloco fica de fora", async () => {
+    const confirmada = await lerEventos(publico, { cotaToken }, 0n, undefined, { confirmacoes: 2 });
+    expect(confirmada.ateBloco).toBe(leitura.blocoAtual - 2);
+    expect(confirmada.eventos.some((e) => e.tipo === "RESGATE")).toBe(false);
+    expect(confirmada.eventos).toEqual(leitura.eventos.filter((e) => e.bloco <= confirmada.ateBloco));
+  });
+
+  it("o cache montado com os saldos do contrato sai consistente, com as anomalias esperadas", async () => {
+    const cache = montarCache({
+      rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+      blocoInicial: 0,
+      blocoFinal: leitura.ateBloco,
+      geradoEm: "2026-12-01T00:00:00Z",
+      eventos: leitura.eventos,
+      saldosOnChain: { [maria]: await saldoNoContrato(maria), [joao]: await saldoNoContrato(joao) },
+      tentativasRecusadas: [{ txHash: hashRecusada, carteira: joao, motivo: "CARTEIRA_BLOQUEADA", fonte: "teste no Anvil" }],
+    });
+    expect(Object.values(cache.carteiras).every((c) => c.consistente)).toBe(true);
+    expect(cache.anomalias.map((a) => [a.tipo, a.carteira])).toEqual([
+      ["EMISSAO_SEM_REFERENCIA", joao],
+      ["TENTATIVA_COM_BLOQUEIO", joao],
+    ]);
+  });
+});

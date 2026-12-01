@@ -4,6 +4,7 @@
 import { DECIMALS } from "./constantes";
 import {
   ENDERECO_ZERO,
+  enderecoOuNull,
   montarMovimentos,
   normalizarEndereco,
   temReferencia,
@@ -47,47 +48,84 @@ export function unidadesParaCotas(unidades: bigint, decimals: number = DECIMALS)
   return `${sinal}${valor / base}${fracao === "" ? "" : `.${fracao}`}`;
 }
 
+/**
+ * Quantidade de cotas em texto ("1176.470589") -> texto no formato do idioma ("1.176,470589"),
+ * sem passar por ponto flutuante: a parte inteira vai para o Intl como BigInt e as casas
+ * decimais são copiadas como estão.
+ */
+export function formatarCotas(quantidade: string, idioma: string): string {
+  const m = quantidade.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+  if (!m) return quantidade;
+  const inteiro = new Intl.NumberFormat(idioma).format(BigInt(m[2]!));
+  if (m[3] === undefined) return `${m[1]}${inteiro}`;
+  const virgula = new Intl.NumberFormat(idioma).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
+  return `${m[1]}${inteiro}${virgula}${m[3]}`;
+}
+
+/** Parâmetros que são quantidade de cotas. */
+const PARAMS_DE_COTAS = ["quantidade", "saldoDepois"] as const;
+
+/**
+ * Prepara os `params` de uma frase para o catálogo (next-intl):
+ * - `quantidade` e `saldoDepois` saem formatados no idioma, exatos (`formatarCotas`);
+ * - entra `n`, um número usado SÓ para o catálogo escolher singular ou plural.
+ * O catálogo escreve `{n, plural, one {{quantidade} cota} other {{quantidade} cotas}}`.
+ * Não usar `{quantidade, plural, ... #}`: o "#" converte para ponto flutuante e arredonda para 3 casas.
+ */
+export function paramsParaTela(params: Readonly<Record<string, string>>, idioma: string): Record<string, string | number> {
+  const saida: Record<string, string | number> = { ...params };
+  for (const nome of PARAMS_DE_COTAS) {
+    const valor = params[nome];
+    if (valor !== undefined) saida[nome] = formatarCotas(valor, idioma);
+  }
+  if (params["quantidade"] !== undefined) saida["n"] = Number(params["quantidade"]);
+  return saida;
+}
+
 type Bruto = FraseTraduzida["bruto"][number];
 
 /** Campos do log, com o nome que têm no contrato, e o trecho da frase que cada um explica. */
 function brutoDoLog(log: Evento, voce: Endereco, params: Record<string, string>): Bruto[] {
-  const parte = (endereco: string | null) => {
-    if (endereco === null) return "";
-    if (normalizarEndereco(endereco) === voce) return "voce";
+  const parte = (endereco: string | null | undefined) => {
+    const normal = enderecoOuNull(endereco);
+    if (normal === null) return "";
+    if (normal === voce) return "voce";
     return "contraparte" in params ? "contraparte" : "";
   };
+  // Campo ausente ou endereço zero aparece como o endereço zero, que é o que está no log.
+  const mostrar = (endereco: string | null | undefined) => enderecoOuNull(endereco) ?? ENDERECO_ZERO;
   const seExiste = (nome: string) => (nome in params ? nome : "");
   switch (log.tipo) {
     case "TRANSFERENCIA":
       return [
-        { campo: "Transfer.from", valor: log.de === null ? ENDERECO_ZERO : normalizarEndereco(log.de), trecho: parte(log.de) },
-        { campo: "Transfer.to", valor: log.para === null ? ENDERECO_ZERO : normalizarEndereco(log.para), trecho: parte(log.para) },
+        { campo: "Transfer.from", valor: mostrar(log.de), trecho: parte(log.de) },
+        { campo: "Transfer.to", valor: mostrar(log.para), trecho: parte(log.para) },
         { campo: "Transfer.value", valor: log.quantidade, trecho: seExiste("quantidade") },
       ];
     case "EMISSAO":
       return [
-        { campo: "Emissao.para", valor: log.para === null ? "" : normalizarEndereco(log.para), trecho: parte(log.para) },
+        { campo: "Emissao.para", valor: enderecoOuNull(log.para) ?? "", trecho: parte(log.para) },
         { campo: "Emissao.qtd", valor: log.quantidade, trecho: seExiste("quantidade") },
         { campo: "Emissao.refPagamento", valor: log.extra?.["refPagamento"] ?? "", trecho: seExiste("refPagamento") },
       ];
     case "RESGATE": {
       const carteira = log.de ?? log.para;
       return [
-        { campo: "Resgate.carteira", valor: carteira === null ? "" : normalizarEndereco(carteira), trecho: parte(carteira) },
+        { campo: "Resgate.carteira", valor: enderecoOuNull(carteira) ?? "", trecho: parte(carteira) },
         { campo: "Resgate.qtd", valor: log.quantidade, trecho: seExiste("quantidade") },
       ];
     }
     case "BLOQUEIO": {
       const carteira = log.para ?? log.de;
       return [
-        { campo: "Bloqueio.carteira", valor: carteira === null ? "" : normalizarEndereco(carteira), trecho: parte(carteira) },
+        { campo: "Bloqueio.carteira", valor: enderecoOuNull(carteira) ?? "", trecho: parte(carteira) },
         { campo: "Bloqueio.motivo", valor: log.extra?.["motivo"] ?? "", trecho: seExiste("motivo") },
       ];
     }
     case "DESBLOQUEIO": {
       const carteira = log.para ?? log.de;
       return [
-        { campo: "Desbloqueio.carteira", valor: carteira === null ? "" : normalizarEndereco(carteira), trecho: parte(carteira) },
+        { campo: "Desbloqueio.carteira", valor: enderecoOuNull(carteira) ?? "", trecho: parte(carteira) },
       ];
     }
   }
@@ -132,6 +170,8 @@ function escolher(m: Movimento, voce: Endereco): { chave: string; selo: Selo; pa
  * - Evento repetido aparece uma vez. Transfer de valor zero não aparece.
  * - `params`: `data` (AAAA-MM-DD, UTC), `dataHora` (ISO, UTC), `quantidade` e `saldoDepois`
  *   (cotas, em texto exato) e, conforme a frase, `contraparte`, `motivo` e `refPagamento`.
+ *   Para mostrar a data no fuso de quem lê, formatar `dataHora` com Intl (a `data` é UTC).
+ *   Antes de entregar ao catálogo, passar por `paramsParaTela`.
  * - `bruto[].trecho`: nome do parâmetro que aquele campo explica, "voce" para a própria
  *   carteira, ou "" quando o campo não aparece na frase.
  */
@@ -151,7 +191,9 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
     }
 
     const { chave, selo, params: proprios } = escolher(m, voce);
-    const dataHora = new Date(m.timestamp * 1000).toISOString().slice(0, 19) + "Z";
+    // Evento sem hora válida não derruba a linha do tempo: a data fica vazia.
+    const instante = new Date(m.timestamp * 1000);
+    const dataHora = Number.isNaN(instante.getTime()) ? "" : instante.toISOString().slice(0, 19) + "Z";
     const params: Record<string, string> = { data: dataHora.slice(0, 10), dataHora, ...proprios };
     if (m.tipo !== "BLOQUEIO" && m.tipo !== "DESBLOQUEIO") {
       params["quantidade"] = unidadesParaCotas(m.quantidade, decimals);

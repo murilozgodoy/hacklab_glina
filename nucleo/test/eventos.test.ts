@@ -1,6 +1,6 @@
 // lerEventos: faixas de blocos, id txHash:logIndex, sem duplicar, só blocos confirmados.
-// Aqui o RPC é um cliente de mentira. PENDENTE: o teste contra o CotaToken de verdade no
-// Anvil, quando o contrato chegar na main (ver o it.todo no fim).
+// Aqui o RPC é um cliente de mentira. O teste contra o CotaToken de verdade, no Anvil,
+// fica em eventos.anvil.test.ts.
 import { describe, expect, it } from "vitest";
 import { createPublicClient, http } from "viem";
 import {
@@ -9,6 +9,7 @@ import {
   dividirEmFaixas,
   juntarEventos,
   lerEventos,
+  pareceLimiteDeFaixa,
   logParaEvento,
   type ClienteLeitura,
   type LogLido,
@@ -42,6 +43,7 @@ function clienteFalso(
   blocoAtual: number,
   falhar?: (de: bigint, ate: bigint) => boolean,
   semFinalizado = false,
+  mensagemDeErro = "query returned more than 10000 results",
 ) {
   const faixas: [bigint, bigint][] = [];
   const blocosConsultados: bigint[] = [];
@@ -49,7 +51,7 @@ function clienteFalso(
     getBlockNumber: async () => BigInt(blocoAtual),
     getLogs: async ({ fromBlock, toBlock }) => {
       faixas.push([fromBlock, toBlock]);
-      if (falhar?.(fromBlock, toBlock)) throw new Error("query returned more than 10000 results");
+      if (falhar?.(fromBlock, toBlock)) throw new Error(mensagemDeErro);
       return logs.filter((l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock);
     },
     getBlock: async (pedido) => {
@@ -133,6 +135,28 @@ describe("logParaEvento", () => {
 
   it("evento que não é do extrato (ex.: Approval) devolve null", () => {
     expect(logParaEvento(log(onde, "Approval", { owner: MARIA, spender: JOAO, value: 1n }), 0)).toBeNull();
+  });
+});
+
+describe("pareceLimiteDeFaixa", () => {
+  it("reconhece recusas por faixa ou resposta grande demais, inclusive dentro de `cause`", () => {
+    for (const mensagem of [
+      "query returned more than 10000 results",
+      "eth_getLogs is limited to a 1000 block range",
+      "block range is too large",
+      "exceed maximum block range: 50000",
+      "Log response size exceeded",
+    ]) {
+      expect(pareceLimiteDeFaixa(new Error(mensagem)), mensagem).toBe(true);
+      expect(pareceLimiteDeFaixa(new Error("falhou", { cause: { details: mensagem } })), mensagem).toBe(true);
+    }
+  });
+
+  it("não confunde rede fora do ar, limite de chamadas e histórico podado com faixa grande", () => {
+    for (const mensagem of ["fetch failed", "HTTP request failed. Status: 429", "rate limit exceeded", "4444 pruned history unavailable", ""]) {
+      expect(pareceLimiteDeFaixa(new Error(mensagem)), mensagem).toBe(false);
+    }
+    expect(pareceLimiteDeFaixa(undefined)).toBe(false);
   });
 });
 
@@ -264,7 +288,20 @@ describe("lerEventos", () => {
     ]);
   });
 
-  it("RPC fora do ar vira erro de leitura, nunca lista vazia", async () => {
+  it("RPC fora do ar vira erro de leitura na primeira falha, sem insistir com faixas menores", async () => {
+    for (const mensagem of ["fetch failed", "pruned history unavailable", "Too Many Requests"]) {
+      const { cliente, faixas } = clienteFalso(logs, 3000, () => true, false, mensagem);
+      await expect(lerEventos(cliente, { cotaToken: TOKEN }, 0n), mensagem).rejects.toBeInstanceOf(ErroDeLeitura);
+      expect(faixas, mensagem).toHaveLength(1);
+    }
+  });
+
+  it("faixa mínima menor que 1 é recusada", async () => {
+    const { cliente } = clienteFalso(logs, 3000);
+    await expect(lerEventos(cliente, { cotaToken: TOKEN }, 0n, undefined, { faixaMinima: 0n })).rejects.toBeInstanceOf(RangeError);
+  });
+
+  it("RPC que recusa todas as faixas vira erro de leitura, nunca lista vazia", async () => {
     const { cliente } = clienteFalso(logs, 3000, () => true);
     await expect(lerEventos(cliente, { cotaToken: TOKEN }, 0n)).rejects.toBeInstanceOf(ErroDeLeitura);
 
@@ -289,6 +326,4 @@ describe("lerEventos", () => {
       "Resgate",
     ]);
   });
-
-  it.todo("PENDENTE: contra o CotaToken de verdade no Anvil (emissão, transferência, bloqueio, resgate)");
 });

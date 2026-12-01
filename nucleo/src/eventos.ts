@@ -1,8 +1,8 @@
 // Leitura dos eventos do CotaToken pelo RPC, com viem (seções 5.2 e 6.1, ADR 0015).
 //
-// PENDENTE: `lerEventos` ainda não foi testado contra o CotaToken de verdade. Os testes de
-// hoje usam um cliente de mentira (test/eventos.test.ts). Falta o teste no Anvil, quando o
-// contrato do Gabriel chegar na main.
+// Testes: test/eventos.test.ts (cliente de mentira: faixas, confirmações, falhas) e
+// test/eventos.anvil.test.ts (o CotaToken de verdade publicado no Anvil). Ainda não foi
+// testado contra a Sepolia, porque os contratos não foram publicados lá.
 //
 // Regras de leitura do ADR 0026 (RPCs públicos da Sepolia medidos em 30/11): só grava até o
 // bloco `finalized` (margem fixa de 96 blocos se o RPC não aceitar a etiqueta), faixas de
@@ -62,7 +62,7 @@ export type OpcoesLeitura = {
   margemSemFinalizado?: number;
   /** Quantos blocos por consulta. RPC público tem limite. Padrão: 2000. */
   tamanhoFaixa?: bigint;
-  /** Se o RPC recusar uma faixa, ela é dividida ao meio até este tamanho. Padrão: 10. */
+  /** Se o RPC recusar uma faixa por ser grande demais, ela é dividida ao meio até este tamanho. Padrão: 10. */
   faixaMinima?: bigint;
 };
 
@@ -92,6 +92,27 @@ export class ErroDeLeitura extends Error {
 export const MARGEM_SEM_FINALIZADO_PADRAO = 96;
 export const TAMANHO_FAIXA_PADRAO = 2000n;
 export const FAIXA_MINIMA_PADRAO = 10n;
+
+/**
+ * O erro parece ser "faixa grande demais" ou "resposta grande demais"? Só nesse caso vale a
+ * pena dividir a faixa. RPC fora do ar, limite de chamadas e histórico podado (erro 4444)
+ * não melhoram com faixas menores: dividir só multiplicaria as chamadas.
+ */
+export function pareceLimiteDeFaixa(erro: unknown): boolean {
+  const textos: string[] = [];
+  for (let e: unknown = erro, i = 0; e !== null && e !== undefined && i < 6; i++) {
+    if (typeof e === "string") textos.push(e);
+    if (typeof e !== "object") break;
+    const o = e as { message?: unknown; details?: unknown; shortMessage?: unknown; cause?: unknown };
+    for (const t of [o.message, o.details, o.shortMessage]) if (typeof t === "string") textos.push(t);
+    e = o.cause;
+  }
+  const texto = textos.join(" ").toLowerCase();
+  if (/pruned|rate limit|too many requests|\b429\b/.test(texto)) return false;
+  return /block range|range (is )?too (large|wide|big)|range limit|exceed|more than \d+ (results|logs|blocks)|too many (results|logs|blocks)|response size|query returned more|limited to|maximum .*block|up to a? ?\d+ block/.test(
+    texto,
+  );
+}
 
 /** Corta [de, ate] em pedaços de até `tamanho` blocos. */
 export function dividirEmFaixas(de: bigint, ate: bigint, tamanho: bigint): [bigint, bigint][] {
@@ -181,7 +202,10 @@ export function juntarEventos(antigos: readonly Evento[], novos: readonly Evento
  * Lê os eventos do CotaToken de `deBloco` até `ateBloco` (ou até o último bloco confirmado,
  * o que for menor).
  *
- * - Em faixas, porque RPC público limita o tamanho da consulta. Faixa recusada é dividida ao meio.
+ * - Em faixas, porque RPC público limita o tamanho da consulta. Faixa recusada por ser grande
+ *   demais é dividida ao meio; qualquer outra falha vira erro na hora, sem insistir.
+ * - O viem guarda o número do bloco atual por 4 segundos. Num script que lê logo depois de
+ *   enviar transações, criar o cliente com `cacheTime: 0`.
  * - Por padrão, só até o bloco finalizado (ADR 0026). No Anvil, usar `confirmacoes: 0`.
  * - Id de cada evento: `txHash:logIndex`. Log repetido ou removido não entra.
  * - Falha de rede vira `ErroDeLeitura`. Lista vazia quer dizer que não há eventos.
@@ -197,6 +221,7 @@ export async function lerEventos(
   const margem = BigInt(opcoes.margemSemFinalizado ?? MARGEM_SEM_FINALIZADO_PADRAO);
   const tamanhoFaixa = opcoes.tamanhoFaixa ?? TAMANHO_FAIXA_PADRAO;
   const faixaMinima = opcoes.faixaMinima ?? FAIXA_MINIMA_PADRAO;
+  if (faixaMinima < 1n) throw new RangeError("a faixa mínima precisa ser pelo menos 1");
 
   let blocoAtual: bigint;
   try {
@@ -230,7 +255,7 @@ export async function lerEventos(
       ];
     } catch (causa) {
       const tamanho = ate - de + 1n;
-      if (tamanho <= faixaMinima) {
+      if (tamanho <= faixaMinima || !pareceLimiteDeFaixa(causa)) {
         throw new ErroDeLeitura(`o RPC não respondeu a leitura dos blocos ${de} a ${ate}`, { cause: causa });
       }
       const meio = de + tamanho / 2n - 1n;
