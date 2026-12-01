@@ -29,11 +29,16 @@
       "emissaoRecusada": "Houve uma tentativa de emitir {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a sua carteira estava bloqueada. Nada foi emitido.",
       "resgateRecusado": "Você tentou resgatar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a sua carteira estava bloqueada. Nada foi resgatado."
     },
+    "valor": {
+      "publicado": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
+      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}."
+    },
     "complemento": {
       "referenciaInformada": "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",
       "referenciaAusente": "A emissão veio sem referência de pagamento.",
       "motivoDoBloqueio": "Motivo informado pela gestora: {motivo}.",
-      "motivoAusente": "O motivo não foi informado."
+      "motivoAusente": "O motivo não foi informado.",
+      "motivoDaCorrecao": "Motivo informado pela gestora: {motivo}."
     }
   }
 }

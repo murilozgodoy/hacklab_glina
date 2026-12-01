@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
-import type { FraseNaTela } from "./extrato";
+import { tipoParaALina, type FraseNaTela } from "./extrato";
 import { dataHoraLonga, encurtarEndereco } from "./formatar";
 import { Selo } from "./Selo";
 import { TabelaBruta } from "./Bruto";
@@ -11,6 +11,22 @@ function paramsDaFrase(params: Record<string, string>, idioma: string): Record<s
   const p = paramsParaTela(params, idioma);
   if (typeof params["contraparte"] === "string") p["contraparte"] = encurtarEndereco(params["contraparte"]);
   return p;
+}
+
+/** A Lina explica o tipo da frase, na camada expandida. Explica e não recomenda (seção 7.3). */
+async function LinaExplica({ chave }: { chave: string }) {
+  const tipo = tipoParaALina(chave);
+  if (tipo === null) return null;
+  const t = await getTranslations("extrato.lina");
+  return (
+    <figure className={s.linaExplica}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena; proporção 2:3 do kit */}
+      <img className={s.linaExplicaImg} src="/lina/lina-explicando.webp" width={40} height={60} alt="" loading="lazy" />
+      <figcaption>
+        <strong>{t("rotulo")}</strong> {t(tipo)}
+      </figcaption>
+    </figure>
+  );
 }
 
 /** "+1.000", "−100" ou "—". O sinal é o caractere de menos de verdade, não o hífen. */
@@ -47,7 +63,14 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                   <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
                   {/* A frase já diz a quantidade; a coluna é só para o olho, como num extrato. */}
                   <p className={s.movValor} aria-hidden="true">
-                    <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""}`}>{quantidadeComSinal(f, idioma)}</span>
+                    {f.params["valorPosicao"] !== undefined ? (
+                      // Linha do valor da cota: nada se moveu; a coluna mostra o valor estimado da posição.
+                      <span className={`${s.qtd} ${s.qtdNENHUM}`}>
+                        {te("linha.posicao", { valor: paramsDaFrase(f.params, idioma)["valorPosicao"]! })}
+                      </span>
+                    ) : (
+                      <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""}`}>{quantidadeComSinal(f, idioma)}</span>
+                    )}
                     {f.params["saldoDepois"] !== undefined && (
                       <span className={s.saldoApos}>
                         {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
@@ -87,7 +110,10 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                 </div>
                 <details className={s.bruto}>
                   <summary>{te("bruto.abrir")}</summary>
-                  <p className={s.movNota}>{te("bruto.explica")}</p>
+                  <LinaExplica chave={f.chave} />
+                  <p className={s.movNota}>
+                    {te(f.chave.startsWith("evento.valor.") ? "bruto.explicaValor" : "bruto.explica")}
+                  </p>
                   <TabelaBruta frase={f} />
                 </details>
               </li>

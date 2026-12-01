@@ -8,6 +8,7 @@ import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
 import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
+import { HistoricoDoValor } from "./HistoricoDoValor";
 import { LinhaDoTempo } from "./LinhaDoTempo";
 import { Papeis } from "./Papeis";
 import { Resumo } from "./Resumo";
@@ -288,6 +289,8 @@ async function ExtratoNaTela({
       {busca}
 
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
+      {/* Só existe quando o cache traz o histórico do valor (seção 6.2, historicoValor). */}
+      {extrato.historicoValor && <HistoricoDoValor fotos={extrato.historicoValor} idioma={idioma} />}
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {papeis}
 
