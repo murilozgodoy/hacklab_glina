@@ -8,7 +8,7 @@ export default async function Diagnostico({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
 
   return (
-    <main>
+    <main id="conteudo">
       <Painel locale={locale} />
     </main>
   );
