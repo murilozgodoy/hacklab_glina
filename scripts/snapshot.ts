@@ -50,6 +50,10 @@ async function principal(): Promise<void> {
   const pastaDasFotos = process.env["FOTOS_PASTA"]?.trim() || fileURLToPath(new URL("../web/public/fotos", import.meta.url));
   if (!existsSync(arquivoDoCache)) throw new Error(`não achei o cache em ${arquivoDoCache}: rode o indexador antes`);
   const cache = JSON.parse(readFileSync(arquivoDoCache, "utf8")) as Cache;
+  // O site guarda um marcador nesse caminho ({ semDados: true }) até o indexador gravar o cache real.
+  if (!cache.rede || !cache.contratos || !Array.isArray(cache.eventos)) {
+    throw new Error(`o arquivo ${arquivoDoCache} ainda não é um cache do indexador: rode o indexador antes`);
+  }
 
   const chainId = Number(variavel("CHAIN_ID"));
   const cadeados = variavel("CADEADOS_ADDRESS").toLowerCase() as Endereco;
