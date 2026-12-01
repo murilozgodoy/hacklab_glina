@@ -15,12 +15,17 @@
 //   7. NUNCA uma vez (nonce) nova para um passo já assinado, por caminho nenhum. Se a vez do passo
 //      já foi usada e nenhuma transação dele aparece (recibo e transação, lidos de cada RPC
 //      separado), o passo fica em CONFLITO, com todos os hashes, e o setup para. Ele sai do
-//      CONFLITO sozinho só quando uma das transações aparece minerada; vez nova, só com a pessoa
-//      (--resolver-conflito <passo> --nao-minerou), depois de conferir no explorador.
+//      CONFLITO sozinho só quando uma das transações aparece minerada. Fora isso, só com a pessoa
+//      informando o hash da transação que ocupa a vez (--resolver-conflito <passo> --nao-minerou
+//      <hash>). O setup confere esse hash em cada RPC, sozinho: mesma carteira, mesma vez, em bloco
+//      FINALIZADO. Se a chamada (destino e dados) é a MESMA do passo, foi outra execução com as
+//      mesmas chaves: o passo fica feito com esse hash, sem reenviar. Só se a chamada é outra o
+//      passo é assinado de novo, numa vez nova, uma vez só.
 import type { Endereco } from "@hacklab/nucleo";
 import {
   keccak256,
   parseTransaction,
+  type Transaction,
   TransactionNotFoundError,
   TransactionReceiptNotFoundError,
   type Hex,
@@ -30,6 +35,7 @@ import {
 import {
   comAssinatura,
   comConflito,
+  comReciboDeFora,
   comoPerdido,
   comReassinatura,
   comRecibo,
@@ -44,7 +50,7 @@ import {
   type RegistroDePasso,
 } from "./estado";
 import { limiteComMargem } from "./orcamento";
-import { comRetentativa, dadosDoRevert, type No, type Rede } from "./rede";
+import { comRetentativa, dadosDoRevert, type No, type OpcoesDeRetentativa, type Rede } from "./rede";
 
 export type Pedido = {
   /** Id do passo no plano: é a chave no arquivo de estado. */
@@ -89,8 +95,23 @@ type Busca =
   /** Nenhum nó conhece nenhuma das transações. `vezes`: as vezes (nonce) usadas, por nó que respondeu. */
   | { tipo: "nenhuma"; vezes: { no: string; vez: number }[] };
 
-/** Pedido da pessoa para tirar um passo do CONFLITO com vez nova (--resolver-conflito <passo> --nao-minerou). */
-export type ResolucaoHumana = { passo: string; naoMinerou: true };
+/**
+ * Pedido da pessoa para tirar um passo do CONFLITO (--resolver-conflito <passo> --nao-minerou <hash>):
+ * `hashDaVez` é a transação que ocupa a vez (nonce) do passo, achada no explorador.
+ */
+export type ResolucaoHumana = { passo: string; hashDaVez: Hex };
+
+/** O que um RPC, sozinho, sabe da transação informada pela pessoa (--nao-minerou <hash>). */
+type Ocupante = {
+  no: string;
+  /** Bloco finalizado deste nó (ou "safe", se ele não conhece "finalized"). */
+  tag: "finalized" | "safe";
+  final: bigint;
+  transacao: Transaction | null;
+  recibo: TransactionReceipt | null;
+  /** Vezes (nonce) da carteira no bloco finalizado deste nó. */
+  vezFinal: number;
+};
 
 /** Para os testes simularem uma queda no meio ou um limite de gás errado. */
 export type Ganchos = {
@@ -122,6 +143,8 @@ export type OpcoesDoExecutor = {
   nomeDaCarteira?: (de: Endereco) => string;
   log: (mensagem: string) => void;
   ganchos?: Ganchos | undefined;
+  /** Tentativas das leituras em cada RPC separado. Padrão: o de `comRetentativa` (5, a partir de 500 ms). Os testes encurtam. */
+  retentativa?: Pick<OpcoesDeRetentativa, "tentativas" | "esperaMs">;
 };
 
 const dormir = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
@@ -294,35 +317,36 @@ export class Executor {
     return "enviada";
   }
 
-  /** Recibo de uma transação, perguntando só a este nó. */
-  private async reciboNoNo(no: No, hash: Hex): Promise<TransactionReceipt | null> {
-    return comRetentativa(
-      async () => {
-        try {
-          return await no.publico.getTransactionReceipt({ hash });
-        } catch (erro) {
-          if (erro instanceof TransactionReceiptNotFoundError) return null;
-          throw erro;
-        }
-      },
-      { oQue: `consultar o recibo de ${hash} no RPC ${no.nome}` },
-    );
+  /** Leitura num RPC só, com as tentativas desta execução. */
+  private lerNoNo<T>(no: No, oQue: string, fn: () => Promise<T>): Promise<T> {
+    return comRetentativa(fn, { ...this.o.retentativa, oQue: `${oQue} no RPC ${no.nome}` });
   }
 
-  /** A própria transação (pendente ou em bloco), perguntando só a este nó. */
-  private async transacaoNoNo(no: No, hash: Hex): Promise<{ emBloco: boolean } | null> {
-    return comRetentativa(
-      async () => {
-        try {
-          const t = await no.publico.getTransaction({ hash });
-          return { emBloco: t.blockNumber !== null && t.blockNumber !== undefined };
-        } catch (erro) {
-          if (erro instanceof TransactionNotFoundError) return null;
-          throw erro;
-        }
-      },
-      { oQue: `consultar a transação ${hash} no RPC ${no.nome}` },
-    );
+  /**
+   * Recibo de uma transação, perguntando só a este nó. `null` SÓ quando o nó responde que não tem o
+   * recibo; qualquer outro erro (limite de uso, fora do ar) é lançado: quem chama tira o nó da conta.
+   */
+  private async reciboNoNo(no: No, hash: Hex): Promise<TransactionReceipt | null> {
+    return this.lerNoNo(no, `consultar o recibo de ${hash}`, async () => {
+      try {
+        return await no.publico.getTransactionReceipt({ hash });
+      } catch (erro) {
+        if (erro instanceof TransactionReceiptNotFoundError) return null;
+        throw erro;
+      }
+    });
+  }
+
+  /** A própria transação (pendente ou em bloco), perguntando só a este nó. `null` só com "não existe", como no recibo. */
+  private async transacaoNoNo(no: No, hash: Hex): Promise<Transaction | null> {
+    return this.lerNoNo(no, `consultar a transação ${hash}`, async () => {
+      try {
+        return await no.publico.getTransaction({ hash });
+      } catch (erro) {
+        if (erro instanceof TransactionNotFoundError) return null;
+        throw erro;
+      }
+    });
   }
 
   /**
@@ -342,11 +366,9 @@ export class Executor {
         }
         for (const hash of hashesDoPasso(r)) {
           const t = await this.transacaoNoNo(no, hash);
-          if (t !== null && vista === null) vista = { tipo: "vista", hash, no: no.nome, emBloco: t.emBloco };
+          if (t !== null && vista === null) vista = { tipo: "vista", hash, no: no.nome, emBloco: t.blockNumber !== null && t.blockNumber !== undefined };
         }
-        const vez = await comRetentativa(() => no.publico.getTransactionCount({ address: r.de, blockTag: "latest" }), {
-          oQue: `consultar a vez (nonce) de ${r.de} no RPC ${no.nome}`,
-        });
+        const vez = await this.lerNoNo(no, `consultar a vez (nonce) de ${r.de}`, () => no.publico.getTransactionCount({ address: r.de, blockTag: "latest" }));
         vezes.push({ no: no.nome, vez });
         respondeu++;
       } catch (erro) {
@@ -367,23 +389,62 @@ export class Executor {
     return this.o.explorador ? ` ${this.o.explorador.replace(/\/+$/, "")}/${tipo}/${valor}` : "";
   }
 
-  /** Texto do CONFLITO: o que aconteceu, os hashes, e o que a pessoa faz. Sem URL de RPC. */
+  /** Destino e dados da chamada do passo, lidos da transação assinada guardada no estado. `null`: o estado não a guarda. */
+  private chamadaDoPasso(r: RegistroDePasso): { para: string | null; dados: Hex } | null {
+    if (r.bruta === undefined) return null;
+    try {
+      const t = parseTransaction(r.bruta);
+      return { para: t.to === undefined || t.to === null ? null : t.to.toLowerCase(), dados: (t.data ?? "0x").toLowerCase() as Hex };
+    } catch {
+      return null;
+    }
+  }
+
+  /** O comando que a pessoa roda para resolver o CONFLITO, com o hash no lugar de <hash>. */
+  private comandoDeResolucao(id: string, hash = "<hash>"): string {
+    const { rede } = this.o;
+    return rede.local
+      ? `npm run setup:anvil -w scripts -- --resolver-conflito ${id} --nao-minerou ${hash}`
+      : `npm run setup -w scripts -- --confirmo-rede ${rede.chainId} --resolver-conflito ${id} --nao-minerou ${hash}`;
+  }
+
+  /** Texto do CONFLITO: o que aconteceu, os hashes, e o que a pessoa faz, passo a passo. Sem URL de RPC. */
   mensagemDoConflito(id: string): string {
     const r = this.estadoAtual.passos[id]!;
     const vez = r.conflito?.vezNaRede;
+    const chamada = this.chamadaDoPasso(r);
+    const explorador = this.o.explorador ? "no explorador (Etherscan, na Sepolia)" : "no explorador da rede";
+    const dados =
+      chamada === null
+        ? "(o estado não guarda a transação assinada deste passo: compare pelo explorador as transações acima)"
+        : chamada.dados === "0x"
+          ? "vazio (0x: só envio de moeda de teste)"
+          : `começando com ${chamada.dados.slice(0, 10)} (${(chamada.dados.length - 2) / 2} bytes)`;
     return [
       `CONFLITO no passo ${id}: a carteira ${this.nome(r.de)} já usou a vez (nonce) ${r.nonce}` +
         `${vez === null || vez === undefined ? "" : ` (a rede conta ${vez} transações dela)`}, e nenhuma transação deste passo foi achada, ` +
         `nem pelo recibo nem pela própria transação, em nenhum RPC. Motivo gravado: ${r.conflito?.motivo ?? "?"}.`,
-      `  Transações deste passo, todas com a vez ${r.nonce}:`,
+      `  Transações deste passo, todas com a vez (Nonce) ${r.nonce}:`,
       ...hashesDoPasso(r).map((h) => `    ${h}${this.link("tx", h)}`),
       `  Carteira:${this.link("address", r.de) || ` ${r.de}`}`,
       "  O setup parou e não envia mais nada enquanto houver CONFLITO. Nada foi apagado: está tudo no estado.json (situação \"conflito\").",
-      "  O que fazer:",
-      "    1. Procure cada transação acima no explorador, e a carteira.",
-      "    2. Se uma delas aparece minerada, é só atraso do RPC: rode o setup de novo mais tarde, ou com outro RPC. Ele acha o recibo, grava o passo como feito e segue, sem reenviar nada.",
-      `    3. Se nenhuma aparece e a vez ${r.nonce} da carteira foi usada por outra transação, rode com --resolver-conflito ${id} --nao-minerou. ` +
-        "Só assim o passo é assinado de novo, numa vez nova, uma vez só. Se uma delas entrar em bloco depois, o passo fica repetido: confira antes.",
+      `  O que fazer ${explorador}:`,
+      "    1. Abra cada transação acima. Se uma delas aparece num bloco (Status \"Success\" ou \"Fail\"), é só atraso do RPC: rode o setup",
+      "       de novo mais tarde, ou com outro RPC. Ele acha o recibo, grava o passo como feito e segue, sem reenviar nada.",
+      `    2. Se nenhuma aparece, abra a página da carteira (link acima) e ache a transação dela com Nonce ${r.nonce}. A lista não mostra`,
+      "       o nonce: abra as transações da hora em que o setup rodou e, em cada uma, clique em \"More Details\" e leia \"Nonce\".",
+      "       Copie o \"Transaction Hash\" dessa transação (0x e mais 64 caracteres).",
+      "    3. Compare essa transação com este passo:",
+      `         To (destino): ${chamada === null ? "?" : chamada.para ?? "nenhum (publicação de contrato)"}`,
+      `         Input Data (dados, em \"View Input As > Original\"): ${dados}`,
+      "       Se To e Input Data são os mesmos, o passo já foi feito por OUTRA execução do setup com as mesmas chaves: pare essa outra",
+      "       execução antes de seguir. O comando abaixo grava o passo como feito com esse hash, sem reenviar nada.",
+      "    4. Espere essa transação ficar num bloco finalizado (na Sepolia, uns 15 minutos depois de entrar em bloco). O setup confere",
+      "       sozinho e manda esperar se ainda não estiver.",
+      `    5. Rode: ${this.comandoDeResolucao(id)}`,
+      "       O setup confere esse hash em cada RPC, sozinho: a mesma carteira, a vez (nonce) " + r.nonce + ", bloco finalizado, e se a chamada",
+      "       é a mesma deste passo. Mesma chamada: o passo fica feito com esse hash, nada é reenviado. Outra chamada: o passo é assinado",
+      "       de novo, numa vez nova, uma vez só. Hash de outra carteira, de outra vez ou fora de bloco finalizado é recusado sem mudar nada.",
     ].join("\n");
   }
 
@@ -435,10 +496,127 @@ export class Executor {
   }
 
   /**
+   * Bloco finalizado deste nó. Sem a etiqueta "finalized" (RPC antigo), usa "safe", avisando: é mais
+   * fraco. Sem nenhuma das duas, lança (o nó fica de fora da conferência, e ela é recusada).
+   */
+  private async blocoFinalNoNo(no: No): Promise<{ tag: "finalized" | "safe"; numero: bigint }> {
+    const numero = (b: { number: bigint | null }) => {
+      if (b.number === null) throw new Error("o RPC devolveu um bloco sem número");
+      return b.number;
+    };
+    try {
+      return { tag: "finalized", numero: numero(await this.lerNoNo(no, "consultar o bloco finalizado", () => no.publico.getBlock({ blockTag: "finalized" }))) };
+    } catch (erro) {
+      const seguro = numero(await this.lerNoNo(no, "consultar o bloco seguro", () => no.publico.getBlock({ blockTag: "safe" })));
+      this.o.log(
+        `  ATENÇÃO: o RPC ${no.nome} não informou o bloco "finalized" (${textoDoErro(erro).slice(0, 120)}); a conferência usa o bloco "safe" ` +
+          `(${seguro}), que é mais fraco: um bloco "safe" ainda pode, em tese, ser descartado. Se puder, use um RPC que informe "finalized".`,
+      );
+      return { tag: "safe", numero: seguro };
+    }
+  }
+
+  /** O que este nó, sozinho, sabe da transação informada: bloco final, a transação, o recibo e a vez no bloco final. */
+  private async ocupanteNoNo(no: No, hash: Hex, de: Endereco): Promise<Ocupante> {
+    const { tag, numero } = await this.blocoFinalNoNo(no);
+    const transacao = await this.transacaoNoNo(no, hash);
+    const recibo = transacao === null ? null : await this.reciboNoNo(no, hash);
+    const vezFinal = await this.lerNoNo(no, `consultar a vez (nonce) de ${de} no bloco ${numero}`, () =>
+      no.publico.getTransactionCount({ address: de, blockNumber: numero }),
+    );
+    return { no: no.nome, tag, final: numero, transacao, recibo, vezFinal };
+  }
+
+  /**
+   * Confere, em CADA RPC sozinho, a transação que a pessoa diz ocupar a vez do passo: existe, foi
+   * assinada pela carteira do passo, tem a vez dele, está em bloco finalizado (o mesmo em todos os
+   * RPCs) e a vez está usada no bloco finalizado. Devolve o motivo da recusa, ou a transação e se a
+   * chamada (destino e dados) é a mesma do passo.
+   */
+  private async conferirOcupante(
+    r: RegistroDePasso,
+    hash: Hex,
+  ): Promise<{ tipo: "recusa"; motivo: string } | { tipo: "mesma" | "outra"; recibo: TransactionReceipt; vezFinal: number }> {
+    const recusa = (motivo: string) => ({ tipo: "recusa" as const, motivo });
+    if (hashesDoPasso(r).some((h) => h.toLowerCase() === hash.toLowerCase())) {
+      return recusa(
+        `${hash} é uma transação deste próprio passo, e nenhum RPC a acha em bloco: é atraso do RPC, não vez tomada por outra transação. ` +
+          "Rode o setup de novo mais tarde (sem --resolver-conflito), ou com outro RPC.",
+      );
+    }
+    const chamada = this.chamadaDoPasso(r);
+    if (chamada === null) {
+      return recusa(
+        "o estado.json não guarda a transação assinada deste passo, e sem ela não dá para saber se a transação informada é a mesma chamada " +
+          "(se for, assinar de novo repetiria o passo). Resolva este caso à mão, com o time.",
+      );
+    }
+    const ocupantes: Ocupante[] = [];
+    const semResposta: string[] = [];
+    for (const no of this.o.rede.nos) {
+      try {
+        ocupantes.push(await this.ocupanteNoNo(no, hash, r.de));
+      } catch (erro) {
+        this.o.log(`  o RPC ${no.nome} não respondeu à conferência da transação ${hash} (${textoDoErro(erro).slice(0, 120)})`);
+        semResposta.push(no.nome);
+      }
+    }
+    if (semResposta.length > 0) {
+      return recusa(
+        `o RPC ${semResposta.join(" e o RPC ")} não respondeu à conferência da transação ${hash}. A conferência precisa de todos os RPCs. ` +
+          "Rode de novo quando voltarem.",
+      );
+    }
+    for (const o of ocupantes) {
+      const t = o.transacao;
+      if (t === null) {
+        return recusa(
+          `o RPC ${o.no} não conhece a transação ${hash}. Confira se copiou o hash inteiro (0x e mais 64 caracteres) da transação com ` +
+            `Nonce ${r.nonce} da carteira. Se o hash está certo, o RPC está atrasado: espere e rode de novo.`,
+        );
+      }
+      if (t.from.toLowerCase() !== r.de.toLowerCase()) {
+        return recusa(`a transação ${hash} foi assinada pela carteira ${t.from.toLowerCase()}, e não pela carteira do passo, ${this.nome(r.de)}. Não é ela que ocupa a vez do passo.`);
+      }
+      if (t.nonce !== r.nonce) {
+        return recusa(`a transação ${hash} tem a vez (nonce) ${t.nonce}, e o passo usa a vez ${r.nonce}. Ache a transação da carteira com Nonce ${r.nonce}.`);
+      }
+      if (o.recibo === null || t.blockNumber === null || t.blockNumber === undefined) {
+        return recusa(`a transação ${hash} ainda não está em bloco no RPC ${o.no}. Espere ela entrar em bloco e ficar finalizada, e rode de novo.`);
+      }
+      const nomeDoFinal = o.tag === "finalized" ? "finalizado" : 'seguro ("safe")';
+      if (o.recibo.blockNumber > o.final) {
+        return recusa(
+          `a transação ${hash} está no bloco ${o.recibo.blockNumber}, e o último bloco ${nomeDoFinal} no RPC ${o.no} é o ${o.final}. ` +
+            "Espere o bloco dela ficar finalizado (na Sepolia, uns 15 minutos) e rode de novo.",
+        );
+      }
+      if (o.vezFinal <= r.nonce) {
+        return recusa(
+          `no bloco ${nomeDoFinal} ${o.final}, o RPC ${o.no} conta ${o.vezFinal} transações da carteira: a vez ${r.nonce} ` +
+            "ainda não aparece usada. Espere e rode de novo.",
+        );
+      }
+    }
+    const blocos = new Set(ocupantes.map((o) => `${o.recibo!.blockNumber}:${o.recibo!.blockHash}`));
+    if (blocos.size > 1) {
+      return recusa(
+        `os RPCs não concordam sobre o bloco da transação ${hash} (${ocupantes.map((o) => `${o.no}: bloco ${o.recibo!.blockNumber}`).join(", ")}). Espere e rode de novo.`,
+      );
+    }
+    const t = ocupantes[0]!.transacao!;
+    const para = t.to === null || t.to === undefined ? null : t.to.toLowerCase();
+    const mesma = para === chamada.para && (t.input ?? "0x").toLowerCase() === chamada.dados;
+    return { tipo: mesma ? "mesma" : "outra", recibo: ocupantes[0]!.recibo!, vezFinal: Math.min(...ocupantes.map((o) => o.vezFinal)) };
+  }
+
+  /**
    * Passos em CONFLITO, antes de qualquer envio. Cada um é procurado de novo em cada RPC separado:
-   * achado minerado, sai do CONFLITO sozinho. Com o pedido da pessoa (--nao-minerou) para um passo
-   * que continua sem nenhuma transação achada e com a vez usada em todos os RPCs, o registro vai
-   * para o histórico e o passo volta a ser novo. Sobrando algum CONFLITO, para, sem enviar nada.
+   * achado minerado, sai do CONFLITO sozinho. Com o pedido da pessoa (--nao-minerou <hash>), para um
+   * passo que continua sem nenhuma transação achada e com a vez usada em TODOS os RPCs, o hash é
+   * conferido em cada RPC (conferirOcupante): mesma chamada, o passo fica feito com esse hash e o
+   * setup para avisando; outra chamada, o registro vai para o histórico e o passo volta a ser novo.
+   * Sobrando algum CONFLITO, para, sem enviar nada.
    */
   async resolverConflitos(pedido?: ResolucaoHumana): Promise<void> {
     const ids = conflitosPendentes(this.estadoAtual);
@@ -450,45 +628,80 @@ export class Executor {
       );
     }
     const sobram: string[] = [];
-    let pedidoAchadoMinerado = false;
+    let pedidoNaoUsado: string | null = null;
+    let recusaDoPedido: string | null = null;
     for (const id of ids) {
       const r = this.estadoAtual.passos[id]!;
       const achado = await this.procurarEmCadaNo(r);
       if (achado.tipo === "minerada") {
         await this.gravarRecibo(id, achado.recibo, achado.hash);
         this.o.log(`setup: CONFLITO do passo ${id} resolvido sozinho: a transação ${achado.hash} está minerada no bloco ${achado.recibo.blockNumber} (RPC ${achado.no}). Nada foi reenviado.`);
-        if (pedido?.passo === id) pedidoAchadoMinerado = true;
+        if (pedido?.passo === id) {
+          pedidoNaoUsado =
+            `--resolver-conflito ${id} --nao-minerou não foi usado: uma transação do passo foi achada minerada, e o passo foi gravado como feito. ` +
+            "Nada foi enviado. Rode o setup de novo sem --resolver-conflito.";
+        }
         continue;
       }
       if (pedido?.passo === id && achado.tipo === "nenhuma") {
-        if (achado.vezes.length === this.o.rede.nos.length && achado.vezes.every((v) => v.vez > r.nonce)) {
-          const vezNaRede = Math.min(...achado.vezes.map((v) => v.vez));
-          this.estadoAtual = resolvidoSemMinerar(this.estadoAtual, id, { vezNaRede, em: new Date().toISOString() });
-          this.o.gravar(this.estadoAtual);
-          this.o.log(
-            `setup: CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou): as transações ${hashesDoPasso(r).join(", ")} ficam no histórico ` +
-              `(conflitosResolvidos do estado.json); o passo vai ser assinado de novo numa vez nova, uma vez só.`,
-          );
-          continue;
-        }
-        if (achado.vezes.length === this.o.rede.nos.length && achado.vezes.every((v) => v.vez <= r.nonce)) {
+        const responderam = achado.vezes.map((v) => v.no);
+        const todos = responderam.length === this.o.rede.nos.length;
+        if (todos && achado.vezes.every((v) => v.vez <= r.nonce)) {
           // A vez está livre em todos os RPCs: vez nova não é preciso. Volta a esperar na MESMA vez.
           this.estadoAtual = voltarAEsperar(this.estadoAtual, id);
           this.o.gravar(this.estadoAtual);
-          this.o.log(`setup: passo ${id}: a vez ${r.nonce} ainda está livre na rede; o passo volta a esperar na mesma vez (reenvio dos mesmos bytes), sem vez nova.`);
+          this.o.log(
+            `setup: passo ${id}: a vez ${r.nonce} ainda está livre na rede; o passo volta a esperar na mesma vez (reenvio dos mesmos bytes), ` +
+              `sem vez nova. O hash ${pedido.hashDaVez} não foi usado.`,
+          );
           continue;
+        }
+        if (!todos) {
+          const faltam = this.o.rede.nos.map((n) => n.nome).filter((n) => !responderam.includes(n));
+          recusaDoPedido =
+            `nem todos os RPCs responderam à procura das transações do passo (responderam: ${responderam.join(", ") || "nenhum"}; ` +
+            `não responderam: ${faltam.join(", ")}). Um RPC que não responde não prova que a transação do passo não entrou. Rode de novo quando voltarem.`;
+        } else if (!achado.vezes.every((v) => v.vez > r.nonce)) {
+          recusaDoPedido = `os RPCs não concordam se a vez ${r.nonce} foi usada (${achado.vezes.map((v) => `${v.no}: ${v.vez}`).join(", ")}). Espere e rode de novo.`;
+        } else {
+          const conferido = await this.conferirOcupante(r, pedido.hashDaVez);
+          if (conferido.tipo === "recusa") {
+            recusaDoPedido = conferido.motivo;
+          } else if (conferido.tipo === "mesma") {
+            await this.gravarRecibo(id, conferido.recibo, pedido.hashDaVez, true);
+            this.o.log(
+              `setup: CONFLITO do passo ${id}: a transação ${pedido.hashDaVez} (vez ${r.nonce}, bloco ${conferido.recibo.blockNumber}, finalizado) é a MESMA chamada ` +
+                "deste passo, assinada fora desta execução. O passo foi gravado como feito com esse hash; nada foi reenviado.",
+            );
+            pedidoNaoUsado =
+              `--nao-minerou não foi usado: a transação ${pedido.hashDaVez}, que ocupa a vez (nonce) ${r.nonce}, é a MESMA chamada deste passo ` +
+              "(mesmo destino e mesmos dados), assinada fora desta execução: outra execução do setup com as mesmas chaves. O passo " +
+              `${id} foi gravado como feito com esse hash, e não vai ser assinado de novo. Nada foi enviado. Confira que não há outra ` +
+              "execução do setup rodando com a mesma frase (SETUP_MNEMONIC) e rode o setup de novo, sem --resolver-conflito.";
+            continue;
+          } else {
+            this.estadoAtual = resolvidoSemMinerar(this.estadoAtual, id, { vezNaRede: conferido.vezFinal, em: new Date().toISOString(), hashDaVez: pedido.hashDaVez });
+            this.o.gravar(this.estadoAtual);
+            this.o.log(
+              `setup: CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou): a vez ${r.nonce} é da transação ${pedido.hashDaVez}, ` +
+                `conferida em cada RPC (mesma carteira, bloco finalizado), e é outra chamada. As transações ${hashesDoPasso(r).join(", ")} ficam ` +
+                "no histórico (conflitosResolvidos do estado.json); o passo vai ser assinado de novo numa vez nova, uma vez só.",
+            );
+            continue;
+          }
         }
       }
       sobram.push(id);
       if (achado.tipo === "vista") this.o.log(`setup: passo ${id}: a transação ${achado.hash} aparece no RPC ${achado.no}, ainda sem recibo; o CONFLITO continua`);
     }
-    if (pedidoAchadoMinerado) {
-      throw new Error(
-        `--resolver-conflito ${pedido!.passo} --nao-minerou não foi usado: uma transação do passo foi achada minerada, e o passo foi gravado como feito. ` +
-          "Nada foi enviado. Rode o setup de novo sem --resolver-conflito.",
-      );
+    if (pedidoNaoUsado !== null) {
+      throw new Error(sobram.length > 0 ? `${pedidoNaoUsado}\n\nContinuam em CONFLITO: ${sobram.join(", ")}.` : pedidoNaoUsado);
     }
-    if (sobram.length > 0) throw new ErroDeConflito(sobram, sobram.map((id) => this.mensagemDoConflito(id)).join("\n\n"));
+    if (sobram.length > 0) {
+      const mensagens = sobram.map((id) => this.mensagemDoConflito(id));
+      if (recusaDoPedido !== null) mensagens.unshift(`--nao-minerou ${pedido!.hashDaVez} recusado: ${recusaDoPedido} Nada foi feito nem enviado; o passo ${pedido!.passo} continua em CONFLITO.`);
+      throw new ErroDeConflito(sobram, mensagens.join("\n\n"));
+    }
   }
 
   /** Próxima vez (nonce) da carteira: a do estado; a da rede só se ela pode ter transações de fora. */
@@ -703,11 +916,12 @@ export class Executor {
     );
   }
 
-  private async gravarRecibo(id: string, recibo: TransactionReceipt, hash: Hex): Promise<void> {
+  /** Grava o recibo. `deFora`: a transação é a mesma chamada do passo, assinada fora desta execução (--nao-minerou <hash>). */
+  private async gravarRecibo(id: string, recibo: TransactionReceipt, hash: Hex, deFora = false): Promise<void> {
     // A hora do bloco vem ANTES de ler o estado: com leituras em paralelo (conferirVezes, de quatro
     // em quatro carteiras), ler o estado antes do await perderia a marca gravada por outra no meio.
     const timestamp = await this.horaDoBloco(recibo.blockNumber);
-    this.estadoAtual = comRecibo(this.estadoAtual, id, {
+    const dados = {
       hash,
       bloco: Number(recibo.blockNumber),
       timestamp,
@@ -715,7 +929,8 @@ export class Executor {
       gasUsado: recibo.gasUsed.toString(),
       precoDoGas: recibo.effectiveGasPrice.toString(),
       ...(recibo.contractAddress ? { contrato: recibo.contractAddress.toLowerCase() as Endereco } : {}),
-    });
+    };
+    this.estadoAtual = deFora ? comReciboDeFora(this.estadoAtual, id, dados) : comRecibo(this.estadoAtual, id, dados);
     this.o.gravar(this.estadoAtual);
   }
 

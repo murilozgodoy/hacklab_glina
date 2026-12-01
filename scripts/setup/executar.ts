@@ -135,9 +135,11 @@ export type OpcoesDoSetup = {
    */
   recomecar?: boolean | undefined;
   /**
-   * Só depois de conferir no explorador (--resolver-conflito <passo> --nao-minerou): nenhuma
-   * transação do passo em CONFLITO entrou em bloco, e a vez dele foi usada por outra. O passo é
-   * assinado de novo numa vez nova, uma vez só. Nunca acontece sem este pedido.
+   * Só depois de conferir no explorador (--resolver-conflito <passo> --nao-minerou <hash>): nenhuma
+   * transação do passo em CONFLITO entrou em bloco, e `hashDaVez` é a transação que ocupa a vez dele.
+   * O setup confere o hash em cada RPC. Mesma chamada do passo: o passo fica feito com esse hash.
+   * Outra chamada: o passo é assinado de novo numa vez nova, uma vez só. Nunca há vez nova sem este
+   * pedido.
    */
   resolverConflito?: ResolucaoHumana | undefined;
   log?: ((mensagem: string) => void) | undefined;

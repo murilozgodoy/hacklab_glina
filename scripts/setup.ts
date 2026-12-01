@@ -39,14 +39,18 @@
 //
 // CONFLITO. Um passo assinado cuja vez (nonce) já foi usada na rede, sem nenhuma transação dele
 // achada (recibo e transação procurados em cada RPC, sozinho), fica em CONFLITO no estado.json, com
-// todos os hashes, e o setup para sem enviar mais nada. A mensagem lista os hashes e a carteira.
-// Confira no explorador:
+// todos os hashes, e o setup para sem enviar mais nada. A mensagem lista os hashes, a carteira e o
+// passo a passo no explorador. Em resumo:
 //   - uma das transações aparece minerada: é atraso do RPC. Rode de novo mais tarde (ou com outro
 //     RPC): o setup acha o recibo, grava o passo como feito e segue, sem reenviar nada;
-//   - nenhuma aparece, e a vez foi usada por outra transação: rode com
-//       --resolver-conflito <passo> --nao-minerou
-//     e só então o passo é assinado de novo numa vez nova, uma vez só. O registro antigo, com os
-//     hashes, fica em conflitosResolvidos no estado.json. Nunca há vez nova sem este pedido.
+//   - nenhuma aparece: na página da carteira, ache a transação com o Nonce do passo, copie o hash
+//     dela, espere ela ficar num bloco finalizado (uns 15 minutos na Sepolia) e rode com
+//       --resolver-conflito <passo> --nao-minerou <hash>
+//     O setup confere o hash em cada RPC (mesma carteira, mesma vez, bloco finalizado). Se é a MESMA
+//     chamada do passo (outra execução do setup com as mesmas chaves), o passo fica feito com esse
+//     hash e nada é reenviado. Se é outra chamada, o passo é assinado de novo numa vez nova, uma vez
+//     só, e o registro antigo fica em conflitosResolvidos no estado.json. Nunca há vez nova sem este
+//     pedido.
 //
 // FASES, nesta ordem (--fase a,b roda só as escolhidas):
 //   contratos     publica CotaToken, Cadeados e ValorCota (o ADMIN é quem publica)
@@ -80,9 +84,10 @@
 //   --confirmacoes <n>      blocos de espera depois de cada recibo (padrão: 0 no Anvil, 1 fora)
 //   --recomecar             só no Anvil: guarda o estado antigo (estado.anterior.json) e começa
 //                           do zero. Use depois de reiniciar o Anvil
-//   --resolver-conflito <passo> --nao-minerou
-//                           só depois de conferir no explorador (ver CONFLITO acima): o passo em
-//                           CONFLITO é assinado de novo numa vez nova, uma vez só
+//   --resolver-conflito <passo> --nao-minerou <hash>
+//                           só depois de conferir no explorador (ver CONFLITO acima). <hash> é a
+//                           transação que ocupa a vez do passo. Mesma chamada: passo feito com
+//                           esse hash. Outra chamada: o passo é assinado de novo, uma vez só
 //
 // VARIÁVEIS (.env da raiz; ver .env.example):
 //   CHAIN_ID                 rede esperada; o setup confere com o RPC antes de enviar
@@ -131,9 +136,20 @@ function inteiro(texto: string, nome: string): number {
   return Number(texto);
 }
 
-const COM_VALOR = ["--fase", "--snapshot", "--data", "--preco-errado", "--confirmo-rede", "--teto-gas-wei", "--preco-maximo-wei", "--confirmacoes", "--resolver-conflito"];
+const COM_VALOR = [
+  "--fase",
+  "--snapshot",
+  "--data",
+  "--preco-errado",
+  "--confirmo-rede",
+  "--teto-gas-wei",
+  "--preco-maximo-wei",
+  "--confirmacoes",
+  "--resolver-conflito",
+  "--nao-minerou",
+];
 
-const SEM_VALOR = ["--recomecar", "--gerar-semente", "--nao-minerou"];
+const SEM_VALOR = ["--recomecar", "--gerar-semente"];
 
 function lerArgumentos(lista: readonly string[]): Map<string, string> {
   const argumentos = new Map<string, string>();
@@ -177,11 +193,15 @@ async function principal(): Promise<void> {
   if (precoMaximo !== undefined && !/^[1-9]\d*$/.test(precoMaximo)) throw new Error(`--preco-maximo-wei precisa ser um inteiro positivo em wei: ${precoMaximo}`);
 
   const conflito = args.get("--resolver-conflito");
-  if ((conflito === undefined) !== !args.has("--nao-minerou")) {
+  const hashDaVez = args.get("--nao-minerou");
+  if ((conflito === undefined) !== (hashDaVez === undefined)) {
     throw new Error(
-      "--resolver-conflito <passo> e --nao-minerou vão sempre juntos, e só depois de conferir no explorador que nenhuma " +
-        "transação do passo entrou em bloco (a mensagem de CONFLITO lista os hashes)",
+      "--resolver-conflito <passo> e --nao-minerou <hash> vão sempre juntos, e só depois de conferir no explorador que nenhuma " +
+        "transação do passo entrou em bloco e de achar a transação que ocupa a vez dele (a mensagem de CONFLITO ensina)",
     );
+  }
+  if (hashDaVez !== undefined && !/^0x[0-9a-fA-F]{64}$/.test(hashDaVez)) {
+    throw new Error(`--nao-minerou precisa do hash da transação que ocupa a vez do passo: 0x e mais 64 algarismos hexadecimais (veio ${hashDaVez})`);
   }
 
   const opcoes: OpcoesDoSetup = {
@@ -210,7 +230,7 @@ async function principal(): Promise<void> {
     precoMaximoWei: precoMaximo === undefined ? undefined : BigInt(precoMaximo),
     confirmacoes: confirmacoes === undefined ? undefined : inteiro(confirmacoes, "--confirmacoes"),
     recomecar: args.has("--recomecar"),
-    resolverConflito: conflito === undefined ? undefined : { passo: conflito, naoMinerou: true },
+    resolverConflito: conflito === undefined || hashDaVez === undefined ? undefined : { passo: conflito, hashDaVez: hashDaVez.toLowerCase() as Hex },
   };
 
   const r = await executarSetup(opcoes);

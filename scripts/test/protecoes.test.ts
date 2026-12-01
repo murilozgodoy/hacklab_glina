@@ -103,7 +103,7 @@ describe("semente dos segredos dos cadeados", () => {
     expect(outra.stdout.split("\n")[0]).not.toBe(linhas[0]);
   }, 60_000);
 
-  it("--resolver-conflito sem --nao-minerou (e o contrário) para antes de qualquer rede", () => {
+  it("--resolver-conflito sem --nao-minerou <hash> (e o contrário), ou com hash malformado, para antes de qualquer rede", () => {
     const pasta = fileURLToPath(new URL("../", import.meta.url));
     // Chave PÚBLICA de desenvolvimento do Anvil; a URL não responde: se o setup tentasse a rede, o erro seria outro.
     const ambiente = {
@@ -113,10 +113,19 @@ describe("semente dos segredos dos cadeados", () => {
       DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
       SETUP_RPC_URL: "http://127.0.0.1:9/",
     };
-    for (const args of [["--resolver-conflito", "movimentos:001:x"], ["--nao-minerou"]]) {
+    const hash = `0x${"ab".repeat(32)}`;
+    const casos: [string[], RegExp][] = [
+      [["--resolver-conflito", "movimentos:001:x"], /--resolver-conflito <passo> e --nao-minerou <hash> vão sempre juntos/],
+      [["--nao-minerou", hash], /--resolver-conflito <passo> e --nao-minerou <hash> vão sempre juntos/],
+      // o --nao-minerou antigo, sem o hash, não vale mais
+      [["--resolver-conflito", "movimentos:001:x", "--nao-minerou"], /falta o valor de --nao-minerou/],
+      [["--resolver-conflito", "movimentos:001:x", "--nao-minerou", "0x1234"], /--nao-minerou precisa do hash da transação que ocupa a vez do passo/],
+    ];
+    for (const [args, erro] of casos) {
       const r = spawnSync(process.execPath, ["--import", "tsx", "setup.ts", ...args], { cwd: pasta, env: ambiente, encoding: "utf8", timeout: 60_000 });
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(/--resolver-conflito <passo> e --nao-minerou vão sempre juntos/);
+      expect(r.stderr, args.join(" ")).toMatch(erro);
+      expect(r.stderr).not.toMatch(/chainId|RPC/);
     }
   }, 60_000);
 

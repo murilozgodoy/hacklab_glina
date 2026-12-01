@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Endereco } from "@hacklab/nucleo";
 import { abiCotaToken } from "@hacklab/nucleo/abis";
-import { createPublicClient, createTestClient, createWalletClient, http, keccak256, stringToBytes, type Hex } from "viem";
+import { createPublicClient, createTestClient, createWalletClient, http, keccak256, parseTransaction, stringToBytes, type Hex } from "viem";
 import { generatePrivateKey, mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
 import type { Estado } from "../setup/estado";
 import { executarSetup, type OpcoesDoSetup } from "../setup/executar";
@@ -398,8 +398,8 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     await semRepeticao();
   }, 240_000);
 
-  it("a vez de um passo assinado foi tomada por outra transação: CONFLITO, e vez nova só com --nao-minerou, uma vez só", async () => {
-    const { anvil, opcoes, estado, publico, linhas } = await preparar();
+  it("a vez de um passo assinado foi tomada por OUTRA chamada: CONFLITO, e vez nova só com --nao-minerou <hash> em bloco finalizado, uma vez só", async () => {
+    const { anvil, opcoes, estado, publico, teste, linhas } = await preparar();
     await executarSetup({ ...opcoes, fases: ["contratos", "papeis", "fundos"] });
     await executarSetup({
       ...opcoes,
@@ -412,7 +412,8 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     const [id, r] = Object.entries(estado().passos).find(([, x]) => x.situacao === "assinada" && x.de === plano.emissor.endereco && x.nonce === 0)!;
     // Outra transação do EMISSOR, de fora do setup, ocupa a vez 0. A transação do passo nunca foi enviada.
     const emissor = createWalletClient({ account: conta(plano.emissor.indice), transport: http(anvil.url) });
-    await publico.waitForTransactionReceipt({ hash: await emissor.sendTransaction({ chain: null, to: conta(31).address, value: 1n, nonce: 0 }) });
+    const deFora = await emissor.sendTransaction({ chain: null, to: conta(31).address, value: 1n, nonce: 0 });
+    await publico.waitForTransactionReceipt({ hash: deFora });
     const intermediario = await subirIntermediario(anvil.url);
     limpar.push(() => intermediario.fechar());
     const enviadas = () => intermediario.contagem.get("eth_sendRawTransaction") ?? 0;
@@ -428,27 +429,110 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     expect(enviadas()).toBe(0);
     expect(await emissoesPara()).toHaveLength(0);
     // o pedido para um passo que não está em CONFLITO é recusado sem fazer nada
-    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: "movimentos:999:nada", naoMinerou: true } })).rejects.toThrow(/não está em CONFLITO/);
+    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: "movimentos:999:nada", hashDaVez: deFora } })).rejects.toThrow(/não está em CONFLITO/);
+    // a transação de fora ainda não está em bloco finalizado (no Anvil: 64 blocos para trás): espere
+    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, hashDaVez: deFora } })).rejects.toThrow(
+      /--nao-minerou 0x[0-9a-f]{64} recusado: a transação 0x[0-9a-f]{64} está no bloco \d+, e o último bloco finalizado no RPC principal é o \d+\. Espere/,
+    );
+    expect(estado().passos[id]).toMatchObject({ situacao: "conflito", hash: r.hash, nonce: 0 });
+    expect(enviadas()).toBe(0);
+    await teste.mine({ blocks: 70 });
 
-    // A pessoa conferiu no explorador e pede: o passo é assinado de novo numa vez nova, uma vez só.
-    const r2 = await executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, naoMinerou: true } });
+    // A pessoa achou no explorador a transação que ocupa a vez: o setup confere e assina o passo de novo numa vez nova, uma vez só.
+    const r2 = await executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, hashDaVez: deFora } });
     expect(r2.conferido).toBe(true);
-    expect(linhas.some((l) => l.includes(`CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou)`))).toBe(true);
+    expect(linhas.some((l) => l.includes(`CONFLITO do passo ${id} resolvido pela pessoa (--nao-minerou): a vez 0 é da transação ${deFora}`))).toBe(true);
     const e = estado();
     const refeito = e.passos[id]!;
     expect(refeito).toMatchObject({ situacao: "minerada", status: "success" });
     expect(refeito.nonce).toBeGreaterThan(0);
     expect(refeito.hash).not.toBe(r.hash);
     expect(e.conflitosResolvidos).toHaveLength(1);
-    expect(e.conflitosResolvidos![0]).toMatchObject({ passo: id, como: "nao-minerou", registro: { hash: r.hash, nonce: 0, situacao: "conflito" } });
+    expect(e.conflitosResolvidos![0]).toMatchObject({ passo: id, como: "nao-minerou", hashDaVez: deFora, registro: { hash: r.hash, nonce: 0, situacao: "conflito" } });
     expect(await emissoesPara()).toHaveLength(plano.passos.filter((p) => p.tipo === "emitir" && p.para === passo.para).length);
     // a vez 0 foi da transação de fora; todas as outras são do estado
     expect(await publico.getTransactionCount({ address: plano.emissor.endereco })).toBe(1 + Object.values(e.passos).filter((x) => x.de === plano.emissor.endereco).length);
     // e o pedido não serve de novo: o passo já não está em CONFLITO
-    await expect(executarSetup({ ...opcoes, resolverConflito: { passo: id, naoMinerou: true } })).rejects.toThrow(/não está em CONFLITO \(situação "minerada"\)/);
+    await expect(executarSetup({ ...opcoes, resolverConflito: { passo: id, hashDaVez: deFora } })).rejects.toThrow(/não está em CONFLITO \(situação "minerada"\)/);
     // uma execução comum depois disso não envia nada
     expect((await executarSetup(opcoes)).transacoesEnviadas).toBe(0);
   }, 180_000);
+
+  it("revisão 3, achado 1: outro operador assina o MESMO passo na mesma vez, com outra taxa, e a dele entra: --nao-minerou <hash dele> grava o passo como feito e a emissão não sai duas vezes", async () => {
+    const { anvil, opcoes, estado, publico, teste, linhas, semRepeticao } = await preparar();
+    await executarSetup({ ...opcoes, fases: ["contratos", "papeis", "fundos"] });
+    await executarSetup({
+      ...opcoes,
+      ganchos: {
+        depoisDeAssinar: (id) => {
+          if (id.startsWith("movimentos:")) throw new Error("queda simulada");
+        },
+      },
+    }).catch(() => {});
+    const [id, r] = Object.entries(estado().passos).find(([, x]) => x.situacao === "assinada" && x.de === plano.emissor.endereco && x.nonce === 0)!;
+    const passo = plano.passos.find((p) => p.id === id)!;
+    expect(passo.tipo).toBe("emitir");
+    const para = (passo as { para: Endereco }).para;
+    const emissoesPara = async () =>
+      (await publico.getContractEvents({ abi: abiCotaToken, eventName: "Emissao", fromBlock: 0n })).filter((l) => (l.args as { para: Endereco }).para.toLowerCase() === para);
+
+    // O segundo operador (mesma frase, mesmo estado) assina a MESMA chamada na vez 0, com outra taxa, e a dele entra.
+    const nossa = parseTransaction(r.bruta!);
+    const dele = await conta(plano.emissor.indice).signTransaction({
+      chainId: 31337,
+      type: "eip1559",
+      nonce: 0,
+      gas: nossa.gas!,
+      to: nossa.to!,
+      data: nossa.data!,
+      value: 0n,
+      maxFeePerGas: nossa.maxFeePerGas! + 7n,
+      maxPriorityFeePerGas: nossa.maxPriorityFeePerGas! + 1n,
+    });
+    const hashDele = await publico.sendRawTransaction({ serializedTransaction: dele });
+    expect((await publico.waitForTransactionReceipt({ hash: hashDele })).status).toBe("success");
+    expect(hashDele).not.toBe(r.hash);
+    expect(await emissoesPara()).toHaveLength(1);
+
+    const intermediario = await subirIntermediario(anvil.url);
+    limpar.push(() => intermediario.fechar());
+    const enviadas = () => intermediario.contagem.get("eth_sendRawTransaction") ?? 0;
+
+    // A nossa transação nunca entra (a vez foi usada): CONFLITO, com o que comparar no explorador.
+    const b = (await executarSetup({ ...opcoes, url: intermediario.url }).catch((e: unknown) => e)) as Error;
+    expect(b.name).toBe("ErroDeConflito");
+    expect(b.message).toContain(`To (destino): ${nossa.to!.toLowerCase()}`);
+    expect(b.message).toContain(`Input Data (dados, em "View Input As > Original"): começando com ${nossa.data!.slice(0, 10)}`);
+    expect(b.message).toContain(`npm run setup:anvil -w scripts -- --resolver-conflito ${id} --nao-minerou <hash>`);
+    expect(estado().passos[id]).toMatchObject({ situacao: "conflito", hash: r.hash, nonce: 0 });
+
+    // Antes de finalizar: espere. Hash de outra carteira (uma transação de quem publica): recusado.
+    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, hashDaVez: hashDele } })).rejects.toThrow(/último bloco finalizado.*Espere/s);
+    await teste.mine({ blocks: 70 });
+    const deQuemPublica = Object.values(estado().passos).find((x) => x.de === plano.admin && x.situacao === "minerada")!.hash;
+    await expect(executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, hashDaVez: deQuemPublica } })).rejects.toThrow(
+      new RegExp(`foi assinada pela carteira ${plano.admin}, e não pela carteira do passo`),
+    );
+    expect(estado().passos[id]).toMatchObject({ situacao: "conflito", hash: r.hash, nonce: 0 });
+    expect(enviadas()).toBe(0);
+
+    // O hash certo: é a MESMA chamada. O passo fica feito com o hash dele, nada é enviado, e o setup para avisando.
+    const c = (await executarSetup({ ...opcoes, url: intermediario.url, resolverConflito: { passo: id, hashDaVez: hashDele } }).catch((e: unknown) => e)) as Error;
+    expect(c.message).toMatch(/--nao-minerou não foi usado: a transação 0x[0-9a-f]{64}, que ocupa a vez \(nonce\) 0, é a MESMA chamada deste passo/);
+    expect(c.message).toMatch(/outra execução do setup com as mesmas chaves/);
+    expect(estado().passos[id]).toMatchObject({ situacao: "minerada", status: "success", hash: hashDele, hashesAnteriores: [r.hash], nonce: 0, assinadaFora: true });
+    expect(estado().conflitosResolvidos).toBeUndefined();
+    expect(enviadas()).toBe(0);
+    expect(await emissoesPara()).toHaveLength(1);
+    expect(linhas.some((l) => l.includes(`a transação ${hashDele} (vez 0`))).toBe(true);
+
+    // Uma execução comum termina o cenário. A emissão deste passo não se repete.
+    const fim = await executarSetup({ ...opcoes, url: intermediario.url });
+    expect(fim.conferido).toBe(true);
+    expect(await emissoesPara()).toHaveLength(plano.passos.filter((p) => p.tipo === "emitir" && p.para === para).length);
+    await semRepeticao();
+    expect((await executarSetup(opcoes)).transacoesEnviadas).toBe(0);
+  }, 240_000);
 
   it("cópia velha do estado de ANTES dos passos fixos de quem publica é recusada (a carteira que publica só aceita transações de fora depois deles)", async () => {
     // Revisão 2, mutante M2 (passosFixosDoAdminFeitos sempre verdadeiro) sobrevivia: nenhum teste copiava o estado antes da fase fundos.
