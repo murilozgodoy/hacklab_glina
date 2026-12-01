@@ -634,7 +634,7 @@ function ultimoSnapshot() external view returns (uint64);
     "1": { "versao": 1, "dataISO": "2026-12-02", "precoCotaUSD6": "10200000", "cambioBRLporUSD6": "5000000", "corrigido": false }
   },
   "tentativasRecusadas": [
-    { "txHash": "0x...", "carteira": "0x...", "motivo": "CARTEIRA_BLOQUEADA", "fonte": "script de setup" }
+    { "txHash": "0x...", "bloco": 0, "timestamp": 1764700000, "de": "0x...", "para": "0x...", "quantidade": "1000000", "carteira": "0x...", "motivo": "CARTEIRA_BLOQUEADA", "fonte": "script de setup" }
   ],
   "anomalias": [
     { "id": "A1", "tipo": "EMISSAO_SEM_REFERENCIA", "eventoId": "0xTXHASH:3", "carteira": "0x...", "detalhe": "" }
@@ -646,6 +646,7 @@ function ultimoSnapshot() external view returns (uint64);
 - Quantidades e valores sempre em **texto**, em unidades mínimas. Nunca usar ponto flutuante.
 - Ordenação: `bloco`, depois `logIndex`.
 - `impressao` é `null` para carteira sem cadeado.
+- Em `tentativasRecusadas`, `carteira` é sempre a carteira **bloqueada**, que pode ser quem enviou (`de`) ou quem receberia (`para`), porque o bloqueio vale nos dois sentidos. `bloco` e `timestamp` põem a tentativa no lugar certo da linha do tempo. O motivo é gravado pelo setup na hora do envio.
 - Tipos de anomalia: `EMISSAO_SEM_REFERENCIA`, `ORIGEM_DESCONHECIDA`, `DESTINO_SEM_CADASTRO`, `TENTATIVA_COM_BLOQUEIO`, `SALDO_DIVERGENTE`, `EVENTO_DUPLICADO`, `VALOR_DESATUALIZADO`.
 
 Saída do tradutor (usada pelo site, igual nos três idiomas):
@@ -927,7 +928,7 @@ Escolha: **Sepolia** (chainId 11155111). Reserva: **Base Sepolia** (chainId 8453
 Por que manter: o argumento forte da Base Sepolia é o custo, e ele pesa sobretudo no verificador on-chain, que é extra e o primeiro corte. O extrato e o setup cabem na Sepolia com folga: são algumas dezenas de milhares de gas por carteira. O Etherscan é o explorador que a banca e a Maria do vídeo reconhecem, e o link "ver registro original" é o que eles vão clicar. Como a Base Sepolia depende da Sepolia, trocar de rede não elimina o risco de fim de vida.
 
 Hoje à noite, antes de publicar qualquer coisa:
-1. dois faucets entregam ETH de Sepolia (anotar quais e quanto deram);
+1. dois faucets entregam ETH de Sepolia (anotar quais e quanto deram). **Feito em 30/11:** a carteira de publicação `0x065E1f7157B68C2bc290967Ca11D0684c26D4157` tem 0,43 ETH de teste. O faucet de mineração `sepolia-faucet.pk910.de` entregou 0,38 em um saque, sem conta e sem saldo na rede principal (transação `0xa1dfe05a5b03dc957a00f3c9c9226f161eadf27b49369bff80cf938dfe82d930`). Com o gás a 8 wei, medido no mesmo dia, isso sobra para publicar os contratos e montar 50 carteiras;
 2. um contrato de teste aparece verificado no Etherscan;
 3. um `eth_getLogs` no RPC público responde para uma faixa de alguns milhares de blocos.
 
@@ -1004,7 +1005,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | `ValorCota`: motivo obrigatório na correção; correção sem mudança recusada; data `AAAA-MM-DD` válida no calendário; foto 0 recusada; preço e câmbio zero recusados (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | `ValorCota`: consulta `motivoDe(snapshotId, versao)`, para o motivo da correção ser lido sem buscar eventos; fotos sequenciais a partir de 1, como no `Cadeados` (`ultimoSnapshot()`, erro `SnapshotForaDeOrdem`); a `dataISO` é o dia em Brasília do bloco da foto (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | `Cadeados`: raiz fora do campo recusada; `nFolhas` de 1 a 256; bloco de cada foto maior ou igual ao da anterior; consultas `impressaoDe` e `impressaoUsada` (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
+| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Fechada: aceita pelo Murilo (snapshot e `auditar-raiz`) e apoiada pelo Nader |
+| 30/11 | `tentativasRecusadas` ganha `de`, `para`, `quantidade`, `bloco` e `timestamp`; `carteira` é sempre a bloqueada (seção 6.2; pedido do Murilo, aceito pelo Gabriel) | Fechada |
+| 30/11 | `complementos` na `FraseTraduzida`: cada parte da frase com o próprio selo, para o motivo de um bloqueio sair 🟡 e o fato sair ✅ (ADR 0014; proposta do Murilo, aceita pelo Gabriel) | Falta o ok do Nader |
 | 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
 | 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
 | 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) | Fechada (Nader, pelo time) |
@@ -1017,7 +1020,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h55, por Murilo (PR 4: indexador lendo a rede, testado com o `CotaToken` no Anvil). Antes: 30/11, 22h40, por Murilo (PRs 1 a 3: motor de dados completo, `lerEventos` testado com o `CotaToken` no Anvil, `montarCache` e cache de desenvolvimento para o `/cota`; correções da revisão independente); 30/11, 22h40, por Gabriel (`Cadeados` e `ValorCota` revisados sem defeito sério; correções em andamento; limitações novas na seção 11); 22h30, Gabriel (`motivoDe`); Murilo (`b2217c2`, cache); Nader (`35da2a1`, textos da página).
+Última atualização: 30/11, 22h50, por Gabriel (fundos de teste prontos; `tentativasRecusadas` com mais campos; `complementos` aceito pelo A). Antes: Murilo (`eda9dc3`, PR 4); Nader (`976abb7`, `fontes-rede.ts`).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1025,7 +1028,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Papéis A, B, C | todos | Feito: A = Gabriel, B = Nader, C = Murilo | — |
 | Ambiente do Gabriel (WSL, Node, Foundry, nargo, bb) | A (Gabriel) | Pronto. Esqueleto da main conferido no Linux: núcleo 2 de 2, `forge build`, `nargo test`, typecheck e build do site (12 páginas) | Murilo e Nader conferem as versões do ADR 0017 nas máquinas deles |
 | Ambiente do Murilo | C (Murilo) | Ambiente do Murilo pronto em 30/11, 21h50: WSL Ubuntu 24.04, Node v26.14.0, Foundry 1.10.1, nargo 1.0.0, bb 6.0.0; prova válida (14.656 bytes) aceita, adulterada recusada; forge test 2 de 2. | — |
-| Rede de teste e fundos | A | **RPCs medidos** (30/11, ADR 0026): Sepolia saudável; `publicnode` como principal; o dRPC do `.env.example` não atendia mais e foi trocado pelo `thirdweb`; histórico com mais de uns 35 h falha às vezes no publicnode, então o `cache.json` vira a fonte principal do histórico. Faucets e deploy verificado: a fazer | Faucets e deploy de teste verificado no Etherscan, quando o Gabriel liberar a Sepolia |
+| Rede de teste e fundos | A | **Fundos prontos** (30/11): carteira de publicação `0x065E1f7157B68C2bc290967Ca11D0684c26D4157` com 0,43 ETH de teste (faucet de mineração pk910). A chave fica só no `.env` do Gabriel. **RPCs medidos** (ADR 0026): `publicnode` principal, `thirdweb` de reserva; gás a 8 wei. Falta: chave do Etherscan e deploy de teste verificado | Deploy na Sepolia só quando o Gabriel liberar, depois do setup passar no Anvil |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
 | Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`: na main** (`d598376`), 51 de 51, revisado e corrigido. **`ValorCota`** (branch local `contratos/valor-cota`): revisão independente sem defeito sério; em andamento os testes que faltavam, `motivoDe` e as fotos sequenciais. **`Cadeados`** (branch local `contratos/cadeados`): revisão independente sem defeito sério; em andamento a regra do bloco (maior ou igual ao da foto anterior) e os testes que faltavam. Limitações que as revisões levantaram estão na seção 11 | Conferir os dois e juntar na main; `nucleo/src/abis.ts` (subcaminho `@hacklab/nucleo/abis`) para B e C; depois o script de setup no Anvil |
