@@ -17,9 +17,11 @@ contract Gestora is Test {
     /// Snapshots 0 a 3. O 0 é sempre recusado.
     uint64 public constant N_FOTOS = 4;
 
+    /// `motivo` fica vazio na publicação (versão 1) e guarda o motivo pedido em cada correção.
     struct Par {
         uint256 preco;
         uint256 cambio;
+        string motivo;
     }
 
     mapping(uint64 snapshotId => Par[]) internal esperado;
@@ -36,6 +38,7 @@ contract Gestora is Test {
         bool publicacao;
         uint256 preco;
         uint256 cambio;
+        string motivo;
     }
 
     mapping(uint64 snapshotId => mapping(uint32 versao => Linha)) public linhaPorEvento;
@@ -63,6 +66,10 @@ contract Gestora is Test {
     }
 
     /// Zero, o maior uint256 ou um valor de 1 a 3 (repetições frequentes, para exercitar a correção sem mudança).
+    function motivoEsperado(uint64 id, uint256 i) external view returns (string memory) {
+        return esperado[id][i].motivo;
+    }
+
     function _quantia(uint256 x) internal pure returns (uint256) {
         uint256 k = x % 8;
         if (k == 0) return 0;
@@ -110,7 +117,8 @@ contract Gestora is Test {
                 publicacoesPorEvento[id]++;
                 dataPorEvento[id] = data;
             } else if (log.topics[0] == ValorCota.ValorCorrigido.selector) {
-                (versao, linha.preco, linha.cambio,) = abi.decode(log.data, (uint32, uint256, uint256, string));
+                (versao, linha.preco, linha.cambio, linha.motivo) =
+                    abi.decode(log.data, (uint32, uint256, uint256, string));
             } else {
                 logsInesperados++;
                 continue;
@@ -152,7 +160,7 @@ contract Gestora is Test {
         }
         if (!deveAceitar) return _surpresa("publicar aceitou o que devia recusar");
         if (valor.versaoAtual(id) != antes + 1) return _surpresa("publicar nao subiu a versao em 1");
-        esperado[id].push(Par(preco, cambio));
+        esperado[id].push(Par(preco, cambio, ""));
         dataEsperada[id] = data;
     }
 
@@ -182,7 +190,7 @@ contract Gestora is Test {
         }
         if (!deveAceitar) return _surpresa("corrigir aceitou o que devia recusar");
         if (valor.versaoAtual(id) != antes + 1) return _surpresa("corrigir nao subiu a versao em 1");
-        esperado[id].push(Par(preco, cambio));
+        esperado[id].push(Par(preco, cambio, motivo));
     }
 }
 
@@ -214,8 +222,8 @@ contract ValorCotaInvariantTest is Test {
         }
     }
 
-    /// Nenhuma versão antiga muda depois de gravada, e a data é a da publicação original.
-    /// A versão 0 e a seguinte à atual devolvem zeros.
+    /// Nenhuma versão antiga muda depois de gravada (valor e motivo), e a data é a da publicação original.
+    /// A versão 0 e a seguinte à atual devolvem zeros e motivo vazio.
     function invariant_versoes_antigas_nunca_mudam() public view {
         for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
             uint256 n = gestora.versoesEsperadas(id);
@@ -225,6 +233,7 @@ contract ValorCotaInvariantTest is Test {
                 assertEq(data, gestora.dataEsperada(id));
                 assertEq(preco, precoEsperado);
                 assertEq(cambio, cambioEsperado);
+                assertEq(valor.motivoDe(id, uint32(i + 1)), gestora.motivoEsperado(id, i), "motivo mudou");
             }
             _vazio(id, 0);
             _vazio(id, uint32(n + 1));
@@ -233,7 +242,8 @@ contract ValorCotaInvariantTest is Test {
 
     /// O histórico montado só com os eventos é igual ao que as consultas devolvem: cada versão de 1 até a atual
     /// tem exatamente um evento (a 1 é a publicação, as outras são correções), com a mesma versão, data, preço
-    /// e câmbio de `valorDe`. É o que garante que o indexador (eventos) e o verificador (consulta) veem o mesmo.
+    /// e câmbio de `valorDe`, e o motivo de cada `ValorCorrigido` é o de `motivoDe` (vazio na versão 1).
+    /// É o que garante que o indexador (eventos) e o verificador (consulta) veem o mesmo.
     function invariant_eventos_reconstroem_o_valorDe() public view {
         assertEq(gestora.logsInesperados(), 0, "log inesperado");
         for (uint64 id = 0; id < gestora.N_FOTOS(); id++) {
@@ -243,16 +253,23 @@ contract ValorCotaInvariantTest is Test {
             assertEq(gestora.publicacoesPorEvento(id), n == 0 ? 0 : 1, "publicacoes do snapshot");
             string memory dataPorEvento = gestora.dataPorEvento(id);
             for (uint32 v = 1; v <= n; v++) {
-                (uint256 eventos, bool publicacao, uint256 precoPorEvento, uint256 cambioPorEvento) =
-                    gestora.linhaPorEvento(id, v);
-                assertEq(eventos, 1, "versao sem evento ou com mais de um");
-                assertEq(publicacao, v == 1, "so a versao 1 vem de ValorPublicado");
-                (string memory data, uint256 preco, uint256 cambio) = valor.valorDe(id, v);
-                assertEq(data, dataPorEvento, "dataISO do evento != valorDe");
-                assertEq(preco, precoPorEvento, "preco do evento != valorDe");
-                assertEq(cambio, cambioPorEvento, "cambio do evento != valorDe");
+                _confereLinha(id, v, dataPorEvento);
             }
         }
+    }
+
+    function _confereLinha(uint64 id, uint32 v, string memory dataPorEvento) internal view {
+        (uint256 eventos, bool publicacao, uint256 precoPorEvento, uint256 cambioPorEvento, string memory motivo) =
+            gestora.linhaPorEvento(id, v);
+        assertEq(eventos, 1, "versao sem evento ou com mais de um");
+        assertEq(publicacao, v == 1, "so a versao 1 vem de ValorPublicado");
+        (string memory data, uint256 preco, uint256 cambio) = valor.valorDe(id, v);
+        assertEq(data, dataPorEvento, "dataISO do evento != valorDe");
+        assertEq(preco, precoPorEvento, "preco do evento != valorDe");
+        assertEq(cambio, cambioPorEvento, "cambio do evento != valorDe");
+        // ValorPublicado não tem motivo: a linha da versão 1 fica com o texto vazio.
+        assertEq(valor.motivoDe(id, v), motivo, "motivo do evento != motivoDe");
+        if (v > 1) assertGt(bytes(motivo).length, 0, "correcao sem motivo no evento");
     }
 
     function _vazio(uint64 id, uint32 versao) internal view {
@@ -260,5 +277,6 @@ contract ValorCotaInvariantTest is Test {
         assertEq(bytes(data).length, 0);
         assertEq(preco, 0);
         assertEq(cambio, 0);
+        assertEq(bytes(valor.motivoDe(id, versao)).length, 0);
     }
 }

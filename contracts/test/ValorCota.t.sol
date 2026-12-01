@@ -13,6 +13,7 @@ interface IValorCotaConsulta {
         external
         view
         returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
+    function motivoDe(uint64 snapshotId, uint32 versao) external view returns (string memory);
 }
 
 /// Testes do ValorCota (seções 3.2, 4.5, 5.2, 6.1, 6.3 e 8 item 7 do CLAUDE.md). Escritos antes do contrato.
@@ -58,6 +59,10 @@ contract ValorCotaTest is Test {
         _confere(id, versao, "", 0, 0);
     }
 
+    function _confereMotivo(uint64 id, uint32 versao, string memory motivo) internal view {
+        assertEq(consulta.motivoDe(id, versao), motivo, "motivoDe");
+    }
+
     /// Mínimo em unidades de cota da seção 4.5, calculado só no teste (o contrato não faz essa conta).
     function _minimo(uint256 valorBRL6, uint256 preco, uint256 cambio) internal pure returns (uint256) {
         uint256 divisor = preco * cambio;
@@ -81,6 +86,7 @@ contract ValorCotaTest is Test {
     function test_assinaturas_iguais_as_da_secao_6_1() public pure {
         assertEq(ValorCota.versaoAtual.selector, bytes4(keccak256("versaoAtual(uint64)")));
         assertEq(ValorCota.valorDe.selector, bytes4(keccak256("valorDe(uint64,uint32)")));
+        assertEq(ValorCota.motivoDe.selector, bytes4(keccak256("motivoDe(uint64,uint32)")));
         assertEq(ValorCota.publicar.selector, bytes4(keccak256("publicar(uint64,string,uint256,uint256)")));
         assertEq(ValorCota.corrigir.selector, bytes4(keccak256("corrigir(uint64,uint256,uint256,string)")));
         assertEq(ValorCota.ValorPublicado.selector, keccak256("ValorPublicado(uint64,uint32,string,uint256,uint256)"));
@@ -551,6 +557,135 @@ contract ValorCotaTest is Test {
         }
     }
 
+    // ------------------------------------------------------------------ motivoDe
+
+    function test_motivoDe_devolve_o_motivo_de_cada_correcao() public {
+        _publicar(FOTO, DATA, 10_200_000, 5_000_000);
+        _corrigir(FOTO, 10_250_000, 5_000_000, "FICTICIO: preco errado na v1");
+        _corrigir(FOTO, 10_250_000, 4_980_000, "FICTICIO: cambio errado na v2");
+        _corrigir(FOTO, 10_300_000, 4_980_000, "x");
+
+        _confereMotivo(FOTO, 2, "FICTICIO: preco errado na v1");
+        _confereMotivo(FOTO, 3, "FICTICIO: cambio errado na v2");
+        _confereMotivo(FOTO, 4, "x");
+    }
+
+    function test_motivoDe_vazio_para_a_publicacao_original_e_para_o_que_nao_existe() public {
+        // Nada publicado.
+        _confereMotivo(FOTO, 0, "");
+        _confereMotivo(FOTO, 1, "");
+        _confereMotivo(0, 0, "");
+        _confereMotivo(0, 1, "");
+
+        // Só a publicação: a versão 1 não é correção e não tem motivo.
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        _confereMotivo(FOTO, 0, "");
+        _confereMotivo(FOTO, 1, "");
+        _confereMotivo(FOTO, 2, "");
+
+        // Com correções, a versão 1 continua sem motivo, e a versão seguinte à atual também.
+        _corrigir(FOTO, PRECO + 1, CAMBIO, MOTIVO);
+        _corrigir(FOTO, PRECO + 2, CAMBIO, "FICTICIO: outra correcao");
+        _confereMotivo(FOTO, 0, "");
+        _confereMotivo(FOTO, 1, "");
+        _confereMotivo(FOTO, 4, "");
+        _confereMotivo(FOTO, type(uint32).max, "");
+
+        // Outro snapshot, publicado ou não, não herda motivo nenhum.
+        _publicar(FOTO + 1, DATA, PRECO, CAMBIO);
+        _confereMotivo(FOTO + 1, 1, "");
+        _confereMotivo(FOTO + 1, 2, "");
+        _confereMotivo(FOTO + 2, 2, "");
+        _confereMotivo(type(uint64).max, 2, "");
+    }
+
+    function test_motivos_antigos_nunca_mudam() public {
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        for (uint32 i = 1; i <= 12; i++) {
+            _corrigir(FOTO, PRECO + i, CAMBIO, string.concat("FICTICIO: correcao numero ", vm.toString(i)));
+            // Depois de cada correção, todas as anteriores continuam com o próprio motivo.
+            _confereMotivo(FOTO, 1, "");
+            for (uint32 j = 1; j <= i; j++) {
+                _confereMotivo(FOTO, j + 1, string.concat("FICTICIO: correcao numero ", vm.toString(j)));
+            }
+            _confereMotivo(FOTO, i + 2, "");
+        }
+    }
+
+    function test_motivoDe_guarda_motivos_iguais_longos_e_com_acento() public {
+        // Mais de 31 bytes (a string ocupa mais de um slot) e com caracteres de vários bytes.
+        string memory longo =
+            unicode"FICTÍCIO: a gestora republicou o câmbio do dia depois de conferir a fonte; a cotação anterior estava com a vírgula no lugar errado.";
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        _corrigir(FOTO, PRECO + 1, CAMBIO, longo);
+        _corrigir(FOTO, PRECO + 2, CAMBIO, "x");
+        _corrigir(FOTO, PRECO + 3, CAMBIO, longo); // motivo repetido é permitido
+        _corrigir(FOTO, PRECO + 4, CAMBIO, "x");
+
+        _confereMotivo(FOTO, 2, longo);
+        _confereMotivo(FOTO, 3, "x");
+        _confereMotivo(FOTO, 4, longo);
+        _confereMotivo(FOTO, 5, "x");
+    }
+
+    function test_correcao_recusada_nao_grava_motivo() public {
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        _corrigir(FOTO, PRECO + 1, CAMBIO, MOTIVO);
+
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.CorrecaoSemMudanca.selector, FOTO));
+        valor.corrigir(FOTO, PRECO + 1, CAMBIO, "FICTICIO: motivo de uma correcao recusada");
+        vm.prank(intruso);
+        vm.expectRevert();
+        valor.corrigir(FOTO, PRECO + 2, CAMBIO, "FICTICIO: motivo de um intruso");
+
+        assertEq(consulta.versaoAtual(FOTO), 2);
+        _confereMotivo(FOTO, 2, MOTIVO);
+        _confereMotivo(FOTO, 3, "");
+    }
+
+    function test_motivoDe_e_o_mesmo_texto_do_evento() public {
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        vm.recordLogs();
+        _corrigir(FOTO, PRECO + 1, CAMBIO, MOTIVO);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        (,,, string memory motivoDoEvento) = abi.decode(logs[0].data, (uint32, uint256, uint256, string));
+        _confereMotivo(FOTO, 2, motivoDoEvento);
+    }
+
+    function testFuzz_motivoDe_devolve_o_motivo_gravado(string calldata primeiro, string calldata segundo) public {
+        vm.assume(bytes(primeiro).length > 0 && bytes(segundo).length > 0);
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        _corrigir(FOTO, PRECO + 1, CAMBIO, primeiro);
+        _corrigir(FOTO, PRECO + 2, CAMBIO, segundo);
+
+        _confereMotivo(FOTO, 1, "");
+        _confereMotivo(FOTO, 2, primeiro);
+        _confereMotivo(FOTO, 3, segundo);
+        _confereMotivo(FOTO, 4, "");
+    }
+
+    /// motivoDe nunca reverte, com qualquer entrada, e só devolve texto para versões criadas por correção.
+    function testFuzz_motivoDe_nunca_reverte(uint64 id, uint32 versao, bool perto) public {
+        if (perto) {
+            id = uint64(bound(id, 0, 3));
+            versao = uint32(bound(versao, 0, 5));
+        }
+        _publicar(1, DATA, PRECO, CAMBIO);
+        _corrigir(1, PRECO + 1, CAMBIO, MOTIVO);
+        _corrigir(1, PRECO + 2, CAMBIO, "x");
+        _publicar(2, "2026-12-03", PRECO, CAMBIO);
+
+        (bool ok, bytes memory ret) =
+            address(valor).staticcall(abi.encodeCall(IValorCotaConsulta.motivoDe, (id, versao)));
+        assertTrue(ok, "motivoDe reverteu");
+        string memory motivo = abi.decode(ret, (string));
+
+        if (id == 1 && versao == 2) assertEq(motivo, MOTIVO);
+        else if (id == 1 && versao == 3) assertEq(motivo, "x");
+        else assertEq(bytes(motivo).length, 0);
+    }
+
     // ------------------------------------------------------------------ fuzz de valores e de papéis
 
     function testFuzz_publicar_guarda_qualquer_valor_positivo(uint64 id, uint256 preco, uint256 cambio) public {
@@ -590,6 +725,7 @@ contract ValorCotaTest is Test {
     {
         uint256[] memory esperadoPreco = new uint256[](6);
         uint256[] memory esperadoCambio = new uint256[](6);
+        string[] memory esperadoMotivo = new string[](6); // vazio na posição 0: a publicação não tem motivo
         uint32 n;
 
         for (uint256 i = 0; i < 6; i++) {
@@ -607,9 +743,11 @@ contract ValorCotaTest is Test {
                 valor.corrigir(FOTO, p, c, MOTIVO);
                 continue;
             } else {
+                string memory motivo = string.concat("FICTICIO: passo ", vm.toString(i));
                 vm.expectEmit(address(valor));
-                emit ValorCota.ValorCorrigido(FOTO, n + 1, p, c, MOTIVO);
-                _corrigir(FOTO, p, c, MOTIVO);
+                emit ValorCota.ValorCorrigido(FOTO, n + 1, p, c, motivo);
+                _corrigir(FOTO, p, c, motivo);
+                esperadoMotivo[n] = motivo;
             }
             esperadoPreco[n] = p;
             esperadoCambio[n] = c;
@@ -619,9 +757,12 @@ contract ValorCotaTest is Test {
 
         for (uint32 v = 1; v <= n; v++) {
             _confere(FOTO, v, DATA, esperadoPreco[v - 1], esperadoCambio[v - 1]);
+            _confereMotivo(FOTO, v, esperadoMotivo[v - 1]);
         }
         _confereVazio(FOTO, 0);
         _confereVazio(FOTO, n + 1);
+        _confereMotivo(FOTO, 0, "");
+        _confereMotivo(FOTO, n + 1, "");
     }
 
     function testFuzz_quem_nao_e_admin_nao_publica_nem_corrige(address quem) public {
