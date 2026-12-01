@@ -41,6 +41,9 @@ contracts/out/
 contracts/broadcast/*/31337/
 # Saídas do setup no Anvil local (chainId 31337) não sobem
 scripts/saida/31337/
+# Trava e temporários do setup (scripts/setup/arquivos.ts)
+scripts/saida/*/.lock
+scripts/saida/*/.*.tmp
 circuits/Prover.toml
 
 # Cache do vitest

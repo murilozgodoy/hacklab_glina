@@ -1,0 +1,134 @@
+// Proteções do setup que não dependem de rede: redes permitidas, URL de RPC escondida nas
+// mensagens, qualidade da semente, trava da pasta de saída e gravação atômica.
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { gravarAtomico, travarPasta } from "../setup/arquivos";
+import { conferirRedePermitida, erroSemUrls, exploradorDaRede, nomeDaRede, ocultarUrls, REDES_PERMITIDAS } from "../setup/rede";
+import { conferirSemente, gerarSemente, impressaoDaSemente } from "../setup/segredos";
+
+describe("redes em que o setup aceita rodar", () => {
+  it("aceita só o Anvil (31337), a rede local 1337, a Sepolia e a Base Sepolia", () => {
+    expect([...REDES_PERMITIDAS].sort((a, b) => a - b)).toEqual([1337, 31337, 84532, 11155111]);
+    for (const id of REDES_PERMITIDAS) expect(() => conferirRedePermitida(id)).not.toThrow();
+  });
+
+  it("recusa a rede principal (1) e qualquer outra, sem exceção", () => {
+    expect(() => conferirRedePermitida(1)).toThrow(/rede principal.*Nada foi enviado/s);
+    for (const id of [5, 10, 137, 8453, 17000, 560048, 0, -1]) expect(() => conferirRedePermitida(id), String(id)).toThrow(/não está na lista/);
+  });
+
+  it("o nome e o explorador saem do chainId", () => {
+    expect(nomeDaRede(31337)).toBe("Anvil");
+    expect(nomeDaRede(11155111)).toBe("Sepolia");
+    expect(nomeDaRede(84532)).toBe("Base Sepolia");
+    expect(nomeDaRede(1337)).toMatch(/local/);
+    expect(exploradorDaRede(11155111)).toBe("https://sepolia.etherscan.io");
+    expect(exploradorDaRede(84532)).toBe("https://sepolia.basescan.org");
+    expect(exploradorDaRede(31337)).toBe("");
+  });
+});
+
+describe("URL do RPC nunca aparece em erro nem em log (pode carregar chave de API)", () => {
+  const URL_COM_CHAVE = "https://eth-sepolia.g.alchemy.com/v2/CHAVE-SECRETA-123";
+
+  it("esconde o caminho e a consulta da URL e as credenciais, e mantém o servidor", () => {
+    const texto = `falhou em ${URL_COM_CHAVE} e em https://usuario:senha@rpc.exemplo.org/?apikey=XYZ987 (tente de novo)`;
+    const limpo = ocultarUrls(texto);
+    expect(limpo).not.toMatch(/CHAVE-SECRETA-123|XYZ987|usuario|senha/);
+    expect(limpo).toContain("https://eth-sepolia.g.alchemy.com/***");
+    expect(limpo).toContain("https://rpc.exemplo.org/***");
+    expect(limpo).toContain("(tente de novo)");
+  });
+
+  it("esconde também uma URL informada que não parece URL (ex.: sem esquema)", () => {
+    expect(ocultarUrls("erro em meu-no.exemplo/chave-abc", ["meu-no.exemplo/chave-abc"])).not.toContain("chave-abc");
+  });
+
+  it("erroSemUrls refaz a cadeia de causas sem a URL; erro sem URL volta como estava", () => {
+    const causa = Object.assign(new Error("HTTP request failed."), { details: "fetch failed", url: URL_COM_CHAVE, shortMessage: `URL: ${URL_COM_CHAVE}` });
+    const erro = new Error("não foi possível consultar a rede", { cause: causa });
+    const limpo = erroSemUrls(erro, [URL_COM_CHAVE]) as Error;
+    const tudo = [limpo.message, (limpo.cause as Error).message].join(" ");
+    expect(tudo).not.toContain("CHAVE-SECRETA-123");
+    expect(tudo).toContain("HTTP request failed.");
+    expect(JSON.stringify(limpo, Object.getOwnPropertyNames(limpo))).not.toContain("CHAVE-SECRETA-123");
+    class Proprio extends Error {}
+    const semUrl = new Proprio("nada de URL aqui");
+    expect(erroSemUrls(semUrl, [URL_COM_CHAVE])).toBe(semUrl);
+  });
+});
+
+describe("semente dos segredos dos cadeados", () => {
+  it("em rede pública exige pelo menos 32 algarismos hexadecimais (128 bits), sem repetição óbvia", () => {
+    const boa = "9f3c1a7e5b2d4c6f8a0e1b3d5f7a9c2e";
+    expect(() => conferirSemente(boa, true)).not.toThrow();
+    expect(() => conferirSemente(`0x${boa}`, true)).not.toThrow();
+    expect(() => conferirSemente("uma-semente-bem-comprida-mas-nao-hex", true)).toThrow(/32 algarismos hexadecimais/);
+    expect(() => conferirSemente("9f3c1a7e5b2d4c6f8a0e1b3d5f7a9c", true)).toThrow(/32 algarismos hexadecimais/);
+    for (const fraca of ["0".repeat(32), "ab".repeat(16), "0123456789abcdef".repeat(2), "deadbeef".repeat(4), "1111111122222222".repeat(2)]) {
+      expect(() => conferirSemente(fraca, true), fraca).toThrow(/repetitiva|--gerar-semente/);
+    }
+  });
+
+  it("no Anvil aceita qualquer semente que não seja vazia", () => {
+    expect(() => conferirSemente("semente-publica-do-anvil", false)).not.toThrow();
+    expect(() => conferirSemente("  ", false)).toThrow(/vazia/);
+  });
+
+  it("gerarSemente dá 64 algarismos hexadecimais aleatórios que passam na conferência", () => {
+    const a = gerarSemente();
+    const b = gerarSemente();
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(a).not.toBe(b);
+    expect(() => conferirSemente(a, true)).not.toThrow();
+  });
+
+  it("a impressão da semente é um hash com domínio próprio: muda com a semente e não a contém", () => {
+    const s = gerarSemente();
+    expect(impressaoDaSemente(s)).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(impressaoDaSemente(s)).toBe(impressaoDaSemente(s));
+    expect(impressaoDaSemente(s)).not.toBe(impressaoDaSemente(gerarSemente()));
+    expect(impressaoDaSemente(s)).not.toContain(s);
+  });
+});
+
+describe("trava da pasta de saída e gravação atômica", () => {
+  const pastas: string[] = [];
+  const nova = () => {
+    const p = mkdtempSync(join(tmpdir(), "protecoes-"));
+    pastas.push(p);
+    return p;
+  };
+  afterEach(() => {
+    for (const p of pastas.splice(0)) rmSync(p, { recursive: true, force: true });
+  });
+
+  it("a segunda execução na mesma pasta é recusada enquanto a primeira está viva; soltar libera", () => {
+    const pasta = nova();
+    const soltar = travarPasta(pasta);
+    expect(readFileSync(join(pasta, ".lock"), "utf8").trim()).toBe(String(process.pid));
+    expect(() => travarPasta(pasta)).toThrow(new RegExp(`outra execução do setup \\(processo ${process.pid}\\)`));
+    soltar();
+    expect(existsSync(join(pasta, ".lock"))).toBe(false);
+    travarPasta(pasta)();
+  });
+
+  it("trava de um processo que já morreu é retomada", () => {
+    const pasta = nova();
+    writeFileSync(join(pasta, ".lock"), "999999999\n");
+    const soltar = travarPasta(pasta);
+    expect(readFileSync(join(pasta, ".lock"), "utf8").trim()).toBe(String(process.pid));
+    soltar();
+  });
+
+  it("gravarAtomico escreve o arquivo inteiro e não deixa temporário para trás", () => {
+    const pasta = nova();
+    const caminho = join(pasta, "sub", "estado.json");
+    gravarAtomico(caminho, "um");
+    gravarAtomico(caminho, "dois");
+    expect(readFileSync(caminho, "utf8")).toBe("dois");
+    expect(readdirSync(join(pasta, "sub"))).toEqual(["estado.json"]);
+  });
+});

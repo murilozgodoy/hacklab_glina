@@ -4,6 +4,90 @@ import { createPublicClient, createTestClient, fallback, http, type Hex, type Pu
 
 export const CHAIN_ID_ANVIL = 31337;
 
+/**
+ * As únicas redes em que o setup roda, com o nome e o explorador que vão para o enderecos.json.
+ * Qualquer outra é recusada, inclusive a rede principal (1), seja qual for o argumento.
+ */
+const REDES: ReadonlyMap<number, { nome: string; explorador: string }> = new Map([
+  [CHAIN_ID_ANVIL, { nome: "Anvil", explorador: "" }],
+  [1337, { nome: "Rede local de teste", explorador: "" }],
+  [11155111, { nome: "Sepolia", explorador: "https://sepolia.etherscan.io" }],
+  [84532, { nome: "Base Sepolia", explorador: "https://sepolia.basescan.org" }],
+]);
+export const REDES_PERMITIDAS: ReadonlySet<number> = new Set(REDES.keys());
+
+export function conferirRedePermitida(chainId: number): void {
+  if (chainId === 1) {
+    throw new Error("a rede 1 é a rede principal do Ethereum, com dinheiro de verdade: o setup nunca roda nela. Nada foi enviado.");
+  }
+  if (!REDES.has(chainId)) {
+    throw new Error(
+      `a rede ${chainId} não está na lista do setup (${[...REDES].map(([id, r]) => `${id} ${r.nome}`).join(", ")}). Nada foi enviado.`,
+    );
+  }
+}
+
+export const nomeDaRede = (chainId: number): string => REDES.get(chainId)?.nome ?? `rede ${chainId}`;
+export const exploradorDaRede = (chainId: number): string => REDES.get(chainId)?.explorador ?? "";
+
+// ------------------------------------------------------------------ URL do RPC fora das mensagens
+
+const URL_QUALQUER = /\b((?:https?|wss?):\/\/)([^\s/?#"'<>`]+)([^\s"'<>`]*)/gi;
+
+/**
+ * Esconde URLs em textos de erro e de log: a URL de um RPC pago carrega a chave de API no caminho
+ * ou na consulta. Fica só o servidor, sem credenciais. As URLs informadas são escondidas inteiras,
+ * mesmo quando não parecem URL.
+ */
+export function ocultarUrls(texto: string, urls: readonly (string | undefined)[] = []): string {
+  let t = texto;
+  for (const u of urls) if (u !== undefined && u.trim() !== "") t = t.split(u.trim()).join("<RPC>");
+  return t.replace(URL_QUALQUER, (_tudo, esquema: string, servidor: string, resto: string) => {
+    const semCredenciais = servidor.includes("@") ? servidor.slice(servidor.lastIndexOf("@") + 1) : servidor;
+    return `${esquema}${semCredenciais}${resto.length > 0 ? "/***" : ""}`;
+  });
+}
+
+function textosDoErro(erro: unknown): string[] {
+  const textos: string[] = [];
+  for (let e: unknown = erro, i = 0; typeof e === "object" && e !== null && i < 8; i++) {
+    const o = e as Record<string, unknown>;
+    for (const chave of ["message", "shortMessage", "details", "url", "metaMessages", "body"]) {
+      const v = o[chave];
+      if (typeof v === "string") textos.push(v);
+      else if (Array.isArray(v)) textos.push(...v.filter((x): x is string => typeof x === "string"));
+      else if (v !== undefined && v !== null && chave === "body") textos.push(JSON.stringify(v));
+    }
+    e = o["cause"];
+  }
+  return textos;
+}
+
+/**
+ * Devolve o erro sem nenhuma URL. Se nada na cadeia de causas tem URL, devolve o próprio erro.
+ * Senão, refaz a cadeia só com as mensagens (escondidas), sem os objetos do viem, que guardam a
+ * URL em vários campos.
+ */
+export function erroSemUrls(erro: unknown, urls: readonly (string | undefined)[] = []): unknown {
+  const textos = textosDoErro(erro);
+  const temUrl = textos.some((t) => ocultarUrls(t, urls) !== t);
+  if (!temUrl) return erro;
+  const mensagens: { nome: string; mensagem: string }[] = [];
+  for (let e: unknown = erro, i = 0; typeof e === "object" && e !== null && i < 8; i++) {
+    const o = e as { name?: unknown; message?: unknown; cause?: unknown };
+    mensagens.push({ nome: typeof o.name === "string" ? o.name : "Error", mensagem: ocultarUrls(typeof o.message === "string" ? o.message : String(e), urls) });
+    e = o.cause;
+  }
+  if (mensagens.length === 0) return new Error(ocultarUrls(String(erro), urls));
+  let cadeia: Error | undefined;
+  for (const { nome, mensagem } of mensagens.reverse()) {
+    const novo: Error = cadeia === undefined ? new Error(mensagem) : new Error(mensagem, { cause: cadeia });
+    novo.name = nome;
+    cadeia = novo;
+  }
+  return cadeia!;
+}
+
 export type Rede = {
   publico: PublicClient;
   chainId: number;
