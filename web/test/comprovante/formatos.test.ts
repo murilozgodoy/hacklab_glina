@@ -1,6 +1,6 @@
 // Formatação das telas do comprovante: sem ponto flutuante, a partir de BigInt com 6 casas.
 import { describe, expect, it } from "vitest";
-import { extrairCodigo, formatarData, formatarReais, formatarUnidades, idiomaIntl } from "../../lib/formatos";
+import { extrairCodigo, formatarData, formatarReais, formatarUnidades, idiomaIntl, lerReais } from "../../lib/formatos";
 
 describe("formatarReais", () => {
   it("sem centavos quando são zero, com dois quando existem", () => {
@@ -14,8 +14,9 @@ describe("formatarReais", () => {
     expect(formatarReais(9_007_199_254_740_993_000_000n, "pt")).toBe("R$ 9.007.199.254.740.993");
   });
 
-  it("segue o idioma", () => {
-    expect(formatarReais(60_000_500_000n, "en")).toBe("R$ 60,000.50");
+  it("segue o idioma: o símbolo e a posição vêm do Intl", () => {
+    expect(formatarReais(60_000_500_000n, "en")).toBe("R$60,000.50");
+    expect(formatarReais(60_000_000_000n, "es")).toMatch(/60\.?000/);
   });
 });
 
@@ -40,17 +41,58 @@ describe("formatarData", () => {
     expect(formatarData("2026-12-01", "pt")).toBe("01/12/2026");
   });
 
+  it("ano com quatro algarismos em todos os idiomas", () => {
+    expect(formatarData("2026-11-30", "en")).toBe("11/30/2026");
+    expect(formatarData("2026-11-30", "es")).toBe("30/11/2026");
+  });
+
   it("data malformada volta como veio", () => {
     expect(formatarData("ontem", "pt")).toBe("ontem");
   });
 });
 
 describe("extrairCodigo", () => {
-  it("fica com o que vem depois do #, ou com o texto inteiro", () => {
-    expect(extrairCodigo("https://site/pt/verificar#r1.abc")).toBe("r1.abc");
-    expect(extrairCodigo("  r1.abc \n")).toBe("r1.abc");
-    expect(extrairCodigo("#carteira=0xabc")).toBe("carteira=0xabc");
-    expect(extrairCodigo("")).toBe("");
+  const R = "r1.1.1.AAbb-_cc.DDee.FFgg.AAAA.1176470589";
+  const P = "p1.1.60000000000.1.1.AAbb.CCdd.1176470589";
+
+  it("acha o código num link, sozinho ou no meio de uma mensagem", () => {
+    expect(extrairCodigo(`https://site/pt/verificar#${R}`)).toEqual({ tipo: "RESPOSTA", codigo: R });
+    expect(extrairCodigo(`  ${R} \n`)).toEqual({ tipo: "RESPOSTA", codigo: R });
+    expect(extrairCodigo(`Segue meu comprovante: https://site/pt/verificar#${R}\nAbraço`)).toEqual({ tipo: "RESPOSTA", codigo: R });
+    expect(extrairCodigo(`${R} obrigado`)).toEqual({ tipo: "RESPOSTA", codigo: R });
+    expect(extrairCodigo(`https://site/pt/provar#${P}\nobrigada`)).toEqual({ tipo: "PEDIDO", codigo: P });
+  });
+
+  it("junta o código que o aplicativo de mensagens quebrou em linhas ou espaços", () => {
+    const quebrado = `${R.slice(0, 12)}\n${R.slice(12, 20)} ${R.slice(20)}`;
+    expect(extrairCodigo(quebrado)).toEqual({ tipo: "RESPOSTA", codigo: R });
+  });
+
+  it("o que não é pedido nem comprovante não vira código", () => {
+    expect(extrairCodigo("#conteudo")).toBeNull();
+    expect(extrairCodigo("#carteira=0xabc")).toBeNull();
+    expect(extrairCodigo("isto não é um comprovante")).toBeNull();
+    expect(extrairCodigo("")).toBeNull();
+  });
+});
+
+describe("lerReais", () => {
+  it("aceita o valor como as pessoas escrevem, sem multiplicar por causa dos centavos", () => {
+    expect(lerReais("60000")).toBe(60_000_000_000n);
+    expect(lerReais("60.000")).toBe(60_000_000_000n);
+    expect(lerReais("60.000,00")).toBe(60_000_000_000n);
+    expect(lerReais("R$ 60.000,00")).toBe(60_000_000_000n);
+    expect(lerReais("60000,00")).toBe(60_000_000_000n);
+    expect(lerReais(" 1.000.000 ")).toBe(1_000_000_000_000n);
+    expect(lerReais("060000")).toBe(60_000_000_000n);
+    expect(lerReais("60.000,50")).toBe(60_000_500_000n);
+    expect(lerReais("60000,5")).toBe(60_000_500_000n);
+  });
+
+  it("recusa o que não dá para entender, em vez de adivinhar", () => {
+    for (const ruim of ["", "0", "0,00", "abc", "60,000.00", "60.00", "1.2.3", "60000,123", "-5", "1e6", "9999999999999"]) {
+      expect(lerReais(ruim), ruim).toBeNull();
+    }
   });
 });
 

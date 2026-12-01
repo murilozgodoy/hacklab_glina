@@ -23,22 +23,59 @@ export function formatarUnidades(valor: bigint, locale: string, casas = 6, minim
   return `${negativo ? "-" : ""}${inteiro}${virgula}${fracao}`;
 }
 
-/** Reais com 6 casas -> "R$ 60.000" (sem centavos quando são zero) ou "R$ 60.000,50". */
+/**
+ * Reais com 6 casas -> "R$ 60.000" (sem centavos quando são zero) ou "R$ 60.000,50".
+ * O símbolo e a posição dele vêm do Intl; o número, do BigInt.
+ */
 export function formatarReais(valorBRL6: bigint, locale: string): string {
   const centavos = (valorBRL6 % 1_000_000n) / 10_000n;
-  return `R$ ${formatarUnidades(valorBRL6 - (valorBRL6 % 10_000n), locale, 6, centavos === 0n ? 0 : 2)}`;
+  const numero = formatarUnidades(valorBRL6 - (valorBRL6 % 10_000n), locale, 6, centavos === 0n ? 0 : 2);
+  const partes = new Intl.NumberFormat(idiomaIntl(locale), { style: "currency", currency: "BRL" }).formatToParts(1);
+  const antes = partes.slice(0, partes.findIndex((p) => p.type === "integer")).map((p) => p.value).join("");
+  let ultimoDoNumero = 0;
+  partes.forEach((p, i) => {
+    if (p.type === "integer" || p.type === "fraction") ultimoDoNumero = i;
+  });
+  const depois = partes.slice(ultimoDoNumero + 1).map((p) => p.value).join("");
+  return `${antes}${numero}${depois}`.replace(/\u00a0/g, " ");
 }
 
-/** "2026-11-30" -> data curta no idioma, sem mudar de dia por causa do fuso. */
+/** "2026-11-30" -> data no idioma, com o ano inteiro, sem mudar de dia por causa do fuso. */
 export function formatarData(dataISO: string, locale: string): string {
   const instante = new Date(`${dataISO}T00:00:00Z`);
   if (Number.isNaN(instante.getTime())) return dataISO;
-  return new Intl.DateTimeFormat(idiomaIntl(locale), { dateStyle: "short", timeZone: "UTC" }).format(instante);
+  return new Intl.DateTimeFormat(idiomaIntl(locale), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(instante);
 }
 
-/** Tira o código de um link colado: fica o que vem depois do "#", ou o texto inteiro. */
-export function extrairCodigo(texto: string): string {
-  const limpo = texto.trim();
-  const marca = limpo.lastIndexOf("#");
-  return marca >= 0 ? limpo.slice(marca + 1).trim() : limpo;
+/**
+ * O valor em reais como a pessoa escreve ("60000", "60.000", "R$ 60.000,00") -> reais com 6 casas.
+ * Ponto é separador de milhar e vírgula é o dos centavos, como no Brasil. O que não dá para
+ * entender devolve `null`: melhor recusar do que transformar "60.000,00" em seis milhões.
+ */
+export function lerReais(texto: string): bigint | null {
+  const limpo = texto.replace(/R\$/i, "").replace(/\s/g, "");
+  const m = limpo.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/);
+  if (!m) return null;
+  const inteiro = m[1]!.replace(/\./g, "").replace(/^0+(?=\d)/, "");
+  if (inteiro.length > 12) return null;
+  const centavos = (m[2] ?? "").padEnd(2, "0");
+  const valor = BigInt(inteiro) * 1_000_000n + BigInt(centavos || "0") * 10_000n;
+  return valor > 0n ? valor : null;
+}
+
+export type CodigoColado = { tipo: "PEDIDO" | "RESPOSTA"; codigo: string };
+
+/**
+ * Acha o código de um pedido ("p1.…") ou de um comprovante ("r1.…") num texto colado: um link,
+ * o código sozinho, ou uma mensagem com palavras antes e depois. Junta de volta o código que o
+ * aplicativo de mensagens quebrou em linhas. Os dois formatos terminam em ".<número>", e é aí
+ * que o código acaba. Devolve `null` quando o texto não tem código nenhum (ex.: "#conteudo").
+ */
+export function extrairCodigo(texto: string): CodigoColado | null {
+  const inicio = texto.search(/(?:^|[\s#])[pr]1\./);
+  if (inicio < 0) return null;
+  const resto = texto.slice(inicio).replace(/^[\s#]/, "").replace(/\s+/g, "");
+  const m = resto.match(/^([pr])1\.[A-Za-z0-9_\-.]*\.\d+/);
+  if (!m) return null;
+  return { tipo: m[1] === "p" ? "PEDIDO" : "RESPOSTA", codigo: m[0] };
 }
