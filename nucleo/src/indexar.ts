@@ -2,11 +2,12 @@
 // É a mesma função para o script (scripts/indexador.ts, que grava o cache.json) e para a
 // página conferir sozinha. Roda no navegador: nada de APIs do Node aqui.
 //
-// Hoje lê o CotaToken (eventos e saldos). Cadeados, valores e tentativas recusadas entram
-// por parâmetro, até a leitura dos contratos Cadeados e ValorCota ficar pronta.
+// Lê o CotaToken (eventos e saldos) e o Cadeados (o cadeado de cada carteira). Valores e
+// tentativas recusadas entram por parâmetro, até o ValorCota chegar e o setup gravar a lista.
 import { parseAbi } from "viem";
 import type { OpcoesAnomalias } from "./anomalias";
 import { montarCache } from "./cache";
+import { lerImpressoes } from "./cadeados-rede";
 import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type OpcoesLeitura } from "./eventos";
 import { normalizarEndereco } from "./movimentos";
 import { reconstruirSaldos } from "./saldos";
@@ -77,6 +78,10 @@ export type EntradaDoIndexador = {
   geradoEm: string;
   /** Cache anterior: a leitura continua do bloco seguinte ao `blocoFinal` dele, sem duplicar. */
   anterior?: Cache;
+  /**
+   * Cadeado de cada carteira. Sem este campo, o indexador lê `impressaoDe` no contrato Cadeados,
+   * no mesmo bloco dos saldos. Passar `{}` pula essa leitura (rede sem o contrato Cadeados).
+   */
   impressoes?: Readonly<Record<string, string | null>>;
   valores?: Cache["valores"];
   tentativasRecusadas?: readonly TentativaRecusada[];
@@ -116,7 +121,11 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
   const eventos = juntarEventos(e.anterior?.eventos ?? [], leitura.eventos);
   const blocoFinal = Math.max(jaLido, leitura.ateBloco);
 
-  const carteiras = [...Object.keys(reconstruirSaldos(eventos)), ...Object.keys(e.impressoes ?? {})];
+  const comHistorico = Object.keys(reconstruirSaldos(eventos));
+  // Carteira com cadeado e sem nenhum evento tem saldo zero e não entra em foto: basta ler quem tem histórico.
+  const impressoes =
+    e.impressoes ?? (blocoFinal < 0 ? {} : await lerImpressoes(e.cliente, e.contratos.cadeados, comHistorico, BigInt(blocoFinal)));
+  const carteiras = [...new Set([...comHistorico, ...Object.keys(impressoes).map(normalizarEndereco)])];
   const lidos = blocoFinal < 0 ? {} : await lerSaldosNoContrato(e.cliente, e.contratos.cotaToken, carteiras, BigInt(blocoFinal));
   const saldosOnChain: Record<string, bigint> = {};
   const semResposta: string[] = [];
@@ -138,7 +147,7 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     geradoEm: e.geradoEm,
     eventos,
     saldosOnChain,
-    ...(e.impressoes ? { impressoes: e.impressoes } : {}),
+    impressoes,
     ...(e.valores ? { valores: e.valores } : {}),
     ...(e.tentativasRecusadas ? { tentativasRecusadas: e.tentativasRecusadas } : {}),
     ...(e.opcoesAnomalias ? { opcoesAnomalias: e.opcoesAnomalias } : {}),
