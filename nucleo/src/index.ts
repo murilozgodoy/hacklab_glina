@@ -27,6 +27,7 @@ export * from "./anomalias";
 export * from "./eventos";
 export * from "./cache";
 export * from "./indexar";
+export * from "./historico-valor";
 export * from "./snapshot";
 export * from "./cadeados-rede";
 export * from "./conferir-cache";
