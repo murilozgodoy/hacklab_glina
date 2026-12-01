@@ -5,7 +5,8 @@ import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
 /// @title Valor FICTÍCIO da cota, por snapshot, do Hacklab Glina 2026, desafio D-5
 /// @notice A gestora publica, para cada foto do dia (snapshot), o preço da cota em dólar e o câmbio de reais
-///         por dólar. Correções ganham uma versão nova e o histórico nunca é apagado. Os valores são fictícios,
+///         por dólar. As fotos entram em fila, a partir da 1, sem buracos, como no Cadeados.
+///         Correções ganham uma versão nova e o histórico nunca é apagado. Os valores são fictícios,
 ///         só para rede de teste. Preço publicado não é prova de lastro: é informação da gestora (selo amarelo).
 /// @dev Seções 3.2, 4.5, 5.2, 6.1 e 6.3 do CLAUDE.md e ADRs 0006 e 0023.
 ///      Valores com 6 casas decimais: US$ 10,20 = 10_200_000 e R$ 5,00 por dólar = 5_000_000.
@@ -29,6 +30,8 @@ contract ValorCota is AccessControl {
     mapping(uint64 snapshotId => mapping(uint32 versao => Valor)) private _valores;
     /// Motivo da correção que criou cada versão, a partir da 2. A versão 1 é a publicação e não tem motivo.
     mapping(uint64 snapshotId => mapping(uint32 versao => string)) private _motivos;
+    /// Última foto com valor publicado. Zero quer dizer nenhuma.
+    uint64 private _ultimoSnapshot;
 
     // Eventos da seção 6.1. A versão começa em 1 e sobe a cada correção.
     event ValorPublicado(
@@ -40,10 +43,11 @@ contract ValorCota is AccessControl {
 
     /// Endereço zero no construtor. Mesmo nome e seletor do erro do CotaToken.
     error CarteiraInvalida();
-    /// O snapshot 0 fica reservado para "nenhum snapshot".
-    error SnapshotZero();
     /// Já existe valor para este snapshot. Para mudar, use `corrigir`.
     error SnapshotJaPublicado(uint64 snapshotId);
+    /// As fotos entram em fila: só a seguinte à última publicada é aceita. Vale para a foto 0 (reservada para
+    /// "nenhuma foto") e para qualquer foto que pule a fila. Mesmo nome e seletor do erro do Cadeados.
+    error SnapshotForaDeOrdem(uint64 snapshotId, uint64 esperado);
     /// Não há valor publicado para corrigir.
     error SnapshotNaoPublicado(uint64 snapshotId);
     /// Preço ou câmbio zero.
@@ -60,26 +64,30 @@ contract ValorCota is AccessControl {
         _grantRole(ADMIN, admin);
     }
 
-    /// @notice Publica o valor da cota de um snapshot. Cria a versão 1. Cada snapshot é publicado uma vez só.
+    /// @notice Publica o valor da cota de um snapshot. Cria a versão 1. Cada snapshot é publicado uma vez só,
+    ///         e em fila: só é aceito `snapshotId == ultimoSnapshot() + 1`.
+    /// @dev Ordem das conferências: papel, snapshot já publicado, snapshot fora de ordem, valor, data.
     /// @param dataISO data da foto, exatamente "YYYY-MM-DD", que precisa existir no calendário.
     function publicar(uint64 snapshotId, string calldata dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)
         external
         onlyRole(ADMIN)
     {
-        if (snapshotId == 0) revert SnapshotZero();
         if (_versaoAtual[snapshotId] != 0) revert SnapshotJaPublicado(snapshotId);
+        uint64 esperado = _ultimoSnapshot + 1;
+        if (snapshotId != esperado) revert SnapshotForaDeOrdem(snapshotId, esperado);
         if (precoCotaUSD6 == 0 || cambioBRLporUSD6 == 0) revert ValorZero();
         if (!_dataValida(bytes(dataISO))) revert DataInvalida(dataISO);
 
         _dataISO[snapshotId] = dataISO;
         _versaoAtual[snapshotId] = 1;
+        _ultimoSnapshot = snapshotId;
         _valores[snapshotId][1] = Valor(precoCotaUSD6, cambioBRLporUSD6);
         emit ValorPublicado(snapshotId, 1, dataISO, precoCotaUSD6, cambioBRLporUSD6);
     }
 
-    /// @notice Corrige o valor de um snapshot já publicado. Cria uma versão nova; as anteriores continuam
-    ///         legíveis em `valorDe`. A data da foto não muda. O motivo é obrigatório (correção auditável)
-    ///         e fica legível em `motivoDe`.
+    /// @notice Corrige o valor de um snapshot já publicado, qualquer um da fila. Cria uma versão nova; as
+    ///         anteriores continuam legíveis em `valorDe`. A data da foto não muda. O motivo é obrigatório
+    ///         (correção auditável) e fica legível em `motivoDe`.
     function corrigir(
         uint64 snapshotId,
         uint256 novoPrecoCotaUSD6,
@@ -100,6 +108,11 @@ contract ValorCota is AccessControl {
         _valores[snapshotId][nova] = Valor(novoPrecoCotaUSD6, novoCambioBRLporUSD6);
         _motivos[snapshotId][nova] = motivo;
         emit ValorCorrigido(snapshotId, nova, novoPrecoCotaUSD6, novoCambioBRLporUSD6, motivo);
+    }
+
+    /// @notice Última foto com valor publicado. Zero quer dizer nenhuma. As fotos de 1 até aqui têm valor.
+    function ultimoSnapshot() external view returns (uint64) {
+        return _ultimoSnapshot;
     }
 
     /// @notice Última versão do valor deste snapshot. Zero quer dizer nada publicado.
