@@ -1817,6 +1817,36 @@
       "status": "success",
       "gasUsado": "140390",
       "precoDoGas": "10"
+    },
+    "valor:publicar:1": {
+      "situacao": "minerada",
+      "de": "0x065e1f7157b68c2bc290967ca11d0684c26d4157",
+      "nonce": 37,
+      "hash": "0xd72630f0c4fe625be54350e0f420e3a5deef487bdb2efe173df2d20a1c599e8b",
+      "gas": "730995",
+      "precoMaximo": "1000000000",
+      "gorjeta": "2",
+      "esperado": "success",
+      "bloco": 12250377,
+      "timestamp": 1796130180,
+      "status": "success",
+      "gasUsado": "579033",
+      "precoDoGas": "11"
+    },
+    "valor:corrigir:1": {
+      "situacao": "minerada",
+      "de": "0x065e1f7157b68c2bc290967ca11d0684c26d4157",
+      "nonce": 38,
+      "hash": "0x7cca95a54e5c1bc964d8c23acf381d7fd411cd79af9eecc5b3be368e5f6b3fda",
+      "gas": "743816",
+      "precoMaximo": "1000000000",
+      "gorjeta": "2",
+      "esperado": "success",
+      "bloco": 12250379,
+      "timestamp": 1796130216,
+      "status": "success",
+      "gasUsado": "589209",
+      "precoDoGas": "11"
     }
   },
   "tentativasRecusadas": {

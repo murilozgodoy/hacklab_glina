@@ -2,7 +2,7 @@
   "aviso": "DADOS FICTÍCIOS, só rede de teste. Nada aqui é investimento real.",
   "chainId": 11155111,
   "conferido": true,
-  "blocoDaConferencia": 12249952,
+  "blocoDaConferencia": 12250380,
   "contratos": {
     "cotaToken": "0xbd22b28d7c385d2beff628c93584759f0abee8b4",
     "cadeados": "0x76e7269f982f2a831fd6edaeab3e512d6bc24a71",
@@ -1075,6 +1075,18 @@
       "bloco": 12249949,
       "status": "success",
       "gasUsado": "140390"
+    },
+    "valor:publicar:1": {
+      "hash": "0xd72630f0c4fe625be54350e0f420e3a5deef487bdb2efe173df2d20a1c599e8b",
+      "bloco": 12250377,
+      "status": "success",
+      "gasUsado": "579033"
+    },
+    "valor:corrigir:1": {
+      "hash": "0x7cca95a54e5c1bc964d8c23acf381d7fd411cd79af9eecc5b3be368e5f6b3fda",
+      "bloco": 12250379,
+      "status": "success",
+      "gasUsado": "589209"
     }
   },
   "tentativasRecusadas": [
@@ -1135,8 +1147,8 @@
     }
   ],
   "resumo": {
-    "transacoesMineradas": 120,
-    "gasTotal": "39473293",
-    "custoWei": "394732930"
+    "transacoesMineradas": 122,
+    "gasTotal": "40641535",
+    "custoWei": "407583592"
   }
 }
