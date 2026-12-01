@@ -55,6 +55,7 @@ contract Cadeados is AccessControl {
     error RaizForaDoCampo(bytes32 raiz);
     error NumeroDeFolhasInvalido(uint32 nFolhas);
     error BlocoNaoPassado(uint64 bloco, uint256 blocoAtual);
+    error BlocoAnteriorAoDaUltimaFoto(uint64 bloco, uint64 blocoDaUltimaFoto);
 
     constructor(address admin) {
         if (admin == address(0)) revert CarteiraInvalida();
@@ -96,7 +97,8 @@ contract Cadeados is AccessControl {
     /// @notice Publica a raiz da foto `snapshotId`, tirada no bloco `bloco`, com `nFolhas` cadeados.
     /// @dev Só o ADMIN. As fotos são 1, 2, 3, ... sem lacuna e sem voltar atrás; uma raiz publicada nunca muda.
     ///      A raiz é um elemento do campo, diferente de zero (zero em `raizDe` quer dizer "não publicada").
-    ///      O bloco da foto precisa já ter passado.
+    ///      O bloco da foto precisa já ter passado e, a partir da foto 2, ser maior ou igual ao da foto anterior
+    ///      (duas fotos no mesmo bloco são aceitas).
     function publicarRaiz(uint64 snapshotId, bytes32 raiz, uint64 bloco, uint32 nFolhas) external onlyRole(ADMIN) {
         if (_raizes[snapshotId].raiz != bytes32(0)) revert RaizJaPublicada(snapshotId);
         uint64 esperado = _ultimoSnapshot + 1;
@@ -105,6 +107,9 @@ contract Cadeados is AccessControl {
         if (uint256(raiz) >= MODULO_BN254) revert RaizForaDoCampo(raiz);
         if (nFolhas == 0 || nFolhas > MAX_FOLHAS) revert NumeroDeFolhasInvalido(nFolhas);
         if (bloco >= block.number) revert BlocoNaoPassado(bloco, block.number);
+        // Para a foto 1 não há anterior: `_raizes[0]` nunca é escrito, o bloco lido é zero e nada é recusado aqui.
+        uint64 blocoDaUltimaFoto = _raizes[_ultimoSnapshot].bloco;
+        if (bloco < blocoDaUltimaFoto) revert BlocoAnteriorAoDaUltimaFoto(bloco, blocoDaUltimaFoto);
 
         _raizes[snapshotId] = Raiz({raiz: raiz, bloco: bloco, nFolhas: nFolhas});
         _ultimoSnapshot = snapshotId;
