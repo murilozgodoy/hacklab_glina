@@ -45,7 +45,9 @@ export function SeletorIdioma({ atual, rotulo }: { atual: string; rotulo: string
             href={caminhoEm(caminho, locale)}
             hrefLang={locale}
             lang={locale}
-            aria-label={nomes[locale]}
+            // O nome acessível começa pelo texto visível ("EN, English"): quem usa comando de voz diz "EN"
+            // (WCAG 2.5.3, achado do axe-core em 01/12).
+            aria-label={`${locale.toUpperCase()}, ${nomes[locale]}`}
             onClick={aoTocar}
           >
             {locale.toUpperCase()}
