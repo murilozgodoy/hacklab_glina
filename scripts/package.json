@@ -16,6 +16,7 @@
     "dev-cache": "tsx dev-cache.ts",
     "gerar-vetores": "tsx gerar-vetores.ts",
     "gerar-abis": "tsx gerar-abis.ts",
+    "publicar-dados": "tsx publicar-dados.ts",
     "test": "vitest run",
     "typecheck": "tsc -p ."
   },

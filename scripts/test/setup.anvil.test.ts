@@ -35,6 +35,7 @@ import { createPublicClient, createTestClient, createWalletClient, http, parseEt
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { lerArtefatos } from "../setup/contratos";
 import type { Estado } from "../setup/estado";
+import { publicarDados } from "../publicar-dados";
 import { executarSetup, FONTE_DAS_TENTATIVAS, type OpcoesDoSetup, type Relatorio } from "../setup/executar";
 import { montarPlano, MOTIVO_DA_CORRECAO, ROTULOS, type CarteiraDoPlano } from "../setup/plano";
 import { dadosDoRevert } from "../setup/rede";
@@ -489,6 +490,20 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
         if (nome === "exemplos.json" && permitidos.has(p)) continue;
         expect(texto.includes(p.toLowerCase()), `${nome} contém um valor proibido`).toBe(false);
       }
+    }
+  });
+
+  it("publicar-dados aceita as saídas de verdade do setup (com --local, por ser o Anvil) e as copia sem mudar nada", () => {
+    const destino = mkdtempSync(join(tmpdir(), "setup-publicar-"));
+    try {
+      expect(() => publicarDados({ chainId: 31337, origem: pasta, destino, log: () => {} })).toThrow(/--local/);
+      publicarDados({ chainId: 31337, origem: pasta, destino, local: true, log: () => {} });
+      for (const nome of ["exemplos.json", "enderecos.json", "tentativas-recusadas.json"]) {
+        expect(readFileSync(join(destino, nome), "utf8"), nome).toBe(readFileSync(join(pasta, nome), "utf8"));
+      }
+      expect(readdirSync(destino).sort()).toEqual(["enderecos.json", "exemplos.json", "tentativas-recusadas.json"]);
+    } finally {
+      rmSync(destino, { recursive: true, force: true });
     }
   });
 
