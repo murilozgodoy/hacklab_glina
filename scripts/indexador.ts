@@ -16,7 +16,9 @@
 // Carteiras cadastradas: lidas de web/public/cadastradas.json, se existir (o setup grava a lista
 //   das carteiras da estrutura). Sem ela, vale só a regra "já recebeu emissão direta", que acusa
 //   "destino sem cadastro" numa transferência entre duas carteiras da estrutura.
-// Opcionais: CONFIRMACOES (número; sem ela, lê só até o bloco finalizado; no Anvil use 0);
+// Opcionais: TAMANHO_FAIXA (blocos por consulta; padrão 2000. Com o thirdweb, que aceita 1.000 e
+//   limita as chamadas seguidas, use 1000 para não gastar chamada com faixa recusada);
+//   CONFIRMACOES (número; sem ela, lê só até o bloco finalizado; no Anvil use 0);
 //   CACHE_SAIDA, ENDERECOS_ARQUIVO, TENTATIVAS_ARQUIVO e CADASTRADAS_ARQUIVO (outros caminhos).
 //
 // Se o arquivo já existe para a mesma rede e os mesmos contratos, a leitura continua de onde
@@ -124,6 +126,7 @@ async function principal(): Promise<void> {
   const urls = [variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim()].filter((u): u is string => !!u);
   const confirmacoes = process.env["CONFIRMACOES"]?.trim() ? inteiro("CONFIRMACOES") : ("finalizado" as const);
   const saida = process.env["CACHE_SAIDA"]?.trim() || publico("cache.json");
+  const tamanhoFaixa = process.env["TAMANHO_FAIXA"]?.trim() ? BigInt(Math.max(1, inteiro("TAMANHO_FAIXA"))) : undefined;
 
   // Cache anterior só vale se for da mesma rede e dos mesmos contratos.
   let anterior: Cache | undefined;
@@ -152,7 +155,7 @@ async function principal(): Promise<void> {
         geradoEm: new Date().toISOString().slice(0, 19) + "Z",
         ...(anterior ? { anterior } : {}),
         tentativasRecusadas,
-        opcoesLeitura: { confirmacoes },
+        opcoesLeitura: { confirmacoes, ...(tamanhoFaixa === undefined ? {} : { tamanhoFaixa }) },
         opcoesAnomalias: { cadastradas },
       });
       writeFileSync(saida, JSON.stringify(cache, null, 2) + "\n");
