@@ -185,6 +185,19 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 
 Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código verificado no Etherscan (dá para conferir pelos links). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
+## Audite a foto você mesmo
+
+Qualquer pessoa confere, só com dados públicos, que a raiz publicada no contrato é a da foto que o site usa. Não precisa de chave, de carteira nem de Foundry, só de Node 22 ou mais novo:
+
+```bash
+git clone https://github.com/murilozgodoy/hacklab_glina.git && cd hacklab_glina
+npm install
+cp .env.example .env          # traz os endereços da Sepolia e RPCs públicos; nenhuma chave
+npm run auditar-raiz -w scripts -- 1
+```
+
+Tem de terminar em `APROVADA`: a raiz recalculada é a publicada no contrato `Cadeados`, e as linhas da foto batem com as refeitas a partir dos saldos e dos cadeados. Em 01/12, num clone limpo: 28 de 28 linhas iguais.
+
 ## Como reproduzir o extrato, a foto e a auditoria
 
 Os contratos, as carteiras de teste, as movimentações e os cadeados foram criados pelo script de setup (`scripts/setup.ts`; as variáveis estão no `.env.example` e no cabeçalho do script). Numa rede local: `anvil` num terminal e `npm run setup:anvil -w scripts` em outro. Numa rede de teste pública: `npm run setup -w scripts -- --gerar-semente` uma vez e depois `npm run setup -w scripts -- --confirmo-rede 11155111`. Ele pode rodar de novo à vontade: continua de onde parou e não repete transação.
