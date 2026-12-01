@@ -223,35 +223,35 @@ Tudo é fictício e roda só em rede de teste. Enquanto os contratos não têm e
 
 ## Licenças: saída do verificador
 
-`npx license-checker --summary`, em 30/11/2026, no Linux (124 pacotes instalados):
+`npx license-checker --summary`, em 01/12/2026, no Linux:
 
 ```
-├─ MIT: 92
-├─ Apache-2.0: 12
-├─ UNLICENSED: 3
+├─ MIT: 91
+├─ Apache-2.0: 10
+├─ UNLICENSED: 5
 ├─ (MIT OR Apache-2.0): 3
-├─ ISC: 3
 ├─ BSD-3-Clause: 2
-├─ MPL-2.0: 2
 ├─ (MIT AND Zlib): 2
-├─ LGPL-3.0-or-later: 1
+├─ ISC: 2
 ├─ Apache-2.0 AND MIT: 1
 ├─ CC-BY-4.0: 1
 ├─ BlueOak-1.0.0: 1
 └─ 0BSD: 1
 ```
 
-O que não é licença permissiva comum, um por um:
+**Não há GPL, AGPL, LGPL nem MPL.** O que não é licença permissiva comum, um por um:
 
 | Pacote | Licença | Situação |
 | --- | --- | --- |
-| `@hacklab/nucleo`, `@hacklab/scripts`, `@hacklab/web` | aparecem como `UNLICENSED` | São os pacotes deste repositório, marcados como privados |
-| `@img/sharp-libvips-linux-x64` 1.3.5 | LGPL-3.0-or-later | **Pendente.** Vem com o `next` (otimização de imagem); o projeto não usa `next/image`. A decisão entre tirar ou declarar está em `docs/adr/0018` |
-| `lightningcss` 1.33.0 (dois pacotes) | MPL-2.0 | **Pendente.** Vem com o `vitest`, só no desenvolvimento. Mesma decisão |
+| `@hacklab/nucleo`, `@hacklab/scripts`, `@hacklab/web` e os dois de `vendor/` | aparecem como `UNLICENSED` | São os pacotes deste repositório, marcados como privados |
 | `caniuse-lite` | CC-BY-4.0 | Tabela de dados de navegadores, usada pelo `next` na compilação |
 | `graceful-fs` | BlueOak-1.0.0 | Licença permissiva |
 
-Não há GPL nem AGPL.
+**Dois pacotes foram retirados da instalação por causa da licença** (`docs/adr/0018`):
+- o `sharp`, que o `next` pede para otimizar imagens e que traz a libvips (LGPL-3.0-or-later). O projeto não usa essa função;
+- o `lightningcss` (MPL-2.0), que a ferramenta de testes pede e os testes não usam.
+
+No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o build do site e o ciclo do comprovante no navegador continuam passando. Falta conferir a instalação na Vercel.
 
 ## Uso de IA
 

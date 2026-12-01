@@ -1,0 +1,8 @@
+{
+  "name": "sharp",
+  "version": "0.35.6",
+  "description": "Substituto vazio do sharp. O projeto não usa a otimização de imagens do Next, e o sharp de verdade traz a libvips (LGPL). Ver docs/adr/0018.",
+  "license": "MIT",
+  "main": "index.js",
+  "private": true
+}
