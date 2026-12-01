@@ -15,6 +15,11 @@ export type Exemplo = { chave: string; carteira: Endereco };
 export type FonteDaCota = {
   lerCache: () => Promise<unknown>;
   exemplos: Exemplo[];
+  /**
+   * Dados FICTÍCIOS (o cache de desenvolvimento): os contratos e as transações não existem na
+   * rede, então a tela não monta nenhum link para o explorador (revisão de 01/12).
+   */
+  ficticia?: boolean;
 };
 
 export type ErroDaFonte = "FONTE_INDISPONIVEL" | "REDE_ERRADA" | "DADOS_INVALIDOS" | "SEM_DADOS";
@@ -29,6 +34,7 @@ export const CHAIN_ID_ESPERADO = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? 1115
 
 /** Dados de desenvolvimento. Os exemplos são as carteiras do cache do Murilo. */
 export const fonteDeDesenvolvimento: FonteDaCota = {
+  ficticia: true,
   lerCache: async () => (await import("../../../public/dev/cache.json")).default,
   exemplos: [
     { chave: "aportes", carteira: "0xe4973a901a68aa4b2332f4a66b9d16e043291743" },
@@ -133,10 +139,14 @@ export async function carregarDados(
   if (!pareceCache(bruto)) return { ok: false, erro: "DADOS_INVALIDOS" };
   if (bruto.rede.chainId !== chainIdEsperado) return { ok: false, erro: "REDE_ERRADA" };
 
+  // Dados fictícios: sem explorador, como na rede local. Assim nenhum atalho (NoRegistro, "Ver
+  // registro original", papéis, cópia) abre o explorador com um endereço ou transação inventados.
+  const cache: Cache = fonte.ficticia === true ? { ...bruto, rede: { ...bruto.rede, explorador: "" } } : bruto;
+
   return {
     ok: true,
     dados: {
-      cache: bruto,
+      cache,
       origem: { tipo: "COPIA", geradoEm: bruto.geradoEm },
       // O indexador só grava blocos já finalizados (ADR 0026): tudo no cache está confirmado.
       blocoSeguro: bruto.blocoFinal,
