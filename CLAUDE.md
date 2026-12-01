@@ -1030,7 +1030,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 01/12, 00h25 (relógio do Gabriel), por Gabriel (setup pronto no Anvil, com a sequência do C passando; em revisão). Antes: 00h05, Gabriel (explicador na main).
+Última atualização: 01/12, 00h10 (relógio do Gabriel), por Gabriel (setup pronto no Anvil, com a sequência do C passando; em revisão). Antes: 30/11, 23h57, Gabriel (explicador na main).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
