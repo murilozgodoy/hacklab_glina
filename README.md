@@ -274,6 +274,9 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 | `web/public/crs/bn254_g1.dat` (524.288 bytes, sha256 `d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0`) | Parâmetros públicos de criptografia (CRS): os primeiros 8.192 pontos, sem compressão | `crs.aztec-cdn.foundation`, os mesmos bytes que o `bb.js` baixa sozinho | Sem licença escrita. Parâmetros públicos de uma cerimônia (ADR 0024) |
 | `web/public/crs/bn254_g2.dat` (128 bytes, sha256 `01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f`) | Idem, ponto G2 | Idem | Idem |
 | `noir-lang/poseidon` v0.4.0 | Poseidon2 do circuito, baixado pelo `nargo` | github.com/noir-lang/poseidon | Apache-2.0 |
+| Foundry 1.10.1 (`forge`, `anvil`, `cast`) | Ferramentas para compilar, testar e publicar os contratos; não vão no site | github.com/foundry-rs/foundry | MIT ou Apache-2.0 (os dois arquivos estão no repositório) |
+| `nargo` 1.0.0 | Compilador e testes do circuito; não vai no site | github.com/noir-lang/noir | MIT ou Apache-2.0 (idem) |
+| `bb` 6.0.0 (Barretenberg) | Ferramenta que gera e confere provas fora do navegador; no site vai o `@aztec-foundation/bb.js` (MIT) | github.com/AztecProtocol/aztec-packages, pasta `barretenberg` | Apache-2.0 |
 | `web/public/lina/*.webp` (6 imagens, 75.014 bytes no total) | A Lina, personagem da Glina, no explicador da página inicial | Kit oficial dos participantes do Hacklab Glina 2026 (`Lina_kit_Hacklab_Glina.zip`, sha256 `f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005`) | Não é código aberto e **não está sob a licença MIT deste repositório**. O kit permite usar a Lina no projeto do Hacklab, mantendo as proporções e as cores |
 
 A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem cortar nem mudar proporções ou cores; os detalhes estão em `web/public/lina/ORIGEM.txt`.
@@ -312,7 +315,7 @@ Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepoli
 - o `sharp`, que o `next` pede para otimizar imagens e que traz a libvips (LGPL-3.0-or-later). O projeto não usa essa função;
 - o `lightningcss` (MPL-2.0), que a ferramenta de testes pede e os testes não usam.
 
-No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o build do site e o ciclo do comprovante no navegador continuam passando. Falta conferir a instalação na Vercel.
+No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o build do site e o ciclo do comprovante no navegador continuam passando. Na Vercel, o primeiro deploy (01/12) instalou e fez o build; a mesma instalação, refeita num clone limpo dentro de `web/`, usa os pacotes vazios, sem a libvips (ADR 0018).
 
 ## Uso de IA
 

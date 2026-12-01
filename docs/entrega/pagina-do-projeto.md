@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 12h41: 15.467 caracteres com os 11 marcadores `[PENDENTE]`; 14.781 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 219 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 13h04: 15.420 caracteres com os 9 marcadores `[PENDENTE]`; 14.815 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 185 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -190,11 +190,11 @@ No site e nos contratos:
 - OpenZeppelin Contracts 5.7.0: MIT.
 Só no desenvolvimento:
 - forge-std 1.17.0: MIT ou Apache-2.0. TypeScript 6.0.3: Apache-2.0. vitest 5.1.2 e tsx 4.23.15: MIT.
-- Foundry 1.10.1, nargo 1.0.0 e bb 6.0.0. [PENDENTE P11: conferir a licença de cada um]
+- Foundry 1.10.1 e nargo 1.0.0 (MIT ou Apache-2.0) e bb 6.0.0 (Apache-2.0).
 Arquivos que não são código:
 - web/public/crs/bn254_g1.dat (524.288 bytes, sha256 d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0) e web/public/crs/bn254_g2.dat (128 bytes, sha256 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f). São parâmetros públicos de criptografia, resultado de uma cerimônia pública. O site serve os dois, para a demo não depender de outro domínio durante a avaliação. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita. Se a organização preferir, apagamos a pasta: a demo continua funcionando e volta a baixar os parâmetros do domínio da Aztec.
 - Lina (web/public/lina/, 6 poses): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença MIT do repositório.
-Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois. [PENDENTE P11: conferir na Vercel]
+Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois.
 O verificador de licenças não lista GPL, AGPL, LGPL nem MPL (resultado no README). Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.
 Inspiração: o Semaphore, pelo padrão de segredo, árvore e código contra reuso. Não é dependência do projeto.
 ```
@@ -241,6 +241,7 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 
 - **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
 - **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
+- **P11 (licenças): resolvida.** Conferido na Vercel: o primeiro deploy instalou sem o `sharp` e sem o `lightningcss` (ADR 0018). Licenças das ferramentas, conferidas nos repositórios: Foundry e nargo MIT ou Apache-2.0, bb Apache-2.0. Saíram os dois marcadores da P11.
 
 ### Atualização de 01/12/2026, 12h05 (Murilo)
 
