@@ -310,6 +310,7 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(parou.saida).toMatch(/a transação da RAIZ da foto 1 foi enviada \(0x[0-9a-f]{64}\) e ainda não foi confirmada/);
     expect(parou.saida).not.toMatch(/NÃO publicou nada/);
     expect(existsSync(arquivoDaFoto(1))).toBe(true);
+    const hashDaRaiz1 = /a transação da RAIZ da foto 1 foi enviada \((0x[0-9a-f]{64})\)/.exec(parou.saida)?.[1];
 
     // Rodar de novo com a raiz ainda a caminho: o contrato recusaria (RaizJaPublicada, no estado pendente).
     // Nada é enviado nesta rodada, mas a mensagem NÃO diz "NÃO publicou nada" (que mandaria resolver o
@@ -333,6 +334,10 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(retomou.codigo, retomou.saida).toBe(0);
     expect(retomou.saida).toMatch(/a foto 1 JÁ ESTÁ PUBLICADA com esta mesma raiz/);
     expect(retomou.saida).toMatch(/valor da foto 1 publicado na transação/);
+    // A rodada que publicou a raiz parou antes de gravar o txRaiz: a retomada acha a transação pelo
+    // evento RaizPublicada e acrescenta o campo (revisão de 01/12; antes a foto terminava sem ele).
+    expect(retomou.saida).toMatch(/txRaiz acrescentado/);
+    expect((JSON.parse(readFileSync(arquivoDaFoto(1), "utf8")) as { txRaiz?: string }).txRaiz).toBe(hashDaRaiz1);
     expect(await ultimaFoto(cadeados)).toBe(1n); // não publicou uma segunda foto
     expect(await ultimaFoto(valorCota)).toBe(1n);
 
@@ -343,9 +348,11 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     const [dataDoValor] = (await publico.readContract({ address: valorCota, abi: abiValorCota, functionName: "valorDe", args: [1n, 1] })) as [string, bigint, bigint];
     expect(dataDoValor).toBe(foto.dataISO);
 
-    // Rodar mais uma vez não publica nada de novo.
+    // Rodar mais uma vez não publica nada de novo, e não mexe no txRaiz que já existe.
     const deNovo = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave });
     expect(deNovo.codigo, deNovo.saida).toBe(0);
+    expect(deNovo.saida).not.toMatch(/txRaiz acrescentado|sem o txRaiz/);
+    expect((JSON.parse(readFileSync(arquivoDaFoto(1), "utf8")) as { txRaiz?: string }).txRaiz).toBe(hashDaRaiz1);
     expect(await ultimaFoto(cadeados)).toBe(1n);
     expect(await ultimaFoto(valorCota)).toBe(1n);
   }, 120_000);
@@ -428,4 +435,54 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
       expect(auditoria.saida).toMatch(/7 de 7 linhas iguais/);
     }
   });
+
+  it("txRaiz: a foto ficou sem o campo (o processo caiu entre o recibo e a gravação); rodar de novo o acrescenta, igual ao hash da publicação", () => {
+    const comCampo = JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as Foto & { txRaiz?: string };
+    const hashDaPublicacao = comCampo.txRaiz;
+    expect(hashDaPublicacao).toMatch(/^0x[0-9a-f]{64}$/);
+    const { txRaiz: _tirado, ...semCampo } = comCampo;
+    writeFileSync(arquivoDaFoto(2), JSON.stringify(semCampo, null, 2) + "\n");
+
+    const r = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave });
+    expect(r.codigo, r.saida).toBe(0);
+    expect(r.saida).toMatch(/a foto 2 JÁ ESTÁ PUBLICADA/);
+    expect(r.saida).toMatch(new RegExp(`txRaiz acrescentado à foto 2: ${hashDaPublicacao}`));
+    const depois = JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as Foto & { txRaiz?: string };
+    expect(depois.txRaiz).toBe(hashDaPublicacao);
+    expect({ ...depois, txRaiz: undefined }).toEqual({ ...semCampo, txRaiz: undefined });
+  });
+
+  it("txRaiz: se o RPC não acha o evento, a retomada segue sem o campo, diz isso e não falha", async () => {
+    const comCampo = JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as Foto & { txRaiz?: string };
+    const { txRaiz: _tirado, ...semCampo } = comCampo;
+    writeFileSync(arquivoDaFoto(2), JSON.stringify(semCampo, null, 2) + "\n");
+    // Intermediário que recusa toda busca de eventos (eth_getLogs) e repassa o resto ao Anvil.
+    const PORTA_SEM_LOGS = PORTA + 8;
+    const codigo = `
+      const http = require("node:http");
+      http.createServer((req, res) => { let corpo = ""; req.on("data", (p) => (corpo += p)); req.on("end", () => {
+        const pedido = JSON.parse(corpo);
+        if (!Array.isArray(pedido) && pedido.method === "eth_getLogs") {
+          res.writeHead(200, { "content-type": "application/json" });
+          return res.end(JSON.stringify({ jsonrpc: "2.0", id: pedido.id, error: { code: -32000, message: "logs indisponíveis" } }));
+        }
+        const r = http.request("${URL_RPC}", { method: "POST", headers: { "content-type": "application/json" } }, (resp) => {
+          res.writeHead(resp.statusCode, resp.headers); resp.pipe(res); });
+        r.end(corpo);
+      }); }).listen(${PORTA_SEM_LOGS}, "127.0.0.1", () => console.log("pronto"));`;
+    const intermediario = spawn(process.execPath, ["-e", codigo], { stdio: ["ignore", "pipe", "inherit"] });
+    try {
+      await new Promise<void>((pronto) => intermediario.stdout!.once("data", () => pronto()));
+      const r = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave, SEPOLIA_RPC_URL: `http://127.0.0.1:${PORTA_SEM_LOGS}` });
+      expect(r.codigo, r.saida).toBe(0);
+      expect(r.saida).toMatch(/AVISO: não achei a transação da raiz da foto 2.*segue sem o txRaiz/s);
+      expect((JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as { txRaiz?: string }).txRaiz).toBeUndefined();
+    } finally {
+      intermediario.kill();
+    }
+    // Com o RPC normal, o campo volta.
+    const r = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave });
+    expect(r.codigo, r.saida).toBe(0);
+    expect((JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as { txRaiz?: string }).txRaiz).toBe(comCampo.txRaiz);
+  }, 180_000);
 });

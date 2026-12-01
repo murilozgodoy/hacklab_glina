@@ -263,7 +263,10 @@ async function principal(): Promise<void> {
 
   if (!publicar) {
     if (retomada) {
-      console.log(`  falta: ${[!fotoNoDisco && "gravar a foto", valorAPublicar && "publicar o valor", faltaValor && "informar e publicar o valor"].filter(Boolean).join("; ") || "nada"}`);
+      const semTx = fotoNoDisco && !temTxRaiz(arquivoDaFoto);
+      console.log(
+        `  falta: ${[!fotoNoDisco && "gravar a foto", semTx && "acrescentar o txRaiz à foto", valorAPublicar && "publicar o valor", faltaValor && "informar e publicar o valor"].filter(Boolean).join("; ") || "nada"}`,
+      );
     }
     console.log("snapshot: ENSAIO. Nada foi gravado nem publicado. Para publicar: npm run snapshot -w scripts -- --publicar");
     return;
@@ -358,6 +361,9 @@ async function principal(): Promise<void> {
     throw new Error("o que o contrato guarda para esta foto (raiz, bloco ou quantidade de linhas) é diferente do que foi gravado no arquivo");
   }
   console.log(`snapshot: foto gravada em ${arquivoDaFoto} (cache usado: ${copiaDoCache})`);
+  // Retomada, ou raiz publicada por uma transação de rodada anterior: a foto pode ter ficado sem o
+  // txRaiz (o processo caiu entre o recibo e a gravação). Procura a transação pelo evento e acrescenta.
+  await acrescentarTxRaiz(publico, cadeados, arquivoDaFoto, snapshotId, raiz, blocoDaFoto);
 
   if (!pedidoDoValor) {
     if (faltaValor) {
@@ -394,6 +400,68 @@ async function principal(): Promise<void> {
     console.log(`snapshot: valor da foto ${snapshotId} publicado na transação ${hashDoValor}`);
   }
   situacao = null;
+}
+
+/** Blocos por consulta de eventos na busca do txRaiz (o thirdweb aceita até 1.000) e quantas consultas, no máximo. */
+const FAIXA_DA_BUSCA = 1000n;
+const CONSULTAS_DA_BUSCA = 100;
+
+/** A foto no disco já tem um txRaiz? Arquivo ilegível conta como "não". */
+function temTxRaiz(arquivo: string): boolean {
+  try {
+    const t = (JSON.parse(readFileSync(arquivo, "utf8")) as { txRaiz?: unknown }).txRaiz;
+    return typeof t === "string" && t !== "";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Acrescenta o txRaiz (seção 6.3) à foto do disco que não o tem: busca o evento RaizPublicada daquela
+ * foto (snapshotId é indexado) em faixas, a partir do bloco da foto (a raiz só pode ser publicada
+ * depois dele). Nunca apaga nem troca um txRaiz que já existe. Não achou: avisa e segue, sem falhar.
+ */
+async function acrescentarTxRaiz(
+  publico: ReturnType<typeof createPublicClient>,
+  cadeados: Endereco,
+  arquivo: string,
+  snapshotId: bigint,
+  raiz: Hex,
+  blocoDaFoto: bigint,
+): Promise<void> {
+  if (temTxRaiz(arquivo)) return;
+  let achado: Hex | null = null;
+  let porque = "";
+  let ultimoLido = blocoDaFoto - 1n;
+  try {
+    const ponta = await publico.getBlockNumber();
+    for (let de = blocoDaFoto, consulta = 0; de <= ponta && consulta < CONSULTAS_DA_BUSCA && achado === null; de += FAIXA_DA_BUSCA, consulta++) {
+      const ate = de + FAIXA_DA_BUSCA - 1n < ponta ? de + FAIXA_DA_BUSCA - 1n : ponta;
+      const logs = await publico.getContractEvents({ address: cadeados, abi: ABI_CADEADOS, eventName: "RaizPublicada", args: { snapshotId }, fromBlock: de, toBlock: ate, strict: true });
+      for (const log of logs) {
+        if (!log.removed && log.args.snapshotId === snapshotId && log.args.raiz.toLowerCase() === raiz.toLowerCase() && log.args.bloco === blocoDaFoto) {
+          achado = log.transactionHash;
+          break;
+        }
+      }
+      ultimoLido = ate;
+    }
+    if (achado === null) porque = ` nos blocos ${blocoDaFoto} a ${ultimoLido}`;
+  } catch (erro) {
+    const curto = (erro as { shortMessage?: unknown }).shortMessage;
+    porque = `: a busca de eventos falhou (${typeof curto === "string" ? curto : erro instanceof Error ? (erro.message.split("\n")[0] ?? "") : String(erro)})`;
+  }
+  if (achado === null) {
+    console.log(
+      `snapshot: AVISO: não achei a transação da raiz da foto ${snapshotId} (evento RaizPublicada)${porque}. A foto segue sem o txRaiz; ` +
+        "a raiz está publicada, e rodar este comando de novo mais tarde tenta outra vez",
+    );
+    return;
+  }
+  // Relê o arquivo agora e só acrescenta o campo: o resto da foto fica como está.
+  const naFoto = JSON.parse(readFileSync(arquivo, "utf8")) as Record<string, unknown>;
+  writeFileSync(arquivo, JSON.stringify({ ...naFoto, txRaiz: achado }, null, 2) + "\n");
+  console.log(`snapshot: txRaiz acrescentado à foto ${snapshotId}: ${achado} (achado pelo evento RaizPublicada)`);
 }
 
 /** O arquivo da foto já existe com a mesma raiz e os mesmos dados de cabeçalho? Arquivo ilegível conta como "não". */
