@@ -16,13 +16,14 @@ import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 import s from "./auditar.module.css";
+import { placarDasTentativas, textoDaTentativa, vistaDaTentativa } from "./vista";
 
 const ORDEM: readonly Tentativa[] = ["SEM_O_SEGREDO", "UMA_LETRA_TROCADA", "OUTRO_PEDIDO", "SALDO_TROCADO_NA_FOTO"];
 
 type Base = { origem: OrigemDosDados; fotoId: number; dataISO: string; txDaFoto: string | undefined };
 type EstadoDaAuditoria = { fase: "parado" | "rodando" | "erro" } | { fase: "feito"; resultado: Auditoria; ms: number };
 type EstadoDoCenario = "parado" | "gerando" | "pronto" | "semCenario" | "erro";
-type EstadoDaTentativa = "rodando" | "erro" | ResultadoDaTentativa;
+type EstadoDaTentativa = "rodando" | ResultadoDaTentativa;
 
 export function Auditor({ locale }: { locale: string }) {
   const t = useTranslations("auditar");
@@ -125,7 +126,9 @@ export function Auditor({ locale }: { locale: string }) {
               : await nucleo.tentarTrocarSaldoNaFoto(atual, com);
       setTentativas((antes) => ({ ...antes, [qual]: resultado }));
     } catch {
-      setTentativas((antes) => ({ ...antes, [qual]: "erro" }));
+      // Nem chegou a rodar (dados, núcleo ou motor não carregaram): "não foi possível testar", nunca "barrada".
+      const naoRodou: ResultadoDaTentativa = { tentativa: qual, situacao: "nao_testada", onde: null, codigo: null, motivo: "ERRO_INESPERADO" };
+      setTentativas((antes) => ({ ...antes, [qual]: naoRodou }));
     }
   }
 
@@ -136,12 +139,16 @@ export function Auditor({ locale }: { locale: string }) {
   const links = base ? linksDaTela(base.origem, base.fotoId, base.txDaFoto) : null;
   const data = base ? formatarData(base.dataISO, locale) : "";
   const feitas = ORDEM.map((q) => tentativas[q]).filter((r): r is ResultadoDaTentativa => typeof r === "object");
+  const placar = placarDasTentativas(feitas);
   const algumaRodando = ORDEM.some((q) => tentativas[q] === "rodando");
 
   return (
     <div className={estilos.bloco}>
       <h1>{t("titulo")}</h1>
       <p>{t("explicacao")}</p>
+      <p className={estilos.suave} data-campo="independente">
+        {t("independente")} {links && <NoRegistro href={links.codigo} rotulo={t("verContrato")} />}
+      </p>
       {carga === "carregando" && (
         <p role="status" className="carregando">
           {t("carregando")}
@@ -248,30 +255,28 @@ export function Auditor({ locale }: { locale: string }) {
               {ORDEM.map((qual) => {
                 const estado = tentativas[qual];
                 const resultado = typeof estado === "object" ? estado : null;
+                const vista = resultado ? vistaDaTentativa(resultado) : null;
+                const texto = vista ? textoDaTentativa(t, vista) : null;
                 return (
                   <li key={qual} className={s.tentativa} data-tentativa={qual}>
                     <h3>{t(`tentativa.${qual}.titulo`)}</h3>
                     <p>{t(`tentativa.${qual}.faz`)}</p>
                     <button type="button" className="botao" onClick={() => tentar(qual)} disabled={estadoDoCenario !== "pronto" || algumaRodando} data-acao="tentar">
-                      {estado === "rodando" ? t("fraude.tentando") : t("fraude.tentar")}
+                      {estado === "rodando" ? t("fraude.tentando") : vista?.tentarDeNovo ? t("fraude.tentarDeNovo") : t("fraude.tentar")}
                     </button>
                     <div aria-live="polite">
-                      {estado === "erro" && (
-                        <p className={s.resultado} data-campo="resultado" data-barrada="erro">
-                          {t("fraude.erro")}
-                        </p>
-                      )}
-                      {resultado && (
-                        <div className={s.resultado} data-campo="resultado" data-barrada={resultado.barrada ? "sim" : "nao"} data-onde={resultado.onde ?? ""}>
-                          {resultado.barrada ? (
-                            <p>
-                              <strong>{t("fraude.barrada")}.</strong> {t(`tentativa.${qual}.resultado`)}
-                            </p>
-                          ) : (
-                            <p>
-                              <strong>{t("fraude.passou")}</strong>
-                            </p>
-                          )}
+                      {resultado && vista && texto && (
+                        <div
+                          className={s.resultado}
+                          data-campo="resultado"
+                          data-barrada={vista.dataBarrada}
+                          data-onde={resultado.onde ?? ""}
+                          data-motivo={resultado.motivo ?? ""}
+                        >
+                          <p>
+                            <strong>{texto.titulo}</strong>
+                            {texto.detalhe && <> {texto.detalhe}</>}
+                          </p>
                           {qual === "SALDO_TROCADO_NA_FOTO" && resultado.raizCalculada && (
                             <dl className={s.raizes}>
                               <div>
@@ -292,8 +297,15 @@ export function Auditor({ locale }: { locale: string }) {
               })}
             </ol>
             {feitas.length > 0 && (
-              <p className={s.veredito} data-campo="placar" data-barradas={feitas.filter((r) => r.barrada).length} data-feitas={feitas.length}>
-                {t("fraude.placar", { barradas: feitas.filter((r) => r.barrada).length, feitas: feitas.length })}
+              <p
+                className={s.veredito}
+                data-campo="placar"
+                data-barradas={placar.barradas}
+                data-feitas={placar.feitas}
+                data-passaram={placar.passaram}
+                data-nao-testadas={placar.naoTestadas}
+              >
+                {t("fraude.placar", placar)}
               </p>
             )}
           </section>

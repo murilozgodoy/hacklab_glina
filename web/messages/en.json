@@ -209,7 +209,9 @@
   },
   "auditar": {
     "titulo": "Audit it and try to cheat",
-    "explicacao": "You do not have to trust us. Redo the math of the daily snapshot and try to fool the certificate in four ways, right here, on your device.",
+    "explicacao": "You do not have to take our word for it. Redo the math of the daily snapshot and try to fool the certificate in four ways, right here, on your device.",
+    "independente": "This page and the addresses it checks come from this site itself. To check without relying on it, open the contract in the network explorer or run the auditar-raiz command from the repository.",
+    "verContrato": "See the contract in the network explorer",
     "carregando": "Fetching the daily snapshot…",
     "semFoto": "There is no published snapshot to audit yet.",
     "erroAoCarregar": "Could not fetch the snapshot right now. Reload the page to try again.",
@@ -231,7 +233,7 @@
     },
     "fraude": {
       "titulo": "2. Try to cheat",
-      "texto": "First, the site creates a real certificate here, with a sample account: rent, at least R$ 60,000. Then try to break it.",
+      "texto": "First, the site creates a real certificate here, with a sample account and its demo secret, which is public: rent, at least R$ 60,000. Then try to break it.",
       "preparar": "Create the real certificate",
       "preparando": "Creating the certificate on this device…",
       "honesto": "Real certificate confirmed: {comparacao} {valor} in fund shares, with all 5 checks. Now try to fool whoever checks it.",
@@ -240,16 +242,23 @@
       "tentar": "Try it",
       "tentarTodas": "Try all four",
       "tentando": "Trying…",
-      "barrada": "Blocked",
+      "barrada": "Blocked.",
       "passou": "WARNING: this attempt went through. That is a defect: tell the team.",
-      "erro": "Could not test right now. Try again.",
-      "placar": "{barradas} of {feitas} attempts blocked."
+      "naoTestada": "Could not test right now.",
+      "tentarDeNovo": "Try again",
+      "motivo": {
+        "REDE": "The public record did not respond as expected: the network may be slow or down. This says nothing about the cheating attempt.",
+        "MOTOR": "The program that creates and checks the certificate on this device stopped responding. This says nothing about the cheating attempt.",
+        "OUTRA_RECUSA": "The check rejected it for a reason other than the one this attempt tests, so the result does not count as a test.",
+        "ERRO_INESPERADO": "An unexpected error happened on this device. This says nothing about the cheating attempt."
+      },
+      "placar": "{barradas} of {feitas} attempts blocked.{naoTestadas, plural, =0 {} one { # could not be tested right now.} other { # could not be tested right now.}}"
     },
     "tentativa": {
       "SEM_O_SEGREDO": {
         "titulo": "“I know someone else's account and balance.”",
-        "faz": "I try to create the certificate with everything that is public, their line in the list and the balance, but without the padlock's secret.",
-        "resultado": "The certificate is not even created: without the secret, the padlock does not open. Knowing the account and the balance is not enough."
+        "faz": "I try to create the certificate with everything that is public, their line in the list and the balance, but with another secret: this account's demo secret, which is public, with one number changed.",
+        "resultado": "The certificate is not even created: the secret used is not the one for that padlock, and without the right secret the padlock does not open. Knowing the account and the balance is not enough."
       },
       "UMA_LETRA_TROCADA": {
         "titulo": "“I change a tiny piece of the certificate.”",

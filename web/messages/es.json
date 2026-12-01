@@ -209,7 +209,9 @@
   },
   "auditar": {
     "titulo": "Audítalo e intenta hacer trampa",
-    "explicacao": "No hace falta que confíes en nosotros. Rehaz la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras, aquí mismo, en tu dispositivo.",
+    "explicacao": "No hace falta que te fíes solo de nuestra palabra. Rehaz la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras, aquí mismo, en tu dispositivo.",
+    "independente": "Esta página y las direcciones que consulta vienen del propio sitio. Para comprobar sin depender de él, abre el contrato en el explorador de la red o ejecuta el comando auditar-raiz del repositorio.",
+    "verContrato": "Ver el contrato en el explorador de la red",
     "carregando": "Buscando la instantánea del día…",
     "semFoto": "Todavía no hay una instantánea publicada para auditar.",
     "erroAoCarregar": "No se pudo buscar la instantánea ahora. Recarga la página para intentarlo de nuevo.",
@@ -231,25 +233,32 @@
     },
     "fraude": {
       "titulo": "2. Intenta hacer trampa",
-      "texto": "Primero, el sitio genera aquí un comprobante de verdad, con una cuenta de ejemplo: alquiler, al menos R$ 60.000. Después, intenta romperlo.",
+      "texto": "Primero, el sitio genera aquí un comprobante de verdad, con una cuenta de ejemplo y su secreto de demostración, que es público: alquiler, al menos R$ 60.000. Después, intenta romperlo.",
       "preparar": "Generar el comprobante de verdad",
       "preparando": "Generando el comprobante en este dispositivo…",
       "honesto": "Comprobante de verdad confirmado: {comparacao} {valor} en cuotas, con las 5 verificaciones. Ahora intenta engañar a quien lo revisa.",
-      "semCenario": "Ninguna cuenta de ejemplo alcanza R$ 60.000 en la instantánea de hoy. No se puede montar la prueba.",
+      "semCenario": "Ninguna cuenta de ejemplo alcanza R$ 60.000 en la instantánea de hoy. No se puede montar el ensayo.",
       "erroAoPreparar": "No se pudo generar el comprobante ahora. Inténtalo de nuevo.",
       "tentar": "Intentar",
       "tentarTodas": "Intentar las cuatro",
       "tentando": "Intentando…",
-      "barrada": "Bloqueada",
+      "barrada": "Bloqueada.",
       "passou": "ATENCIÓN: este intento pasó. Eso es un defecto: avisa al equipo.",
-      "erro": "No se pudo probar ahora. Inténtalo de nuevo.",
-      "placar": "{barradas} de {feitas} intentos bloqueados."
+      "naoTestada": "No se pudo hacer el ensayo ahora.",
+      "tentarDeNovo": "Intentar de nuevo",
+      "motivo": {
+        "REDE": "El registro público no respondió como se esperaba: la red puede estar lenta o caída. Esto no dice nada sobre el intento de trampa.",
+        "MOTOR": "El programa que genera y revisa el comprobante en este dispositivo dejó de responder. Esto no dice nada sobre el intento de trampa.",
+        "OUTRA_RECUSA": "La revisión lo rechazó por un motivo distinto del que evalúa este intento, así que el resultado no vale como ensayo.",
+        "ERRO_INESPERADO": "Ocurrió un error inesperado en este dispositivo. Esto no dice nada sobre el intento de trampa."
+      },
+      "placar": "{barradas} de {feitas} intentos bloqueados.{naoTestadas, plural, =0 {} one { # no se pudo ensayar ahora.} other { # no se pudieron ensayar ahora.}}"
     },
     "tentativa": {
       "SEM_O_SEGREDO": {
         "titulo": "“Sé la cuenta y el saldo de otra persona.”",
-        "faz": "Intento generar el comprobante con todo lo que es público, su línea en la lista y el saldo, pero sin el secreto del candado.",
-        "resultado": "El comprobante ni siquiera llega a generarse: sin el secreto, el candado no se abre. Saber la cuenta y el saldo no basta."
+        "faz": "Intento generar el comprobante con todo lo que es público, su línea en la lista y el saldo, pero con otro secreto: el secreto de demostración de esta cuenta, que es público, con un número cambiado.",
+        "resultado": "El comprobante ni siquiera llega a generarse: el secreto usado no es el de ese candado, y sin el secreto correcto el candado no se abre. Saber la cuenta y el saldo no basta."
       },
       "UMA_LETRA_TROCADA": {
         "titulo": "“Cambio un pedacito del comprobante.”",

@@ -209,7 +209,9 @@
   },
   "auditar": {
     "titulo": "Audite e tente fraudar",
-    "explicacao": "Não precisa confiar em nós. Refaça a conta da foto do dia e tente enganar o comprovante de quatro jeitos, aqui mesmo, no seu aparelho.",
+    "explicacao": "Não precisa confiar só na nossa palavra. Refaça a conta da foto do dia e tente enganar o comprovante de quatro jeitos, aqui mesmo, no seu aparelho.",
+    "independente": "Esta página e os endereços que ela consulta vêm do próprio site. Para conferir sem depender dele, abra o contrato no explorador da rede ou rode o comando auditar-raiz, que está no repositório.",
+    "verContrato": "Ver o contrato no explorador da rede",
     "carregando": "Buscando a foto do dia…",
     "semFoto": "Ainda não há foto publicada para auditar.",
     "erroAoCarregar": "Não foi possível buscar a foto agora. Recarregue a página para tentar de novo.",
@@ -231,7 +233,7 @@
     },
     "fraude": {
       "titulo": "2. Tente fraudar",
-      "texto": "Primeiro, o site gera aqui um comprovante de verdade, com uma carteira de exemplo: aluguel, pelo menos R$ 60.000. Depois, tente quebrá-lo.",
+      "texto": "Primeiro, o site gera aqui um comprovante de verdade, com uma carteira de exemplo e o segredo de demonstração dela, que é público: aluguel, pelo menos R$ 60.000. Depois, tente quebrá-lo.",
       "preparar": "Gerar o comprovante de verdade",
       "preparando": "Gerando o comprovante neste aparelho…",
       "honesto": "Comprovante de verdade confirmado: {comparacao} {valor} em cotas, com as 5 conferências. Agora tente enganar quem confere.",
@@ -240,16 +242,23 @@
       "tentar": "Tentar",
       "tentarTodas": "Tentar as quatro",
       "tentando": "Tentando…",
-      "barrada": "Barrada",
+      "barrada": "Barrada.",
       "passou": "ATENÇÃO: esta tentativa passou. Isso é um defeito: avise o time.",
-      "erro": "Não foi possível testar agora. Tente de novo.",
-      "placar": "{barradas} de {feitas} tentativas barradas."
+      "naoTestada": "Não foi possível testar agora.",
+      "tentarDeNovo": "Tentar de novo",
+      "motivo": {
+        "REDE": "O registro público não respondeu como esperado: a rede pode estar lenta ou fora do ar. Isso não diz nada sobre a fraude.",
+        "MOTOR": "O programa que gera e confere o comprovante, neste aparelho, parou de responder. Isso não diz nada sobre a fraude.",
+        "OUTRA_RECUSA": "A conferência recusou por um motivo diferente do que esta tentativa testa, então o resultado não vale como teste.",
+        "ERRO_INESPERADO": "Aconteceu um erro inesperado neste aparelho. Isso não diz nada sobre a fraude."
+      },
+      "placar": "{barradas} de {feitas} tentativas barradas.{naoTestadas, plural, =0 {} one { # não pôde ser testada agora.} other { # não puderam ser testadas agora.}}"
     },
     "tentativa": {
       "SEM_O_SEGREDO": {
         "titulo": "“Sei a carteira e o saldo de outra pessoa.”",
-        "faz": "Tento gerar o comprovante com tudo o que é público, a linha dela na lista e o saldo, mas sem o segredo do cadeado.",
-        "resultado": "O comprovante nem chega a ser gerado: sem o segredo, o cadeado não abre. Saber a carteira e o saldo não basta."
+        "faz": "Tento gerar o comprovante com tudo o que é público, a linha dela na lista e o saldo, mas com outro segredo: o segredo de demonstração desta carteira, que é público, com um número trocado.",
+        "resultado": "O comprovante nem chega a ser gerado: o segredo usado não é o daquele cadeado, e sem o segredo certo o cadeado não abre. Saber a carteira e o saldo não basta."
       },
       "UMA_LETRA_TROCADA": {
         "titulo": "“Mudo um pedacinho do comprovante.”",

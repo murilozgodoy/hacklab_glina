@@ -65,6 +65,10 @@
 .resultado[data-barrada="nao"] strong {
   color: var(--nao-confirmado);
 }
+/* Não foi possível testar: nem verde (barrada) nem vermelho (passou). */
+.resultado[data-barrada="nao_testada"] strong {
+  color: var(--informado);
+}
 .acoes {
   display: flex;
   flex-wrap: wrap;
