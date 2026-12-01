@@ -1002,7 +1002,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h15, por Gabriel (árvore e vetor cruzado na main, `79b8821`; RPCs medidos, ADR 0026). Antes: Nader (`bbfecea`, decisões do CRS e do pedido; telas em andamento).
+Última atualização: 30/11, 22h20, por Gabriel (`ValorCota` pronto em branch e em revisão). Antes: Nader (`7ef729b`: `foto.ts` usando a `arvore.ts`, tipos do Node separados no núcleo).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1012,7 +1012,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | **RPCs medidos** (30/11, ADR 0026): Sepolia saudável; `publicnode` como principal; o dRPC do `.env.example` não atendia mais e foi trocado pelo `thirdweb`; histórico com mais de uns 35 h falha às vezes no publicnode, então o `cache.json` vira a fonte principal do histórico. Faucets e deploy verificado: a fazer | Faucets e deploy de teste verificado no Etherscan, quando o Gabriel liberar a Sepolia |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`** na branch `contratos/cota-token`, ainda fora da main: 34 de 34 testes, ciclo conferido no Anvil, revisão independente feita. A revisão achou 1 defeito (qualquer um gravava `Transfer` de valor zero no histórico de outra carteira) e 1 teste invariante fraco; **correções sendo aplicadas** (30/11, 22h11): zero recusado em tudo, invariante que reconstrói saldos pelos eventos, testes de papéis, compilador fixado (solc 0.8.39, evm cancun). **`Cadeados`** (branch `contratos/cadeados`, com `ultimoSnapshot`) e **`ValorCota`** (branch `contratos/valor-cota`) **em andamento**, testes primeiro e Anvil | Terminar as correções do `CotaToken` e conferir; revisão de `Cadeados` e `ValorCota`; merge dos três; depois o script de setup |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | Nenhum dos três está na main ainda. **`CotaToken`** (branch `contratos/cota-token`): 34 de 34, revisão independente feita, correções em andamento (zero recusado em tudo, invariante que reconstrói saldos pelos eventos, testes de papéis, compilador fixado). **`ValorCota`** (branch `contratos/valor-cota`): **pronto**, 47 de 47 testes, 14 de 14 mutações pegas, ciclo conferido no Anvil (publicar, 2 correções, `valorDe` de cada versão); em revisão por sessão nova (seção 7.2). Escolhas a confirmar pelo Gabriel: motivo obrigatório na correção, correção igual à atual recusada, data exatamente `AAAA-MM-DD` e válida no calendário, snapshot 0 recusado. **`Cadeados`** (branch `contratos/cadeados`, com `ultimoSnapshot`): em andamento | Conferir as correções do `CotaToken`; revisão do `ValorCota` e do `Cadeados`; ABIs para B e C; merge dos três; depois o script de setup |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
