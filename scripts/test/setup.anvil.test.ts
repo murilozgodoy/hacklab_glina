@@ -5,10 +5,11 @@
 // nenhum dos dois lados aqui.
 //
 // Sobe o PRÓPRIO Anvil, numa porta livre, e o encerra pelo PID (outras sessões também usam Anvil).
+// Roda duas vezes: com --hardfork amsterdam (o mais perto da Sepolia de hoje, onde criar conta e
+// gravar dado novo ficou ~7x mais caro) e com o hardfork padrão do Anvil (regras antigas).
 // Precisa de `anvil` e `forge`. Sem eles, o teste é pulado (e avisa). Nunca toca rede pública.
-import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,44 +39,26 @@ import { executarSetup, FONTE_DAS_TENTATIVAS, type OpcoesDoSetup, type Relatorio
 import { montarPlano, MOTIVO_DA_CORRECAO, ROTULOS, type CarteiraDoPlano } from "../setup/plano";
 import { dadosDoRevert } from "../setup/rede";
 import { derivarSegredo } from "../setup/segredos";
+import { HARDFORKS, subirAnvil, temFoundry, type Anvil } from "./apoio/anvil";
 
 // Chave e frase PÚBLICAS de desenvolvimento do Anvil (Foundry): todo mundo as conhece, não
 // guardam nada de valor e só existem na rede local, chainId 31337.
 const CHAVE_ANVIL = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 const MNEMONICO_ANVIL = "test test test test test test test test test test test junk";
 const SEMENTE = "semente-do-teste-no-anvil";
+/** Semente que passa na regra de rede pública: 48 algarismos hexadecimais, sem repetição. */
+const SEMENTE_PUBLICA = "9f3c1a7e5b2d4c6f8a0e1b3d5f7a9c2e4b6d8f0a1c3e5a7b";
 const PRECO_ERRADO = "10020000";
 
 const PASTA_CONTRATOS = fileURLToPath(new URL("../../contracts/", import.meta.url));
 
-function temFoundry(): boolean {
-  try {
-    execFileSync("anvil", ["--version"], { stdio: "ignore" });
-    execFileSync("forge", ["--version"], { stdio: "ignore" });
-    return true;
-  } catch {
-    return false;
-  }
-}
 const comFoundry = temFoundry();
 if (!comFoundry) console.warn("setup.anvil.test.ts PULADO: anvil ou forge não encontrados");
 
-function portaLivre(): Promise<number> {
-  return new Promise((ok, falha) => {
-    const servidor = createServer();
-    servidor.once("error", falha);
-    servidor.listen(0, "127.0.0.1", () => {
-      const endereco = servidor.address();
-      const porta = typeof endereco === "object" && endereco !== null ? endereco.port : 0;
-      servidor.close(() => ok(porta));
-    });
-  });
-}
-
 class QuedaSimulada extends Error {}
 
-describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
-  let processo: ChildProcess;
+describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (hardfork %s)", (hardfork) => {
+  let anvil: Anvil;
   let url: string;
   let pasta: string;
   let opcoes: OpcoesDoSetup;
@@ -149,19 +132,9 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
   const nonces = () => Promise.all(todasAsContas.map((address) => publico.getTransactionCount({ address })));
 
   beforeAll(async () => {
-    const porta = await portaLivre();
-    url = `http://127.0.0.1:${porta}`;
-    processo = spawn("anvil", ["--port", String(porta), "--silent"], { stdio: "ignore" });
+    anvil = await subirAnvil({ hardfork });
+    url = anvil.url;
     publico = criarPublico(url);
-    for (let tentativa = 0; ; tentativa++) {
-      try {
-        await publico.getBlockNumber();
-        break;
-      } catch (erro) {
-        if (tentativa > 100) throw erro;
-        await new Promise((r) => setTimeout(r, 100));
-      }
-    }
     pasta = mkdtempSync(join(tmpdir(), "setup-anvil-"));
     opcoes = {
       url,
@@ -234,7 +207,7 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
   }, 300_000);
 
   afterAll(() => {
-    if (processo?.pid !== undefined) process.kill(processo.pid); // pelo PID, nunca pelo nome
+    anvil?.parar(); // pelo PID, nunca pelo nome
     if (pasta) rmSync(pasta, { recursive: true, force: true });
   });
 
@@ -278,21 +251,55 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
     expect(repetida.gasTotal).toBe(completa.gasTotal);
   });
 
-  it("estado de outro cenário é recusado: mudar o número de carteiras não continua por cima", async () => {
-    await expect(executarSetup({ ...opcoes, nCarteiras: 40 })).rejects.toThrow(/plano mudou/);
+  it("estado de outro cenário é recusado: mudar o número de carteiras não continua por cima, e a mensagem diz o que mudou", async () => {
+    await expect(executarSetup({ ...opcoes, nCarteiras: 40 })).rejects.toThrow(/plano mudou.*mudou o cenário \(SETUP_MNEMONIC, SETUP_N_CARTEIRAS/s);
+    await expect(executarSetup({ ...opcoes, nCarteiras: 40 })).rejects.not.toThrow(/preço/);
     expect(await publico.getBlockNumber()).toBe(blocoDepoisDaRepetida);
   });
 
-  it("recusa rede pública sem confirmação, RPC em outra rede e semente curta, sem enviar nada", async () => {
+  it("recusa rede pública sem confirmação, RPC em outra rede e semente fraca, sem enviar nada", async () => {
     // Tudo aqui aponta para o Anvil local: nenhuma chamada sai da máquina.
     await expect(executarSetup({ ...opcoes, chainId: 11155111 })).rejects.toThrow(/--confirmo-rede 11155111/);
     await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 1 })).rejects.toThrow(/--confirmo-rede/);
     await expect(
-      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida", pastaDeSaida: join(pasta, "outra") }),
+      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, pastaDeSaida: join(pasta, "outra") }),
     ).rejects.toThrow(/o RPC está na rede 31337/);
-    await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "curta" })).rejects.toThrow(/16 caracteres/);
+    await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida" })).rejects.toThrow(/32 algarismos hexadecimais/);
     await expect(executarSetup({ ...opcoes, sementeDosSegredos: " " })).rejects.toThrow(/semente/);
     expect(await publico.getBlockNumber()).toBe(blocoDepoisDaRepetida);
+  });
+
+  it("orçamento: cada carteira de teste recebeu o calculado, sem recarga, e gastou menos do que recebeu", async () => {
+    const e = estado();
+    expect(Object.keys(e.passos).some((id) => id.startsWith("fundos:recarga"))).toBe(false);
+    let abastecidas = 0;
+    for (const [id, r] of Object.entries(e.passos)) {
+      if (!id.startsWith("fundos:")) continue;
+      const tx = await publico.getTransaction({ hash: r.hash });
+      const quem = tx.to!.toLowerCase();
+      const gastou = Object.values(e.passos)
+        .filter((x) => x.de === quem && x.situacao === "minerada")
+        .reduce((soma, x) => soma + BigInt(x.gasUsado!) * BigInt(x.precoDoGas!), 0n);
+      expect(gastou, id).toBeGreaterThan(0n);
+      // As dez primeiras contas da frase de teste do Anvil já nascem com 10000 ETH: o orçamento manda só 1 wei.
+      const indice = [plano.emissor, plano.compliance, ...plano.carteiras].find((c) => c.endereco === quem)!.indice;
+      if (indice < 10) {
+        expect(tx.value, id).toBe(1n);
+        continue;
+      }
+      expect(gastou, id).toBeLessThanOrEqual(tx.value);
+      expect(await publico.getBalance({ address: quem as Endereco }), id).toBe(tx.value - gastou);
+      abastecidas++;
+    }
+    const paraFora = plano.passos.filter((p) => p.tipo === "fundos" && [plano.emissor, plano.compliance, ...plano.carteiras].find((c) => c.endereco === p.para)!.indice >= 10);
+    expect(abastecidas).toBe(paraFora.length);
+    expect(abastecidas).toBeGreaterThan(20);
+    // os limites de gás vieram da estimativa (com margem), não de um número fixo
+    const registro = e.passos["cadeados:registrar:investidor-20:t0"]!;
+    expect(BigInt(registro.gas!)).toBeGreaterThan(BigInt(registro.gasUsado!));
+    expect(BigInt(registro.gas!)).toBeLessThan((BigInt(registro.gasUsado!) * 14n) / 10n);
+    // tentativas recusadas: o motivo foi conferido na rede depois do recibo
+    for (const [id, r] of Object.entries(e.passos)) if (id.startsWith("tentativas:")) expect(r.recusa, id).toBe("CarteiraBloqueada");
   });
 
   // ---------------------------------------------------------------- a rede
@@ -844,30 +851,24 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
 
   // ---------------------------------------------------------------- Anvil reiniciado (fica por último: publica tudo de novo)
 
-  it("estado de um Anvil que não existe mais é recusado; --recomecar guarda o antigo e refaz tudo", async () => {
-    // Imita o Anvil reiniciado: o mesmo estado, mas a primeira transação registrada não existe na rede.
-    const outra = join(pasta, "reiniciado");
-    mkdirSync(outra);
+  it("Anvil reiniciado: o estado de uma rede que não existe mais é recusado; --recomecar guarda o antigo e refaz tudo", async () => {
+    // Reinicia o Anvil de verdade (pelo PID, na mesma porta): a rede volta do zero, com o mesmo chainId.
     const antigo = estado();
-    const primeira = plano.passos[0]!.id;
-    const falso = { ...antigo, passos: { ...antigo.passos, [primeira]: { ...antigo.passos[primeira]!, hash: `0x${"11".repeat(32)}` } } };
-    writeFileSync(join(outra, "estado.json"), JSON.stringify(falso));
-    const antes = await publico.getBlockNumber();
-    await expect(executarSetup({ ...opcoes, pastaDeSaida: outra })).rejects.toThrow(/não existe nesta rede.*--recomecar/);
-    expect(await publico.getBlockNumber()).toBe(antes);
+    await anvil.reiniciar();
+    expect(await publico.getBlockNumber()).toBe(0n);
+    await expect(executarSetup(opcoes)).rejects.toThrow(/não existe nesta rede.*--recomecar/);
+    expect(await publico.getBlockNumber()).toBe(0n);
 
-    const refeito = await executarSetup({ ...opcoes, pastaDeSaida: outra, recomecar: true });
+    const refeito = await executarSetup({ ...opcoes, recomecar: true });
     expect(refeito.conferido).toBe(true);
     expect(refeito.transacoesEnviadas).toBeGreaterThan(100);
-    expect(JSON.parse(readFileSync(join(outra, "estado.anterior.json"), "utf8"))).toEqual(falso);
-    const novo = JSON.parse(readFileSync(join(outra, "setup.json"), "utf8")) as SetupJson;
-    expect(novo.contratos.cotaToken).not.toBe(setup.contratos.cotaToken);
+    expect(JSON.parse(readFileSync(join(pasta, "estado.anterior.json"), "utf8"))).toEqual(antigo);
     // sem a corrida pela impressão desta vez, ninguém precisou de segundo segredo além de quem troca
-    const cadeados = (JSON.parse(readFileSync(join(outra, "estado.json"), "utf8")) as Estado).cadeados;
+    const cadeados = estado().cadeados;
     expect(Object.values(cadeados).filter((c) => c.tentativa > 0)).toHaveLength(1);
     // fora do Anvil, --recomecar é recusado antes de qualquer coisa
     await expect(
-      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida", recomecar: true, pastaDeSaida: join(pasta, "outra") }),
+      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, recomecar: true, pastaDeSaida: join(pasta, "outra") }),
     ).rejects.toThrow(/o RPC está na rede 31337/);
   }, 120_000);
 });
@@ -875,28 +876,17 @@ describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
 // O caminho que vai rodar na Sepolia: rede que NÃO é o Anvil local. Aqui é um Anvil com outro
 // chainId e blocos por tempo (um a cada 0,2 s), para o setup não poder usar os atalhos da rede
 // local: os lotes saem em rajada, cada recibo espera uma confirmação, e a trava --confirmo-rede vale.
-describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId 1337, blocos por tempo)", () => {
+describe.skipIf(!comFoundry).each(HARDFORKS)("setup numa rede que não é o Anvil local (chainId 1337, blocos por tempo, hardfork %s)", (hardfork) => {
   const CHAIN = 1337;
-  let processo: ChildProcess;
+  let anvil: Anvil;
   let url: string;
   let pasta: string;
   let opcoes: OpcoesDoSetup;
 
   beforeAll(async () => {
     execFileSync("forge", ["build"], { cwd: PASTA_CONTRATOS, stdio: "ignore" });
-    const porta = await portaLivre();
-    url = `http://127.0.0.1:${porta}`;
-    processo = spawn("anvil", ["--port", String(porta), "--chain-id", String(CHAIN), "--block-time", "0.2", "--silent"], { stdio: "ignore" });
-    const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
-    for (let tentativa = 0; ; tentativa++) {
-      try {
-        await publico.getBlockNumber();
-        break;
-      } catch (erro) {
-        if (tentativa > 100) throw erro;
-        await new Promise((r) => setTimeout(r, 100));
-      }
-    }
+    anvil = await subirAnvil({ hardfork, chainId: CHAIN, blocoACada: 0.2 });
+    url = anvil.url;
     pasta = mkdtempSync(join(tmpdir(), "setup-1337-"));
     opcoes = {
       url,
@@ -904,7 +894,7 @@ describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId
       redePublicaConfirmada: CHAIN,
       chaveDoAdmin: CHAVE_ANVIL,
       mnemonico: MNEMONICO_ANVIL,
-      sementeDosSegredos: "semente-comprida-para-rede-publica",
+      sementeDosSegredos: SEMENTE_PUBLICA,
       pastaDeSaida: pasta,
       pastaDosContratos: PASTA_CONTRATOS,
       intervaloMs: 50,
@@ -913,24 +903,24 @@ describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId
   }, 120_000);
 
   afterAll(() => {
-    if (processo?.pid !== undefined) process.kill(processo.pid); // pelo PID, nunca pelo nome
+    anvil?.parar(); // pelo PID, nunca pelo nome
     if (pasta) rmSync(pasta, { recursive: true, force: true });
   });
 
-  it("sem --confirmo-rede, com semente curta ou com --recomecar, não envia nada", async () => {
+  it("sem --confirmo-rede, com semente fraca, com --recomecar ou com gás caro, não envia nada", async () => {
     const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
     const conta = privateKeyToAccount(CHAVE_ANVIL).address;
     await expect(executarSetup({ ...opcoes, redePublicaConfirmada: undefined })).rejects.toThrow(/--confirmo-rede 1337/);
-    await expect(executarSetup({ ...opcoes, sementeDosSegredos: "curta" })).rejects.toThrow(/16 caracteres/);
+    await expect(executarSetup({ ...opcoes, sementeDosSegredos: "semente-comprida-mas-sem-128-bits" })).rejects.toThrow(/32 algarismos hexadecimais/);
     await expect(executarSetup({ ...opcoes, recomecar: true })).rejects.toThrow(/só vale no Anvil/);
-    await expect(executarSetup({ ...opcoes, tetoDoGasWei: 1n })).rejects.toThrow(/gás está caro demais/);
+    await expect(executarSetup({ ...opcoes, tetoDoGasWei: 1n })).rejects.toThrow(/passou do preço máximo/);
     // carteira de quem publica sem moeda de teste para o pior caso: para antes de assinar qualquer coisa
     const pobre = generatePrivateKey();
-    await expect(executarSetup({ ...opcoes, chaveDoAdmin: pobre, pastaDeSaida: join(pasta, "sem-fundos") })).rejects.toThrow(/tem 0 wei e pode precisar de/);
-    expect(JSON.parse(readFileSync(join(pasta, "sem-fundos", "setup.json"), "utf8")).transacoes).toEqual({});
+    await expect(executarSetup({ ...opcoes, chaveDoAdmin: pobre, pastaDeSaida: join(pasta, "sem-fundos") })).rejects.toThrow(/faltam fundos.*tem 0 ETH e este plano pode precisar de/s);
+    expect(JSON.parse(readFileSync(join(pasta, "sem-fundos", "estado.json"), "utf8")).passos).toEqual({});
     expect(await publico.getTransactionCount({ address: conta })).toBe(0);
     expect(readdirSync(pasta).filter((n) => n === "estado.json")).toEqual([]);
-  });
+  }, 120_000);
 
   it("roda inteiro, confere a rede e, na segunda vez, não envia nada", async () => {
     const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
@@ -951,7 +941,8 @@ describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId
     expect(segunda.conferido).toBe(true);
     expect(await nonces()).toEqual(antes);
 
-    // o enderecos.json diz "Sepolia" por padrão fora do Anvil, e aceita o nome e o explorador informados
+    // o enderecos.json leva o nome da rede pelo chainId, e aceita o nome e o explorador informados
+    expect(JSON.parse(readFileSync(join(pasta, "enderecos.json"), "utf8")).rede).toEqual({ chainId: CHAIN, nome: "Rede local de teste", explorador: "" });
     await executarSetup({ ...opcoes, nomeDaRede: "Rede de teste", explorador: "https://explorador.exemplo" });
     expect(JSON.parse(readFileSync(join(pasta, "enderecos.json"), "utf8")).rede).toEqual({
       chainId: CHAIN,

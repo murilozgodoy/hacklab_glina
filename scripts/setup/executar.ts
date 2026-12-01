@@ -4,7 +4,7 @@
 // Cada fase é escrita como se rodasse do zero: quem evita repetir transação é o executor, que
 // devolve o registro do estado quando o passo já foi minerado. Por isso dá para interromper em
 // qualquer ponto e rodar de novo.
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
   campoParaHex,
@@ -23,10 +23,33 @@ import {
   type LocalAccount,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { gravarAtomico, travarPasta } from "./arquivos";
 import { criarDerivador } from "./contas";
-import { lerArtefatos, SELETOR_CARTEIRA_BLOQUEADA, type Artefatos, type NomeDoContrato } from "./contratos";
-import { conferirEstado, estadoNovo, gravarEstado, lerEstado, oQueFalta, situacaoDoPasso, type Estado } from "./estado";
-import { Executor, type Ganchos, type Pedido } from "./executor";
+import { lerArtefatos, type Artefatos, type NomeDoContrato } from "./contratos";
+import {
+  comRecusa,
+  conferirEstado,
+  estadoNovo,
+  gravarEstado,
+  lerEstado,
+  oQueFalta,
+  situacaoDoPasso,
+  type Estado,
+  type PartesDaAssinatura,
+  type RegistroDePasso,
+} from "./estado";
+import { Executor, textoDoErro, type Ganchos, type Pedido } from "./executor";
+import {
+  calibrar,
+  emEth,
+  gasDaTentativa,
+  gasPrevisto,
+  gasQueFalta,
+  precoMaximoPadrao,
+  TETO_DO_GAS_PADRAO,
+  weiQueFalta,
+  type Calibracao,
+} from "./orcamento";
 import {
   assinaturaDoPlano,
   FASES,
@@ -39,16 +62,26 @@ import {
   type Passo,
   type Plano,
 } from "./plano";
-import { abrirRede, CHAIN_ID_ANVIL, comRetentativa, dadosDoRevert, type Rede } from "./rede";
-import { derivarSegredo } from "./segredos";
+import {
+  abrirRede,
+  CHAIN_ID_ANVIL,
+  comRetentativa,
+  conferirRedePermitida,
+  dadosDoRevert,
+  erroSemUrls,
+  exploradorDaRede,
+  nomeDaRede,
+  ocultarUrls,
+  type Rede,
+} from "./rede";
+import { conferirMotivoDaTentativa, motivoDaRecusa, SEM_GAS, SEM_MOTIVO } from "./recusas";
+import { conferirSemente, derivarSegredo, impressaoDaSemente } from "./segredos";
 
 export const AVISO = "DADOS FICTÍCIOS, só rede de teste. Nada aqui é investimento real.";
 export const FONTE_DAS_TENTATIVAS = "script de setup";
-/** Limite de gás fixo das tentativas recusadas: sem ele, a estimativa falha e a transação nem seria enviada. */
-export const GAS_DA_TENTATIVA_PADRAO = 120_000n;
-/** 50 gwei. Acima disso o setup não envia nada. */
-export const TETO_DO_GAS_PADRAO = 50_000_000_000n;
+export { TETO_DO_GAS_PADRAO };
 const MAX_RODADAS_DE_CADEADO = 6;
+const IMPRESSAO_JA_USADA = "ImpressaoJaUsada";
 
 export type OpcoesDoSetup = {
   url: string;
@@ -67,7 +100,9 @@ export type OpcoesDoSetup = {
   /** Semente dos segredos dos cadeados (SETUP_SEGREDO_SEMENTE). */
   sementeDosSegredos: string;
   nCarteiras?: number | undefined;
+  /** Mínimo de moeda de teste, em wei, por carteira de investidor (SETUP_WEI_POR_CARTEIRA). Sem ele: o orçamento dos passos dela. */
   weiPorCarteira?: string | undefined;
+  /** Mínimo para EMISSOR e COMPLIANCE (SETUP_WEI_POR_PAPEL). Sem ele: o orçamento dos passos deles. */
   weiPorPapel?: string | undefined;
   precoCotaUSD6?: string | undefined;
   cambioBRLporUSD6?: string | undefined;
@@ -82,8 +117,13 @@ export type OpcoesDoSetup = {
   /** Para o enderecos.json que o indexador lê. */
   nomeDaRede?: string | undefined;
   explorador?: string | undefined;
-  gasDaTentativa?: bigint | undefined;
+  /** Teto absoluto do preço máximo do gás, em wei (--teto-gas-wei). Padrão: 50 gwei. */
   tetoDoGasWei?: bigint | undefined;
+  /**
+   * Preço máximo do gás desta execução, em wei (--preco-maximo-wei). É o que vai nas transações e
+   * o que o orçamento usa para abastecer cada carteira. Padrão: 3x a taxa-base, entre 1 gwei e o teto.
+   */
+  precoMaximoWei?: bigint | undefined;
   /** Blocos de espera depois de cada recibo. Padrão: 0 no Anvil, 1 em rede pública. */
   confirmacoes?: number | undefined;
   intervaloMs?: number | undefined;
@@ -101,6 +141,8 @@ export type Relatorio = {
   chainId: number;
   /** Transações transmitidas NESTA execução. Zero quando não havia nada a fazer. */
   transacoesEnviadas: number;
+  /** Orçamento feito antes de enviar: gás dos passos que faltavam e o máximo em wei. */
+  orcamento: { gas: string; precoMaximo: string; weiMaximo: string; weiDoAdmin: string };
   /** Transações mineradas registradas no estado, somando todas as execuções. */
   transacoesNoEstado: number;
   gasTotal: string;
@@ -119,6 +161,8 @@ type Contexto = {
   artefatos: Artefatos;
   executor: Executor;
   log: (mensagem: string) => void;
+  precoMaximo: bigint;
+  calibracao: Calibracao;
 };
 
 type Publicados = Record<NomeDoContrato, { endereco: Endereco; bloco: number; hash: Hex }>;
@@ -157,7 +201,7 @@ function dadosDaChamada(c: Contexto, contrato: NomeDoContrato, functionName: str
   return encodeFunctionData({ abi: c.artefatos[contrato].abi, functionName, args });
 }
 
-function pedidoDoPasso(c: Contexto, passo: Passo): Pedido {
+function pedidoDoPasso(c: Contexto, passo: Passo, weiDosFundos?: ReadonlyMap<string, bigint>): Pedido {
   const comum = { id: passo.id, de: passo.assinante, esperado: "success" as const };
   const cota = () => publicados(c).CotaToken.endereco;
   const valorCota = () => publicados(c).ValorCota.endereco;
@@ -168,8 +212,11 @@ function pedidoDoPasso(c: Contexto, passo: Passo): Pedido {
       const { abi, bytecode } = c.artefatos[passo.contrato];
       return { ...comum, para: null, dados: encodeDeployData({ abi, bytecode, args }) };
     }
-    case "fundos":
-      return { ...comum, para: passo.para, dados: "0x", valor: BigInt(passo.wei) };
+    case "fundos": {
+      // A quantia sai do orçamento (faseFundos). Passo já assinado não usa esta quantia: vale a assinada.
+      const valor = weiDosFundos?.get(passo.id) ?? 0n;
+      return { ...comum, para: passo.para, dados: "0x", valor };
+    }
     case "emitir":
       return { ...comum, para: cota(), dados: dadosDaChamada(c, "CotaToken", "emitir", [passo.para, BigInt(passo.quantidade), passo.refPagamento]) };
     case "transferir":
@@ -188,7 +235,9 @@ function pedidoDoPasso(c: Contexto, passo: Passo): Pedido {
           : passo.acao === "emitir"
             ? dadosDaChamada(c, "CotaToken", "emitir", [passo.para, qtd, passo.refPagamento])
             : dadosDaChamada(c, "CotaToken", "resgatar", [qtd]);
-      return { ...comum, para: cota(), dados, gas: c.o.gasDaTentativa ?? GAS_DA_TENTATIVA_PADRAO, esperado: "reverted" };
+      // Limite fixo: a estimativa de uma transação que reverte falha. É o gás previsto da ação que
+      // ela tenta, e a simulação confere, com este mesmo limite, que a recusa é CarteiraBloqueada.
+      return { ...comum, para: cota(), dados, gas: gasDaTentativa(passo.acao, c.calibracao), esperado: "reverted" };
     }
     case "publicarValor":
       return {
@@ -206,13 +255,13 @@ function pedidoDoPasso(c: Contexto, passo: Passo): Pedido {
 }
 
 /** Roda passos do plano em ordem; vizinhos do mesmo lote vão juntos. */
-async function rodarPassos(c: Contexto, passos: readonly Passo[]): Promise<void> {
+async function rodarPassos(c: Contexto, passos: readonly Passo[], weiDosFundos?: ReadonlyMap<string, bigint>): Promise<void> {
   for (let i = 0; i < passos.length; ) {
     const lote = passos[i]!.lote;
     let fim = i + 1;
     if (lote !== null) while (fim < passos.length && passos[fim]!.lote === lote) fim++;
     const grupo = passos.slice(i, fim);
-    await c.executor.garantir(grupo.map((p) => pedidoDoPasso(c, p)), { mesmoBloco: lote !== null });
+    await c.executor.garantir(grupo.map((p) => pedidoDoPasso(c, p, weiDosFundos)), { mesmoBloco: lote !== null });
     i = fim;
   }
 }
@@ -257,73 +306,164 @@ async function fasePapeis(c: Contexto): Promise<void> {
   c.log(`  ADMIN ${c.plano.admin}, EMISSOR ${c.plano.emissor.endereco}, COMPLIANCE ${c.plano.compliance.endereco}`);
 }
 
-async function faseFundos(c: Contexto): Promise<void> {
-  const passos = daFase(c, "fundos");
-  const falta = passos
-    .filter((p) => situacaoDoPasso(c.executor.estado, p.id) === "novo")
-    .reduce((soma, p) => soma + (p.tipo === "fundos" ? BigInt(p.wei) : 0n), 0n);
-  if (falta > 0n) {
-    const saldo = await comRetentativa(() => c.rede.publico.getBalance({ address: c.plano.admin }), { oQue: "consultar o saldo de quem publica" });
-    if (saldo < falta) {
-      throw new Error(
-        `faltam fundos: a distribuição pede ${falta} wei e a carteira ${c.plano.admin} tem ${saldo} wei. ` +
-          "Nada foi enviado. Abasteça a carteira ou diminua SETUP_WEI_POR_CARTEIRA e SETUP_WEI_POR_PAPEL.",
-      );
-    }
-  }
-  await rodarPassos(c, passos);
+/** Saldo de cada endereço, de quatro em quatro. */
+async function saldos(c: Contexto, enderecos: readonly Endereco[]): Promise<Map<Endereco, bigint>> {
+  const lidos = await emLotes(enderecos, (e) => comRetentativa(() => c.rede.publico.getBalance({ address: e }), { oQue: `consultar o saldo de ${e}` }));
+  return new Map(enderecos.map((e, i) => [e, lidos[i]!]));
 }
 
-/** Simula a tentativa com eth_call: ela PRECISA ser recusada com CarteiraBloqueada(carteira esperada). */
-async function simularRecusa(c: Contexto, passo: Extract<Passo, { tipo: "tentativa" }>, pedido: Pedido): Promise<void> {
-  const dados = await comRetentativa(
-    async () => {
-      try {
-        await c.rede.publico.call({ account: pedido.de, to: pedido.para, data: pedido.dados });
-        return null;
-      } catch (erro) {
-        const d = dadosDoRevert(erro);
-        if (d === null) throw erro; // falha de rede: insiste
-        return d;
-      }
-    },
-    { oQue: `simular o passo ${passo.id}` },
-  );
-  if (dados === null) throw new Error(`passo ${passo.id}: a simulação PASSOU, e a transação deveria ser recusada. Nada foi enviado.`);
-  const seletor = dados.slice(0, 10).toLowerCase();
-  const carteira = `0x${dados.slice(34, 74)}`.toLowerCase();
-  if (seletor !== SELETOR_CARTEIRA_BLOQUEADA || carteira !== passo.bloqueada) {
-    throw new Error(
-      `passo ${passo.id}: a simulação foi recusada por outro motivo (${dados.slice(0, 74)}), e o esperado era ` +
-        `CarteiraBloqueada(${passo.bloqueada}). Nada foi enviado.`,
-    );
+/** Mínimo configurado para a carteira (SETUP_WEI_POR_PAPEL / SETUP_WEI_POR_CARTEIRA), se houver. */
+function minimoDe(c: Contexto, endereco: Endereco): bigint | undefined {
+  const papel = endereco === c.plano.emissor.endereco || endereco === c.plano.compliance.endereco;
+  const texto = papel ? c.o.weiPorPapel : c.o.weiPorCarteira;
+  return texto === undefined ? undefined : BigInt(texto);
+}
+
+/**
+ * Quanto falta mandar a cada carteira de teste: o pior caso dos passos que ela ainda vai assinar
+ * (gás previsto x preço máximo desta execução), menos o saldo que ela já tem.
+ */
+async function faltaNasCarteiras(c: Contexto): Promise<Map<Endereco, bigint>> {
+  const gas = gasQueFalta(c.plano, c.executor.estado, { calibracao: c.calibracao });
+  const quem = [...gas.keys()].filter((e) => e !== c.plano.admin);
+  const atuais = await saldos(c, quem);
+  const falta = new Map<Endereco, bigint>();
+  for (const e of quem) {
+    const minimo = minimoDe(c, e);
+    falta.set(e, weiQueFalta({ gas: gas.get(e)!, precoMaximo: c.precoMaximo, saldo: atuais.get(e)!, ...(minimo === undefined ? {} : { minimo }) }));
   }
+  return falta;
+}
+
+async function faseFundos(c: Contexto): Promise<void> {
+  const passos = daFase(c, "fundos");
+  const falta = await faltaNasCarteiras(c);
+  // Passos do plano: a quantia é o que falta (pelo menos 1 wei: o passo precisa existir na rede).
+  const quantia = new Map<string, bigint>();
+  for (const p of passos) {
+    if (p.tipo !== "fundos") continue;
+    const f = falta.get(p.para) ?? 0n;
+    quantia.set(p.id, f > 0n ? f : 1n);
+  }
+  await rodarPassos(c, passos, quantia);
+
+  // Recargas: carteira já abastecida que precisa de mais (preço do gás subiu, ou passos reassinados).
+  const depois = await faltaNasCarteiras(c);
+  const recargas: Pedido[] = [];
+  const e = c.executor.estado;
+  for (const [carteira, f] of depois) {
+    const nome = c.plano.carteiras.find((w) => w.endereco === carteira)?.nome ?? (carteira === c.plano.emissor.endereco ? "emissor" : "compliance");
+    const prefixo = `fundos:recarga:${nome}:`;
+    const anteriores = Object.keys(e.passos).filter((id) => id.startsWith(prefixo));
+    const pendente = anteriores.find((id) => situacaoDoPasso(e, id) === "retomar");
+    if (pendente === undefined && f === 0n) continue;
+    const id = pendente ?? `${prefixo}${anteriores.length + 1}`;
+    recargas.push({ id, de: c.plano.admin, para: carteira, dados: "0x", valor: f, esperado: "success" });
+  }
+  for (let i = 0; i < recargas.length; i += 8) await c.executor.garantir(recargas.slice(i, i + 8), { mesmoBloco: true });
+  if (recargas.length > 0) c.log(`  ${recargas.length} carteiras receberam recarga (o orçamento desta execução pede mais que o saldo delas)`);
+}
+
+/** eth_call que pode ser recusada: os dados da recusa, "passou", ou "indisponível" (o RPC não respondeu a chamada). */
+async function chamar(
+  c: Contexto,
+  chamada: { account: Endereco; to: Endereco | null; data: Hex; value?: bigint; gas?: bigint; blockNumber?: bigint },
+  oQue: string,
+): Promise<{ tipo: "recusou"; dados: Hex | null } | { tipo: "passou" } | { tipo: "indisponivel"; erro: unknown }> {
+  try {
+    return await comRetentativa(
+      async () => {
+        try {
+          await c.rede.publico.call(chamada as Parameters<Rede["publico"]["call"]>[0]);
+          return { tipo: "passou" as const };
+        } catch (erro) {
+          const dados = dadosDoRevert(erro);
+          if (dados !== null) return { tipo: "recusou" as const, dados };
+          // Sem dados: acabou o gás, ou reverteu sem motivo. Não é falha de rede: não adianta insistir.
+          if (/out of gas|gas required exceeds|execution reverted|reverted/i.test(textoDoErro(erro))) return { tipo: "recusou" as const, dados: null };
+          throw erro;
+        }
+      },
+      { oQue },
+    );
+  } catch (erro) {
+    return { tipo: "indisponivel", erro };
+  }
+}
+
+/**
+ * Simula a tentativa com eth_call, com o MESMO limite de gás que vai ser assinado: ela PRECISA ser
+ * recusada com CarteiraBloqueada(carteira esperada). Outro motivo, ou passar, para tudo sem enviar.
+ */
+async function simularRecusa(c: Contexto, passo: Extract<Passo, { tipo: "tentativa" }>, pedido: Pedido): Promise<void> {
+  const r = await chamar(c, { account: pedido.de, to: pedido.para, data: pedido.dados, ...(pedido.gas === undefined ? {} : { gas: pedido.gas }) }, `simular o passo ${passo.id}`);
+  if (r.tipo === "indisponivel") throw new Error(`não foi possível simular o passo ${passo.id}. Nada foi enviado.`, { cause: r.erro });
+  try {
+    conferirMotivoDaTentativa(passo.id, r.tipo === "recusou" ? r.dados : null, passo.bloqueada, "simulação");
+  } catch (erro) {
+    throw new Error(`${(erro as Error).message} Nada foi enviado.`);
+  }
+}
+
+/**
+ * Motivo da recusa de uma transação minerada com status 0: gás usado igual ao limite é falta de gás;
+ * senão, a chamada é repetida com eth_call no bloco dela e o seletor do erro diz o motivo. Nada é
+ * adivinhado: sem seletor, o motivo é SEM_MOTIVO.
+ */
+async function lerMotivoDaRecusa(c: Contexto, r: RegistroDePasso): Promise<{ motivo: string; dados: Hex | null; repetida: boolean }> {
+  const limite = r.gas === undefined ? null : BigInt(r.gas);
+  const gasUsado = BigInt(r.gasUsado ?? "0");
+  if (limite !== null && gasUsado >= limite) return { motivo: SEM_GAS, dados: null, repetida: false };
+  const tx = await comRetentativa(() => c.rede.publico.getTransaction({ hash: r.hash }), { oQue: `ler a transação ${r.hash}` });
+  const repetida = await chamar(
+    c,
+    { account: tx.from.toLowerCase() as Endereco, to: tx.to?.toLowerCase() as Endereco | null, data: tx.input, value: tx.value, blockNumber: BigInt(r.bloco!) },
+    `repetir a transação ${r.hash} no bloco ${r.bloco}`,
+  );
+  if (repetida.tipo !== "recusou") return { motivo: SEM_MOTIVO, dados: null, repetida: repetida.tipo === "passou" };
+  return { motivo: motivoDaRecusa({ gasUsado, limite, dados: repetida.dados }), dados: repetida.dados, repetida: true };
 }
 
 async function faseTentativas(c: Contexto): Promise<void> {
   for (const passo of daFase(c, "tentativas")) {
     if (passo.tipo !== "tentativa") continue;
     const pedido = pedidoDoPasso(c, passo);
-    // O motivo é lido agora, na hora do envio: dias depois o RPC pode não ter mais o estado
-    // daquele bloco para repetir a chamada (ADR 0026, item 7).
+    // O motivo é conferido na simulação, antes de enviar, e de novo logo depois do recibo: dias
+    // depois o RPC pode não ter mais o estado daquele bloco para repetir a chamada (ADR 0026, item 7).
     if (situacaoDoPasso(c.executor.estado, passo.id) !== "feito") await simularRecusa(c, passo, pedido);
     const [r] = await c.executor.garantir([pedido]);
-    if (c.executor.estado.tentativasRecusadas[passo.id] === undefined) {
-      const tentativa: TentativaRecusada = {
-        txHash: r!.hash,
-        bloco: r!.bloco!,
-        timestamp: r!.timestamp!,
-        de: passo.de,
-        para: passo.para,
-        quantidade: passo.quantidade,
-        carteira: passo.bloqueada,
-        motivo: "CARTEIRA_BLOQUEADA",
-        fonte: FONTE_DAS_TENTATIVAS,
-      };
-      const e = c.executor.estado;
+    if (r!.recusa === undefined) {
+      const lido = await lerMotivoDaRecusa(c, r!);
+      if (lido.motivo === SEM_MOTIVO && !lido.repetida) {
+        // O RPC não repete mais a chamada naquele bloco. A simulação antes do envio já deu CarteiraBloqueada.
+        c.log(`  ${passo.id}: não foi possível repetir a chamada no bloco ${r!.bloco}; vale a simulação feita antes do envio`);
+      } else {
+        try {
+          conferirMotivoDaTentativa(passo.id, lido.motivo === SEM_GAS ? null : lido.dados, passo.bloqueada, "transação");
+        } catch (erro) {
+          throw new Error(`${(erro as Error).message}${lido.motivo === SEM_GAS ? " A transação usou todo o gás do limite (falta de gás)." : ""} O setup para aqui.`);
+        }
+      }
+      c.executor.atualizar(comRecusa(c.executor.estado, passo.id, "CarteiraBloqueada"));
+    }
+    // A entrada da lista sai sempre do registro atual: se o passo foi reassinado, vale a transação minerada.
+    const atual = c.executor.estado.passos[passo.id]!;
+    const tentativa: TentativaRecusada = {
+      txHash: atual.hash,
+      bloco: atual.bloco!,
+      timestamp: atual.timestamp!,
+      de: passo.de,
+      para: passo.para,
+      quantidade: passo.quantidade,
+      carteira: passo.bloqueada,
+      motivo: "CARTEIRA_BLOQUEADA",
+      fonte: FONTE_DAS_TENTATIVAS,
+    };
+    const e = c.executor.estado;
+    if (JSON.stringify(e.tentativasRecusadas[passo.id]) !== JSON.stringify(tentativa)) {
       c.executor.atualizar({ ...e, tentativasRecusadas: { ...e.tentativasRecusadas, [passo.id]: tentativa } });
     }
-    c.log(`  recusada como esperado: ${passo.id} (${r!.hash})`);
+    c.log(`  recusada como esperado: ${passo.id} (${atual.hash})`);
   }
 }
 
@@ -333,6 +473,11 @@ const ZERO_32 = /^0x0+$/;
  * Registra o cadeado de cada carteira, com a chave dela, e faz a troca de cadeado de quem troca.
  * Se a impressão já estiver usada (alguém copiou a transação pendente, ADR 0023), deriva outro
  * segredo e tenta de novo. Os segredos nunca são gravados aqui: só a impressão, que é pública.
+ *
+ * Um registro recusado só leva a outro segredo quando a REDE diz que o motivo foi ImpressaoJaUsada
+ * (a chamada repetida no bloco dela). Falta de gás ou qualquer outro motivo para o setup na hora,
+ * sem nova rodada. Na execução seguinte, depois de corrigida a causa, o registro recusado é
+ * tentado de novo com outro segredo.
  */
 async function faseCadeados(c: Contexto): Promise<void> {
   const cadeados = publicados(c).Cadeados.endereco;
@@ -348,6 +493,26 @@ async function faseCadeados(c: Contexto): Promise<void> {
   const idRegistrar = (w: CarteiraDoPlano, t: number) => `cadeados:registrar:${w.nome}:t${t}`;
   const idTrocar = (w: CarteiraDoPlano, t: number) => `cadeados:trocar:${w.nome}:t${t}`;
   const passo = (id: string) => c.executor.estado.passos[id];
+
+  /** Recusado por ImpressaoJaUsada (outra carteira registrou a impressão antes)? Outro motivo nesta execução para tudo. */
+  const recusadoPelaImpressao = async (id: string, w: CarteiraDoPlano): Promise<boolean> => {
+    const r = passo(id)!;
+    if (r.recusa !== undefined) {
+      if (r.recusa !== IMPRESSAO_JA_USADA) c.log(`  ${w.nome}: ${id} foi recusado numa execução anterior (${r.recusa}); tentando com outro segredo`);
+      return true;
+    }
+    const { motivo } = await lerMotivoDaRecusa(c, r);
+    c.executor.atualizar(comRecusa(c.executor.estado, id, motivo));
+    if (motivo === IMPRESSAO_JA_USADA) {
+      c.log(`  ${w.nome}: a impressão de ${id} foi registrada antes por outra carteira; derivando outro segredo`);
+      return true;
+    }
+    throw new Error(
+      `o passo ${id} (${w.nome}) foi recusado pela rede por ${motivo === SEM_GAS ? "falta de gás (usou todo o limite)" : motivo}, ` +
+        `e não por ImpressaoJaUsada. O setup para aqui, sem tentar de novo nesta execução: corrija a causa e rode de novo ` +
+        "(a próxima execução tenta com outro segredo).",
+    );
+  };
 
   // 1. Registro, em rodadas: cada rodada envia junto o `registrar` de quem ainda não tem cadeado.
   const tentativaDoRegistro = new Map<Endereco, number>();
@@ -369,8 +534,10 @@ async function faseCadeados(c: Contexto): Promise<void> {
           break;
         }
         if (registro?.situacao === "minerada") {
-          t++; // este registro foi recusado: a impressão foi usada antes por outra carteira
-          continue;
+          if (await recusadoPelaImpressao(idRegistrar(w, t), w)) {
+            t++;
+            continue;
+          }
         }
         if (registro === undefined) {
           const atual = await consultar<Hex>(c, "Cadeados", "impressaoDe", [w.endereco]);
@@ -392,14 +559,9 @@ async function faseCadeados(c: Contexto): Promise<void> {
           }
         }
         pendentes.set(w.endereco, t);
-        aEnviar.push({
-          id: idRegistrar(w, t),
-          de: w.endereco,
-          para: cadeados,
-          dados: dadosDaChamada(c, "Cadeados", "registrar", [impressao]),
-          gas: 150_000n, // fixo: se alguém registrar a impressão antes, a estimativa falharia e o passo nem seria enviado
-          esperado: "qualquer",
-        });
+        // Sem limite fixo: o gás é a estimativa com margem. Se outra carteira registrar a impressão
+        // entre a estimativa e o bloco, a transação é recusada com ImpressaoJaUsada, e a rodada seguinte usa outro segredo.
+        aEnviar.push({ id: idRegistrar(w, t), de: w.endereco, para: cadeados, dados: dadosDaChamada(c, "Cadeados", "registrar", [impressao]), esperado: "qualquer" });
         break;
       }
     }
@@ -413,7 +575,9 @@ async function faseCadeados(c: Contexto): Promise<void> {
       if (t > tentativaDoRegistro.get(w.endereco)! + MAX_RODADAS_DE_CADEADO) throw new Error(`a carteira ${w.nome} não conseguiu trocar de cadeado`);
       const nova = await impressaoHex(w, t);
       const registro = passo(idTrocar(w, t));
-      if (registro?.situacao === "minerada" && registro.status !== "success") continue;
+      if (registro?.situacao === "minerada" && registro.status !== "success") {
+        if (await recusadoPelaImpressao(idTrocar(w, t), w)) continue;
+      }
       if (registro === undefined) {
         const atual = await consultar<Hex>(c, "Cadeados", "impressaoDe", [w.endereco]);
         if (atual.toLowerCase() === nova.toLowerCase()) {
@@ -423,12 +587,13 @@ async function faseCadeados(c: Contexto): Promise<void> {
         if (await consultar<boolean>(c, "Cadeados", "impressaoUsada", [nova])) continue;
       }
       const [r] = await c.executor.garantir([
-        { id: idTrocar(w, t), de: w.endereco, para: cadeados, dados: dadosDaChamada(c, "Cadeados", "trocarCadeado", [nova]), gas: 150_000n, esperado: "qualquer" },
+        { id: idTrocar(w, t), de: w.endereco, para: cadeados, dados: dadosDaChamada(c, "Cadeados", "trocarCadeado", [nova]), esperado: "qualquer" },
       ]);
       if (r!.status === "success") {
         tentativaFinal.set(w.endereco, t);
         break;
       }
+      if (!(await recusadoPelaImpressao(idTrocar(w, t), w))) break;
     }
   }
 
@@ -580,9 +745,8 @@ function tentativasEmOrdem(estado: Estado): TentativaRecusada[] {
 }
 
 function gravarJson(pasta: string, nome: string, conteudo: unknown): string {
-  mkdirSync(pasta, { recursive: true });
   const caminho = join(pasta, nome);
-  writeFileSync(caminho, JSON.stringify(conteudo, null, 2) + "\n");
+  gravarAtomico(caminho, JSON.stringify(conteudo, null, 2) + "\n");
   return caminho;
 }
 
@@ -653,7 +817,7 @@ function gravarSaidas(c: Contexto, conferencia: Conferencia | null): { arquivos:
   if (enderecos !== null && blocoInicial !== null) {
     arquivos.push(
       gravarJson(pasta, "enderecos.json", {
-        rede: { chainId: c.rede.chainId, nome: c.o.nomeDaRede ?? (c.rede.local ? "Anvil" : "Sepolia"), explorador: c.o.explorador ?? "" },
+        rede: { chainId: c.rede.chainId, nome: c.o.nomeDaRede ?? nomeDaRede(c.rede.chainId), explorador: c.o.explorador ?? exploradorDaRede(c.rede.chainId) },
         contratos: enderecos,
         blocoInicial,
       }),
@@ -682,26 +846,174 @@ function gravarSaidas(c: Contexto, conferencia: Conferencia | null): { arquivos:
   return { arquivos, gasTotal, custoWei, mineradas };
 }
 
+// ------------------------------------------------------------------ conferências antes de enviar
+
+/** A fase já terminou, pelo estado? (papeis não envia nada: está sempre em dia.) */
+function faseCompleta(c: { plano: Plano; estado: Estado }, fase: Fase): boolean {
+  if (fase === "papeis") return true;
+  if (fase === "cadeados") {
+    return c.plano.carteiras.filter((w) => w.cadeado).every((w) => c.estado.cadeados[w.endereco]?.trocou === w.trocaCadeado);
+  }
+  const ids = c.plano.passos.filter((p) => p.fase === fase).map((p) => p.id);
+  return oQueFalta(ids, c.estado).feitos.length === ids.length;
+}
+
+/**
+ * Cada fase pedida depende das anteriores (ex.: bloquear antes das movimentações deixaria o plano
+ * impossível para sempre). Fase fora de ordem é recusada antes de enviar qualquer coisa.
+ * A fase valor depende só dos contratos.
+ */
+function conferirOrdemDasFases(c: { plano: Plano; estado: Estado }, fases: readonly Fase[]): void {
+  for (const f of fases) {
+    const antes = f === "valor" ? (["contratos"] as Fase[]) : FASES.slice(0, FASES.indexOf(f)).filter((g) => g !== "valor");
+    const faltam = antes.filter((g) => !fases.includes(g) && !faseCompleta(c, g));
+    if (faltam.length > 0) {
+      throw new Error(
+        `a fase ${f} depende ${faltam.length === 1 ? "da fase" : "das fases"} ${faltam.join(", ")}, que ainda não ${faltam.length === 1 ? "terminou" : "terminaram"}. ` +
+          `Rode sem --fase, ou inclua ${faltam.length === 1 ? "a que falta" : "as que faltam"}. Nada foi enviado.`,
+      );
+    }
+  }
+}
+
+/** Fase de um id de passo (o id começa pela fase). */
+const faseDoId = (id: string): Fase => id.slice(0, id.indexOf(":")) as Fase;
+
+/** Os passos fixos da carteira que publica (contratos e fundos) estão todos feitos? */
+function passosFixosDoAdminFeitos(plano: Plano, estado: Estado): boolean {
+  const ids = plano.passos.filter((p) => p.assinante === plano.admin && p.fase !== "valor").map((p) => p.id);
+  return oQueFalta(ids, estado).feitos.length === ids.length;
+}
+
+/**
+ * Trava de vez (nonce): para cada carteira que o plano controla, as transações dela na rede têm de
+ * ser as que o estado registra. Mais transações na rede que no estado: este estado.json é uma cópia
+ * velha (os passos que faltam nele já foram minerados) ou outra execução está rodando; continuar
+ * repetiria passos. A carteira que publica pode ter transações de fora depois dos passos fixos dela
+ * (o snapshot publica a raiz com a mesma chave). Menos transações na rede que passos minerados no
+ * estado: um nó atrasado, ou um passo que sumiu da rede; os recibos são lidos de novo.
+ */
+async function conferirVezes(c: Contexto, estadoNasceuAgora: boolean): Promise<string[]> {
+  const perdidos: string[] = [];
+  const contas = [c.plano.admin, c.plano.emissor.endereco, c.plano.compliance.endereco, ...c.plano.carteiras.map((w) => w.endereco)];
+  const vezes = (address: Endereco, blockTag: "latest" | "pending") =>
+    comRetentativa(() => c.rede.publico.getTransactionCount({ address, blockTag }), { oQue: `consultar a vez (nonce) de ${address}` });
+  await emLotes(contas, async (de) => {
+    const e = c.executor.estado;
+    const inicial = de === c.plano.admin ? (e.nonceInicialDoAdmin ?? 0) : 0;
+    const registros = Object.entries(e.passos).filter(([, r]) => r.de === de);
+    let minerados = registros.filter(([, r]) => r.situacao === "minerada").length;
+    let rede = await vezes(de, "latest");
+    if (rede < inicial + minerados) {
+      for (let i = 0; i < 4 && rede < inicial + minerados; i++) {
+        perdidos.push(...(await c.executor.conferirRecibos(registros.filter(([, r]) => r.situacao === "minerada").map(([id]) => id))));
+        minerados = Object.values(c.executor.estado.passos).filter((r) => r.de === de && r.situacao === "minerada").length;
+        rede = await vezes(de, "latest");
+        if (rede < inicial + minerados) await new Promise((ok) => setTimeout(ok, c.rede.intervaloMs * 2 ** i));
+      }
+      if (rede < inicial + minerados) {
+        throw new Error(
+          `o RPC diz que a carteira ${de} fez ${rede} transações, e o estado tem ${inicial + minerados} com recibo na rede. ` +
+            "O RPC parece atrasado: rode de novo daqui a pouco, ou use outro RPC. Nada foi enviado.",
+        );
+      }
+    }
+    const pendentes = await vezes(de, "pending");
+    const todos = inicial + registros.length;
+    const maior = pendentes > rede ? pendentes : rede;
+    if (maior > todos && !(de === c.plano.admin && passosFixosDoAdminFeitos(c.plano, e))) {
+      throw new Error(
+        `a carteira ${de} tem ${maior} transações na rede (contando as pendentes), e o estado.json registra ${todos}` +
+          `${inicial > 0 ? ` (a partir da vez ${inicial})` : ""}. ` +
+          (estadoNasceuAgora
+            ? "Este é um estado novo, e a carteira já foi usada: um estado.json de uma execução anterior se perdeu, ou a frase SETUP_MNEMONIC já foi usada em outro lugar. Use o estado.json da execução anterior ou outra frase. "
+            : "Provável causa: este estado.json é uma cópia velha (de antes de passos que já foram minerados), ou outra execução do setup está rodando com outro estado. Use o estado.json mais recente (o do repositório, se foi commitado logo depois da última execução). ") +
+          "Nada foi enviado.",
+      );
+    }
+  });
+  return perdidos;
+}
+
+/**
+ * Orçamento antes de enviar: o gás que falta (tabela calibrada pela rede), o preço máximo desta
+ * execução e o quanto a carteira que publica precisa ter. Recusa se ela não tiver.
+ */
+async function orcar(c: Contexto, fases: readonly Fase[]): Promise<Relatorio["orcamento"]> {
+  const e = c.executor.estado;
+  // A fase valor publica (e, com --preco-errado, corrige) o valor de uma foto: no pior caso, os dois.
+  const gasDoValor = fases.includes("valor") ? gasPrevisto("publicarValor", c.calibracao) + gasPrevisto("corrigirValor", c.calibracao) : 0n;
+  // Só os passos das fases pedidas contam para quem publica; as carteiras de teste, se a fase fundos for rodar, recebem para todos os seus.
+  const planoDasFases: Plano = { ...c.plano, passos: c.plano.passos.filter((p) => fases.includes(p.fase)) };
+  const gasDoAdmin = (gasQueFalta({ ...planoDasFases, carteiras: [] }, e, { calibracao: c.calibracao }).get(c.plano.admin) ?? 0n) + gasDoValor;
+  let gasTotal = gasDoAdmin;
+  let paraCarteiras = 0n;
+  if (fases.includes("fundos")) {
+    const gas = gasQueFalta(c.plano, e, { calibracao: c.calibracao });
+    const atuais = await saldos(c, [...gas.keys()].filter((x) => x !== c.plano.admin));
+    for (const [de, g] of gas) {
+      if (de === c.plano.admin) continue;
+      gasTotal += g;
+      const minimo = minimoDe(c, de);
+      paraCarteiras += weiQueFalta({ gas: g, precoMaximo: c.precoMaximo, saldo: atuais.get(de)!, ...(minimo === undefined ? {} : { minimo }) });
+    }
+    // A própria transferência de cada abastecimento já está no gás de quem publica (passos da fase fundos).
+  }
+  const weiDoAdmin = gasDoAdmin * c.precoMaximo + paraCarteiras;
+  const saldo = await comRetentativa(() => c.rede.publico.getBalance({ address: c.plano.admin }), { oQue: "consultar o saldo de quem publica" });
+  c.log(
+    `orçamento: até ${gasTotal} de gás nos passos que faltam, a até ${c.precoMaximo} wei por gás: até ${emEth(gasTotal * c.precoMaximo)}. ` +
+      `A carteira que publica precisa de até ${emEth(weiDoAdmin)} (${emEth(gasDoAdmin * c.precoMaximo)} para os passos dela e ` +
+      `${emEth(paraCarteiras)} para abastecer as carteiras de teste) e tem ${emEth(saldo)}.`,
+  );
+  if (saldo < weiDoAdmin) {
+    throw new Error(
+      `faltam fundos: a carteira que publica (${c.plano.admin}) tem ${emEth(saldo)} e este plano pode precisar de ${emEth(weiDoAdmin)} ` +
+        `(gás a até ${c.precoMaximo} wei). Nada foi enviado. Abasteça a carteira no faucet, ou espere o gás baixar ` +
+        "(o preço máximo padrão é 3x a taxa-base, no mínimo 1 gwei; --preco-maximo-wei muda).",
+    );
+  }
+  return { gas: gasTotal.toString(), precoMaximo: c.precoMaximo.toString(), weiMaximo: (gasTotal * c.precoMaximo).toString(), weiDoAdmin: weiDoAdmin.toString() };
+}
+
 // ------------------------------------------------------------------ entrada
 
+/**
+ * Roda o setup. Erros e mensagens nunca levam a URL do RPC (ela pode ter chave de API dentro).
+ */
 export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
-  const inicio = Date.now();
-  const log = o.log ?? ((m: string) => console.log(m));
+  const urls = [o.url, o.urlReserva];
+  const logOriginal = o.log ?? ((m: string) => console.log(m));
+  const log = (m: string) => logOriginal(ocultarUrls(m, urls));
+  try {
+    return await executarSetupSemProtecao({ ...o, log });
+  } catch (erro) {
+    throw erroSemUrls(erro, urls);
+  }
+}
 
+async function executarSetupSemProtecao(o: OpcoesDoSetup & { log: (m: string) => void }): Promise<Relatorio> {
+  const inicio = Date.now();
+  const log = o.log;
+
+  // Antes de tudo, sem tocar a rede: a rede está na lista, a confirmação bate, a semente serve.
+  conferirRedePermitida(o.chainId);
   if (o.chainId !== CHAIN_ID_ANVIL && o.redePublicaConfirmada !== o.chainId) {
     throw new Error(
       `a rede ${o.chainId} não é o Anvil local (${CHAIN_ID_ANVIL}). Para rodar o setup numa rede pública, ` +
         `confirme com --confirmo-rede ${o.chainId}. Nada foi enviado.`,
     );
   }
-  if (o.chainId !== CHAIN_ID_ANVIL && o.sementeDosSegredos.trim().length < 16) {
-    throw new Error("em rede pública, SETUP_SEGREDO_SEMENTE precisa ter pelo menos 16 caracteres (quem adivinha a semente refaz todos os segredos)");
-  }
+  conferirSemente(o.sementeDosSegredos, o.chainId !== CHAIN_ID_ANVIL);
   // A fase valor é opcional e só roda quando pedida: no dia a dia, quem publica o valor da foto é o
   // snapshot, junto com a raiz.
   const fases = o.fases ?? FASES.filter((f) => f !== "valor" || o.valor !== undefined);
   if (fases.includes("valor") && o.valor === undefined) throw new Error("a fase valor precisa do número da foto: informe --snapshot <n>");
   for (const f of fases) if (!FASES.includes(f)) throw new Error(`fase desconhecida: ${String(f)}. As fases são: ${FASES.join(", ")}`);
+  const teto = o.tetoDoGasWei ?? TETO_DO_GAS_PADRAO;
+  if (o.precoMaximoWei !== undefined && (o.precoMaximoWei <= 0n || o.precoMaximoWei > teto)) {
+    throw new Error(`--preco-maximo-wei precisa ser maior que zero e até o teto (${teto} wei): ${o.precoMaximoWei}`);
+  }
 
   const contaDoAdmin = privateKeyToAccount(o.chaveDoAdmin);
   const plano = montarPlano({
@@ -713,7 +1025,6 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
     ...(o.precoCotaUSD6 === undefined ? {} : { precoCotaUSD6: o.precoCotaUSD6 }),
     ...(o.cambioBRLporUSD6 === undefined ? {} : { cambioBRLporUSD6: o.cambioBRLporUSD6 }),
   });
-  derivarSegredo(o.sementeDosSegredos, 0, 0); // recusa semente vazia antes de qualquer envio
   const derivar = criarDerivador(o.mnemonico);
   const contas = new Map<Endereco, LocalAccount>([
     [plano.admin, contaDoAdmin],
@@ -725,10 +1036,38 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
   const artefatos = lerArtefatos(o.pastaDosContratos);
   const rede = await abrirRede({ url: o.url, urlReserva: o.urlReserva, chainIdEsperado: o.chainId, intervaloMs: o.intervaloMs, esperaMaximaMs: o.esperaMaximaMs });
 
-  // A assinatura inclui a rede e o código dos contratos: recompilar um contrato diferente também muda o cenário.
-  const assinatura = keccak256(
-    stringToBytes([assinaturaDoPlano(plano), rede.chainId, ...Object.values(artefatos).map((a) => keccak256(a.bytecode))].join("|")),
-  );
+  // Uma execução por vez nesta pasta: duas assinariam os mesmos passos.
+  const soltar = travarPasta(o.pastaDeSaida);
+  try {
+    return await executarTravado(o, { inicio, log, fases, teto, plano, contas, artefatos, rede });
+  } finally {
+    soltar();
+  }
+}
+
+async function executarTravado(
+  o: OpcoesDoSetup,
+  x: {
+    inicio: number;
+    log: (m: string) => void;
+    fases: readonly Fase[];
+    teto: bigint;
+    plano: Plano;
+    contas: Map<Endereco, LocalAccount>;
+    artefatos: Artefatos;
+    rede: Rede;
+  },
+): Promise<Relatorio> {
+  const { inicio, log, fases, teto, plano, contas, artefatos, rede } = x;
+  // A assinatura inclui a rede, o código dos contratos e a impressão da semente (nunca a semente):
+  // recompilar um contrato diferente ou trocar a semente também muda o cenário.
+  const partes: PartesDaAssinatura = {
+    cenario: assinaturaDoPlano(plano),
+    rede: String(rede.chainId),
+    contratos: keccak256(stringToBytes(Object.values(artefatos).map((a) => keccak256(a.bytecode)).join("|"))),
+    semente: impressaoDaSemente(o.sementeDosSegredos),
+  };
+  const assinatura = keccak256(stringToBytes(JSON.stringify(partes)));
   const arquivoDoEstado = join(o.pastaDeSaida, "estado.json");
   if (o.recomecar === true) {
     if (!rede.local) throw new Error("--recomecar só vale no Anvil local: em rede pública o estado.json é o registro do que já foi publicado");
@@ -739,59 +1078,129 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
     }
   }
   const lido = lerEstado(arquivoDoEstado);
-  const estado = lido === null ? estadoNovo(rede.chainId, assinatura) : conferirEstado(lido, rede.chainId, assinatura);
+  const estado =
+    lido === null
+      ? estadoNovo(rede.chainId, assinatura, {
+          partes,
+          nonceInicialDoAdmin: await comRetentativa(() => rede.publico.getTransactionCount({ address: plano.admin, blockTag: "pending" }), {
+            oQue: "consultar a vez (nonce) de quem publica",
+          }),
+        })
+      : conferirEstado(lido, rede.chainId, assinatura, partes);
   // O estado fala desta rede mesmo? Um Anvil reiniciado tem o mesmo chainId e nenhuma das transações.
   const primeira = Object.entries(estado.passos)
     .filter(([, r]) => r.situacao === "minerada")
     .sort(([, a], [, b]) => (a.bloco ?? 0) - (b.bloco ?? 0))[0];
   if (primeira !== undefined) {
     const [id, registro] = primeira;
-    const achada = await comRetentativa(
-      async () => {
-        try {
-          return (await rede.publico.getTransactionReceipt({ hash: registro.hash })) !== null;
-        } catch (erro) {
-          if (erro instanceof TransactionReceiptNotFoundError) return false;
-          throw erro;
-        }
-      },
-      { oQue: "conferir se o estado é desta rede" },
-    );
+    let achada = false;
+    for (let i = 0; i < 4 && !achada; i++) {
+      if (i > 0) await new Promise((ok) => setTimeout(ok, rede.intervaloMs * 2 ** i));
+      achada = await comRetentativa(
+        async () => {
+          try {
+            return (await rede.publico.getTransactionReceipt({ hash: registro.hash })) !== null;
+          } catch (erro) {
+            if (erro instanceof TransactionReceiptNotFoundError) return false;
+            throw erro;
+          }
+        },
+        { oQue: "conferir se o estado é desta rede" },
+      );
+    }
     if (!achada) {
       throw new Error(
         `o estado.json registra o passo ${id} na transação ${registro.hash}, e ela não existe nesta rede. ` +
           (rede.local
             ? "O Anvil foi reiniciado? Rode de novo com --recomecar para guardar o estado antigo e começar do zero."
-            : "Confira o RPC. Nada foi enviado."),
+            : "Confira se o RPC é da rede certa e se está em dia (use outro RPC). Nada foi enviado."),
       );
     }
   }
+  conferirOrdemDasFases({ plano, estado }, fases);
 
-  const executor = new Executor({
+  // Preço máximo desta execução: vai nas transações e no orçamento de cada carteira.
+  const base = (await comRetentativa(() => rede.publico.getBlock(), { oQue: "consultar o último bloco" })).baseFeePerGas ?? 0n;
+  const precoMaximo = o.precoMaximoWei ?? precoMaximoPadrao(base, teto);
+  if (base >= precoMaximo) {
+    throw new Error(
+      `a taxa-base da rede (${base} wei) já passou do preço máximo (${precoMaximo} wei, teto ${teto} wei). Nada foi enviado. ` +
+        "Espere o gás baixar ou aumente --teto-gas-wei / --preco-maximo-wei.",
+    );
+  }
+  // Calibração da tabela de gás pela rede: duas simulações que valem a qualquer momento. Se uma
+  // falhar (ex.: quem publica ainda sem saldo para simular o envio de 1 wei), fica a tabela.
+  const estimar = (chamada: Parameters<Rede["publico"]["estimateGas"]>[0], oQue: string) =>
+    comRetentativa(() => rede.publico.estimateGas(chamada), { oQue, tentativas: 2 }).catch(() => null);
+  const aoVivo = {
+    publicarCotaToken: await estimar(
+      { account: plano.admin, data: encodeDeployData({ abi: artefatos.CotaToken.abi, bytecode: artefatos.CotaToken.bytecode, args: [plano.admin, plano.emissor.endereco, plano.compliance.endereco] }) },
+      "estimar a publicação do CotaToken",
+    ),
+    fundosContaNova: await estimar({ account: plano.admin, to: privateKeyToAccount(keccak256(stringToBytes(`conta-nova|${Date.now()}`))).address, value: 1n }, "estimar o envio a uma conta nova"),
+  };
+  const calibracao = calibrar(aoVivo);
+  log(
+    `setup: gás estimado agora pela rede: publicar o CotaToken ${aoVivo.publicarCotaToken ?? "(sem estimativa)"}, mandar 1 wei a uma conta nova ` +
+      `${aoVivo.fundosContaNova ?? "(sem estimativa)"}; tabela ${calibracao.num === calibracao.den ? "sem ajuste" : `ajustada em ${calibracao.num}/${calibracao.den}`}`,
+  );
+
+  const executor: Executor = new Executor({
     rede,
     contas,
     estado,
     gravar: (e) => gravarEstado(arquivoDoEstado, e),
-    tetoDoGasWei: o.tetoDoGasWei ?? TETO_DO_GAS_PADRAO,
+    precoMaximo,
+    tetoDoGasWei: teto,
     confirmacoes: o.confirmacoes ?? (rede.local ? 0 : 1),
+    vezInicial: new Map([[plano.admin, estado.nonceInicialDoAdmin ?? 0]]),
+    aceitaVezesDeFora: (de: Endereco): boolean => de === plano.admin && passosFixosDoAdminFeitos(plano, executor.estado),
     log,
     ganchos: o.ganchos,
   });
-  const c: Contexto = { o, plano, rede, artefatos, executor, log };
+  if (lido === null) executor.atualizar(estado); // o estado novo vai para o disco já com a vez inicial de quem publica
+  const c: Contexto = { o, plano, rede, artefatos, executor, log, precoMaximo, calibracao };
 
-  log(`setup: rede ${rede.chainId}${rede.local ? " (Anvil local)" : ""}, ${plano.carteiras.length} carteiras, quem publica ${plano.admin}`);
+  log(`setup: rede ${rede.chainId} (${nomeDaRede(rede.chainId)}), ${plano.carteiras.length} carteiras, quem publica ${plano.admin}`);
   log(lido === null ? "setup: primeira execução nesta rede" : `setup: continuando de ${arquivoDoEstado}`);
+
+  // Trava de vez (nonce), antes de enviar qualquer coisa.
+  const sumidos = await conferirVezes(c, lido === null);
+  const foraDasFases = sumidos.filter((id) => !fases.includes(faseDoId(id)));
+  if (foraDasFases.length > 0) {
+    throw new Error(
+      `${foraDasFases.length} passos minerados sumiram da rede (${foraDasFases.join(", ")}), de fases que não foram pedidas. ` +
+        "Rode o setup sem --fase para reenviá-los (com a mesma vez, sem repetir nada). Nada foi enviado.",
+    );
+  }
+  if (sumidos.length > 0) log(`setup: ${sumidos.length} passos sumiram da rede e vão ser reassinados com a mesma vez: ${sumidos.join(", ")}`);
+  const orcamento = await orcar(c, fases);
 
   let conferencia: Conferencia | null = null;
   let saidas: ReturnType<typeof gravarSaidas>;
   try {
-    for (const fase of FASES) {
-      if (!fases.includes(fase)) continue;
-      const antes = executor.enviadas;
-      log(`fase ${fase}:`);
-      await IMPLEMENTACAO[fase](c);
-      const n = executor.enviadas - antes;
-      log(`  ${n} ${n === 1 ? "transação enviada" : "transações enviadas"} nesta fase`);
+    for (let volta = 0; ; volta++) {
+      for (const fase of FASES) {
+        if (!fases.includes(fase)) continue;
+        const antes = executor.enviadas;
+        log(`fase ${fase}${volta > 0 ? " (de novo, para os passos que sumiram da rede)" : ""}:`);
+        await IMPLEMENTACAO[fase](c);
+        const n = executor.enviadas - antes;
+        log(`  ${n} ${n === 1 ? "transação enviada" : "transações enviadas"} nesta fase`);
+      }
+      // Conferência final: o recibo de cada passo minerado é lido de novo. Passo que sumiu da rede
+      // volta a esperar recibo e as fases rodam de novo, uma vez (reassinatura com a mesma vez).
+      const mineradas = Object.entries(executor.estado.passos).filter(([, r]) => r.situacao === "minerada").map(([id]) => id);
+      const perdidos = await executor.conferirRecibos(mineradas);
+      if (perdidos.length === 0) break;
+      const fora = perdidos.filter((id) => !fases.includes(faseDoId(id)));
+      if (volta >= 1 || fora.length > 0) {
+        throw new Error(
+          `${perdidos.length} passos minerados sumiram da rede na conferência final (${perdidos.join(", ")}). ` +
+            "Eles estão marcados no estado.json para serem reassinados com a mesma vez: rode o setup de novo, sem --fase.",
+        );
+      }
+      log(`conferência: ${perdidos.length} passos sumiram da rede; rodando as fases de novo para reenviá-los`);
     }
     if (cenarioCompleto(c)) {
       conferencia = await conferirNaRede(c);
@@ -811,6 +1220,7 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
   return {
     chainId: rede.chainId,
     transacoesEnviadas: executor.enviadas,
+    orcamento,
     transacoesNoEstado: saidas.mineradas,
     gasTotal: saidas.gasTotal.toString(),
     custoWei: saidas.custoWei.toString(),
