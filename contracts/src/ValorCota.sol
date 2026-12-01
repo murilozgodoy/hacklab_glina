@@ -119,9 +119,9 @@ contract ValorCota is AccessControl {
     ///      (mês de 1 a 12, dia de 1 até o fim do mês, 29 de fevereiro só em ano bissexto).
     function _dataValida(bytes calldata d) private pure returns (bool) {
         if (d.length != 10 || d[4] != "-" || d[7] != "-") return false;
-        uint256 ano;
-        uint256 mes;
-        uint256 dia;
+        uint256 ano = 0;
+        uint256 mes = 0;
+        uint256 dia = 0;
         for (uint256 i = 0; i < 10; i++) {
             if (i == 4 || i == 7) continue;
             uint8 c = uint8(d[i]);
