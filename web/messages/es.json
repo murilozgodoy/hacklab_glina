@@ -60,7 +60,7 @@
     "comprovante": "Comprobante (texto completo)",
     "duasPartes": "Abrir como quien lo pidió, en esta pantalla",
     "enviar": "Enviar por mensaje (enlace y texto del comprobante)",
-    "tempo": "Generado en {ms} ms, en este dispositivo.",
+    "tempo": "Generado en {tempo}, en este dispositivo.",
     "semExemplos": "No hay cuentas de ejemplo disponibles.",
     "pedidosDaqui": "Solicitudes hechas en este navegador",
     "pedidoCurto": "{comparacao} {valor} en cuotas. Motivo: {motivo}.",
@@ -114,7 +114,7 @@
         "MINIMO": "El mínimo en cuotas es el recalculado aquí",
         "NULLIFIER": "Historial de repeticiones consultado (nullifier)"
       },
-      "tempo": "Revisado en {ms} ms, en este dispositivo. El comprobante no se envió a ningún servidor.",
+      "tempo": "Revisado en {tempo}, en este dispositivo. El comprobante no se envió a ningún servidor.",
       "auditar": "Cualquier persona puede recalcular la raíz de la instantánea con datos públicos: npm run auditar-raiz -w scripts -- {foto}",
       "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
       "passou": "revisado",

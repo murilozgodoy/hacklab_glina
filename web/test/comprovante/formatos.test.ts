@@ -1,6 +1,6 @@
 // Formatação das telas do comprovante: sem ponto flutuante, a partir de BigInt com 6 casas.
 import { describe, expect, it } from "vitest";
-import { extrairCodigo, formatarData, formatarReais, formatarUnidades, idiomaIntl, lerReais } from "../../lib/formatos";
+import { extrairCodigo, formatarCotasInteiras, formatarData, formatarSegundos, formatarReais, formatarUnidades, idiomaIntl, lerReais } from "../../lib/formatos";
 
 describe("formatarReais", () => {
   it("sem centavos quando são zero, com dois quando existem", () => {
@@ -37,13 +37,25 @@ describe("formatarUnidades", () => {
 
 describe("formatarData", () => {
   it("não muda de dia por causa do fuso", () => {
-    expect(formatarData("2026-11-30", "pt")).toBe("30/11/2026");
-    expect(formatarData("2026-12-01", "pt")).toBe("01/12/2026");
+    expect(formatarData("2026-11-30", "pt")).toBe("30 de novembro de 2026");
+    expect(formatarData("2026-12-01", "pt")).toBe("1 de dezembro de 2026");
   });
 
-  it("ano com quatro algarismos em todos os idiomas", () => {
-    expect(formatarData("2026-11-30", "en")).toBe("11/30/2026");
-    expect(formatarData("2026-11-30", "es")).toBe("30/11/2026");
+  it("mês por extenso em todos os idiomas, sem confundir dia e mês", () => {
+    expect(formatarData("2026-12-01", "en")).toBe("December 1, 2026");
+    expect(formatarData("2026-11-30", "es")).toBe("30 de noviembre de 2026");
+  });
+
+  it("segundos com uma casa, com a palavra do idioma", () => {
+    expect(formatarSegundos(1293, "pt")).toBe("1,3 segundo");
+    expect(formatarSegundos(2049, "pt")).toBe("2,0 segundos");
+    expect(formatarSegundos(1293, "en")).toBe("1.3 seconds");
+    expect(formatarSegundos(1293, "es")).toBe("1,3 segundos");
+  });
+
+  it("cotas inteiras arredondam para baixo, porque a frase é um piso", () => {
+    expect(formatarCotasInteiras(1_176_470_589n, "pt")).toBe("1.176");
+    expect(formatarCotasInteiras(19_607_843_138n, "en")).toBe("19,607");
   });
 
   it("data malformada volta como veio", () => {

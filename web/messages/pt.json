@@ -60,7 +60,7 @@
     "comprovante": "Comprovante (texto completo)",
     "duasPartes": "Abrir como quem pediu, nesta tela",
     "enviar": "Enviar por mensagem (link e texto do comprovante)",
-    "tempo": "Gerado em {ms} ms, neste aparelho.",
+    "tempo": "Gerado em {tempo}, neste aparelho.",
     "semExemplos": "Não há carteiras de exemplo disponíveis.",
     "pedidosDaqui": "Pedidos feitos neste navegador",
     "pedidoCurto": "{comparacao} {valor} em cotas. Motivo: {motivo}.",
@@ -114,7 +114,7 @@
         "MINIMO": "O mínimo em cotas é o recalculado aqui",
         "NULLIFIER": "Histórico de repetição consultado (nullifier)"
       },
-      "tempo": "Conferido em {ms} ms, neste aparelho. O comprovante não foi enviado a nenhum servidor.",
+      "tempo": "Conferido em {tempo}, neste aparelho. O comprovante não foi enviado a nenhum servidor.",
       "auditar": "Qualquer pessoa pode recalcular a raiz da foto com dados públicos: npm run auditar-raiz -w scripts -- {foto}",
       "conversaoEstrita": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}). O comprovante exige mais do que isso.",
       "passou": "conferido",

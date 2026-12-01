@@ -60,7 +60,7 @@
     "comprovante": "Certificate (full text)",
     "duasPartes": "Open as the person who asked, on this screen",
     "enviar": "Send by message (certificate link and text)",
-    "tempo": "Created in {ms} ms, on this device.",
+    "tempo": "Created in {tempo}, on this device.",
     "semExemplos": "No sample accounts are available.",
     "pedidosDaqui": "Requests made in this browser",
     "pedidoCurto": "{comparacao} {valor} in fund shares. Reason: {motivo}.",
@@ -114,7 +114,7 @@
         "MINIMO": "The minimum in shares is the one recalculated here",
         "NULLIFIER": "Repetition history checked (nullifier)"
       },
-      "tempo": "Checked in {ms} ms, on this device. The certificate was not sent to any server.",
+      "tempo": "Checked in {tempo}, on this device. The certificate was not sent to any server.",
       "auditar": "Anyone can recalculate the snapshot root from public data: npm run auditar-raiz -w scripts -- {foto}",
       "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
       "passou": "checked",

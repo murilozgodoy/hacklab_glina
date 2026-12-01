@@ -68,7 +68,7 @@ await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const frase = await pagina.locator("[data-campo=resultado] p").first().innerText();
 ok("quem pediu vê CONFIRMADO", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim", frase);
-ok("a frase é a da seção 4.7", frase === "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30/11/2026. Motivo: aluguel.", frase);
+ok("a frase é a da seção 4.7", frase === "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30 de novembro de 2026. Motivo: aluguel.", frase);
 ok("o bloco 'o que este comprovante não mostra' aparece com 7 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 7);
 const textoVerificar = await pagina.locator("main").innerText(); // detalhes fechados: só a tela principal
 const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
@@ -163,7 +163,7 @@ await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const fraseIQ = await pagina.locator("[data-campo=resultado] p").first().innerText();
-ok("investidor qualificado: 'mais de R$ 1.000.000'", fraseIQ === "✓ Confirmado: tem mais de R$ 1.000.000 em cotas em 30/11/2026. Motivo: investidor qualificado.", fraseIQ);
+ok("investidor qualificado: 'mais de R$ 1.000.000'", fraseIQ === "✓ Confirmado: tem mais de R$ 1.000.000 em cotas em 30 de novembro de 2026. Motivo: investidor qualificado.", fraseIQ);
 
 // 8. Comprovante de um pedido apresentado a quem não fez esse pedido (outro navegador)
 const outro = await (await navegador.newContext()).newPage();

@@ -11,7 +11,7 @@ import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
+import { extrairCodigo, formatarData, formatarReais, formatarSegundos } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 
@@ -539,7 +539,7 @@ export function Provador({ locale }: { locale: string }) {
                   <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
                 </div>
               </details>
-              <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { ms: feito.ms })}</p>
+              <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { tempo: formatarSegundos(feito.ms, locale) })}</p>
             </div>
           </section>
         )}

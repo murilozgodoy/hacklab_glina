@@ -13,7 +13,7 @@ import type { Aviso, CodigoFalha, Motivo, Pedido, ResultadoConferencia } from "@
 import { CampoDeCodigo, IconeDoResultado, NaoMostra, NaoViu } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
-import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
+import { extrairCodigo, formatarCotasInteiras, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
@@ -596,7 +596,7 @@ export function Verificador({ locale }: { locale: string }) {
                     <p data-campo="frase">
                       {t("comoFunciona.frase", {
                         comparacao: comparacao(dados.estrito),
-                        cotas: formatarUnidades(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
+                        cotas: formatarCotasInteiras(dados.estrito ? dados.minimo - 1n : dados.minimo, locale),
                         data: formatarData(dados.dataISO, locale),
                       })}
                     </p>
@@ -634,7 +634,7 @@ export function Verificador({ locale }: { locale: string }) {
                       );
                     })}
                   </ul>
-                  <p className={estilos.suave}>{t("comoFunciona.tempo", { ms: conferido.ms })}</p>
+                  <p className={estilos.suave}>{t("comoFunciona.tempo", { tempo: formatarSegundos(conferido.ms, locale) })}</p>
                   {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
                 </div>
               </details>
