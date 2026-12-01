@@ -93,3 +93,23 @@ export async function carregarDados(
     exemplos: fonte.exemplos,
   };
 }
+
+/**
+ * Só em desenvolvimento: `?simular=fonte-fora` ou `?simular=rede-errada` mostram as telas de erro
+ * sem derrubar nada de verdade. Em produção a página nunca chama isto.
+ */
+export function fonteSimulada(simular: string | null, base: FonteDaCota = fonteDeDesenvolvimento): FonteDaCota {
+  if (simular === "fonte-fora") {
+    return { ...base, lerCache: () => Promise.reject(new Error("falha simulada")) };
+  }
+  if (simular === "rede-errada") {
+    return {
+      ...base,
+      lerCache: async () => {
+        const cache = (await base.lerCache()) as Cache;
+        return { ...cache, rede: { ...cache.rede, chainId: 1 } };
+      },
+    };
+  }
+  return base;
+}

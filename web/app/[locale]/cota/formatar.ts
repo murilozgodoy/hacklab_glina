@@ -61,3 +61,17 @@ export function dataCurta(dataISO: string, idioma: string): string {
 export function encurtarEndereco(endereco: string): string {
   return endereco.length > 12 ? `${endereco.slice(0, 6)}…${endereco.slice(-4)}` : endereco;
 }
+
+/** ISO (UTC) -> "30 de novembro de 2026, 09:00" em Brasília. Para a linha do tempo. */
+export function dataHoraLonga(iso: string, idioma: string): string {
+  const d = new Date(iso);
+  if (iso === "" || Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(idioma, {
+    timeZone: FUSO,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}

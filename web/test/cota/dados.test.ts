@@ -46,3 +46,12 @@ describe("fonte de dados da tela /cota", () => {
     expect(carga.dados.papeis).toEqual({ ADMIN: [admin], EMISSOR: [admin], COMPLIANCE: [] });
   });
 });
+
+describe("simulação de falhas (só desenvolvimento)", () => {
+  it("fonte fora e rede errada viram os erros certos; sem simulação, carrega normal", async () => {
+    const { fonteSimulada } = await import("../../app/[locale]/cota/dados");
+    expect(await carregarDados(fonteSimulada("fonte-fora"), SEPOLIA)).toEqual({ ok: false, erro: "FONTE_INDISPONIVEL" });
+    expect(await carregarDados(fonteSimulada("rede-errada"), SEPOLIA)).toEqual({ ok: false, erro: "REDE_ERRADA" });
+    expect((await carregarDados(fonteSimulada(null), SEPOLIA)).ok).toBe(true);
+  });
+});

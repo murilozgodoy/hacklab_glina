@@ -1,0 +1,345 @@
+/* Tela /cota. Celular primeiro; cores só pelos tokens do globals.css. */
+
+/* ---------- busca ---------- */
+.busca {
+  margin-top: var(--e5);
+}
+.rotuloCampo {
+  display: block;
+  font-weight: 650;
+}
+.dica {
+  margin: var(--e1) 0 var(--e3);
+  color: var(--suave);
+  font-size: 1rem;
+}
+.campoLinha {
+  display: grid;
+  gap: var(--e3);
+}
+@media (min-width: 560px) {
+  .campoLinha {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.campo {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.busca form {
+  margin-bottom: var(--e4);
+}
+.exemplos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e2);
+}
+@media (min-width: 560px) {
+  .exemplos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.exemplo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: var(--e2) var(--e4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.exemplo:hover {
+  background: var(--destaque-fundo);
+}
+.exemplo code {
+  color: var(--suave);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.exemplo[aria-current="true"] {
+  border-color: var(--destaque);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+  background: var(--destaque-fundo);
+}
+
+/* ---------- avisos ---------- */
+.erro,
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  margin-top: var(--e5);
+}
+.erro > svg,
+.alerta > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--nao-confirmado);
+}
+.erro p:last-child,
+.alerta p:last-child {
+  margin-bottom: 0;
+}
+.alertaTitulo {
+  font-size: 1.15rem;
+  margin-bottom: var(--e2);
+}
+.vazio {
+  margin-top: var(--e5);
+}
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  color: var(--informado);
+  font-size: 1rem;
+}
+.aviso svg {
+  flex: none;
+  margin-top: 3px;
+}
+.tranquilo {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  color: var(--comprovado);
+}
+.nota {
+  color: var(--suave);
+  font-size: 1rem;
+  margin: var(--e2) 0 var(--e3);
+}
+
+/* ---------- cabeçalho do extrato ---------- */
+.extrato {
+  margin-top: var(--e6);
+}
+.cabecalhoExtrato {
+  display: grid;
+  gap: var(--e1);
+  margin-bottom: var(--e2);
+}
+.cabecalhoExtrato p {
+  margin: 0;
+}
+.carteira code {
+  font-size: 1rem;
+}
+.rotulo {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.origem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  color: var(--suave);
+  font-size: 0.95rem;
+}
+
+/* ---------- saldo e valor ---------- */
+.resumo {
+  display: grid;
+  gap: var(--e5);
+  margin-top: var(--e3);
+}
+@media (min-width: 640px) {
+  .resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bloco p:last-child {
+  margin-bottom: 0;
+}
+.saldo,
+.valor {
+  margin: var(--e1) 0 var(--e2);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: normal;
+}
+.saldo {
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 2.6rem);
+}
+.valor {
+  font-size: clamp(1.6rem, 1.3rem + 1.6vw, 2rem);
+}
+
+/* ---------- linha do tempo ---------- */
+.linha {
+  list-style: none;
+  margin: var(--e4) 0 0;
+  padding: 0;
+}
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--e3);
+  padding-bottom: var(--e5);
+  scroll-margin-top: 80px;
+}
+.item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--borda);
+}
+.item:target .corpo {
+  outline: 3px solid var(--foco);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.marcador {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+}
+.data {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.95rem;
+}
+.frase {
+  margin: var(--e1) 0 var(--e2);
+  font-weight: 600;
+}
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.aguardando {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--e3) 6px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--borda);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.saldoDepois {
+  margin: var(--e2) 0 0;
+  color: var(--suave);
+  font-size: 1rem;
+}
+.acoesItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin-top: var(--e2);
+}
+.acoesItem a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  min-height: var(--toque);
+  font-weight: 600;
+}
+.linkAtencao {
+  color: var(--nao-confirmado);
+}
+
+/* leitura em duas camadas: o registro bruto, sob demanda */
+.bruto summary,
+.glossario summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  cursor: pointer;
+  color: var(--destaque);
+  font-weight: 600;
+}
+.bruto table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.bruto th,
+.bruto td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--e2);
+  border-bottom: 1px solid var(--borda);
+}
+.bruto th {
+  color: var(--suave);
+  font-weight: 600;
+}
+.bruto code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.destaque td {
+  background: var(--destaque-fundo);
+}
+@media (max-width: 480px) {
+  .bruto thead {
+    display: none;
+  }
+  .bruto tr {
+    display: grid;
+    padding: var(--e2) 0;
+    border-bottom: 1px solid var(--borda);
+  }
+  .bruto td {
+    border: 0;
+    padding: 2px var(--e2);
+  }
+}
+
+/* ---------- pontos de atenção e papéis ---------- */
+.atencao,
+.papeis {
+  list-style: none;
+  margin: var(--e4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e3);
+}
+.atencao .alerta {
+  margin-top: 0;
+  scroll-margin-top: 80px;
+}
+.atencao .alerta:target {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.papeis p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- comprovar ---------- */
+.comprovar .botao {
+  width: 100%;
+}
+.comprovar p:last-child {
+  margin-bottom: 0;
+}
+
+.glossario ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--suave);
+}
+.glossario li + li {
+  margin-top: var(--e2);
+}

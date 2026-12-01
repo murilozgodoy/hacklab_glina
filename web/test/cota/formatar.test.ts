@@ -48,3 +48,11 @@ describe("formatação da tela /cota", () => {
     expect(encurtarEndereco("0xe4973a901a68aa4b2332f4a66b9d16e043291743")).toBe("0xe497…1743");
   });
 });
+
+describe("data por extenso", () => {
+  it("dia, mês por extenso e hora, em Brasília", async () => {
+    const { dataHoraLonga } = await import("../../app/[locale]/cota/formatar");
+    expect(dataHoraLonga("2026-12-01T02:30:00Z", "pt-BR")).toMatch(/^30 de novembro de 2026.*23:30$/);
+    expect(dataHoraLonga("", "pt-BR")).toBe("");
+  });
+});
