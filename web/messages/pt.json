@@ -1,8 +1,9 @@
 {
   "comum": {
     "ficticio": {
-      "etiqueta": "Fictício",
-      "extra": "· rede de teste",
+      "etiqueta": "Demonstração com dados fictícios",
+      "extra": "em rede de teste",
+      "mais": "Saiba mais",
       "titulo": "Esta é uma demonstração",
       "rede": "As movimentações ficam gravadas numa rede de teste, que funciona como a rede pública de verdade, mas sem dinheiro real.",
       "dados": "Carteiras, quantidades, preço da cota e câmbio são inventados para a demonstração.",

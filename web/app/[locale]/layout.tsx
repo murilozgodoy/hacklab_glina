@@ -56,29 +56,11 @@ export default async function Layout({
         </a>
         <header className="cabecalho">
           <div className="cabecalho-dentro">
-            <div className="marca-bloco">
-              {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
-              <a className="marca" href={`/${locale}`}>
-                <Icone nome="escudo" tamanho={28} />
-                <span>{t("marca")}</span>
-              </a>
-              {/* FICTÍCIO sempre visível (seção 2.7), sem faixa: etiqueta que abre a explicação.
-                  <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
-              <details className="ficticio">
-                <summary>
-                  {t("ficticio.etiqueta")}
-                  <span className="ficticio-extra">{t("ficticio.extra")}</span>
-                </summary>
-                <div className="ficticio-painel">
-                  <h2>{t("ficticio.titulo")}</h2>
-                  <ul>
-                    <li>{t("ficticio.rede")}</li>
-                    <li>{t("ficticio.dados")}</li>
-                    <li>{t("ficticio.investimento")}</li>
-                  </ul>
-                </div>
-              </details>
-            </div>
+            {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
+            <a className="marca" href={`/${locale}`}>
+              <Icone nome="escudo" tamanho={28} />
+              <span>{t("marca")}</span>
+            </a>
             <SeletorIdioma atual={locale} rotulo={t("idioma")} />
           </div>
         </header>
@@ -88,6 +70,26 @@ export default async function Layout({
             <p>{t("rodape")}</p>
           </div>
         </footer>
+        {/* FICTÍCIO sempre visível (seção 2.7): linha fina fixa no pé da tela, fora do caminho.
+            <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
+        <div className="ficticio-barra">
+          <details className="ficticio">
+            <summary>
+              <span>
+                {t("ficticio.etiqueta")} <span className="ficticio-extra">{t("ficticio.extra")}</span>
+              </span>
+              <span className="ficticio-mais">{t("ficticio.mais")}</span>
+            </summary>
+            <div className="ficticio-painel">
+              <h2>{t("ficticio.titulo")}</h2>
+              <ul>
+                <li>{t("ficticio.rede")}</li>
+                <li>{t("ficticio.dados")}</li>
+                <li>{t("ficticio.investimento")}</li>
+              </ul>
+            </div>
+          </details>
+        </div>
       </body>
     </html>
   );

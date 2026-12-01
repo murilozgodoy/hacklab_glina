@@ -327,85 +327,59 @@ ul {
   letter-spacing: -0.015em;
 }
 
-/* marca + etiqueta FICTÍCIO empilhadas: cabe ao lado do seletor de idioma num celular de 360 px */
-.marca-bloco {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-.marca-bloco .marca {
-  min-height: 36px;
-}
-
 /*
- * Etiqueta FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela).
- * Fica em todas as páginas, no cabeçalho fixo, sem gritar. Toque abre a explicação.
- * <details> nativo: funciona sem JavaScript e em /provar e /verificar (COEP).
+ * FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela). Linha fina fixa no pé da tela,
+ * em todas as páginas, sem disputar com o cabeçalho nem com os selos. Toque abre a explicação,
+ * que sobe a partir da linha. <details> nativo: funciona sem JavaScript e com COEP.
  */
+.ficticio-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--superficie);
+  border-top: 1px solid var(--borda);
+  padding: 0 var(--lateral-dir) env(safe-area-inset-bottom) var(--lateral-esq);
+}
+body {
+  padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom)); /* a linha nunca cobre o rodapé */
+}
 .ficticio {
-  position: static;
-  margin-left: 36px; /* alinhada ao nome da marca, depois do escudo */
+  max-width: var(--largura);
+  margin: 0 auto;
 }
 .ficticio > summary {
   list-style: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 12px;
-  margin: 0 0 2px -12px;
-  border-radius: 6px;
-  border: 1px dashed var(--borda-forte); /* tracejado: cara de carimbo "amostra" */
-  background: var(--aviso);
-  color: var(--sobre-aviso);
-  font-size: 14px;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow-wrap: normal;
+  justify-content: center;
+  gap: var(--e3);
+  min-height: var(--toque);
+  color: var(--suave);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
   user-select: none;
-  position: relative;
   touch-action: manipulation;
-  transition: border-color var(--rapido) var(--curva), background-color var(--rapido) var(--curva);
-}
-.ficticio > summary:hover,
-.ficticio[open] > summary {
-  border-color: var(--suave);
-  background: var(--superficie-2);
-}
-.ficticio > summary::before {
-  content: "";
-  position: absolute;
-  inset: -6px -4px; /* alvo de toque de 48px sem crescer o desenho */
 }
 .ficticio > summary::-webkit-details-marker {
   display: none;
 }
-.ficticio > summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  margin-left: 2px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform var(--rapido) var(--curva);
-  opacity: 0.6;
+.ficticio-mais {
+  flex: none;
+  color: var(--destaque);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  text-underline-offset: 0.18em;
 }
-.ficticio[open] > summary::after {
-  transform: translateY(1px) rotate(-135deg);
+.ficticio[open] .ficticio-mais,
+.ficticio > summary:hover .ficticio-mais {
+  text-decoration-color: currentColor;
 }
-.ficticio-extra {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  opacity: 0.85;
-}
-@media (max-width: 400px) {
+@media (max-width: 420px) {
   .ficticio-extra {
     display: none;
   }
@@ -413,7 +387,7 @@ ul {
 .ficticio-painel {
   position: absolute;
   left: 50%;
-  top: calc(100% + var(--e2));
+  bottom: calc(100% + var(--e2));
   transform: translateX(-50%);
   width: min(var(--largura) - 2 * var(--e4), calc(100% - 2 * var(--e4)));
   padding: var(--e4) var(--e5);
@@ -421,8 +395,10 @@ ul {
   border-radius: var(--raio);
   background: var(--superficie);
   box-shadow: var(--sombra-alta);
+  color: var(--texto);
   font-size: 1rem;
   line-height: 1.5;
+  text-align: left;
 }
 .ficticio-painel h2 {
   font-size: 1.1rem;
@@ -440,7 +416,6 @@ ul {
 @media (prefers-reduced-motion: no-preference) {
   .ficticio[open] .ficticio-painel {
     animation: painel-abre 260ms var(--curva-expo) both;
-    transform-origin: 50% 0;
   }
 }
 
@@ -798,7 +773,7 @@ main {
 @keyframes painel-abre {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-6px) scale(0.98);
+    transform: translateX(-50%) translateY(6px) scale(0.98);
   }
   to {
     opacity: 1;
