@@ -98,3 +98,31 @@ describe("conferência ao vivo", () => {
     expect(r).toMatchObject({ tipo: "MUDOU", saldo: "1500000000" });
   });
 });
+
+describe("frases depois da cópia", () => {
+  it("só as movimentações novas, com o saldo continuando o da cópia e o aguardando acima do bloco seguro", async () => {
+    const { eventosDaCarteira, frasesDepoisDaCopia } = await import("../../app/[locale]/cota/aoVivo");
+    const cacheDev = (await import("../../public/dev/cache.json")).default as unknown as import("@hacklab/nucleo").Cache;
+    const daCarteira = eventosDaCarteira(cacheDev.eventos, CARTEIRA);
+    expect(daCarteira.every((e) => e.de === CARTEIRA || e.para === CARTEIRA)).toBe(true);
+    const outra = "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d" as const;
+    const tx = (n: number) => `0x${n.toString(16).padStart(64, "0")}` as `0x${string}`;
+    const novos = [
+      { id: `${tx(901)}:0`, tipo: "TRANSFERENCIA" as const, bloco: 9521700, logIndex: 0, timestamp: 1796000000, txHash: tx(901), de: outra, para: CARTEIRA as `0x${string}`, quantidade: "50000000" },
+      { id: `${tx(902)}:0`, tipo: "TRANSFERENCIA" as const, bloco: 9521800, logIndex: 0, timestamp: 1796000100, txHash: tx(902), de: CARTEIRA as `0x${string}`, para: outra, quantidade: "10000000" },
+    ];
+    const frases = frasesDepoisDaCopia({
+      daCopia: daCarteira,
+      novos,
+      blocoFinalDaCopia: cacheDev.blocoFinal,
+      blocoSeguro: 9521750,
+      carteira: CARTEIRA,
+      explorador: cacheDev.rede.explorador,
+      decimals: 6,
+    });
+    expect(frases.map((f) => [f.chave, f.params["saldoDepois"], f.confirmada])).toEqual([
+      ["evento.transferencia.recebida", "1550", true],
+      ["evento.transferencia.enviada", "1540", false],
+    ]);
+  });
+});

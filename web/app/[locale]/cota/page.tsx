@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
-import { carregarDados, escolherFonte, fonteSimulada, type Carga } from "./dados";
+import { eventosDaCarteira } from "./aoVivo";
+import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
+import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteSimulada, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
@@ -25,6 +27,11 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   const t = await getTranslations({ locale, namespace: "extrato" });
   return { title: t("titulo") };
 }
+
+/** RPCs da conferência ao vivo, os mesmos do /provar (.env.example). Vazio: sem conferência. */
+const RPCS = [process.env.NEXT_PUBLIC_RPC_URL, process.env.NEXT_PUBLIC_RPC_URL_RESERVA].filter(
+  (u): u is string => typeof u === "string" && /^https?:\/\//.test(u),
+);
 
 function texto(v: string | string[] | undefined): string {
   return typeof v === "string" ? v : "";
@@ -141,6 +148,26 @@ async function Resultado({
           }
           explicaOrigem={dados.origem.tipo === "COPIA" ? t("origem.explicaCopia") : null}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
+          aoVivo={
+            // Só com RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
+            RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
+              <ConferenciaAoVivo
+                rpcs={RPCS}
+                chainIdEsperado={CHAIN_ID_ESPERADO}
+                carteira={consulta.extrato.carteira}
+                cotaToken={cache.contratos.cotaToken}
+                explorador={explorador}
+                decimals={cache.decimals}
+                copia={{
+                  saldo: consulta.extrato.saldo.situacao === "LIDO" ? consulta.extrato.saldo.unidades : null,
+                  bloqueada: consulta.extrato.bloqueio !== null,
+                  blocoFinal: cache.blocoFinal,
+                }}
+                daCopia={eventosDaCarteira(cache.eventos, consulta.extrato.carteira)}
+                idioma={idioma}
+              />
+            ) : null
+          }
         />
       );
   }
@@ -154,6 +181,7 @@ async function ExtratoNaTela({
   origem,
   explicaOrigem,
   papeis,
+  aoVivo,
 }: {
   extrato: Extrato;
   locale: string;
@@ -162,6 +190,7 @@ async function ExtratoNaTela({
   origem: string;
   explicaOrigem: string | null;
   papeis: ReactNode;
+  aoVivo: ReactNode;
 }) {
   const t = await getTranslations("extrato");
   const semComprovante = {
@@ -187,6 +216,7 @@ async function ExtratoNaTela({
           {origem}
         </p>
       </div>
+      {aoVivo}
 
       <Resumo extrato={extrato} idioma={idioma} />
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />

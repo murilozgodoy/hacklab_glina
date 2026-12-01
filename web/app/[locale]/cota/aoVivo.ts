@@ -6,7 +6,10 @@
 // depois do `blocoFinal` da cópia. Falha nunca vira zero: sem resposta, a tela fica na cópia e avisa.
 //
 // Função pura: a rede entra por parâmetro (LeitorDaRede), para testar sem rede.
-import type { Endereco } from "@hacklab/nucleo";
+import type { Endereco, Evento, FraseTraduzida } from "@hacklab/nucleo";
+// Subcaminhos leves: o caminho principal do núcleo traria o motor do comprovante ao navegador.
+import { juntarEventos } from "@hacklab/nucleo/eventos";
+import { traduzir } from "@hacklab/nucleo/tradutor";
 
 /** O que a conferência pergunta a um RPC. */
 export type LeitorDaRede = {
@@ -90,4 +93,36 @@ export async function conferirAoVivo<N>(e: {
     }
   }
   return { tipo: "MUDOU", fontes, bloco: Number(bloco), saldo: agora.saldo.toString(), bloqueada: agora.bloqueada, novidades };
+}
+
+/** Os eventos da cópia que envolvem a carteira: bastam para o tradutor continuar o saldo. */
+export function eventosDaCarteira(eventos: readonly Evento[], carteira: string): Evento[] {
+  const c = carteira.toLowerCase();
+  return eventos.filter((e) => e.de?.toLowerCase() === c || e.para?.toLowerCase() === c);
+}
+
+export type FraseNova = FraseTraduzida & { bloco: number; confirmada: boolean };
+
+/**
+ * Frases das movimentações depois da cópia, com o mesmo tradutor da /cota. O saldo de cada frase
+ * continua o da cópia; acima do `blocoSeguro`, a frase fica "aguardando confirmação".
+ */
+export function frasesDepoisDaCopia(e: {
+  daCopia: readonly Evento[];
+  novos: readonly Evento[];
+  blocoFinalDaCopia: number;
+  blocoSeguro: number;
+  carteira: string;
+  explorador: string;
+  decimals: number;
+}): FraseNova[] {
+  const todas = traduzir(juntarEventos(e.daCopia, e.novos), {
+    carteira: e.carteira,
+    explorador: e.explorador,
+    decimals: e.decimals,
+  });
+  return todas
+    .map((f) => ({ ...f, bloco: Number(f.bruto.find((b) => b.campo === "bloco")?.valor ?? NaN) }))
+    .filter((f) => f.bloco > e.blocoFinalDaCopia)
+    .map((f) => ({ ...f, confirmada: f.bloco <= e.blocoSeguro }));
 }

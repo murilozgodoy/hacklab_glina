@@ -1,0 +1,107 @@
+"use client";
+
+// Conferência ao vivo (ADR 0026): depois que a página abre com a cópia, o navegador pergunta à
+// rede, em até dois RPCs, se o saldo e o bloqueio continuam iguais. Só importa o núcleo por
+// subcaminhos leves (eventos, tradutor, abis): o motor do comprovante não vem junto.
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import type { Selo } from "@hacklab/nucleo";
+import { formatarCotas, paramsParaTela, unidadesParaCotas } from "@hacklab/nucleo/tradutor";
+import type { Conferencia, FraseNova } from "./aoVivo";
+import { dataHoraLonga, encurtarEndereco } from "./formatar";
+import type { PedidoDeConferencia } from "./rede";
+import s from "./cota.module.css";
+
+function SeloCliente({ selo }: { selo: Selo }) {
+  const t = useTranslations("extrato.selo");
+  return <span className={`${s.selo} ${s[`selo${selo}`]}`}>{t(selo)}</span>;
+}
+
+export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
+  const t = useTranslations("extrato.aoVivo");
+  const raiz = useTranslations();
+  const [r, setR] = useState<Conferencia<FraseNova[]> | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    // A parte de rede (viem) só é baixada agora, depois que o extrato já está na tela.
+    import("./rede")
+      .then(({ conferirNaRede }) => conferirNaRede(p))
+      .catch((): Conferencia<FraseNova[]> => ({ tipo: "INDISPONIVEL" }))
+      .then((resultado) => vivo && setR(resultado));
+    return () => {
+      vivo = false;
+    };
+    // Confere uma vez por carteira e por conjunto de RPCs; o resto das props vem junto com elas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.carteira, p.rpcs.join(" ")]);
+
+  const cotas = (unidades: string) => formatarCotas(unidadesParaCotas(BigInt(unidades), p.decimals), p.idioma);
+
+  if (r === null) {
+    return (
+      <p className={s.aoVivo} role="status">
+        {t("conferindo")}
+      </p>
+    );
+  }
+  switch (r.tipo) {
+    case "IGUAL":
+      return (
+        <p className={`${s.aoVivo} ${s.aoVivoOk}`} role="status">
+          {t("igual", { fontes: r.fontes })}
+        </p>
+      );
+    case "INDISPONIVEL":
+    case "REDE_ERRADA":
+      return (
+        <p className={`${s.aoVivo} ${s.alerta}`} role="status">
+          {t(r.tipo === "INDISPONIVEL" ? "indisponivel" : "redeErrada")}
+        </p>
+      );
+    case "FONTES_DISCORDAM":
+      return (
+        <p className={`${s.aoVivo} ${s.alerta}`} role="status">
+          {t("discordam", { a: cotas(r.saldos[0]), b: cotas(r.saldos[1]) })}
+        </p>
+      );
+    case "MUDOU":
+      return (
+        <section className={s.aviso} aria-labelledby="titulo-ao-vivo" role="status">
+          <h2 id="titulo-ao-vivo">{t("mudouTitulo")}</h2>
+          <p>{t("saldoAgora", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
+          <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
+          <p className={s.acaoAviso}>
+            <SeloCliente selo="COMPROVADO" />
+          </p>
+          <h3 className={s.rotulo}>{t("novasTitulo")}</h3>
+          {!r.novidades.ok ? (
+            <p>{t("semNovas")}</p>
+          ) : r.novidades.valor.length === 0 ? (
+            <p>{t("nenhumaNova")}</p>
+          ) : (
+            <ol className={s.movimentos}>
+              {r.novidades.valor.map((f) => {
+                const params = paramsParaTela(f.params, p.idioma);
+                if (f.params["contraparte"]) params["contraparte"] = encurtarEndereco(f.params["contraparte"]);
+                return (
+                  <li key={f.eventoId} className={s.mov}>
+                    {f.params["dataHora"] && <p className={s.movData}>{dataHoraLonga(f.params["dataHora"], p.idioma)}</p>}
+                    <p className={s.movTexto}>{raiz(f.chave, params)}</p>
+                    <div className={s.movPe}>
+                      <SeloCliente selo={f.selo} />
+                      {!f.confirmada && <span className={s.pendente}>{raiz("extrato.linha.aguardando")}</span>}
+                      <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
+                        {raiz("extrato.linha.verRegistro")}
+                        <span aria-hidden="true">&nbsp;↗</span>
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      );
+  }
+}
