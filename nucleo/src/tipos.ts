@@ -77,6 +77,16 @@ export type Anomalia = {
   detalhe: string;
 };
 
+/**
+ * Quem pode mexer nas cotas: carteiras com cada papel do CotaToken (seção 3.2 e ADR 0023).
+ * ADMIN administra os papéis, EMISSOR emite cotas, COMPLIANCE bloqueia e desbloqueia.
+ */
+export type Papeis = {
+  ADMIN: Endereco[];
+  EMISSOR: Endereco[];
+  COMPLIANCE: Endereco[];
+};
+
 export type Cache = {
   rede: { chainId: number; nome: string; explorador: string };
   contratos: { cotaToken: Endereco; cadeados: Endereco; valorCota: Endereco };
@@ -89,6 +99,8 @@ export type Cache = {
   valores: Record<string, ValorPublicado>;
   tentativasRecusadas: TentativaRecusada[];
   anomalias: Anomalia[];
+  /** Opcional: só existe em cache gerado pelo indexador a partir da rede. */
+  papeis?: Papeis;
 };
 
 export type FraseTraduzida = {
