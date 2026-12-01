@@ -1,0 +1,63 @@
+// Formatação da tela /cota. Tudo com Intl e BigInt: nada de ponto flutuante em valor.
+
+const IDIOMAS_INTL: Record<string, string> = { pt: "pt-BR", en: "en-US", es: "es" };
+
+/** Idioma da rota (pt, en, es) -> idioma do Intl. */
+export function idiomaIntl(locale: string): string {
+  return IDIOMAS_INTL[locale] ?? "pt-BR";
+}
+
+const FUSO = "America/Sao_Paulo";
+
+/**
+ * Valor com 6 casas decimais (texto, unidades mínimas) -> moeda formatada, com centavos
+ * exatos e arredondando para baixo. O Intl recebe só a parte inteira, como BigInt;
+ * os centavos são escritos à mão no lugar da fração.
+ */
+export function moeda6(valor6: string, moeda: "BRL" | "USD", idioma: string): string {
+  if (!/^\d+$/.test(valor6)) return valor6;
+  const v = BigInt(valor6);
+  const inteiro = v / 1_000_000n;
+  const centavos = ((v % 1_000_000n) / 10_000n).toString().padStart(2, "0");
+  const partes = new Intl.NumberFormat(idioma, {
+    style: "currency",
+    currency: moeda,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).formatToParts(inteiro);
+  return partes.map((p) => (p.type === "fraction" ? centavos : p.value)).join("");
+}
+
+/** ISO (UTC) -> data e hora em Brasília, no formato do idioma. */
+export function dataHoraEmBrasilia(iso: string, idioma: string): string {
+  const d = new Date(iso);
+  if (iso === "" || Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(idioma, {
+    timeZone: FUSO,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
+/** Hoje em Brasília, AAAA-MM-DD. */
+export function hojeEmBrasilia(agora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    agora,
+  );
+}
+
+/** "2026-11-30" -> "30/11/2026" (no formato do idioma). É um dia do calendário: não muda com o fuso. */
+export function dataCurta(dataISO: string, idioma: string): string {
+  const m = dataISO.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return dataISO;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return new Intl.DateTimeFormat(idioma, { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
+}
+
+/** 0xe4973a…1743: o começo e o fim, que é o que as pessoas conferem de olho. */
+export function encurtarEndereco(endereco: string): string {
+  return endereco.length > 12 ? `${endereco.slice(0, 6)}…${endereco.slice(-4)}` : endereco;
+}
