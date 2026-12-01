@@ -1,0 +1,223 @@
+// Estado do setup (scripts/setup/estado.ts): o arquivo que deixa o script continuar de onde parou
+// sem repetir transação já minerada. Aqui só a lógica, sobre um arquivo de estado de mentira.
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  comAssinatura,
+  comRecibo,
+  conferirEstado,
+  ErroDeEstado,
+  estadoNovo,
+  gravarEstado,
+  lerEstado,
+  oQueFalta,
+  situacaoDoPasso,
+  type Estado,
+  type RegistroDePasso,
+} from "../setup/estado";
+import { comRetentativa, dadosDoRevert } from "../setup/rede";
+
+const CHAIN = 31337;
+const ASSINATURA = `0x${"ab".repeat(32)}`;
+const DE = `0x${"a1".repeat(20)}` as const;
+const hash = (n: number) => `0x${n.toString(16).padStart(64, "0")}` as const;
+
+function assinada(n: number, esperado: RegistroDePasso["esperado"] = "success"): RegistroDePasso {
+  return { situacao: "assinada", de: DE, nonce: n, hash: hash(n), bruta: `0x02${"ff".repeat(8)}`, esperado };
+}
+const recibo = (bloco: number, status: "success" | "reverted") => ({
+  bloco,
+  timestamp: 1796126400 + bloco * 12,
+  status,
+  gasUsado: "50000",
+  precoDoGas: "1000000007",
+});
+
+/** Estado de mentira: a e b mineradas, c assinada (enviada ou não, não se sabe), d nem começou. */
+function estadoPelaMetade(): Estado {
+  let e = estadoNovo(CHAIN, ASSINATURA);
+  e = comAssinatura(e, "fase:001:a", assinada(0));
+  e = comRecibo(e, "fase:001:a", recibo(10, "success"));
+  e = comAssinatura(e, "fase:002:b", assinada(1));
+  e = comRecibo(e, "fase:002:b", recibo(11, "success"));
+  e = comAssinatura(e, "fase:003:c", assinada(2));
+  return e;
+}
+
+describe("estado do setup: o que já foi feito e o que falta", () => {
+  it("passo sem registro é novo; assinado é para retomar; minerado como esperado está feito", () => {
+    const e = estadoPelaMetade();
+    expect(situacaoDoPasso(e, "fase:001:a")).toBe("feito");
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("retomar");
+    expect(situacaoDoPasso(e, "fase:004:d")).toBe("novo");
+  });
+
+  it("continua de onde parou: nunca devolve um passo minerado para ser enviado de novo", () => {
+    const e = estadoPelaMetade();
+    const plano = ["fase:001:a", "fase:002:b", "fase:003:c", "fase:004:d"];
+    expect(oQueFalta(plano, e)).toEqual({
+      feitos: ["fase:001:a", "fase:002:b"],
+      retomar: ["fase:003:c"],
+      novos: ["fase:004:d"],
+      falharam: [],
+    });
+    // depois que c e d entram em bloco, não falta nada, em qualquer ordem de consulta
+    let fim = comRecibo(e, "fase:003:c", recibo(12, "success"));
+    fim = comRecibo(comAssinatura(fim, "fase:004:d", assinada(3)), "fase:004:d", recibo(13, "success"));
+    expect(oQueFalta(plano, fim)).toEqual({ feitos: plano, retomar: [], novos: [], falharam: [] });
+    expect(oQueFalta([...plano].reverse(), fim).feitos).toEqual([...plano].reverse());
+  });
+
+  it("tentativa recusada: o esperado é a transação reverter", () => {
+    let e = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "tentativas:001:x", assinada(0, "reverted"));
+    e = comRecibo(e, "tentativas:001:x", recibo(20, "reverted"));
+    expect(situacaoDoPasso(e, "tentativas:001:x")).toBe("feito");
+
+    // se a tentativa PASSOU, o cenário está errado: não é "feito"
+    let ruim = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "tentativas:001:x", assinada(0, "reverted"));
+    ruim = comRecibo(ruim, "tentativas:001:x", recibo(20, "success"));
+    expect(situacaoDoPasso(ruim, "tentativas:001:x")).toBe("falhou");
+  });
+
+  it("transação que reverteu sem ser esperado fica como falha, e não some nem volta a ser nova", () => {
+    let e = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "movimentos:001:y", assinada(0));
+    e = comRecibo(e, "movimentos:001:y", recibo(20, "reverted"));
+    expect(situacaoDoPasso(e, "movimentos:001:y")).toBe("falhou");
+    expect(oQueFalta(["movimentos:001:y"], e)).toEqual({ feitos: [], retomar: [], novos: [], falharam: ["movimentos:001:y"] });
+  });
+
+  it("registro de cadeado aceita os dois resultados: perder a corrida pela impressão não é falha", () => {
+    let e = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "cadeados:registrar:c7:t0", assinada(0, "qualquer"));
+    e = comRecibo(e, "cadeados:registrar:c7:t0", recibo(30, "reverted"));
+    expect(situacaoDoPasso(e, "cadeados:registrar:c7:t0")).toBe("feito");
+    expect(e.passos["cadeados:registrar:c7:t0"]!.status).toBe("reverted");
+  });
+
+  it("o recibo guarda bloco, hora, status e gás, e descarta a transação assinada, que não serve mais", () => {
+    const e = estadoPelaMetade();
+    expect(e.passos["fase:001:a"]).toEqual({
+      situacao: "minerada",
+      de: DE,
+      nonce: 0,
+      hash: hash(0),
+      esperado: "success",
+      ...recibo(10, "success"),
+    });
+    expect(e.passos["fase:003:c"]!.bruta).toBeDefined();
+    const comContrato = comRecibo(e, "fase:003:c", { ...recibo(12, "success"), contrato: `0x${"c0".repeat(20)}` });
+    expect(comContrato.passos["fase:003:c"]!.contrato).toBe(`0x${"c0".repeat(20)}`);
+  });
+
+  it("as funções não mexem no estado recebido", () => {
+    const antes = estadoPelaMetade();
+    const copia = structuredClone(antes);
+    comRecibo(antes, "fase:003:c", recibo(12, "success"));
+    comAssinatura(antes, "fase:004:d", assinada(3));
+    expect(antes).toEqual(copia);
+  });
+
+  it("recusa assinar de novo um passo já minerado, e registrar recibo de passo que não foi assinado", () => {
+    const e = estadoPelaMetade();
+    expect(() => comAssinatura(e, "fase:001:a", assinada(9))).toThrow(ErroDeEstado);
+    expect(() => comRecibo(e, "fase:004:d", recibo(12, "success"))).toThrow(ErroDeEstado);
+    expect(() => comRecibo(e, "fase:001:a", recibo(99, "success"))).toThrow(ErroDeEstado);
+    // assinar de novo um passo só assinado é permitido (a transação antiga nunca chegou à rede)
+    expect(comAssinatura(e, "fase:003:c", { ...assinada(2), hash: hash(77) }).passos["fase:003:c"]!.hash).toBe(hash(77));
+  });
+});
+
+describe("estado do setup: conferência e arquivo", () => {
+  const pasta = mkdtempSync(join(tmpdir(), "setup-estado-"));
+  afterAll(() => rmSync(pasta, { recursive: true, force: true }));
+
+  it("estado de outra rede ou de outro plano é recusado, com mensagem que diz o que fazer", () => {
+    const e = estadoPelaMetade();
+    expect(conferirEstado(e, CHAIN, ASSINATURA)).toEqual(e);
+    expect(() => conferirEstado(e, 11155111, ASSINATURA)).toThrow(/rede 31337/);
+    expect(() => conferirEstado(e, CHAIN, `0x${"cd".repeat(32)}`)).toThrow(/plano mudou/);
+    for (const lixo of [null, 7, "x", [], {}, { ...e, versao: 2 }, { ...e, passos: [] }, { ...e, passos: { a: { situacao: "minerada" } } }]) {
+      expect(() => conferirEstado(lixo, CHAIN, ASSINATURA), JSON.stringify(lixo)).toThrow(ErroDeEstado);
+    }
+  });
+
+  it("grava e lê de volta o mesmo estado; arquivo que não existe é null", () => {
+    const caminho = join(pasta, "31337", "estado.json");
+    expect(lerEstado(caminho)).toBeNull();
+    const e = estadoPelaMetade();
+    gravarEstado(caminho, e);
+    expect(lerEstado(caminho)).toEqual(e);
+    // gravação por arquivo temporário + troca de nome: não sobra arquivo pela metade na pasta
+    expect(readdirSync(join(pasta, "31337"))).toEqual(["estado.json"]);
+    expect(readFileSync(caminho, "utf8").endsWith("\n")).toBe(true);
+  });
+
+  it("arquivo corrompido é erro, nunca 'começar do zero' (repetiria transações já mineradas)", () => {
+    const caminho = join(pasta, "corrompido.json");
+    writeFileSync(caminho, '{"versao":1,"passos":{');
+    expect(() => lerEstado(caminho)).toThrow(ErroDeEstado);
+    writeFileSync(caminho, "");
+    expect(() => lerEstado(caminho)).toThrow(ErroDeEstado);
+  });
+
+  it("o estado guarda as tentativas recusadas e os cadeados, sem nenhum segredo", () => {
+    const e = estadoNovo(CHAIN, ASSINATURA);
+    expect(e).toEqual({ versao: 1, chainId: CHAIN, assinaturaDoPlano: ASSINATURA, passos: {}, tentativasRecusadas: {}, cadeados: {} });
+    expect(JSON.stringify(e)).not.toMatch(/segredo|mnem|chave/i);
+  });
+});
+
+describe("apoio de rede do setup", () => {
+  it("comRetentativa insiste em leitura que falha e devolve a primeira resposta boa", async () => {
+    let chamadas = 0;
+    const resposta = await comRetentativa(
+      async () => {
+        chamadas++;
+        if (chamadas < 3) throw new Error("RPC fora do ar");
+        return "ok";
+      },
+      { tentativas: 5, esperaMs: 1 },
+    );
+    expect(resposta).toBe("ok");
+    expect(chamadas).toBe(3);
+  });
+
+  it("comRetentativa desiste depois do limite e mostra o último erro", async () => {
+    let chamadas = 0;
+    const erro = await comRetentativa(
+      async () => {
+        chamadas++;
+        throw new Error(`falha ${chamadas}`);
+      },
+      { tentativas: 3, esperaMs: 1, oQue: "ler o saldo" },
+    ).catch((e: unknown) => e as Error);
+    expect(chamadas).toBe(3);
+    expect(erro.message).toMatch(/ler o saldo/);
+    expect(erro.message).toMatch(/3 tentativas/);
+    expect((erro.cause as Error).message).toBe("falha 3");
+  });
+
+  it("comRetentativa não insiste quando o erro é definitivo", async () => {
+    let chamadas = 0;
+    await expect(
+      comRetentativa(
+        async () => {
+          chamadas++;
+          throw new Error("definitivo");
+        },
+        { tentativas: 5, esperaMs: 1, definitivo: () => true },
+      ),
+    ).rejects.toThrow("definitivo");
+    expect(chamadas).toBe(1);
+  });
+
+  it("dadosDoRevert acha os dados da recusa dentro do erro do viem, em qualquer profundidade", () => {
+    const dados = `0xb68e07ad${"00".repeat(12)}${"a1".repeat(20)}`;
+    expect(dadosDoRevert({ name: "CallExecutionError", cause: { cause: { code: 3, data: dados } } })).toBe(dados);
+    expect(dadosDoRevert({ data: { data: dados } })).toBe(dados);
+    expect(dadosDoRevert(new Error("tempo esgotado"))).toBeNull();
+    expect(dadosDoRevert({ cause: { data: "não é hexadecimal" } })).toBeNull();
+    expect(dadosDoRevert(null)).toBeNull();
+  });
+});
