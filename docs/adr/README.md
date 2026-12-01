@@ -31,6 +31,9 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0021](0021-etherscan-so-no-desenvolvimento.md) | Etherscan só no desenvolvimento (MCP sem chave e verificação), nunca na demo | Proposta |
 | [0022](0022-poseidon2-e-constantes-de-dominio.md) | Poseidon2 do `noir-lang/poseidon` v0.4.0 e do `bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste | Aceita |
 | [0023](0023-contratos-bloqueio-papeis-e-consulta.md) | Contratos: bloqueio nos dois sentidos, papéis, leitura por consulta (`raizDe`, `versaoAtual`, `valorDe`) e validação da impressão | Aceita |
+| [0024](0024-crs-servido-pelo-site.md) | Parâmetros de criptografia (CRS) servidos pelo próprio site, mantidos no repositório e declarados | Aceita |
+| [0025](0025-pedido-resposta-e-conferencia.md) | Formato do link do pedido e da resposta, "mais de" = piso + 1, nullifier repetido sinaliza, investidor confere o pedido | Aceita |
+| [0026](0026-rpcs-publicos-da-sepolia.md) | RPCs públicos da Sepolia medidos: cache como fonte do histórico, leitura até o bloco `finalized`, reserva trocada | Proposta |
 
 ## Ainda sem decisão (sem ADR)
 

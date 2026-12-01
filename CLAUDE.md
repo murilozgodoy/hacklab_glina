@@ -299,7 +299,7 @@ Todos os valores com 6 casas decimais. Exemplo ilustrativo: R$ 1.000.000, cota a
 - Arredondar para cima é o lado seguro: nunca confirma quem ficou abaixo.
 - **Quem verifica recalcula o mínimo sozinho** e só aceita se o `minimo` do comprovante for igual. O investidor não consegue escolher um mínimo menor.
 - **O pedido guarda a versão do preço.** Se a gestora corrigir o preço depois que o pedido foi feito, o mínimo recalculado mudaria e um comprovante honesto seria recusado. Por isso o pedido leva o número `versaoValor`, que entra no código de pedido. O verificador recalcula com essa versão e avisa se houve correção depois.
-- Para investidor qualificado, a regra é "superior a": somar uma unidade ao mínimo e escrever "mais de".
+- Para investidor qualificado, a regra é "superior a": o mínimo é `piso(...) + 1`, o menor saldo cujo valor é estritamente maior que o pedido, e o texto é "mais de" (ADR 0025).
 - Preço e câmbio são **fictícios** e declarados assim.
 - A linha do tempo também mostra o valor da posição em reais, com a data do preço e o selo 🟡.
 
@@ -464,7 +464,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - `registrar(bytes32 impressao)`: chamado pela própria carteira, um cadeado por carteira. Recusa impressão zero, impressão já usada por qualquer carteira (inclusive uma antiga, já trocada) e impressão maior ou igual ao módulo do BN254 (ADR 0023). Sem isso, uma impressão inválida faria o snapshot recusar a foto inteira.
 - `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos. Mesmas recusas do `registrar` (ADR 0023).
 - O contrato não calcula Poseidon. Só guarda a impressão.
-- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. Consulta: `raizDe(snapshotId)` (seção 6.1, ADR 0023).
+- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. As fotos são sequenciais a partir de 1: só aceita `snapshotId == ultimoSnapshot() + 1`. Consultas: `raizDe(snapshotId)` e `ultimoSnapshot()` (seção 6.1, ADR 0023).
 - `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos.
 - Contratos verificados no explorador.
 
@@ -578,6 +578,7 @@ event RoleGranted(bytes32 indexed role, address indexed account, address indexed
 event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
 event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
 error CarteiraBloqueada(address carteira); // seletor 0xb68e07ad: transferência, emissão ou resgate com carteira bloqueada (envio ou recebimento)
+error QuantidadeZero();                     // qualquer movimentação de valor zero: o contrato nunca emite Transfer de valor 0
 ```
 
 Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), sem varrer blocos; os eventos continuam para o histórico e o indexador:
@@ -585,8 +586,9 @@ Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), 
 ```solidity
 // CotaToken
 function bloqueada(address carteira) external view returns (bool);
-// Cadeados: raiz zero = foto não publicada
+// Cadeados: raiz zero = foto não publicada; ultimoSnapshot zero = nenhuma foto. As fotos são sequenciais a partir de 1
 function raizDe(uint64 snapshotId) external view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas);
+function ultimoSnapshot() external view returns (uint64);
 // ValorCota: versaoAtual zero = nada publicado; valorDe devolve zeros se a versão não existe e nunca reverte
 function versaoAtual(uint64 snapshotId) external view returns (uint32);
 function valorDe(uint64 snapshotId, uint32 versao) external view returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
@@ -909,7 +911,7 @@ Escolha: **Sepolia** (chainId 11155111). Reserva: **Base Sepolia** (chainId 8453
 | Explorador e verificação de contrato | Etherscan, o mais conhecido da banca | Basescan e Blockscout, também bons |
 | Moeda de teste para 30 a 50 carteiras | Gas pago em ETH de L1 de teste. Faucets dão pouco por dia e alguns pedem saldo na mainnet. Com gas baixo, uma carteira abastecida distribui para todas | Custo quase zero por transação |
 | RPC público | Vários, com limite de uso | `sepolia.base.org`, com limite |
-| Leitura de eventos | Um bloco a cada 12 s, poucos blocos para varrer | Um bloco a cada 2 s, seis vezes mais blocos para ler em faixas |
+| Leitura de eventos | Um bloco a cada 12 s, poucos blocos para varrer | **Medido em 30/11 (ADR 0026): um bloco a cada 0,2 s** e `eth_getLogs` limitado a 200 blocos no RPC público. Ler eventos no navegador só com cache |
 | Verificador UltraHonk on-chain (extra) | Milhões de gas por verificação; possível, mas consome o ETH de teste | Barato |
 | Futuro | Fim de vida anunciado; em out/2026 ainda funcionava | Depende da Sepolia por baixo, então o risco é o mesmo |
 
@@ -975,7 +977,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Indexador só grava eventos confirmados (algumas confirmações ou bloco finalizado), contra reorgs; a tela mostra "aguardando confirmação" nos recentes | Proposta |
 | 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado | Proposta |
 | 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
-| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
+| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Fechada (implementado e testado, ADR 0025) |
 | 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
 | 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
 | 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
@@ -984,9 +986,14 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
-| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; emitir ou resgatar zero recusado; bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `versaoAtual`, `valorDe`, `bloqueada` (ADR 0023, pedido do Nader) | Fechada |
+| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
+| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
+| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Proposta, decide C (Murilo) |
+| 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
+| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
+| 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) | Fechada (Nader, pelo time) |
+| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Fechada (Nader, pelo time) |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
@@ -995,26 +1002,28 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h00, por Gabriel (ADR 0023 com as decisões dos contratos e a leitura por consulta; vetor cruzado publicado como branch; `Cadeados` e `ValorCota` começando). Antes: 21h56, Gabriel; 21h55, Nader (sessão de agentes no resto da parte do B).
+Última atualização: 30/11, 22h15, por Gabriel (árvore e vetor cruzado na main, `79b8821`; RPCs medidos, ADR 0026). Antes: Nader (`bbfecea`, decisões do CRS e do pedido; telas em andamento).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
 | Papéis A, B, C | todos | Feito: A = Gabriel, B = Nader, C = Murilo | — |
 | Ambiente do Gabriel (WSL, Node, Foundry, nargo, bb) | A (Gabriel) | Pronto. Esqueleto da main conferido no Linux: núcleo 2 de 2, `forge build`, `nargo test`, typecheck e build do site (12 páginas) | Murilo e Nader conferem as versões do ADR 0017 nas máquinas deles |
-| Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
+| Rede de teste e fundos | A | **RPCs medidos** (30/11, ADR 0026): Sepolia saudável; `publicnode` como principal; o dRPC do `.env.example` não atendia mais e foi trocado pelo `thirdweb`; histórico com mais de uns 35 h falha às vezes no publicnode, então o `cache.json` vira a fonte principal do histórico. Faucets e deploy verificado: a fazer | Faucets e deploy de teste verificado no Etherscan, quando o Gabriel liberar a Sepolia |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken` pronto na branch `contratos/cota-token`**, ainda fora da main: 34 de 34 testes, ciclo inteiro conferido no Anvil, escolhas confirmadas pelo Gabriel (ADR 0023). Em revisão por sessão nova (seção 7.2). **`Cadeados` e `ValorCota` começando agora** (30/11, 22h), em branches próprias, com as funções de consulta do ADR 0023 | `CotaToken`: aplicar a revisão e fixar o compilador; depois merge. `Cadeados` e `ValorCota`: testes, Anvil, revisão |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken`** na branch `contratos/cota-token`, ainda fora da main: 34 de 34 testes, ciclo conferido no Anvil, revisão independente feita. A revisão achou 1 defeito (qualquer um gravava `Transfer` de valor zero no histórico de outra carteira) e 1 teste invariante fraco; **correções sendo aplicadas** (30/11, 22h11): zero recusado em tudo, invariante que reconstrói saldos pelos eventos, testes de papéis, compilador fixado (solc 0.8.39, evm cancun). **`Cadeados`** (branch `contratos/cadeados`, com `ultimoSnapshot`) e **`ValorCota`** (branch `contratos/valor-cota`) **em andamento**, testes primeiro e Anvil | Terminar as correções do `CotaToken` e conferir; revisão de `Cadeados` e `ValorCota`; merge dos três; depois o script de setup |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
-| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde e publicado como branch `zk/vetor-cruzado-adr22`** (commit `8cb0ebb`), ainda fora da main. Adaptado ao ADR 0022: hash só pelo `poseidon.ts`, testes chamam as funções do `main.nr` (só entram as linhas `mod vetores; mod vetor_cruzado;`). Núcleo 57 de 57, nargo 26 de 26. Vetores novos: nullifier (3 entradas) e Poseidon2 de 5 entradas (formato do `desafio`). Teste que falha se `vetores.json` e `vetores.nr` divergirem. Tipos do Node separados: `nucleo/src` não compila com `Buffer` ou `process` (mexe em `nucleo/tsconfig.json`, `nucleo/package.json` e `scripts/package.json`). Revisão independente: nada grave | Merge na main quando o Gabriel liberar e depois do commit do B (para não conflitar em `nucleo/package.json`) |
-| Árvore em TypeScript | C | **Feita**, na branch `zk/vetor-cruzado-adr22`: `nucleo/src/arvore.ts` (`folha`, `montarArvore`, `raiz`, `posicao`, `caminho`, `raizPeloCaminho`, assíncronas, sobre o `poseidon.ts`), importável por `@hacklab/nucleo/arvore`. Murilo: não reescrever | Entra na main com o vetor cruzado. B troca a função interna do `foto.ts` por ela; C usa no snapshot |
+| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Pronto, na main** (30/11, commit `79b8821`). O Noir recalcula tudo a partir dos segredos, chamando as funções do `main.nr`; referência externa `Poseidon2(4, 8)` do próprio bb.js; vetores de 2, 3 e 5 entradas, nullifier, raiz vazia, raiz de 3 folhas e caminho. `nucleo/test/vetores.test.ts` falha se `vetores.json` e `vetores.nr` divergirem. Na main: núcleo 171 de 171, nargo 26 de 26; bytecode e ABI iguais aos de `circuits/compilado/`. Revisão independente: nada grave | Se o bb.js, o nargo ou a `poseidon` mudarem de versão, rodar `npm run gerar-vetores -w scripts` e os testes |
+| Árvore em TypeScript | C | **Pronta, na main** (30/11, commit `79b8821`): `nucleo/src/arvore.ts` (`folha`, `montarArvore`, `raiz`, `posicao`, `caminho`, `raizPeloCaminho`, assíncronas, sobre o `poseidon.ts`), importável por `@hacklab/nucleo/arvore`. Feita pelo Gabriel junto com o vetor cruzado. Murilo: não reescrever | B troca a função interna do `foto.ts` por ela; C usa no snapshot |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | **Pronto** (30/11): 4 restrições, **3.790 portas** (eram 4.357; a revisão do Gabriel achou que o `if/else` fazia dois hashes por nível, e agora é um só, o que deixa o circuito abaixo de 4.096), 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
 | Motor do comprovante (`criarMotor` → `gerarComprovante`, `verificarComprovante`) | B | **Funciona no Node** (30/11): 6 de 6 testes com prova real (válido aceito; mínimo acima do saldo e segredo errado recusados ao gerar; prova com 1 byte trocado, outro mínimo e outro código de pedido recusados ao verificar). 94 ms para gerar no Mac (backend nativo), 14.656 bytes | Medir no navegador e no iPhone; CRS servido pelo próprio site |
-| Conversão, pedido, conferência e telas de `/provar` e `/verificar` | B | **Em andamento** (30/11, 21h55, ainda fora da main). Uma sessão com agentes está escrevendo: `nucleo/src/conversao.ts`, `pedido.ts`, `foto.ts`, `conferencia.ts` e testes; `web/lib/motor.ts` e `isolamento.ts` (motor em WASM no navegador, CRS servido pelo site); página `/diagnostico` para medir no celular; telas `/provar` e `/verificar`; dados de desenvolvimento em `web/public/dev/` (`scripts/dev-foto.ts`). Em paralelo, a revisão do circuito por sessão nova (seção 7.2) e uma auditoria final. **Quem não é B: não mexer nesses arquivos nem em `web/next.config.ts` e `nucleo/src/index.ts` até o commit do Nader** | Commit quando testes, build e o ciclo no Chrome passarem |
+| Conversão, pedido, foto e conferência no `nucleo/` | B | **Pronto** (30/11): `conversao.ts`, `pedido.ts`, `foto.ts`, `conferencia.ts`; 128 de 128 testes no núcleo, 12 com prova real; código quebrado de propósito em 6 pontos e a suíte acusou os 6 (ADR 0025) | Feito em 30/11: `foto.ts` usa a `arvore.ts` do Gabriel (mesma raiz de antes) e `nucleo/src` compila sem os tipos do Node. Falta: `Fontes` com viem quando os contratos tiverem endereço |
+| Motor no navegador, CRS e `/diagnostico` | B | **Funciona no Chrome** (30/11), em dev e produção local: comprovante válido em 69 a 77 ms com 8 threads e 120 a 136 ms com uma; verificar em 19 a 28 ms; nenhuma requisição a outro domínio (ADR 0024) | Medir no Safari do iPhone e num Android em `/pt/diagnostico`; conferir na Vercel; decidir a licença do CRS |
+| Telas de `/provar` e `/verificar` | B | **Em andamento** (sessão de agentes). Não mexer em `web/app/[locale]/provar`, `verificar`, `web/lib`, `web/components` e `web/messages/pt.json` até o commit do Nader | Ciclo completo no Chrome, depois commit |
 | `/cota`, selos, valor em reais | A | A fazer | Linha do tempo com dados falsos no formato 6.2 |
 | Catálogos `en` e `es` | A | A fazer | Quinta |
 | Teste com 5 pessoas acima de 50 anos | A, B e C (2, 2 e 1) | A fazer | Quarta à noite |

@@ -13,3 +13,7 @@ export * from "./tipos";
 export * from "./constantes";
 export * from "./poseidon";
 export * from "./comprovante";
+export * from "./conversao";
+export * from "./foto";
+export * from "./pedido";
+export * from "./conferencia";

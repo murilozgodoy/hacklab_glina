@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Só os testes enxergam os tipos do Node (leem arquivos com node:fs).
+    "types": ["node"]
+  },
+  "include": [".", "../src"]
+}

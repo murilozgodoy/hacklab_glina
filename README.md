@@ -30,3 +30,15 @@ npm test                    # núcleo, contratos e circuito
 
 - `nargo` 1.0.0, `bb` 6.0.0, `@aztec-foundation/bb.js` 6.0.0, `@noir-lang/noir_js` 1.0.0. As três precisam andar juntas (seção 5.2 do `CLAUDE.md`).
 - Foundry 1.10.1, forge-std v1.17.0, OpenZeppelin Contracts v5.7.0.
+
+## Componentes de terceiros que não são pacotes
+
+| Arquivo | O que é | Origem | Licença |
+| --- | --- | --- | --- |
+| `web/public/crs/bn254_g1.dat` (524.288 bytes, sha256 `d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0`) | Parâmetros públicos de criptografia (CRS): os primeiros 8.192 pontos, sem compressão | `crs.aztec-cdn.foundation`, os mesmos bytes que o `bb.js` baixa sozinho | Sem licença escrita. Parâmetros públicos de uma cerimônia (ADR 0024) |
+| `web/public/crs/bn254_g2.dat` (128 bytes, sha256 `01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f`) | Idem, ponto G2 | Idem | Idem |
+| `noir-lang/poseidon` v0.4.0 | Poseidon2 do circuito, baixado pelo `nargo` | github.com/noir-lang/poseidon | Apache-2.0 |
+
+## Dados fictícios
+
+Tudo é fictício e roda só em rede de teste. Enquanto os contratos não têm endereço, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios.
