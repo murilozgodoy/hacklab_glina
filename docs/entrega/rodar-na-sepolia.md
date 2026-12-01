@@ -4,7 +4,7 @@
 
 **O cuidado que manda em tudo.** Uma foto publicada não se corrige. Só a foto seguinte a substitui, e a errada fica no histórico para sempre. Por isso o comando recusa muita coisa. Quando ele recusar, não force: leia a mensagem e procure a linha dela na seção 5.
 
-**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Todos foram corrigidos e cada um tem teste (`nucleo/test/comandos.anvil.test.ts`). Estes comandos ainda **não rodaram na Sepolia**.
+**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Os 3 e mais 6 foram corrigidos, com teste (`nucleo/test/comandos.anvil.test.ts`). Depois, o roteiro foi seguido do começo ao fim com o setup do Gabriel (branch `setup/anvil`), numa rede local que se apresentava como rede pública: 2 fotos publicadas, auditoria com 28 de 28 linhas iguais nas duas, preço corrigido lido pelo indexador. Estes comandos ainda **não rodaram na Sepolia**.
 
 ---
 
@@ -12,13 +12,15 @@
 
 Conferir, nesta ordem:
 
-1. **O setup terminou** e os três contratos estão publicados. Anote o número de carteiras com cadeado que o setup criou: você vai comparar com a foto.
-2. **O `.env` da raiz tem os endereços desta publicação:** `COTA_TOKEN_ADDRESS`, `CADEADOS_ADDRESS`, `VALOR_COTA_ADDRESS` e `BLOCO_INICIAL`.
+1. **O setup terminou** e os três contratos estão publicados. Guarde a última linha de conferência dele, que é assim: `conferência: saldos, bloqueios e cadeados batem com o plano no bloco N; X cadeados com pelo menos R$ 60 mil e Y com mais de R$ 1 milhão`. Os três números (`N`, `X` e `Y`) são comparados com o indexador e com a foto.
+2. **Os arquivos do setup foram copiados para o site:** `npm run publicar-dados -w scripts -- --rede 11155111`. É dali que o indexador lê as tentativas recusadas. Sem isso, o cache sai com 0 tentativas.
+3. **O `.env` da raiz tem os endereços desta publicação:** `COTA_TOKEN_ADDRESS`, `CADEADOS_ADDRESS`, `VALOR_COTA_ADDRESS` e `BLOCO_INICIAL`.
+   - Os quatro valores estão em `scripts/saida/11155111/enderecos.json`, que o setup grava (`contratos` e `blocoInicial`).
    - `BLOCO_INICIAL` é o bloco em que o `CotaToken` foi publicado, tirado do recibo da publicação. Não é "o bloco de agora". Se ele ficar depois da primeira emissão, o indexador recusa.
-3. **A variável `CONFIRMACOES` não existe** no `.env` nem no terminal: `env | grep CONFIRMACOES` não pode mostrar nada. Ela só serve na rede local.
-4. **Não há cache de ensaio** em `web/public/cache.json`. Se houver um arquivo de outra rede, o indexador avisa e lê do início; apagar antes evita dúvida.
-5. **A carteira que publica tem o papel `ADMIN` nos dois contratos** (`Cadeados` e `ValorCota`) e moeda de teste. O ensaio do passo 3 mostra isso numa linha.
-6. **Passaram uns 15 minutos desde a última transação do setup.** O indexador só lê até o bloco final da rede, que na Sepolia fica cerca de 15 minutos atrás. Antes disso, as últimas movimentações ainda não aparecem.
+4. **A variável `CONFIRMACOES` não existe** no `.env` nem no terminal: `env | grep CONFIRMACOES` não pode mostrar nada. Ela só serve na rede local.
+5. **Não há cache de ensaio** em `web/public/cache.json`. Se houver um arquivo de outra rede, o indexador avisa e lê do início; apagar antes evita dúvida.
+6. **A carteira que publica tem o papel `ADMIN` nos dois contratos** (`Cadeados` e `ValorCota`) e moeda de teste. O ensaio do passo 3 mostra isso numa linha.
+7. **Passaram uns 15 minutos desde a última transação do setup.** O indexador só lê até o bloco final da rede, que na Sepolia fica cerca de 15 minutos atrás. Antes disso, ele grava um cache certo para um bloco do meio do setup, com menos carteiras e sem os cadeados. No ensaio numa rede local, rodar cedo demais deu "20 carteiras" no lugar de 35 e, no snapshot, `FOTO_VAZIA`.
 
 ---
 
@@ -37,13 +39,16 @@ Só leitura, sem chave. Tem de mostrar os dois RPCs na rede 11155111 e "as duas 
 ### Passo 2. Indexador
 
 ```
-npm run indexador -w scripts
+CADASTRADAS_ARQUIVO=saida/11155111/cadastradas.json npm run indexador -w scripts
 ```
+
+A variável aponta para a lista de carteiras da estrutura que o setup gravou (o caminho é a partir da pasta `scripts/`). Sem ela, toda transferência entre duas carteiras da estrutura aparece na tela como "destino sem cadastro". Use a mesma variável em todas as vezes que rodar o indexador.
 
 Grava `web/public/cache.json`. Confira na saída:
 
-- o número de carteiras é o do setup;
-- `0 carteiras com saldo divergente`. Se não for zero, pare (seção 5).
+- em `blocos A a B`, o `B` é maior ou igual ao bloco `N` da conferência do setup. Se for menor, é cedo demais: espere e rode de novo;
+- `0 carteiras com saldo divergente`. Se não for zero, pare (seção 5);
+- o número de tentativas recusadas é o do setup (5, no cenário de hoje), e `carteiras cadastradas informadas pelo setup` não é zero.
 
 Se ele disser **"NÃO gravou o cache"**, nada mudou no disco. A mensagem diz o motivo.
 
@@ -60,10 +65,10 @@ Leia a saída inteira antes de seguir:
 | Linha | O que conferir |
 | --- | --- |
 | `cache conferido com a rede no bloco N` | Tem de aparecer. É a releitura do total de cotas, do saldo, do cadeado e do bloqueio de cada carteira |
-| `foto 1, bloco N, data AAAA-MM-DD, X cadeados` | O número da foto é o esperado. `X` é o número de carteiras com cadeado do setup, menos as bloqueadas e as zeradas |
+| `foto 1, bloco B, data AAAA-MM-DD, K cadeados` | O número da foto é o esperado. `K` é o número de carteiras com cadeado do setup, menos as bloqueadas e as zeradas (no cenário de hoje: 30 cadeados, 28 na foto) |
 | `soma dos saldos na foto` e `total de cotas do contrato` | A diferença entre as duas é o saldo de quem ficou fora |
 | `ficaram fora` | Os motivos fazem sentido: `SEM_CADEADO`, `SALDO_ZERO`, `BLOQUEADA` |
-| `grupo de anonimato para pelo menos R$ 60000` e `para mais de R$ 1000000` | Sem "AVISO: menos de 5". Com o aviso, a demo mostraria privacidade fraca nessa faixa |
+| `grupo de anonimato para pelo menos R$ 60000` e `para mais de R$ 1000000` | São os números `X` e `Y` da conferência do setup (18 e 9, no cenário de hoje), sem "AVISO: menos de 5". Com o aviso, a demo mostraria privacidade fraca nessa faixa |
 | `quem publica: 0x… (ADMIN no Cadeados: sim; no ValorCota: sim; saldo: …)` | Os dois "sim" e saldo maior que zero |
 
 ### Passo 4. Publicar
@@ -102,7 +107,7 @@ npm run indexador -w scripts
 
 ### Passo 7. Publicar os arquivos
 
-Commit de `web/public/cache.json`, `web/public/fotos/1.json` e `web/public/fotos/1.cache.json`, e novo deploy do site. O site só mostra dados novos depois do deploy.
+Commit de `web/public/cache.json`, `web/public/fotos/1.json` e `web/public/fotos/1.cache.json`, junto com os arquivos que o `publicar-dados` copiou, e novo deploy do site. O site só mostra dados novos depois do deploy.
 
 ---
 
