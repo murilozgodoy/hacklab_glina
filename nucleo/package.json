@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./arvore": "./src/arvore.ts",
-    "./abis": "./src/abis.ts"
+    "./abis": "./src/abis.ts",
+    "./eventos": "./src/eventos.ts",
+    "./tradutor": "./src/tradutor.ts"
   },
   "scripts": {
     "test": "vitest run",
