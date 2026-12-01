@@ -119,11 +119,12 @@ Commit de `web/public/cache.json`, `web/public/fotos/1.json` e `web/public/fotos
 
 ## 3. Se o `snapshot --publicar` parar no meio
 
-A última linha diz em qual destes quatro casos você está.
+A última linha diz em qual destes cinco casos você está.
 
 | O que apareceu | O que quer dizer | O que fazer |
 | --- | --- | --- |
-| `NÃO publicou nada.` | Nenhuma transação foi enviada | Resolver o motivo da mensagem e rodar de novo |
+| `NÃO publicou nada.` | Nenhuma transação foi enviada. Se o contrato recusou, a mensagem diz o nome da recusa (`O contrato recusou: …`) | Resolver o motivo da mensagem e rodar de novo |
+| `PAROU NO MEIO.` com `nada foi enviado nesta rodada, porque o contrato recusaria a raiz (RaizJaPublicada(N))` | Uma rodada anterior enviou a raiz desta mesma foto, e ela ainda não entrou num bloco | Esperar um minuto e rodar **o mesmo comando** de novo. Não rode o indexador |
 | `PAROU NO MEIO.` com `a transação da RAIZ … foi enviada … e ainda não foi confirmada` | A transação pode entrar num bloco a qualquer momento | Esperar um minuto e rodar **o mesmo comando** de novo |
 | `PAROU NO MEIO.` com `o envio da transação da RAIZ … falhou, e não dá para saber se ela chegou à rede` (ou `O envio da transação do VALOR falhou`) | O envio deu erro, e a transação pode ter chegado | Esperar um minuto e rodar **o mesmo comando** de novo. Se ela não chegou, o comando publica; se chegou, ele reconhece e só termina o que faltou |
 | `PAROU NO MEIO.` com `a RAIZ da foto N ESTÁ PUBLICADA` | A foto está publicada; faltou o valor | Rodar **o mesmo comando** de novo, com o preço e o câmbio |
