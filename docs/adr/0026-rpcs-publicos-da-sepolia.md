@@ -27,6 +27,20 @@ Outros fatos:
 - **Base Sepolia:** hoje sai um bloco a cada 0,2 s, e não a cada 2 s, como diz a seção 11.1. Com faixas de 200 blocos, seis dias de histórico seriam cerca de 13 mil chamadas.
 - **Página isolada (COEP `require-corp`):** pelos cabeçalhos, a chamada do navegador ao RPC passa, porque é um pedido CORS aprovado. Nunca usar `credentials: 'include'`, porque o publicnode responde com `*` e o navegador bloquearia.
 
+### Gás na Sepolia, medido em 01/12 (só `eth_estimateGas`, nada enviado)
+A atualização ativada em 06/10/2026 (Glamsterdam; `eth_config` mostra a ativação no timestamp 1791294816) encareceu muito tudo o que cria estado novo:
+
+| Operação | Gás na Sepolia hoje | Antes, pelo Anvil padrão |
+| --- | --- | --- |
+| Mandar ETH para uma carteira nova | 207.391 | 21.000 |
+| Mandar ETH para um endereço que já existe | 19.653 | 21.000 |
+| Publicar o `CotaToken` | 7.178.566 | cerca de 1 milhão |
+| Publicar o `Cadeados` | 4.854.543 | cerca de 0,8 milhão |
+| Publicar o `ValorCota` | 7.390.579 | cerca de 1 milhão |
+
+- A taxa base estava em 8 wei, então o custo em ETH continua irrisório. O problema são os **limites fixos de gás**: o `registrar` passou de uns 150 mil para uns 238 mil (medido num Anvil com `--hardfork amsterdam`).
+- **Regra para todo script que envia transação na Sepolia:** estimar o gás de cada chamada e aplicar uma margem, nunca usar limite fixo herdado do Anvil padrão. Testar também com `anvil --hardfork amsterdam`.
+
 ## O que isso muda
 
 1. **O `cache.json` deixa de ser reserva e vira a fonte principal do histórico.** Durante a avaliação, os eventos de 01 a 03/12 terão de 2 a 6 dias, bem dentro da faixa em que o publicnode falha. Proposta: a página monta a linha do tempo a partir do cache e busca ao vivo só os blocos **depois** do `blocoFinal` do cache. O selo "ao vivo" ou "cópia de dd/mm hh:mm" continua.
