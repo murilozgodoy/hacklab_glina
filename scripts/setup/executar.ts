@@ -741,8 +741,9 @@ async function conferirNaRede(c: Contexto): Promise<Conferencia> {
     if (temCadeado !== w.cadeado || (w.cadeado && impressao.toLowerCase() !== esperada)) {
       problemas.push(`${w.nome}: cadeado ${impressao} na rede, ${esperada ?? "nenhum"} no plano`);
     }
-    // Grupo de anonimato como o snapshot conta: cadeado registrado e saldo maior que zero (ADR 0023).
-    if (temCadeado && saldo > 0n) {
+    // Grupo de anonimato como o snapshot conta (nucleo/src/snapshot.ts): cadeado registrado, saldo
+    // maior que zero e carteira não bloqueada (a bloqueada fica fora da foto).
+    if (temCadeado && saldo > 0n && !bloqueada) {
       if (saldo >= BigInt(c.plano.minimos.sessentaMil)) comSessentaMil++;
       if (saldo >= BigInt(c.plano.minimos.umMilhao)) comUmMilhao++;
     }

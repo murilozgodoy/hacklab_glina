@@ -79,6 +79,33 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
     if (achada === undefined) throw new Error(`sem a carteira ${nome}`);
     return achada;
   };
+  /**
+   * Quem entra na foto, pela regra do snapshot (nucleo/src/snapshot.ts): cadeado registrado, saldo
+   * maior que zero e carteira não bloqueada. Os números dos testes saem daqui, nunca fixos.
+   */
+  const naFoto = (c: CarteiraDoPlano) => c.cadeado && BigInt(c.saldoFinal) > 0n && !c.bloqueadaNoFim;
+  const nNaFoto = plano.carteiras.filter(naFoto).length;
+  /** Os exemplos de que os testes dependem: a bloqueada fica fora; aportes e acima de 1 milhão, dentro. */
+  const conferirExemplosNaFoto = () => {
+    expect(naFoto(w("bloqueio"))).toBe(false);
+    expect(w("bloqueio").cadeado && BigInt(w("bloqueio").saldoFinal) > 0n).toBe(true); // fica fora só por estar bloqueada
+    expect(naFoto(w("aportes"))).toBe(true);
+    expect(naFoto(w("acima-de-1-milhao"))).toBe(true);
+  };
+  /** Cada segredo de demonstração acha a sua carteira na foto, com o saldo dela; quem fica fora não é achado. */
+  const conferirSegredosNaFoto = async (foto: Foto) => {
+    const exemplos = lerJson<{ exemplos: { rotulo: string; carteira: Endereco; segredo: string | null; saldo: string }[] }>("exemplos.json").exemplos;
+    const vistos = new Set<string>();
+    for (const x of exemplos) {
+      if (x.segredo === null) continue;
+      const posicao = await localizarNaFoto(foto, await impressao(hexParaCampo(x.segredo)!));
+      const carteira = plano.carteiras.find((c) => c.endereco === x.carteira)!;
+      if (naFoto(carteira)) expect(posicao?.saldo.toString(), x.rotulo).toBe(x.saldo);
+      else expect(posicao, x.rotulo).toBeNull();
+      vistos.add(x.rotulo);
+    }
+    for (const r of ["bloqueio", "aportes", "acima-de-1-milhao"]) expect(vistos.has(r), r).toBe(true);
+  };
   const artefatos = lerArtefatosSePuder();
   function lerArtefatosSePuder() {
     try {
@@ -397,13 +424,15 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
     for (const c of plano.carteiras) {
       const saldo = await ler<bigint>("CotaToken", "balanceOf", [c.endereco]);
       const temCadeado = BigInt(await ler<Hex>("Cadeados", "impressaoDe", [c.endereco])) !== 0n;
-      if (!temCadeado || saldo === 0n) continue;
+      const bloqueada = await ler<boolean>("CotaToken", "bloqueada", [c.endereco]);
+      // A regra da foto (nucleo/src/snapshot.ts): cadeado, saldo maior que zero e não bloqueada.
+      if (!temCadeado || saldo === 0n || bloqueada) continue;
       if (saldo >= 1_176_470_589n) sessentaMil++;
       if (saldo >= 19_607_843_138n) umMilhao++;
     }
     expect(sessentaMil).toBeGreaterThanOrEqual(5);
     expect(umMilhao).toBeGreaterThanOrEqual(5);
-    expect({ sessentaMil, umMilhao }).toEqual({ sessentaMil: plano.grupos.sessentaMil, umMilhao: plano.grupos.umMilhao });
+    expect({ sessentaMil, umMilhao }).toEqual({ sessentaMil: plano.grupos.sessentaMilSemBloqueadas, umMilhao: plano.grupos.umMilhaoSemBloqueadas });
     expect(setup.gruposDeAnonimato).toEqual({ sessentaMil, umMilhao });
     expect(completa.grupos).toEqual({ sessentaMil, umMilhao });
   });
@@ -657,20 +686,16 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
 
     it("a foto montada a partir do cache tem os grupos de anonimato e acha os cadeados de exemplo", async () => {
       const { foto, fora } = await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-01" });
-      const comCadeadoESaldo = plano.carteiras.filter((c) => c.cadeado && BigInt(c.saldoFinal) > 0n);
-      expect(foto.folhas).toHaveLength(comCadeadoESaldo.length);
-      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMil);
-      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhao);
+      conferirExemplosNaFoto();
+      expect(foto.folhas).toHaveLength(nNaFoto);
+      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMilSemBloqueadas);
+      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhaoSemBloqueadas);
+      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBeGreaterThanOrEqual(5);
       expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBeGreaterThanOrEqual(5);
       expect(fora.find((f) => f.carteira === w("zerada").endereco)?.motivo).toBe("SALDO_ZERO");
+      expect(fora.find((f) => f.carteira === w("bloqueio").endereco)?.motivo).toBe("BLOQUEADA");
 
-      const exemplos = lerJson<{ exemplos: { rotulo: string; segredo: string | null; saldo: string }[] }>("exemplos.json").exemplos;
-      for (const x of exemplos) {
-        if (x.segredo === null) continue;
-        const posicao = await localizarNaFoto(foto, await impressao(hexParaCampo(x.segredo)!));
-        if (x.rotulo === "zerada") expect(posicao, x.rotulo).toBeNull();
-        else expect(posicao?.saldo.toString(), x.rotulo).toBe(x.saldo);
-      }
+      await conferirSegredosNaFoto(foto);
     });
 
   });
@@ -741,9 +766,10 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
       await createTestClient({ mode: "anvil", transport: http(url) }).mine({ blocks: 1 });
       const r = rodar("snapshot.ts");
       expect(r.codigo, r.saida).toBe(0);
-      const esperadas = plano.carteiras.filter((c) => c.cadeado && BigInt(c.saldoFinal) > 0n).length;
-      expect(esperadas).toBe(29);
-      expect(r.saida).toMatch(/foto 1, bloco \d+, data \d{4}-\d{2}-\d{2} \(dia em Brasília\), 29 cadeados/);
+      conferirExemplosNaFoto();
+      expect(r.saida).toMatch(new RegExp(`foto 1, bloco \\d+, data \\d{4}-\\d{2}-\\d{2} \\(dia em Brasília\\), ${nNaFoto} cadeados`));
+      // A bloqueada é contada entre as que ficaram fora (o snapshot imprime o motivo de cada uma).
+      expect(r.saida).toMatch(/ficaram fora: \d+ carteiras \(.*\b1 BLOQUEADA\b/);
       expect(r.saida).toMatch(/ENSAIO/);
       expect(r.saida).not.toMatch(/AVISO/);
       expect(existsSync(join(pasta, "fotos", "1.json"))).toBe(false);
@@ -766,24 +792,19 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
       expect(await ler<unknown>("ValorCota", "valorDe", [1n, 1])).toEqual([dataDaFoto, 10_200_000n, 5_000_000n]);
 
       // Grupos de anonimato na foto publicada: os do plano, 5 ou mais em cada faixa.
-      expect(foto.folhas).toHaveLength(29);
-      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMil);
-      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhao);
-      expect(plano.grupos.umMilhao).toBeGreaterThanOrEqual(5);
-      // Os segredos de demonstração acham as carteiras de exemplo na foto publicada.
-      const exemplos = lerJson<{ exemplos: { rotulo: string; segredo: string | null; saldo: string }[] }>("exemplos.json").exemplos;
-      for (const x of exemplos) {
-        if (x.segredo === null) continue;
-        const posicao = await localizarNaFoto(foto, await impressao(hexParaCampo(x.segredo)!));
-        if (x.rotulo === "zerada") expect(posicao, x.rotulo).toBeNull();
-        else expect(posicao?.saldo.toString(), x.rotulo).toBe(x.saldo);
-      }
+      expect(foto.folhas).toHaveLength(nNaFoto);
+      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMilSemBloqueadas);
+      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhaoSemBloqueadas);
+      expect(plano.grupos.sessentaMilSemBloqueadas).toBeGreaterThanOrEqual(5);
+      expect(plano.grupos.umMilhaoSemBloqueadas).toBeGreaterThanOrEqual(5);
+      // Os segredos de demonstração acham as carteiras de exemplo na foto publicada (menos as que ficam fora).
+      await conferirSegredosNaFoto(foto);
 
       // Auditoria completa: o cache ainda está no bloco da foto, então a foto é refeita linha a linha.
       const auditoria = rodar("auditar-raiz.ts", ["1"]);
       expect(auditoria.codigo, auditoria.saida).toBe(0);
       expect(auditoria.saida).toMatch(/a raiz BATE/);
-      expect(auditoria.saida).toMatch(/29 de 29 linhas iguais/);
+      expect(auditoria.saida).toMatch(new RegExp(`${nNaFoto} de ${nNaFoto} linhas iguais`));
       expect(auditoria.saida).toMatch(/auditar-raiz: APROVADA/);
     }, 120_000);
 
