@@ -438,7 +438,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 
 ### 5.1 Componentes e donos
 
-A, B e C ainda não têm nome. Preencher na seção 12.
+**A = Gabriel, B = Nader, C = Murilo** (decidido em 30/11, ADR 0020).
 
 | Peça | Dono | Tecnologia |
 | --- | --- | --- |
@@ -943,8 +943,8 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
 | 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
 | 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
-| 30/11 | Nova divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Proposta, falta o ok do time |
-| — | Quem é A, B e C | Aberta |
+| 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
+| 30/11 | Papéis: A = Gabriel, B = Nader, C = Murilo (ADR 0020) | Fechada |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | — | Carteira bloqueada entra na foto? | Aberta |
@@ -960,7 +960,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
-| Papéis A, B, C | todos | A fazer | Definir hoje |
+| Papéis A, B, C | todos | Feito: A = Gabriel, B = Nader, C = Murilo | — |
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |

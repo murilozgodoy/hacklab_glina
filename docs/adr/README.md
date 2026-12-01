@@ -27,11 +27,10 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0017](0017-estrutura-do-monorepo.md) | Estrutura do monorepo e versões fixadas | Aceita |
 | [0018](0018-dependencias-com-licenca-nao-permissiva.md) | `sharp`/libvips (LGPL) e `lightningcss` (MPL) | **Aberta** |
 | [0019](0019-reforcos-propostos.md) | Reforços da seção 4.8 | Parte proposta, parte aberta |
-| [0020](0020-divisao-igual-dos-papeis.md) | Divisão igual: cada um com uma peça técnica, uma da entrega e parte do teste com pessoas | Proposta |
+| [0020](0020-divisao-igual-dos-papeis.md) | Divisão igual dos papéis: A = Gabriel, B = Nader, C = Murilo | Aceita |
 
 ## Ainda sem decisão (sem ADR)
 
-- Quem é A, B e C
 - Nome do projeto e do time (não usar "Cota Clara")
 - Carteira bloqueada entra na foto?
 - Na tela: "carteira" ou "conta"?
