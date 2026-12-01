@@ -29,11 +29,16 @@
       "emissaoRecusada": "Hubo un intento de emitirte {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero tu cuenta estaba bloqueada. No se emitió nada.",
       "resgateRecusado": "Intentaste rescatar {n, plural, one {{quantidade} cuota} other {{quantidade} cuotas}}, pero tu cuenta estaba bloqueada. No se rescató nada."
     },
+    "valor": {
+      "publicado": "La gestora publicó el valor de la cuota del {dataFoto}: {preco} por cuota, con el dólar a {cambio}. Con ese valor, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} cerca de {valorPosicao}.",
+      "corrigido": "La gestora corrigió el valor de la cuota del {dataFoto} a {preco} por cuota, con el dólar a {cambio}. Con la corrección, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} cerca de {valorPosicao}."
+    },
     "complemento": {
       "referenciaInformada": "La gestora informó una referencia de pago. El registro no comprueba que se haya hecho el pago.",
       "referenciaAusente": "La emisión llegó sin referencia de pago.",
       "motivoDoBloqueio": "Motivo informado por la gestora: {motivo}.",
-      "motivoAusente": "No se informó el motivo."
+      "motivoAusente": "No se informó el motivo.",
+      "motivoDaCorrecao": "Motivo informado por la gestora: {motivo}."
     }
   },
   "extrato": {
@@ -142,11 +147,27 @@
       "verRegistro": "Ver registro original",
       "verAtencao": "Ver el punto de atención",
       "vazia": "Ningún movimiento en el historial de esta cuenta.",
-      "semMovimento": "No se movió nada"
+      "semMovimento": "No se movió nada",
+      "posicao": "≈ {valor}"
+    },
+    "historico": {
+      "titulo": "Historial del valor de la cuota",
+      "intro": "La gestora publica el valor de la cuota de cada día. Si se equivoca, publica una corrección, y nada se borra: las versiones anteriores siguen en el registro.",
+      "naoComprova": "El registro guarda el precio que publicó la gestora, pero no verifica si es correcto. Un precio publicado no comprueba que los bienes del fondo existan o hayan sido auditados.",
+      "foto": "Valor del {data}",
+      "vale": "{preco} por cuota, con el dólar a {cambio}",
+      "versao": "Versión {versao}",
+      "corrigido": "Corregido",
+      "motivo": "Motivo informado por la gestora: {motivo}.",
+      "semMotivo": "La gestora no informó el motivo de la corrección.",
+      "publicacao": "Publicado el {dataHora}: {preco} por cuota, con el dólar a {cambio}",
+      "correcao": "Corregido el {dataHora} (versión {versao}): {preco} por cuota, con el dólar a {cambio}",
+      "verRegistro": "Ver registro original"
     },
     "bruto": {
       "abrir": "Cómo está en el registro",
       "explica": "Así guarda el registro público este movimiento. Las cantidades están en unidades mínimas: 1 cuota = 1.000.000 unidades.",
+      "explicaValor": "Así guarda este valor el registro público. El precio y el dólar tienen 6 decimales y sin coma: 10200000 quiere decir 10,20.",
       "campo": "Campo",
       "valor": "Valor en el registro",
       "naFrase": "En la frase",
@@ -157,8 +178,22 @@
         "data": "la fecha",
         "motivo": "el motivo",
         "refPagamento": "la referencia de pago",
+        "dataFoto": "la fecha del valor",
+        "preco": "el precio de la cuota",
+        "cambio": "el dólar",
         "nenhum": "no aparece"
       }
+    },
+    "lina": {
+      "rotulo": "Lina explica",
+      "emissao": "Una emisión es el nacimiento de cuotas nuevas, entregadas a una cuenta. El registro muestra que las cuotas llegaron, pero no comprueba que se hayan pagado.",
+      "transferencia": "Una transferencia es la cuota cambiando de manos, de una cuenta a otra. El registro muestra quién envió, quién recibió y cuánto, pero no muestra el motivo ni si hubo pago entre las dos.",
+      "bloqueio": "Un bloqueo congela la cuenta: mientras dure, las cuotas no salen ni entran. El registro muestra que el bloqueo ocurrió. El motivo es lo que escribió la gestora, y el registro no verifica si es verdadero.",
+      "desbloqueio": "Un desbloqueo libera la cuenta otra vez. El registro muestra cuándo ocurrió, pero no explica por qué.",
+      "resgate": "Un rescate es la salida del fondo: las cuotas dejan de existir en el registro. El registro muestra que salieron, pero no comprueba que se haya pagado el dinero del rescate.",
+      "tentativa": "Un intento rechazado no cambia nada: la red lo rechazó y las cuotas quedaron donde estaban. Aparece aquí porque está en una lista publicada, no porque el registro de movimientos lo muestre.",
+      "valorPublicado": "Este es el precio que la gestora publicó para ese día. El registro guarda el número y la fecha, pero no verifica si el precio es correcto, ni comprueba que los bienes del fondo existan.",
+      "valorCorrigido": "Una corrección no borra el precio anterior: las dos versiones quedan en el registro, y cualquier persona puede compararlas. El registro no verifica cuál de los números es correcto."
     },
     "atencao": {
       "titulo": "Puntos de atención",

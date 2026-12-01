@@ -15,6 +15,7 @@ import {
   reconstruirSaldos,
   type Endereco,
   type Evento,
+  type EventoDeValor,
   type TentativaRecusada,
 } from "@hacklab/nucleo";
 
@@ -36,7 +37,8 @@ const C = exemplo("passa-1-milhao").carteira; // acima de R$ 1 milhão
 const ZERADA = `0x${"d0".repeat(20)}` as Endereco; // recebeu e resgatou tudo
 const SEM_CADASTRO = `0x${"e0".repeat(20)}` as Endereco; // nunca recebeu emissão
 
-// 27/11/2026, 12h00 UTC, um bloco a cada 12 s. A história termina antes da foto de 30/11.
+// 27/11/2026, 12h00 UTC, um bloco a cada 12 s. As movimentações terminam antes da foto de 30/11;
+// depois vêm só as publicações do valor da cota (30/11 e 01/12), e a cópia é de 01/12, 12h00 UTC.
 const BLOCO_0 = 9_500_000;
 const HORA_0 = 1795780800;
 const DIA = 7200; // blocos por dia
@@ -104,6 +106,54 @@ log(novaTx(), 2 * DIA + 200, 0, { tipo: "DESBLOQUEIO", de: null, para: B, quanti
 resgatar(2 * DIA + 260, 0, B, cotas(150));
 resgatar(2 * DIA + 400, 2, ZERADA, cotas(80));
 
+// Valor da cota publicado pela gestora no ValorCota (seção 6.2, historicoValor), com histórico e
+// correção: a foto 1 (30/11) a US$ 10,20 com o dólar a R$ 5,00, o mesmo de web/public/dev/fontes.json;
+// a foto 2 (01/12) saiu errada, a US$ 10,02, e foi corrigida para US$ 10,20 com o motivo.
+// A carteira que resgatou tudo em 29/11 já não tem cotas e não recebe essas linhas.
+const historicoValor: EventoDeValor[] = [];
+function valorDaCota(
+  bloco: number,
+  v: Pick<EventoDeValor, "snapshotId" | "versao" | "dataISO" | "precoCotaUSD6" | "cambioBRLporUSD6" | "motivo">,
+): void {
+  const txHash = novaTx();
+  historicoValor.push({
+    id: `${txHash}:0`,
+    tipo: v.versao === 1 ? "PUBLICADO" : "CORRIGIDO",
+    ...v,
+    bloco: BLOCO_0 + bloco,
+    logIndex: 0,
+    timestamp: HORA_0 + bloco * 12,
+    txHash,
+  });
+}
+// Dia 4 (30/11, 09h12 em Brasília): a foto 1.
+valorDaCota(3 * DIA + 60, {
+  snapshotId: 1,
+  versao: 1,
+  dataISO: "2026-11-30",
+  precoCotaUSD6: "10200000",
+  cambioBRLporUSD6: "5000000",
+  motivo: null,
+});
+// Dia 5 (01/12, 06h00 em Brasília): a foto 2, com o preço errado; às 07h00, a correção.
+valorDaCota(4 * DIA - 900, {
+  snapshotId: 2,
+  versao: 1,
+  dataISO: "2026-12-01",
+  precoCotaUSD6: "10020000",
+  cambioBRLporUSD6: "5000000",
+  motivo: null,
+});
+const MOTIVO_DA_CORRECAO = "preço publicado com dois números trocados";
+valorDaCota(4 * DIA - 600, {
+  snapshotId: 2,
+  versao: 2,
+  dataISO: "2026-12-01",
+  precoCotaUSD6: "10200000",
+  cambioBRLporUSD6: "5000000",
+  motivo: MOTIVO_DA_CORRECAO,
+});
+
 async function principal(): Promise<void> {
   // Saldo "do contrato" = saldo do histórico: nestes dados de desenvolvimento não há divergência.
   const saldosOnChain = reconstruirSaldos(eventos);
@@ -128,19 +178,29 @@ async function principal(): Promise<void> {
       valorCota: `0x${"c2".repeat(20)}`,
     },
     blocoInicial: BLOCO_0,
-    blocoFinal: BLOCO_0 + 3 * DIA,
-    geradoEm: "2026-11-30T12:00:00Z",
+    blocoFinal: BLOCO_0 + 4 * DIA,
+    geradoEm: "2026-12-01T12:00:00Z",
     eventos,
     saldosOnChain,
     impressoes,
-    // O mesmo preço e câmbio de web/public/dev/fontes.json (seção 4.5: cada cota vale R$ 51,00).
+    // A versão atual de cada foto, a mesma do fim do historicoValor. A foto 1 tem o preço e o câmbio
+    // de web/public/dev/fontes.json (seção 4.5: cada cota vale R$ 51,00).
     valores: {
       "1": { versao: 1, dataISO: "2026-11-30", precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
+      "2": {
+        versao: 2,
+        dataISO: "2026-12-01",
+        precoCotaUSD6: "10200000",
+        cambioBRLporUSD6: "5000000",
+        corrigido: true,
+        motivo: MOTIVO_DA_CORRECAO,
+      },
     },
     tentativasRecusadas: [tentativa],
   });
 
-  writeFileSync(PASTA + "cache.json", JSON.stringify({ aviso: AVISO, ...cache }, null, 2) + "\n");
+  // O historicoValor vai por fora do montarCache, que ainda não o recebe (seção 6.2: campo opcional).
+  writeFileSync(PASTA + "cache.json", JSON.stringify({ aviso: AVISO, ...cache, historicoValor }, null, 2) + "\n");
   console.log(`dev-cache: ${cache.eventos.length} eventos, ${Object.keys(cache.carteiras).length} carteiras`);
   console.log(`dev-cache: anomalias: ${cache.anomalias.map((a) => a.tipo).join(", ")}`);
   console.log(`dev-cache: arquivo em ${PASTA}cache.json`);

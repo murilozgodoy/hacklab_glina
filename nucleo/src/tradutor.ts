@@ -340,7 +340,7 @@ function fraseDaTentativa(
 const POSITIVO_6 = /^[1-9]\d{0,77}$/;
 
 /** Publicação ou correção legível: posição inteira, preço e câmbio positivos em texto e data AAAA-MM-DD. */
-function valorLegivel(v: EventoDeValor): boolean {
+export function eventoDeValorLegivel(v: EventoDeValor): boolean {
   return (
     typeof v === "object" &&
     v !== null &&
@@ -469,7 +469,7 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
   // do mesmo id divergem, fica sempre a mesma, seja qual for a ordem de entrada.
   const porId = new Map<string, EventoDeValor>();
   for (const v of contexto.historicoValor ?? []) {
-    if (!valorLegivel(v)) continue;
+    if (!eventoDeValorLegivel(v)) continue;
     const id = v.id.toLowerCase();
     const visto = porId.get(id);
     if (visto === undefined || JSON.stringify(v) < JSON.stringify(visto)) porId.set(id, v);

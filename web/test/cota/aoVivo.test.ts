@@ -163,14 +163,14 @@ describe("frases depois da cópia", () => {
     const outra = "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d" as const;
     const tx = (n: number) => `0x${n.toString(16).padStart(64, "0")}` as `0x${string}`;
     const novos = [
-      { id: `${tx(901)}:0`, tipo: "TRANSFERENCIA" as const, bloco: 9521700, logIndex: 0, timestamp: 1796000000, txHash: tx(901), de: outra, para: CARTEIRA as `0x${string}`, quantidade: "50000000" },
-      { id: `${tx(902)}:0`, tipo: "TRANSFERENCIA" as const, bloco: 9521800, logIndex: 0, timestamp: 1796000100, txHash: tx(902), de: CARTEIRA as `0x${string}`, para: outra, quantidade: "10000000" },
+      { id: `${tx(901)}:0`, tipo: "TRANSFERENCIA" as const, bloco: cacheDev.blocoFinal + 100, logIndex: 0, timestamp: 1796000000, txHash: tx(901), de: outra, para: CARTEIRA as `0x${string}`, quantidade: "50000000" },
+      { id: `${tx(902)}:0`, tipo: "TRANSFERENCIA" as const, bloco: cacheDev.blocoFinal + 200, logIndex: 0, timestamp: 1796000100, txHash: tx(902), de: CARTEIRA as `0x${string}`, para: outra, quantidade: "10000000" },
     ];
     const frases = frasesDepoisDaCopia({
       daCopia: daCarteira,
       novos,
       blocoFinalDaCopia: cacheDev.blocoFinal,
-      blocoSeguro: 9521750,
+      blocoSeguro: cacheDev.blocoFinal + 150,
       carteira: CARTEIRA,
       explorador: cacheDev.rede.explorador,
       decimals: 6,

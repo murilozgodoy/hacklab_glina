@@ -55,6 +55,7 @@ describe("cache de desenvolvimento (web/public/dev/cache.json)", () => {
       "DESTINO_SEM_CADASTRO",
       "ORIGEM_DESCONHECIDA",
       "TENTATIVA_COM_BLOQUEIO",
+      "VALOR_DESATUALIZADO",
     ]);
     const chaves = new Set(
       Object.keys(arquivo.carteiras).flatMap((carteira) =>
@@ -88,8 +89,44 @@ describe("cache de desenvolvimento (web/public/dev/cache.json)", () => {
       Object.entries(arquivo.carteiras).map(([carteira, c]) => [carteira, BigInt(c.saldoOnChain)]),
     );
     const impressoes = Object.fromEntries(Object.entries(arquivo.carteiras).map(([carteira, c]) => [carteira, c.impressao]));
-    const { aviso: _aviso, carteiras: _c, anomalias: _a, ...resto } = arquivo;
+    // O historicoValor vai por fora do montarCache (campo opcional da seção 6.2).
+    const { aviso: _aviso, carteiras: _c, anomalias: _a, historicoValor, ...resto } = arquivo;
     const refeito = montarCache({ ...resto, saldosOnChain, impressoes });
-    expect({ aviso: arquivo.aviso, ...refeito }).toEqual(arquivo);
+    expect({ aviso: arquivo.aviso, ...refeito, historicoValor }).toEqual(arquivo);
+  });
+
+  it("traz o histórico do valor: publicação, segunda foto e correção com motivo, coerente com `valores`", () => {
+    const historico = arquivo.historicoValor!;
+    expect(historico.map((v) => [v.snapshotId, v.versao, v.tipo, v.precoCotaUSD6])).toEqual([
+      [1, 1, "PUBLICADO", "10200000"],
+      [2, 1, "PUBLICADO", "10020000"],
+      [2, 2, "CORRIGIDO", "10200000"],
+    ]);
+    expect(historico[2]!.motivo).toBeTruthy();
+    // A última versão de cada foto é a que está em `valores`.
+    for (const [id, valor] of Object.entries(arquivo.valores)) {
+      const ultima = historico.filter((v) => v.snapshotId === Number(id)).at(-1)!;
+      expect(valor, id).toMatchObject({
+        versao: ultima.versao,
+        dataISO: ultima.dataISO,
+        precoCotaUSD6: ultima.precoCotaUSD6,
+        cambioBRLporUSD6: ultima.cambioBRLporUSD6,
+        corrigido: ultima.versao > 1,
+      });
+    }
+    // Em ordem de bloco, depois das movimentações, e até o fim da cópia.
+    const ultimoEvento = arquivo.eventos.at(-1)!.bloco;
+    for (const v of historico) {
+      expect(v.bloco).toBeGreaterThan(ultimoEvento);
+      expect(v.bloco).toBeLessThanOrEqual(arquivo.blocoFinal);
+    }
+    // Quem tem cotas recebe as três linhas; a carteira que resgatou tudo não recebe nenhuma.
+    const linhas = (carteira: string) =>
+      traduzir(arquivo.eventos, { carteira, explorador: arquivo.rede.explorador, historicoValor: historico })
+        .map((f) => f.chave)
+        .filter((c) => c.startsWith("evento.valor."));
+    const [comCotas] = exemplos;
+    expect(linhas(comCotas!.carteira)).toEqual(["evento.valor.publicado", "evento.valor.publicado", "evento.valor.corrigido"]);
+    expect(linhas(`0x${"d0".repeat(20)}`)).toEqual([]);
   });
 });

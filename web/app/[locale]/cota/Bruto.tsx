@@ -3,7 +3,7 @@ import type { FraseNaTela } from "./extrato";
 import s from "./cota.module.css";
 
 /** Nome do parâmetro que o campo explica -> rótulo no catálogo. */
-const TRECHOS = new Set(["quantidade", "voce", "contraparte", "data", "motivo", "refPagamento"]);
+const TRECHOS = new Set(["quantidade", "voce", "contraparte", "data", "motivo", "refPagamento", "dataFoto", "preco", "cambio"]);
 
 /** O trecho que a frase de fato usa (o tradutor marca alguns que a frase não cita). */
 export function trechoUsado(f: FraseNaTela, trecho: string): boolean {
