@@ -29,12 +29,12 @@ Recomendação desta sessão: "Selo e Cadeado". Antes de fechar, conferir na gal
 
 ## 2. Resumo
 
-**Total em 01/12: 1.517 caracteres com os 4 marcadores `[PENDENTE]`; 1.351 sem eles.** O limite informado na live é 1.500. Com os marcadores o texto passa do limite; sem eles cabe, com folga de 149 caracteres para o nome e o resultado do teste com pessoas. Contar de novo antes de colar.
+**Total em 01/12, 13h07: 1.503 caracteres com os 3 marcadores `[PENDENTE]`; 1.351 sem eles.** O limite informado na live é 1.500. Com os marcadores o texto passa do limite; sem eles cabe, com folga de 149 caracteres para o nome e o resultado do teste com pessoas. Contar de novo antes de colar.
 
 ```text
 O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. O registro é público, mas está escrito em código.
 
-[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate. [PENDENTE P3]
+[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
@@ -48,7 +48,7 @@ Notas para o time:
 - "De 69 a 136 ms" junta as duas medidas do Chrome: de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma.
 - O resumo não usa palavra técnica. Os outros casos de uso (garantia de empréstimo e investidor qualificado) ficaram nos detalhes, por falta de espaço.
 - Os números de testes são os da `main` no commit `a6783bf`, de 01/12, 09h20 (P14). Medir de novo na versão final.
-- O marcador `[PENDENTE P3]` do segundo parágrafo sai quando a demo publicada ler a rede de teste. Os contratos já estão lá desde 01/12; falta o site ler o cache do indexador.
+- O marcador `[PENDENTE P3]` do segundo parágrafo saiu em 01/12: a demo publicada lê a rede de teste.
 
 ---
 
@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 13h04: 15.420 caracteres com os 9 marcadores `[PENDENTE]`; 14.815 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 185 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 13h07: 15.239 caracteres com os 8 marcadores `[PENDENTE]`; 14.815 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 185 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -74,7 +74,6 @@ O problema. O investidor não sabe o que a cota tokenizada representa, como ela 
 O projeto tem duas partes. A primeira é o produto. A segunda é a continuação dela.
 
 1. O EXTRATO: a página "verifique sua cota"
-[PENDENTE P3: os contratos estão na rede de teste e o indexador já leu os dados deles (35 de 35 carteiras com o saldo igual ao do contrato). Falta o site publicado ler esse cache.]
 - A pessoa toca numa carteira de exemplo ou digita um endereço.
 - A página lê o saldo e os eventos do contrato na rede de teste e monta uma linha do tempo em português simples: emissão, transferência, bloqueio, desbloqueio e resgate, em ordem, com data, quantidade e contraparte.
 - Cada frase tem o link "ver registro original", que abre a transação no explorador da rede.
@@ -220,7 +219,7 @@ FERRAMENTAS
 PARA QUE USAMOS
 - Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do time (o arquivo CLAUDE.md do repositório).
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Pedimos os testes antes da implementação.
-- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. [PENDENTE P17: a revisão independente do circuito ainda está por fazer]
+- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. A revisão do circuito, em 01/12, não achou como comprovar o que não é verdade, e as duas lacunas de teste que apontou foram fechadas.
 - Rascunhar os textos desta página e do README.
 - Traduzir o site para inglês e espanhol, num lote só, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas). [PENDENTE P12: revisão de uma pessoa do time]
 
@@ -241,6 +240,8 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 
 - **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
 - **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
+- **P3 (extrato): resolvida (13h07).** A demo publicada lê a Sepolia; saíram os marcadores do resumo e da parte 1.
+- **P17, em parte:** a revisão independente do circuito foi feita pelo Nader em 01/12 (`docs/revisoes/circuito-01-12.md`: nenhum defeito que permita comprovar o que não é verdade). Continuam os dois marcadores de cada integrante confirmar ferramentas e o que conferiu.
 - **P11 (licenças): resolvida.** Conferido na Vercel: o primeiro deploy instalou sem o `sharp` e sem o `lightningcss` (ADR 0018). Licenças das ferramentas, conferidas nos repositórios: Foundry e nargo MIT ou Apache-2.0, bb Apache-2.0. Saíram os dois marcadores da P11.
 
 ### Atualização de 01/12/2026, 12h05 (Murilo)
