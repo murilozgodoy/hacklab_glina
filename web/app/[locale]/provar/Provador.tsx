@@ -15,30 +15,48 @@ import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 
-type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE";
+type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
 type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
 // Rótulos do dev-foto e do script de setup. Rótulo desconhecido vira "carteira de exemplo".
 const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao", "aportes", "bloqueio", "atencao", "zerada", "acima-de-1-milhao"];
 const encurtar = (endereco: string) => `${endereco.slice(0, 6)}…${endereco.slice(-4)}`;
 
-// A carteira escolhida no extrato fica guardada só nesta aba (sessionStorage), para continuar
-// escolhida se a pessoa sair para criar um pedido e voltar. Nunca vai para o servidor.
+// O que esta aba lembra, só no navegador (sessionStorage), nunca no servidor:
+// - a carteira escolhida no extrato, para continuar escolhida se a pessoa sair e voltar;
+// - o comprovante já gerado para cada pedido, para não se perder ao trocar o idioma.
 const CHAVE_CARTEIRA = "glina-d5.carteira-do-extrato";
-function guardarCarteira(carteira: string): void {
+const CHAVE_GERADOS = "glina-d5.comprovantes-desta-aba";
+function daSessao(chave: string): string | null {
   try {
-    window.sessionStorage.setItem(CHAVE_CARTEIRA, carteira);
-  } catch {
-    // sem armazenamento: a carteira só não fica lembrada
-  }
-}
-function carteiraGuardada(): string | null {
-  try {
-    const guardada = window.sessionStorage.getItem(CHAVE_CARTEIRA);
-    return guardada !== null && /^0x[0-9a-f]{40}$/.test(guardada) ? guardada : null;
+    return window.sessionStorage.getItem(chave);
   } catch {
     return null;
   }
+}
+function naSessao(chave: string, valor: string): void {
+  try {
+    window.sessionStorage.setItem(chave, valor);
+  } catch {
+    // sem armazenamento: só não fica lembrado
+  }
+}
+function carteiraGuardada(): string | null {
+  const guardada = daSessao(CHAVE_CARTEIRA);
+  return guardada !== null && /^0x[0-9a-f]{40}$/.test(guardada) ? guardada : null;
+}
+function comprovanteGuardado(desafio: string): string | null {
+  try {
+    const lido = JSON.parse(daSessao(CHAVE_GERADOS) ?? "{}") as Record<string, unknown>;
+    const codigo = lido[desafio.toLowerCase()];
+    return typeof codigo === "string" ? codigo : null;
+  } catch {
+    return null;
+  }
+}
+function guardarComprovante(desafio: string, codigo: string): void {
+  // Um por vez: o comprovante tem quase 20 mil caracteres.
+  naSessao(CHAVE_GERADOS, JSON.stringify({ [desafio.toLowerCase()]: codigo }));
 }
 
 export function Provador({ locale }: { locale: string }) {
@@ -50,46 +68,53 @@ export function Provador({ locale }: { locale: string }) {
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
   // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
   const [semDados, setSemDados] = useState(false);
-  useEffect(() => {
-    if (!pronto) return;
-    obterDados().then(
-      (dados) => setOrigem(dados.origem),
-      (erro) => setSemDados(ehSemDados(erro)),
-    );
-  }, [pronto]);
   const [colado, setColado] = useState("");
   const [abrindo, setAbrindo] = useState(false);
   const [aberto, setAberto] = useState<PedidoAberto | null>(null);
   const [falha, setFalha] = useState<FalhaDaTela | null>(null);
   const [exemplos, setExemplos] = useState<Exemplo[] | null>(null);
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  // A carteira que veio do extrato não está entre as de exemplo: a tela diz, em vez de trocar calada.
+  const [carteiraSemExemplo, setCarteiraSemExemplo] = useState(false);
+  // Quantas carteiras tinham pelo menos o valor pedido: a pessoa vê antes de gerar.
+  const [grupo, setGrupo] = useState<number | null>(null);
   // Pedidos feitos neste mesmo navegador (modo demonstração): poupam o colar.
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [gerando, setGerando] = useState(false);
   const [situacao, setSituacao] = useState<Situacao | null>(null);
-  const [feito, setFeito] = useState<{ codigo: string; ms: number } | null>(null);
+  const [feito, setFeito] = useState<{ codigo: string; ms: number | null } | null>(null);
   const jaAbriuOLink = useRef(false);
-  // Vindo do extrato (/cota), o link traz "#carteira=0x...": a carteira fica depois do "#",
-  // que não vai para o servidor, e serve só para já deixar escolhida a carteira de exemplo.
+  // Vindo do extrato (/cota), o link traz "#carteira=0x...": fica depois do "#", que não vai
+  // para o servidor, e serve só para já deixar escolhida a carteira de exemplo.
   const carteiraDoLink = useRef<string | null>(null);
 
   const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
 
   async function abrirPedido(texto: string) {
+    if (semDados || abrindo) return;
     setFalha(null);
     setAberto(null);
     setFeito(null);
     setSituacao(null);
+    setGrupo(null);
+    const achado = extrairCodigo(texto);
+    if (achado === null) {
+      setFalha("PEDIDO_MALFORMADO");
+      return;
+    }
+    if (achado.tipo === "RESPOSTA") {
+      setFalha("E_UM_COMPROVANTE");
+      return;
+    }
     setAbrindo(true);
     try {
       const nucleo = await import("@hacklab/nucleo");
       const dados = await obterDados();
-      setOrigem(dados.origem);
       let pedido: Pedido;
       try {
-        pedido = nucleo.decodificarPedido(extrairCodigo(texto));
+        pedido = nucleo.decodificarPedido(achado.codigo);
       } catch {
         setFalha("PEDIDO_MALFORMADO");
         return;
@@ -101,13 +126,30 @@ export function Provador({ locale }: { locale: string }) {
         return;
       }
       setAberto({ pedido, dados: conferencia.dados });
+
       const lista = await dados.exemplos();
       setExemplos(lista);
       const lembrada = carteiraDoLink.current ?? carteiraGuardada();
-      const doExtrato = lista.find((e) => e.carteira.toLowerCase() === lembrada);
-      setEscolhido((doExtrato ?? lista[0])?.rotulo ?? null);
-    } catch {
-      setFalha("FONTE_INDISPONIVEL");
+      const doExtrato = lembrada === null ? undefined : lista.find((e) => e.carteira.toLowerCase() === lembrada);
+      setCarteiraSemExemplo(lembrada !== null && doExtrato === undefined);
+      setEscolhido(doExtrato?.rotulo ?? (lembrada === null ? (lista[0]?.rotulo ?? null) : null));
+
+      // Um comprovante já gerado nesta aba para este pedido volta à tela (ex.: depois de trocar o idioma).
+      const jaGerado = comprovanteGuardado(pedido.desafio);
+      if (jaGerado !== null) setFeito({ codigo: jaGerado, ms: null });
+
+      // Tamanho do grupo, com a foto conferida contra a raiz publicada. Se não der, fica sem o número.
+      try {
+        const fotoBaixada = await dados.foto(pedido.snapshotId);
+        if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(pedido.snapshotId))) {
+          setGrupo(nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), BigInt(pedido.minimo)));
+        }
+      } catch {
+        setGrupo(null);
+      }
+    } catch (erro) {
+      if (ehSemDados(erro)) setSemDados(true);
+      else setFalha("FONTE_INDISPONIVEL");
     } finally {
       setAbrindo(false);
     }
@@ -115,7 +157,7 @@ export function Provador({ locale }: { locale: string }) {
 
   async function gerar() {
     const exemplo = exemplos?.find((e) => e.rotulo === escolhido);
-    if (!aberto || !exemplo) return;
+    if (!aberto || !exemplo || gerando) return;
     setFalha(null);
     setSituacao(null);
     setFeito(null);
@@ -125,9 +167,21 @@ export function Provador({ locale }: { locale: string }) {
       const dados = await obterDados();
       const { pedido } = aberto;
 
+      // "Não consegui baixar" e "não existe" são respostas diferentes de "não confere".
+      let fotoBaixada: unknown;
+      let raizPublicada: bigint | null;
+      try {
+        fotoBaixada = await dados.foto(pedido.snapshotId);
+        raizPublicada = await dados.fontes.raizPublicada(pedido.snapshotId);
+      } catch {
+        setFalha("FONTE_INDISPONIVEL");
+        return;
+      }
+      if (raizPublicada === null) {
+        setFalha("RAIZ_NAO_PUBLICADA");
+        return;
+      }
       // A foto baixada só vale se a raiz recalculada aqui for a publicada no contrato.
-      const fotoBaixada = await dados.foto(pedido.snapshotId);
-      const raizPublicada = await dados.fontes.raizPublicada(pedido.snapshotId);
       if (!(await nucleo.conferirFoto(fotoBaixada, raizPublicada))) {
         setFalha("FOTO_NAO_CONFERE");
         return;
@@ -147,6 +201,7 @@ export function Provador({ locale }: { locale: string }) {
       const motor = await obterMotor({ aoProgredir: setEtapa });
       const comprovante = await motor.gerarComprovante(preparo.entrada);
       const codigo = nucleo.codificarResposta(nucleo.montarResposta(comprovante, pedido.snapshotId));
+      guardarComprovante(pedido.desafio, codigo);
       setFeito({ codigo, ms: Math.round(performance.now() - inicio) });
     } catch {
       setFalha("ERRO_INESPERADO");
@@ -156,26 +211,38 @@ export function Provador({ locale }: { locale: string }) {
     }
   }
 
-  // O link do pedido traz o código depois do "#": abre sozinho.
   useEffect(() => {
     if (!pronto || jaAbriuOLink.current) return;
     jaAbriuOLink.current = true;
-    const doLink = extrairCodigo(window.location.hash);
-    if (doLink.startsWith("carteira=")) {
-      const carteira = new URLSearchParams(doLink).get("carteira") ?? "";
-      carteiraDoLink.current = /^0x[0-9a-fA-F]{40}$/.test(carteira) ? carteira.toLowerCase() : null;
-      if (carteiraDoLink.current !== null) guardarCarteira(carteiraDoLink.current);
-    } else if (doLink !== "") {
-      setColado(doLink);
-      void abrirPedido(doLink);
-    }
-    // Sem pedido no link: mostra os pedidos que este navegador já fez, se houver.
-    if (!doLink.startsWith("p1.")) {
-      void import("@hacklab/nucleo").then((nucleo) => {
-        const feitos = nucleo.criarRegistroLocal(armazenamentoLocal()).pedidos().slice(0, 3);
-        setPedidosDaqui(feitos.map((pedido) => ({ pedido, codigo: nucleo.codificarPedido(pedido) })));
-      });
-    }
+    void (async () => {
+      try {
+        setOrigem((await obterDados()).origem);
+      } catch (erro) {
+        if (ehSemDados(erro)) {
+          setSemDados(true);
+          return;
+        }
+        // Falha passageira: a tela continua, e cada ação avisa se não conseguir consultar.
+      }
+      const fragmento = window.location.hash.replace(/^#/, "");
+      if (fragmento.startsWith("carteira=")) {
+        const carteira = new URLSearchParams(fragmento).get("carteira") ?? "";
+        carteiraDoLink.current = /^0x[0-9a-fA-F]{40}$/.test(carteira) ? carteira.toLowerCase() : null;
+        if (carteiraDoLink.current !== null) naSessao(CHAVE_CARTEIRA, carteiraDoLink.current);
+      }
+      // O link do pedido traz o código depois do "#": abre sozinho. Outro fragmento qualquer
+      // (ex.: "#conteudo", do atalho de pular para o conteúdo) não é código e é ignorado.
+      const doLink = extrairCodigo(window.location.hash);
+      if (doLink !== null) {
+        setColado(doLink.codigo);
+        await abrirPedido(doLink.codigo);
+        return;
+      }
+      // Sem pedido no link: mostra os pedidos que este navegador já fez, se houver.
+      const nucleo = await import("@hacklab/nucleo");
+      const feitos = nucleo.criarRegistroLocal(armazenamentoLocal()).pedidos().slice(0, 3);
+      setPedidosDaqui(feitos.map((pedido) => ({ pedido, codigo: nucleo.codificarPedido(pedido) })));
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto]);
 
@@ -196,51 +263,47 @@ export function Provador({ locale }: { locale: string }) {
 
       {!aberto && (
         <section className="cartao">
-          <div className={estilos.bloco}>
+          <form
+            className={estilos.bloco}
+            onSubmit={(evento) => {
+              evento.preventDefault();
+              if (pronto && !semDados && colado.trim() !== "") void abrirPedido(colado);
+            }}
+          >
             <p>{t("semPedido")}</p>
             <div className={estilos.campo}>
               <label htmlFor="pedido">{t("colarPedido")}</label>
-              <textarea
-                id="pedido"
-                className={`${estilos.texto} ${estilos.codigo}`}
-                value={colado}
-                onChange={(evento) => setColado(evento.target.value)}
-              />
+              <textarea id="pedido" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
             </div>
             <p>
-              <button
-                type="button"
-                className="botao botao-primario"
-                disabled={!pronto || semDados || abrindo || colado.trim() === ""}
-                onClick={() => abrirPedido(colado)}
-              >
+              <button type="submit" className="botao botao-primario" disabled={!pronto || semDados || abrindo || colado.trim() === ""}>
                 {t("abrirPedido")}
               </button>
             </p>
-            {pedidosDaqui.length > 0 && (
-              <div className={estilos.bloco} data-campo="pedidos-daqui">
-                <h2>{t("pedidosDaqui")}</h2>
-                {pedidosDaqui.map(({ pedido, codigo }) => (
-                  <p key={codigo} className={estilos.linha}>
-                    <span>
-                      {t("pedidoCurto", {
-                        comparacao: comparacao(pedido.motivo === "INVESTIDOR_QUALIFICADO"),
-                        valor: formatarReais(BigInt(pedido.valorBRL6), locale),
-                        motivo: tc(`motivo.${pedido.motivo}`),
-                      })}
-                    </span>
-                    <button type="button" className="botao botao-secundario" disabled={!pronto || semDados || abrindo} onClick={() => abrirPedido(codigo)}>
-                      {t("usarPedido")}
-                    </button>
-                  </p>
-                ))}
-              </div>
-            )}
-            {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
-            <p>
-              <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
-            </p>
-          </div>
+          </form>
+          {pedidosDaqui.length > 0 && (
+            <div className={estilos.bloco} data-campo="pedidos-daqui">
+              <h2>{t("pedidosDaqui")}</h2>
+              {pedidosDaqui.map(({ pedido, codigo }) => (
+                <p key={codigo} className={estilos.linha}>
+                  <span>
+                    {t("pedidoCurto", {
+                      comparacao: comparacao(pedido.motivo === "INVESTIDOR_QUALIFICADO"),
+                      valor: formatarReais(BigInt(pedido.valorBRL6), locale),
+                      motivo: tc(`motivo.${pedido.motivo}`),
+                    })}
+                  </span>
+                  <button type="button" className="botao botao-secundario" disabled={!pronto || semDados || abrindo} onClick={() => abrirPedido(codigo)}>
+                    {t("usarPedido")}
+                  </button>
+                </p>
+              ))}
+            </div>
+          )}
+          {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
+          <p>
+            <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
+          </p>
         </section>
       )}
 
@@ -261,11 +324,22 @@ export function Provador({ locale }: { locale: string }) {
                 motivo: tc(`motivo.${aberto.dados.motivo}`),
               })}
             </p>
+            {grupo !== null && (
+              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? estilos.aviso : undefined}>
+                {t("grupo", { n: grupo })}
+                {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
+              </p>
+            )}
+            {carteiraSemExemplo && (
+              <p role="status" className={estilos.aviso} data-campo="carteira-sem-exemplo">
+                {t("carteiraSemExemplo")}
+              </p>
+            )}
 
             {exemplos !== null && exemplos.length === 0 && <p className={estilos.aviso}>{t("semExemplos")}</p>}
             {exemplos !== null && exemplos.length > 0 && (
               <>
-                <fieldset className={estilos.opcoes}>
+                <fieldset className={estilos.opcoes} disabled={gerando}>
                   <legend>{t("escolha")}</legend>
                   {exemplos.map((e) => (
                     <label key={e.rotulo} className={estilos.opcao}>
@@ -275,6 +349,7 @@ export function Provador({ locale }: { locale: string }) {
                         value={e.rotulo}
                         checked={escolhido === e.rotulo}
                         onChange={() => {
+                          // Trocar de carteira invalida o que foi gerado para a anterior.
                           setEscolhido(e.rotulo);
                           setSituacao(null);
                           setFeito(null);
@@ -307,23 +382,26 @@ export function Provador({ locale }: { locale: string }) {
         </section>
       )}
 
-      {feito && (
-        <section className="cartao" data-campo="comprovante">
-          <div className={estilos.bloco}>
-            <h2>{t("pronto")}</h2>
-            <p>{t("prontoExplicacao")}</p>
-            <CampoDeCodigo id="link-do-comprovante" rotulo={t("linkDoComprovante")} valor={linkDoComprovante} />
-            <p className={estilos.suave}>{t("seCortar")}</p>
-            <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
-            <p>
-              <a className="botao botao-secundario" href={linkDoComprovante} data-campo="duas-partes">
-                {t("duasPartes")}
-              </a>
-            </p>
-            <p className={estilos.suave}>{t("tempo", { ms: feito.ms })}</p>
-          </div>
-        </section>
-      )}
+      {/* A região existe desde o começo, para o leitor de tela anunciar quando o comprovante fica pronto. */}
+      <div aria-live="polite">
+        {feito && (
+          <section className="cartao" data-campo="comprovante">
+            <div className={estilos.bloco}>
+              <h2>{t("pronto")}</h2>
+              <p>{t("prontoExplicacao")}</p>
+              <CampoDeCodigo id="link-do-comprovante" rotulo={t("linkDoComprovante")} valor={linkDoComprovante} />
+              <p className={estilos.suave}>{t("seCortar")}</p>
+              <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
+              <p>
+                <a className="botao botao-secundario" href={linkDoComprovante} data-campo="duas-partes">
+                  {t("duasPartes")}
+                </a>
+              </p>
+              <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { ms: feito.ms })}</p>
+            </div>
+          </section>
+        )}
+      </div>
 
       {feito && <NaoMostra />}
     </div>
