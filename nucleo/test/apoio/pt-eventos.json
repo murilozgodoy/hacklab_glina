@@ -1,14 +1,14 @@
 {
   "evento": {
     "emissao": {
-      "recebida": "Você recebeu {quantidade, plural, one {# cota emitida} other {# cotas emitidas}} neste contrato.",
-      "semReferencia": "Você recebeu {quantidade, plural, one {# cota emitida} other {# cotas emitidas}} neste contrato. A emissão veio sem referência de pagamento.",
-      "semMovimentacao": "Existe um registro de emissão de {quantidade, plural, one {# cota} other {# cotas}} para você, mas a entrada dessas cotas não aparece no histórico."
+      "recebida": "Você recebeu {n, plural, one {{quantidade} cota emitida} other {{quantidade} cotas emitidas}} neste contrato.",
+      "semReferencia": "Você recebeu {n, plural, one {{quantidade} cota emitida} other {{quantidade} cotas emitidas}} neste contrato. A emissão veio sem referência de pagamento.",
+      "semMovimentacao": "Existe um registro de emissão de {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a entrada dessas cotas não aparece no histórico."
     },
     "transferencia": {
-      "enviada": "Você enviou {quantidade, plural, one {# cota} other {# cotas}} para a carteira {contraparte}.",
-      "recebida": "Você recebeu {quantidade, plural, one {# cota} other {# cotas}} da carteira {contraparte}.",
-      "paraSiMesma": "Você enviou {quantidade, plural, one {# cota} other {# cotas}} para a sua própria carteira. O saldo não mudou."
+      "enviada": "Você enviou {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para a carteira {contraparte}.",
+      "recebida": "Você recebeu {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} da carteira {contraparte}.",
+      "paraSiMesma": "Você enviou {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para a sua própria carteira. O saldo não mudou."
     },
     "bloqueio": {
       "comMotivo": "Sua carteira foi bloqueada. Motivo informado pela gestora: {motivo}.",
@@ -18,8 +18,8 @@
       "feito": "Sua carteira foi desbloqueada."
     },
     "resgate": {
-      "feito": "Você resgatou {quantidade, plural, one {# cota} other {# cotas}}.",
-      "semMovimentacao": "Existe um registro de resgate de {quantidade, plural, one {# cota} other {# cotas}}, mas a saída dessas cotas não aparece no histórico."
+      "feito": "Você resgatou {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}.",
+      "semMovimentacao": "Existe um registro de resgate de {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a saída dessas cotas não aparece no histórico."
     }
   }
 }

@@ -2,7 +2,7 @@
 // A frase em português sai do catálogo de apoio (test/apoio/pt-eventos.json), que é a
 // proposta de bloco "evento" para o web/messages/pt.json.
 import { describe, expect, it } from "vitest";
-import { CHAVES, traduzir } from "../src/tradutor";
+import { CHAVES, formatarCotas, paramsParaTela, traduzir } from "../src/tradutor";
 import type { Endereco, FraseTraduzida } from "../src/tipos";
 import {
   ANA,
@@ -294,11 +294,65 @@ describe("traduzir: ordem, repetição e carteira", () => {
   });
 });
 
+describe("traduzir: dados malformados não derrubam a linha do tempo", () => {
+  it("evento sem hora válida sai com a data vazia", () => {
+    const [transfer, proprio] = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF });
+    const semHora = [
+      { ...transfer!, timestamp: undefined as unknown as number },
+      { ...proprio!, timestamp: undefined as unknown as number },
+    ];
+    const frase = unica(traduzir(semHora, daMaria));
+    expect(frase.params).toMatchObject({ data: "", dataHora: "", quantidade: "100" });
+  });
+
+  it("Transfer sem o campo de origem é lido como cotas criadas, igual ao saldo", () => {
+    const { de: _de, ...semOrigem } = logTransfer({ tx: 1, bloco: 10, logIndex: 0, de: null, para: MARIA, quantidade: cotas(100) });
+    const frase = unica(traduzir([semOrigem as unknown as Parameters<typeof traduzir>[0][number]], daMaria));
+    expect(frase.chave).toBe("evento.emissao.semReferencia");
+    expect(campo(frase, "Transfer.from")?.valor).toBe("0x0000000000000000000000000000000000000000");
+  });
+});
+
+describe("formatarCotas e paramsParaTela", () => {
+  it("formata no idioma sem passar por ponto flutuante", () => {
+    expect(formatarCotas("1176.470589", "pt-BR")).toBe("1.176,470589");
+    expect(formatarCotas("1176.470589", "en")).toBe("1,176.470589");
+    expect(formatarCotas("100", "pt-BR")).toBe("100");
+    expect(formatarCotas("0.000001", "pt-BR")).toBe("0,000001");
+    expect(formatarCotas("9007199254740993.000001", "pt-BR")).toBe("9.007.199.254.740.993,000001");
+    expect(formatarCotas("-5.5", "pt-BR")).toBe("-5,5");
+  });
+
+  it("prepara quantidade, saldo e o número do plural para o catálogo", () => {
+    expect(paramsParaTela({ quantidade: "1176.470589", saldoDepois: "2000", contraparte: JOAO }, "pt-BR")).toEqual({
+      quantidade: "1.176,470589",
+      saldoDepois: "2.000",
+      contraparte: JOAO,
+      n: 1176.470589,
+    });
+    expect(paramsParaTela({ motivo: "revisão" }, "pt-BR")).toEqual({ motivo: "revisão" });
+  });
+
+  it("na frase pronta, a quantidade pequena ou muito grande continua exata", () => {
+    const frase = (quantidade: string) =>
+      frasePt(unica(traduzir(emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade, ref: REF }), daMaria)));
+    expect(frase("1")).toBe("Você recebeu 0,000001 cota emitida neste contrato.");
+    expect(frase("19607843138")).toBe("Você recebeu 19.607,843138 cotas emitidas neste contrato.");
+    expect(frase("9007199254740993000001")).toBe(
+      "Você recebeu 9.007.199.254.740.993,000001 cotas emitidas neste contrato.",
+    );
+  });
+});
+
 describe("catálogo em português", () => {
   it("toda chave que o tradutor usa tem texto, e o catálogo não tem chave sobrando", () => {
     const usadas = Object.values(CHAVES).sort();
     expect(todasAsChaves().sort()).toEqual(usadas);
     for (const chave of usadas) expect(textoDaChave(chave)).not.toBe("");
+  });
+
+  it("nenhuma frase usa o \"#\" do plural, que arredondaria a quantidade para 3 casas", () => {
+    for (const chave of todasAsChaves()) expect(textoDaChave(chave), chave).not.toContain("#");
   });
 
   it("nenhuma frase usa as palavras proibidas na tela principal (seção 4.2)", () => {
