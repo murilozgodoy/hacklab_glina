@@ -2,7 +2,7 @@
 
 Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
 
-> Projeto em construção. As seções completas do README (seção 15 do `CLAUDE.md`) entram até sexta, 04/12.
+> Projeto em construção. Já estão aqui o motor de dados, os testes, as licenças e o uso de IA; as partes do comprovante, do site e os endereços na rede de teste entram até sexta, 04/12.
 
 ## Estrutura
 
@@ -31,6 +31,130 @@ npm test                    # núcleo, contratos e circuito
 - `nargo` 1.0.0, `bb` 6.0.0, `@aztec-foundation/bb.js` 6.0.0, `@noir-lang/noir_js` 1.0.0. As três precisam andar juntas (seção 5.2 do `CLAUDE.md`).
 - Foundry 1.10.1, forge-std v1.17.0, OpenZeppelin Contracts v5.7.0.
 
+## Do registro à frase: o motor de dados
+
+O registro público existe, mas está escrito em código. O motor de dados (`nucleo/`, TypeScript, roda no Node e no navegador) transforma os eventos do contrato em frases datadas, cada uma com um selo que diz o que a blockchain comprova.
+
+```
+contrato CotaToken ──► lerEventos ──► lista de eventos (um item por log, id txHash:logIndex)
+                                          │
+              reconstruirSaldos ◄─────────┼────────► traduzir ──► frases da carteira (chave + parâmetros + selo)
+                      │                   │
+   balanceOf no mesmo bloco ──► montarCache ──► cache.json ──► detectarAnomalias
+                                          │
+                               fotoDoCache ──► foto.json ──► raiz publicada no contrato Cadeados
+```
+
+- **Só blocos que não mudam mais.** A leitura vai até o bloco finalizado da rede (cerca de 17 minutos atrás da ponta na Sepolia). Se o RPC não informar esse bloco, usa uma margem fixa de 96 blocos.
+- **Zero é diferente de erro.** Carteira sem eventos, saldo zero, RPC fora do ar, rede errada e endereço sem contrato são respostas distintas. Uma consulta que falha nunca vira zero nem lista vazia.
+- **O saldo é conferido.** O saldo reconstruído pelos eventos é comparado com o `balanceOf` lido no mesmo bloco em que a leitura parou. Se não bate, a carteira é marcada como divergente.
+- **Consultar de novo não duplica.** Cada evento tem um id estável (hash da transação + índice do log).
+- **O texto não mora no código.** O tradutor devolve uma chave de mensagem com parâmetros; a frase fica nos catálogos de idioma.
+
+### Mapa de eventos
+
+Quantidades são gravadas em unidades mínimas. O contrato tem `decimals = 6`, então `1000000` é 1 cota e `100000000` são 100 cotas. Na tela aparece a quantidade em cotas; ao abrir a frase, aparece o valor bruto.
+
+| No contrato | Campos | Frase na linha do tempo (português) | Selo |
+| --- | --- | --- | --- |
+| `Transfer` vindo do endereço zero + `Emissao`, na mesma transação | `para`, `qtd` (unidades mínimas), `refPagamento` | "Você recebeu 100 cotas emitidas neste contrato." | ✅ Comprovado |
+| Idem, com `refPagamento` zerado | idem | "Você recebeu 100 cotas emitidas neste contrato. A emissão veio sem referência de pagamento." | ⚠️ Não foi possível confirmar |
+| `Transfer` | `from`, `to`, `value` (unidades mínimas) | "Você enviou 30 cotas para a carteira 0x…" ou "Você recebeu 30 cotas da carteira 0x…" | ✅ Comprovado |
+| `Transfer` com `from` igual a `to` | idem | "Você enviou 5 cotas para a sua própria carteira. O saldo não mudou." | ✅ Comprovado |
+| `Bloqueio` | `carteira`, `motivo` (texto) | "Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral." | ✅ Comprovado |
+| `Bloqueio` com motivo vazio | idem | "Sua carteira foi bloqueada. O motivo não foi informado." | ⚠️ Não foi possível confirmar |
+| `Desbloqueio` | `carteira` | "Sua carteira foi desbloqueada." | ✅ Comprovado |
+| `Transfer` para o endereço zero + `Resgate`, na mesma transação | `carteira`, `qtd` (unidades mínimas) | "Você resgatou 40 cotas." | ✅ Comprovado |
+| Transação recusada por bloqueio (não deixa evento) | lista publicada pelo script de setup: `de`, `para`, `quantidade`, `carteira` bloqueada | "Você tentou enviar 7 cotas para a carteira 0x…, mas a sua carteira estava bloqueada. Nada foi movido." | 🟡 Informado pela gestora |
+
+- **Evidência:** toda frase traz o link `<explorador>/tx/<hash da transação>` e a lista dos campos brutos do log, cada um apontando o trecho da frase que ele explica.
+- **Emissão e resgate são dois logs e uma frase só.** O `Transfer` vem no índice k e o evento próprio no k+1; o tradutor junta os dois.
+- **Só o `Transfer` mexe no saldo.** Um registro de emissão sem o `Transfer` vizinho não soma e aparece com ⚠️.
+- **`Transfer` de valor zero é ignorado** no saldo, na linha do tempo e nas anomalias. O contrato já recusa esse movimento; esta é a segunda barreira.
+- As frases acima são as que o tradutor produz hoje nos testes, com o formatador do próprio site. A tela `/cota` ainda está em construção.
+
+### O que o registro comprova e o que não comprova
+
+- **Comprova:** que a carteira tem as cotas e por onde elas passaram.
+- **Não comprova:** que houve pagamento, que o fundo tem lastro, nem quanto vai render. Uma emissão, sozinha, não quer dizer que alguém pagou ou que os ativos foram auditados.
+
+### Anomalias que a página percebe
+
+| Tipo | Quando aparece |
+| --- | --- |
+| `EMISSAO_SEM_REFERENCIA` | Cotas criadas sem referência de pagamento |
+| `DESTINO_SEM_CADASTRO` | Cotas enviadas a uma carteira que nunca tinha recebido emissão direta |
+| `ORIGEM_DESCONHECIDA` | Cotas recebidas de uma carteira que nunca tinha recebido emissão direta |
+| `TENTATIVA_COM_BLOQUEIO` | Transação recusada porque a carteira estava bloqueada |
+| `SALDO_DIVERGENTE` | O saldo lido do contrato difere do reconstruído pelos eventos |
+| `EVENTO_DUPLICADO` | O mesmo evento apareceu mais de uma vez nos dados |
+| `VALOR_DESATUALIZADO` | O valor da cota foi corrigido, está atrasado ou não foi publicado |
+
+## Rede e endereços
+
+| Item | Valor |
+| --- | --- |
+| Rede | Sepolia (rede de teste), chainId 11155111 |
+| Explorador | https://sepolia.etherscan.io |
+| `decimals` da cota | 6 |
+| `CotaToken`, `Cadeados`, `ValorCota` | **Ainda não publicados na Sepolia** (30/11/2026). Os endereços e o bloco inicial entram aqui depois da publicação |
+
+Até a publicação, tudo foi testado numa rede local (Anvil, do Foundry), com os contratos deste repositório.
+
+## Como reproduzir o extrato, a foto e a auditoria
+
+Com os contratos publicados e o `.env` preenchido (ver `.env.example`):
+
+```bash
+npm run indexador -w scripts                  # lê eventos, saldos e cadeados; grava web/public/cache.json
+npm run snapshot -w scripts                   # ensaio: mostra a foto do dia e não publica nada
+npm run snapshot -w scripts -- --publicar     # grava web/public/fotos/<id>.json e publica a raiz
+npm run auditar-raiz -w scripts -- 1          # recalcula a raiz da foto 1 e compara com o contrato
+```
+
+- **O indexador** tenta o RPC principal e depois o de reserva. Se a leitura falha, não grava nada. Rodar de novo continua de onde parou.
+- **O snapshot** só publica com `--publicar`, porque uma foto publicada não se corrige. Entram na foto as carteiras com cadeado registrado e saldo maior que zero, até 256.
+- **A auditoria** pode ser feita por qualquer pessoa, só com dados públicos. Com `CACHE_ARQUIVO=web/public/cache.json`, ela também refaz a foto a partir dos saldos e dos cadeados e compara linha a linha.
+
+Sem contratos publicados, dá para ver o formato dos dados com os arquivos de desenvolvimento: `npm run dev-foto -w scripts` e `npm run dev-cache -w scripts`.
+
+## Testes e resultados
+
+Conferidos em 30/11/2026, no commit `53f665a`:
+
+| Onde | Comando | Resultado |
+| --- | --- | --- |
+| Núcleo (TypeScript) | `npm test -w nucleo` | 495 de 495 |
+| Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
+| Circuito (Noir) | `cd circuits && nargo test` | 39 de 39 |
+
+Dos 495 testes do núcleo, 141 são do motor de dados:
+
+| Arquivo | O que confere | Resultado |
+| --- | --- | --- |
+| `saldos.test.ts` | saldo pelos eventos; zero diferente de carteira sem eventos; evento repetido; vários eventos no mesmo bloco | 20 de 20 |
+| `tradutor.test.ts` | uma frase por tipo de evento, em português; quantidade exata; tentativas recusadas; catálogo sem palavras técnicas | 35 de 35 |
+| `anomalias.test.ts` | cada tipo de anomalia, e a história normal sem nenhuma | 16 de 16 |
+| `eventos.test.ts` | faixas de blocos, bloco finalizado, sem duplicar, RPC fora do ar como erro | 24 de 24 |
+| `indexar.test.ts` | saldo lido no mesmo bloco; rede errada, endereço sem contrato e consulta que falha como erros distintos | 9 de 9 |
+| `cache.test.ts` e `dev-cache.test.ts` | formato do `cache.json`; divergência proposital detectada | 13 de 13 |
+| `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada | 15 de 15 |
+| `eventos.anvil.test.ts` | os contratos de verdade numa rede local (abaixo) | 9 de 9 |
+
+**Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken` e o `Cadeados` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
+
+**O que ainda não foi testado:** nada rodou na Sepolia, porque os contratos não foram publicados lá. O teste com pessoas ainda não foi feito.
+
+## Limitações do extrato e da foto
+
+- **A página não descobre sozinha as transações recusadas.** Uma tentativa recusada por bloqueio não deixa evento. Elas vêm de uma lista publicada pelo script de setup, com link para a transação no explorador, e por isso levam o selo 🟡.
+- **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
+- **"Carteira cadastrada" é uma regra nossa:** a que já recebeu emissão direta. O contrato não tem um cadastro de investidores.
+- **A divergência de saldo não acontece com o contrato correto.** A detecção é demonstrada nos testes, com dados adulterados de propósito.
+- **O motivo de bloqueio hoje sai com o selo ✅ na mesma frase do bloqueio.** O certo é o fato levar ✅ e o motivo levar 🟡, porque quem informa o motivo é a gestora. Está previsto e ainda não foi feito.
+- **A foto vale para o bloco em que foi tirada,** não para agora. Carteira bloqueada entra na foto: o bloqueio impede mover, não tira a posse.
+- **O contrato recusa movimentação de valor zero,** o que foge do padrão ERC-20. Foi de propósito, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira.
+
 ## Componentes de terceiros que não são pacotes
 
 | Arquivo | O que é | Origem | Licença |
@@ -41,4 +165,42 @@ npm test                    # núcleo, contratos e circuito
 
 ## Dados fictícios
 
-Tudo é fictício e roda só em rede de teste. Enquanto os contratos não têm endereço, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios.
+Tudo é fictício e roda só em rede de teste. Enquanto os contratos não têm endereço, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios. O arquivo `web/public/dev/cache.json` (gerado por `scripts/dev-cache.ts`) traz um histórico inventado para as mesmas carteiras de exemplo, com transações, endereços de contrato e hashes que não existem na rede.
+
+## Licenças: saída do verificador
+
+`npx license-checker --summary`, em 30/11/2026, no Linux (124 pacotes instalados):
+
+```
+├─ MIT: 92
+├─ Apache-2.0: 12
+├─ UNLICENSED: 3
+├─ (MIT OR Apache-2.0): 3
+├─ ISC: 3
+├─ BSD-3-Clause: 2
+├─ MPL-2.0: 2
+├─ (MIT AND Zlib): 2
+├─ LGPL-3.0-or-later: 1
+├─ Apache-2.0 AND MIT: 1
+├─ CC-BY-4.0: 1
+├─ BlueOak-1.0.0: 1
+└─ 0BSD: 1
+```
+
+O que não é licença permissiva comum, um por um:
+
+| Pacote | Licença | Situação |
+| --- | --- | --- |
+| `@hacklab/nucleo`, `@hacklab/scripts`, `@hacklab/web` | aparecem como `UNLICENSED` | São os pacotes deste repositório, marcados como privados |
+| `@img/sharp-libvips-linux-x64` 1.3.5 | LGPL-3.0-or-later | **Pendente.** Vem com o `next` (otimização de imagem); o projeto não usa `next/image`. A decisão entre tirar ou declarar está em `docs/adr/0018` |
+| `lightningcss` 1.33.0 (dois pacotes) | MPL-2.0 | **Pendente.** Vem com o `vitest`, só no desenvolvimento. Mesma decisão |
+| `caniuse-lite` | CC-BY-4.0 | Tabela de dados de navegadores, usada pelo `next` na compilação |
+| `graceful-fs` | BlueOak-1.0.0 | Licença permissiva |
+
+Não há GPL nem AGPL.
+
+## Uso de IA
+
+O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na demo: as frases vêm de modelos fixos e testados.
+
+- **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
