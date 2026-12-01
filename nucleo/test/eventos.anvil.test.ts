@@ -46,6 +46,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
   let joao: Endereco;
   let leitura: LeituraDeEventos;
   let hashRecusada: Hex;
+  let reciboRecusada: { blockNumber: bigint; status: string };
 
   // cacheTime 0: o viem guarda o número do bloco por 4 s, e aqui lemos logo depois de escrever.
   const publico = createPublicClient({ chain: anvil, transport: http(URL_RPC), cacheTime: 0 });
@@ -103,7 +104,8 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       account: joao,
       gas: 200_000n,
     });
-    expect((await publico.waitForTransactionReceipt({ hash: hashRecusada })).status).toBe("reverted");
+    reciboRecusada = await publico.waitForTransactionReceipt({ hash: hashRecusada });
+    expect(reciboRecusada.status).toBe("reverted");
     await enviar(admin, "desbloquear", [joao]);
     await enviar(joao, "resgatar", [u(20)]);
 
@@ -247,12 +249,35 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       geradoEm: "2026-12-01T00:00:00Z",
       eventos: leitura.eventos,
       saldosOnChain: { [maria]: await saldoNoContrato(maria), [joao]: await saldoNoContrato(joao) },
-      tentativasRecusadas: [{ txHash: hashRecusada, carteira: joao, motivo: "CARTEIRA_BLOQUEADA", fonte: "teste no Anvil" }],
+      tentativasRecusadas: [
+        {
+          txHash: hashRecusada,
+          bloco: Number(reciboRecusada.blockNumber),
+          timestamp: Number((await publico.getBlock({ blockNumber: reciboRecusada.blockNumber })).timestamp),
+          de: joao,
+          para: maria,
+          quantidade: u(1).toString(),
+          carteira: joao,
+          motivo: "CARTEIRA_BLOQUEADA",
+          fonte: "teste no Anvil",
+        },
+      ],
     });
     expect(Object.values(cache.carteiras).every((c) => c.consistente)).toBe(true);
     expect(cache.anomalias.map((a) => [a.tipo, a.carteira])).toEqual([
       ["EMISSAO_SEM_REFERENCIA", joao],
       ["TENTATIVA_COM_BLOQUEIO", joao],
+    ]);
+
+    // A tentativa entra na linha do tempo do João entre o bloqueio e o desbloqueio.
+    const doJoao = traduzir(cache.eventos, { carteira: joao, explorador: "", tentativasRecusadas: cache.tentativasRecusadas });
+    expect(doJoao.map((f) => f.chave)).toEqual([
+      "evento.emissao.semReferencia",
+      "evento.transferencia.recebida",
+      "evento.bloqueio.comMotivo",
+      "evento.tentativa.suaCarteiraBloqueada",
+      "evento.desbloqueio.feito",
+      "evento.resgate.feito",
     ]);
   });
 });
