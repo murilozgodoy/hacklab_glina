@@ -971,7 +971,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 21h55, por Nader (sessão de agentes em andamento no resto da parte do B; ver a linha "Conversão, pedido, conferência e telas"). Antes: 21h46, Gabriel (vetor cruzado verde em branch, árvore em TypeScript feita, `CotaToken` começou).
+Última atualização: 30/11, 21h56, por Gabriel (`CotaToken` pronto em branch e em revisão). Antes: 21h55, Nader (sessão de agentes em andamento no resto da parte do B; ver a linha "Conversão, pedido, conferência e telas").
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -981,7 +981,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | **Em andamento** (30/11, 21h45): `CotaToken` no Anvil, testes primeiro, branch `contratos/cota-token` (ainda não está na main). `Cadeados` e `ValorCota` não começaram | Terminar o `CotaToken`, revisão nova (seção 7.2), depois `Cadeados` e `ValorCota` |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **`CotaToken` pronto na branch `contratos/cota-token`** (30/11, 21h56), ainda fora da main: 34 de 34 testes (33 de unidade e fuzz, 1 invariante), ciclo inteiro conferido no Anvil (emissão com e sem referência, transferência, bloqueio, tentativa recusada com status 0 e erro `CarteiraBloqueada`, desbloqueio, resgate). Em revisão por sessão nova (seção 7.2). Escolhas a confirmar pelo Gabriel: bloqueio vale para enviar **e receber**; `ADMIN` = `DEFAULT_ADMIN_ROLE` (0x00); referência de pagamento e motivo podem vir vazios. `Cadeados` e `ValorCota` não começaram | Revisão, decisões do Gabriel e merge; depois `Cadeados` (com `registrar` e `trocarCadeado` recusando impressão zero, repetida ou fora do campo) e `ValorCota` |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
