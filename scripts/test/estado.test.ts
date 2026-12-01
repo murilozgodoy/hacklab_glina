@@ -6,8 +6,13 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   comAssinatura,
+  comoPerdido,
+  comReassinatura,
   comRecibo,
+  comRecusa,
   conferirEstado,
+  hashesDoPasso,
+  semRegistro,
   ErroDeEstado,
   estadoNovo,
   gravarEstado,
@@ -128,6 +133,45 @@ describe("estado do setup: o que já foi feito e o que falta", () => {
   });
 });
 
+describe("estado do setup: reassinatura, passo perdido e motivo da recusa", () => {
+  it("reassinar mantém a vez (nonce) e guarda o hash antigo: o recibo de qualquer um dos dois vale", () => {
+    const e = estadoPelaMetade();
+    const r = comReassinatura(e, "fase:003:c", { hash: hash(90), bruta: "0x02aa", gas: "21000", precoMaximo: "3000000000", gorjeta: "1" });
+    const c = r.passos["fase:003:c"]!;
+    expect(c).toMatchObject({ situacao: "assinada", nonce: 2, hash: hash(90), bruta: "0x02aa", hashesAnteriores: [hash(2)], precoMaximo: "3000000000" });
+    expect(hashesDoPasso(c)).toEqual([hash(90), hash(2)]);
+    // a antiga entrou em bloco: ela vira o hash do passo, e a nova fica como anterior
+    const minerada = comRecibo(r, "fase:003:c", { ...recibo(12, "success"), hash: hash(2) });
+    expect(minerada.passos["fase:003:c"]).toMatchObject({ situacao: "minerada", hash: hash(2), hashesAnteriores: [hash(90)], nonce: 2 });
+    expect(minerada.passos["fase:003:c"]!.bruta).toBeUndefined();
+    // passo minerado não se reassina
+    expect(() => comReassinatura(minerada, "fase:001:a", { hash: hash(91), bruta: "0x02" })).toThrow(ErroDeEstado);
+  });
+
+  it("passo minerado que sumiu da rede volta a 'retomar', na mesma vez (nonce), marcado para reassinar", () => {
+    const e = comoPerdido(estadoPelaMetade(), "fase:002:b");
+    const b = e.passos["fase:002:b"]!;
+    expect(situacaoDoPasso(e, "fase:002:b")).toBe("retomar");
+    expect(b).toEqual({ situacao: "assinada", de: DE, nonce: 1, hash: hash(1), esperado: "success", reassinar: true });
+    expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
+    const de_novo = comReassinatura(e, "fase:002:b", { hash: hash(70), bruta: "0x02bb" });
+    expect(de_novo.passos["fase:002:b"]).toMatchObject({ nonce: 1, hash: hash(70), hashesAnteriores: [hash(1)] });
+    expect(de_novo.passos["fase:002:b"]!.reassinar).toBeUndefined();
+    expect(() => comoPerdido(e, "fase:003:c")).toThrow(ErroDeEstado);
+  });
+
+  it("transação que nunca vai entrar em bloco (a vez foi tomada) sai do estado; o motivo da recusa fica gravado", () => {
+    const e = semRegistro(estadoPelaMetade(), "fase:003:c");
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("novo");
+    expect(() => semRegistro(estadoPelaMetade(), "fase:001:a")).toThrow(ErroDeEstado);
+    let r = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "cadeados:registrar:c7:t0", assinada(0, "qualquer"));
+    r = comRecibo(r, "cadeados:registrar:c7:t0", recibo(30, "reverted"));
+    r = comRecusa(r, "cadeados:registrar:c7:t0", "ImpressaoJaUsada");
+    expect(r.passos["cadeados:registrar:c7:t0"]!.recusa).toBe("ImpressaoJaUsada");
+    expect(conferirEstado(JSON.parse(JSON.stringify(r)), CHAIN, ASSINATURA)).toEqual(r);
+  });
+});
+
 describe("estado do setup: conferência e arquivo", () => {
   const pasta = mkdtempSync(join(tmpdir(), "setup-estado-"));
   afterAll(() => rmSync(pasta, { recursive: true, force: true }));
@@ -137,9 +181,25 @@ describe("estado do setup: conferência e arquivo", () => {
     expect(conferirEstado(e, CHAIN, ASSINATURA)).toEqual(e);
     expect(() => conferirEstado(e, 11155111, ASSINATURA)).toThrow(/rede 31337/);
     expect(() => conferirEstado(e, CHAIN, `0x${"cd".repeat(32)}`)).toThrow(/plano mudou/);
+    expect(() => conferirEstado(e, CHAIN, `0x${"cd".repeat(32)}`)).not.toThrow(/preço/);
     for (const lixo of [null, 7, "x", [], {}, { ...e, versao: 2 }, { ...e, passos: [] }, { ...e, passos: { a: { situacao: "minerada" } } }]) {
       expect(() => conferirEstado(lixo, CHAIN, ASSINATURA), JSON.stringify(lixo)).toThrow(ErroDeEstado);
     }
+  });
+
+  it("o plano mudou: a mensagem diz o que mudou (semente, cenário ou contratos), e nunca o preço", () => {
+    const partes = { cenario: "0x01", rede: "0x02", contratos: "0x03", semente: "0x04" };
+    const e = estadoNovo(CHAIN, ASSINATURA, { partes, nonceInicialDoAdmin: 7 });
+    expect(e.nonceInicialDoAdmin).toBe(7);
+    expect(conferirEstado(e, CHAIN, ASSINATURA, partes)).toEqual(e);
+    const outra = `0x${"cd".repeat(32)}`;
+    expect(() => conferirEstado(e, CHAIN, outra, { ...partes, semente: "0x99" })).toThrow(/mudou a semente dos segredos \(SETUP_SEGREDO_SEMENTE\)/);
+    expect(() => conferirEstado(e, CHAIN, outra, { ...partes, cenario: "0x99" })).toThrow(/mudou o cenário \(SETUP_MNEMONIC, SETUP_N_CARTEIRAS/);
+    expect(() => conferirEstado(e, CHAIN, outra, { ...partes, contratos: "0x99", semente: "0x98" })).toThrow(/código compilado dos contratos.*semente/s);
+    for (const mudou of [{ ...partes, semente: "0x99" }, { ...partes, cenario: "0x99" }]) {
+      expect(() => conferirEstado(e, CHAIN, outra, mudou)).not.toThrow(/preço/);
+    }
+    expect(() => conferirEstado({ ...e, nonceInicialDoAdmin: -1 }, CHAIN, ASSINATURA, partes)).toThrow(ErroDeEstado);
   });
 
   it("grava e lê de volta o mesmo estado; arquivo que não existe é null", () => {

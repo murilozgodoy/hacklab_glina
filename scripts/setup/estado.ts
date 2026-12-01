@@ -7,12 +7,17 @@
 //               transação (mesmo nonce, mesmo hash): nunca existem duas cópias mineradas.
 //   "minerada": entrou num bloco. Guarda bloco, hora, status e gás. Nunca mais é enviada.
 //
+// Um passo pode ter mais de uma transação assinada, todas com a MESMA vez (nonce): quando a taxa-base
+// passa do preço máximo assinado, ou quando um passo minerado some da rede, o setup reassina com a
+// mesma vez. No máximo uma delas entra em bloco; o recibo de qualquer uma vale (hashesAnteriores).
+//
 // O arquivo não guarda segredo: nem chave, nem frase, nem segredo de cadeado. A transação assinada
-// que fica aqui até ser minerada é a mesma que vai a público na rede.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+// que fica aqui até ser minerada é a mesma que vai a público na rede. A semente entra só pela
+// impressão (um hash), na assinatura do plano.
+import { existsSync, readFileSync } from "node:fs";
 import type { Endereco, TentativaRecusada } from "@hacklab/nucleo";
 import type { Hex } from "viem";
+import { gravarAtomico } from "./arquivos";
 
 /** "qualquer": os dois resultados são aceitos (registro de cadeado, que pode perder a corrida pela impressão). */
 export type Esperado = "success" | "reverted" | "qualquer";
@@ -21,9 +26,21 @@ export type RegistroDePasso = {
   situacao: "assinada" | "minerada";
   de: Endereco;
   nonce: number;
+  /** A transação deste passo: a minerada, ou a última assinada. */
   hash: Hex;
+  /** Outras transações do passo, com a mesma vez (nonce). Se uma delas entrar em bloco, o passo está feito. */
+  hashesAnteriores?: Hex[];
   /** Transação assinada, em hexadecimal. Só existe enquanto a situação é "assinada". */
   bruta?: Hex;
+  /**
+   * Situação "assinada" sem `bruta`: o passo foi minerado, mas sumiu da rede (bloco descartado).
+   * Na próxima vez é assinado de novo, com a MESMA vez (nonce): nunca há duas cópias mineradas.
+   */
+  reassinar?: true;
+  /** Limite de gás, preço máximo e gorjeta assinados (wei, em texto). */
+  gas?: string;
+  precoMaximo?: string;
+  gorjeta?: string;
   esperado: Esperado;
   bloco?: number;
   timestamp?: number;
@@ -32,9 +49,13 @@ export type RegistroDePasso = {
   precoDoGas?: string;
   /** Endereço do contrato criado, nos passos de publicação. */
   contrato?: Endereco;
+  /** Motivo da recusa (nome do erro do contrato, ou SEM_GAS), conferido logo depois do recibo. */
+  recusa?: string;
 };
 
 export type Recibo = {
+  /** Qual das transações do passo entrou em bloco. Sem ele, a do campo `hash`. */
+  hash?: Hex;
   bloco: number;
   timestamp: number;
   status: "success" | "reverted";
@@ -51,10 +72,26 @@ export type CadeadoNoEstado = {
   trocou: boolean;
 };
 
+/** As partes da assinatura do plano, para a mensagem dizer o que mudou. São hashes: nenhuma revela nada. */
+export type PartesDaAssinatura = { cenario: string; rede: string; contratos: string; semente: string };
+
+const NOMES_DAS_PARTES: Record<keyof PartesDaAssinatura, string> = {
+  cenario: "o cenário (SETUP_MNEMONIC, SETUP_N_CARTEIRAS, a carteira que publica ou o próprio plano no código)",
+  rede: "a rede",
+  contratos: "o código compilado dos contratos (forge build de outra versão)",
+  semente: "a semente dos segredos (SETUP_SEGREDO_SEMENTE)",
+};
+
 export type Estado = {
   versao: 1;
   chainId: number;
   assinaturaDoPlano: string;
+  partes?: PartesDaAssinatura;
+  /**
+   * Quantas transações a carteira que publica já tinha na rede quando este estado nasceu (um deploy
+   * de teste, por exemplo). A trava de vez (nonce) conta a partir daqui.
+   */
+  nonceInicialDoAdmin?: number;
   passos: Record<string, RegistroDePasso>;
   /** Por id do passo, no formato da seção 6.2. */
   tentativasRecusadas: Record<string, TentativaRecusada>;
@@ -69,8 +106,17 @@ export class ErroDeEstado extends Error {
   }
 }
 
-export function estadoNovo(chainId: number, assinaturaDoPlano: string): Estado {
-  return { versao: 1, chainId, assinaturaDoPlano, passos: {}, tentativasRecusadas: {}, cadeados: {} };
+export function estadoNovo(
+  chainId: number,
+  assinaturaDoPlano: string,
+  extras: { partes?: PartesDaAssinatura; nonceInicialDoAdmin?: number } = {},
+): Estado {
+  return { versao: 1, chainId, assinaturaDoPlano, ...extras, passos: {}, tentativasRecusadas: {}, cadeados: {} };
+}
+
+/** Todas as transações do passo: a atual primeiro. */
+export function hashesDoPasso(r: RegistroDePasso): Hex[] {
+  return [r.hash, ...(r.hashesAnteriores ?? []).filter((h) => h !== r.hash)];
 }
 
 export type Situacao = "novo" | "retomar" | "feito" | "falhou";
@@ -120,8 +166,70 @@ export function comRecibo(estado: Estado, id: string, recibo: Recibo): Estado {
   const anterior = estado.passos[id];
   if (anterior === undefined) throw new ErroDeEstado(`o passo ${id} não foi assinado: não há onde gravar o recibo`);
   if (anterior.situacao === "minerada") throw new ErroDeEstado(`o passo ${id} já tem recibo gravado`);
-  const { bruta: _descartada, ...resto } = anterior;
-  return { ...estado, passos: { ...estado.passos, [id]: { ...resto, situacao: "minerada", ...recibo } } };
+  const { bruta: _descartada, reassinar: _r, hashesAnteriores: _h, ...resto } = anterior;
+  const { hash: minerada, ...dados } = recibo;
+  const todas = hashesDoPasso(anterior);
+  if (minerada !== undefined && !todas.includes(minerada)) throw new ErroDeEstado(`o recibo do passo ${id} é de uma transação que não é dele`);
+  const hash = minerada ?? anterior.hash;
+  const outras = todas.filter((h) => h !== hash);
+  return {
+    ...estado,
+    passos: { ...estado.passos, [id]: { ...resto, hash, ...(outras.length > 0 ? { hashesAnteriores: outras } : {}), situacao: "minerada", ...dados } },
+  };
+}
+
+/**
+ * Troca a transação de um passo ainda não minerado por outra com a MESMA vez (nonce): preço maior,
+ * ou o passo sumiu da rede. A anterior fica em `hashesAnteriores`, e o recibo de qualquer uma vale.
+ */
+export function comReassinatura(
+  estado: Estado,
+  id: string,
+  nova: { hash: Hex; bruta: Hex; gas?: string; precoMaximo?: string; gorjeta?: string },
+): Estado {
+  const anterior = estado.passos[id];
+  if (anterior === undefined || anterior.situacao !== "assinada") {
+    throw new ErroDeEstado(`o passo ${id} não está esperando recibo: não há o que reassinar`);
+  }
+  const { reassinar: _r, bruta: _b, ...resto } = anterior;
+  const anteriores = hashesDoPasso(anterior).filter((h) => h !== nova.hash);
+  return {
+    ...estado,
+    passos: { ...estado.passos, [id]: { ...resto, ...nova, hashesAnteriores: anteriores } },
+  };
+}
+
+/** Passo minerado cujo recibo sumiu da rede: volta a esperar recibo, na mesma vez, para ser reassinado. */
+export function comoPerdido(estado: Estado, id: string): Estado {
+  const r = estado.passos[id];
+  if (r === undefined || r.situacao !== "minerada") throw new ErroDeEstado(`o passo ${id} não está minerado`);
+  const registro: RegistroDePasso = {
+    situacao: "assinada",
+    de: r.de,
+    nonce: r.nonce,
+    hash: r.hash,
+    ...(r.hashesAnteriores !== undefined ? { hashesAnteriores: r.hashesAnteriores } : {}),
+    esperado: r.esperado,
+    reassinar: true,
+  };
+  return { ...estado, passos: { ...estado.passos, [id]: registro } };
+}
+
+/**
+ * Tira do estado um passo assinado cuja vez (nonce) foi usada por outra transação: ele nunca vai
+ * entrar em bloco. O passo volta a ser novo.
+ */
+export function semRegistro(estado: Estado, id: string): Estado {
+  if (estado.passos[id]?.situacao !== "assinada") throw new ErroDeEstado(`o passo ${id} não está esperando recibo`);
+  const { [id]: _tirado, ...passos } = estado.passos;
+  return { ...estado, passos };
+}
+
+/** Grava o motivo da recusa de um passo minerado com status 0. */
+export function comRecusa(estado: Estado, id: string, recusa: string): Estado {
+  const r = estado.passos[id];
+  if (r === undefined || r.situacao !== "minerada" || r.status !== "reverted") throw new ErroDeEstado(`o passo ${id} não foi recusado`);
+  return { ...estado, passos: { ...estado.passos, [id]: { ...r, recusa } } };
 }
 
 const HASH = /^0x[0-9a-f]{64}$/i;
@@ -135,7 +243,7 @@ function ehObjeto(v: unknown): v is Record<string, unknown> {
  * Confere se o estado lido serve para esta execução: mesma rede, mesmo plano e formato inteiro.
  * Qualquer problema é erro. Nunca "começa do zero" por conta própria: repetiria transações.
  */
-export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano: string): Estado {
+export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano: string, partes?: PartesDaAssinatura): Estado {
   if (!ehObjeto(lido) || lido["versao"] !== 1) {
     throw new ErroDeEstado("o arquivo de estado do setup não tem o formato esperado (versão 1)");
   }
@@ -152,10 +260,17 @@ export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano
       ENDERECO.test(r["de"]) &&
       Number.isSafeInteger(r["nonce"]) &&
       (r["esperado"] === "success" || r["esperado"] === "reverted" || r["esperado"] === "qualquer") &&
+      (r["hashesAnteriores"] === undefined ||
+        (Array.isArray(r["hashesAnteriores"]) && r["hashesAnteriores"].every((h) => typeof h === "string" && HASH.test(h)))) &&
+      (r["recusa"] === undefined || typeof r["recusa"] === "string") &&
       (r["situacao"] === "assinada"
-        ? typeof r["bruta"] === "string"
+        ? typeof r["bruta"] === "string" || r["reassinar"] === true
         : Number.isSafeInteger(r["bloco"]) && (r["status"] === "success" || r["status"] === "reverted"));
     if (!ok) throw new ErroDeEstado(`o arquivo de estado do setup tem um registro inválido no passo ${id}`);
+  }
+  const inicial = lido["nonceInicialDoAdmin"];
+  if (inicial !== undefined && (!Number.isSafeInteger(inicial) || (inicial as number) < 0)) {
+    throw new ErroDeEstado("o arquivo de estado do setup tem um nonceInicialDoAdmin inválido");
   }
   if (lido["chainId"] !== chainId) {
     throw new ErroDeEstado(
@@ -163,10 +278,19 @@ export function conferirEstado(lido: unknown, chainId: number, assinaturaDoPlano
     );
   }
   if (lido["assinaturaDoPlano"] !== assinaturaDoPlano) {
+    const antes = ehObjeto(lido["partes"]) ? (lido["partes"] as Record<string, unknown>) : null;
+    const mudou =
+      antes !== null && partes !== undefined
+        ? (Object.keys(NOMES_DAS_PARTES) as (keyof PartesDaAssinatura)[]).filter((k) => antes[k] !== partes[k]).map((k) => NOMES_DAS_PARTES[k])
+        : [];
+    const oQue =
+      mudou.length > 0
+        ? `mudou ${mudou.join("; e ")}`
+        : "mudou a frase, o número de carteiras, a carteira que publica, a semente, o código dos contratos ou o próprio cenário";
     throw new ErroDeEstado(
-      "o plano mudou desde a última execução (frase, número de carteiras, preço ou o próprio cenário). " +
-        "Continuar por cima misturaria dois cenários na mesma rede. Volte à configuração anterior; " +
-        "só apague a pasta de saída se os contratos também forem publicados de novo.",
+      `o plano mudou desde a última execução: ${oQue}. ` +
+        "Continuar por cima misturaria dois cenários na mesma rede. Volte à configuração da execução anterior (o mesmo .env); " +
+        "só apague a pasta de saída se os contratos também forem publicados de novo. Nada foi enviado.",
     );
   }
   return lido as unknown as Estado;
@@ -191,8 +315,5 @@ export function lerEstado(caminho: string): unknown {
 
 /** Grava por arquivo temporário e troca de nome: uma queda no meio não deixa o arquivo pela metade. */
 export function gravarEstado(caminho: string, estado: Estado): void {
-  mkdirSync(dirname(caminho), { recursive: true });
-  const temporario = `${caminho}.tmp`;
-  writeFileSync(temporario, JSON.stringify(estado, null, 2) + "\n");
-  renameSync(temporario, caminho);
+  gravarAtomico(caminho, JSON.stringify(estado, null, 2) + "\n");
 }
