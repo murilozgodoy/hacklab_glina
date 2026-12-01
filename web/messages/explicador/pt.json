@@ -35,7 +35,8 @@
           "titulo": "Você confere sozinho",
           "texto": "Cada frase do extrato tem o link “Ver registro original”. Ele abre a movimentação num site público que mostra o registro como ele é. Qualquer pessoa pode abrir e conferir, sem pedir nada a ninguém."
         }
-      }
+      },
+      "contaNoRegistro": "Ver estes números no registro original"
     },
     "selos": {
       "titulo": "Como ler os selos do extrato",
@@ -84,7 +85,8 @@
       "fecho": {
         "texto": "Sua cota é uma linha de um livro público. Aqui está ela.",
         "link": "Ver a cota de uma carteira de exemplo (fictícia)"
-      }
+      },
+      "regras": "Ver as regras do contrato"
     },
     "comprovar": {
       "titulo": "Precisa comprovar uma reserva para alugar ou financiar?",

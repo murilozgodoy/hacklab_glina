@@ -364,3 +364,9 @@
 .enviar[open] > summary {
   margin-bottom: var(--e3);
 }
+
+/* Atalho para o registro público com texto longo: quebra a linha no celular, em vez de vazar
+   (o .no-registro global não quebra; "a." ganha dele sem depender da ordem dos arquivos). */
+a.registroLongo {
+  white-space: normal;
+}

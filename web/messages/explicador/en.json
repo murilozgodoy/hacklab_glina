@@ -35,7 +35,8 @@
           "titulo": "You check it yourself",
           "texto": "Every sentence on the statement has a “See the original record” link. It opens the movement on a public website that shows the record as it is. Anyone can open it and check, without asking anyone for anything."
         }
-      }
+      },
+      "contaNoRegistro": "See these numbers in the original record"
     },
     "selos": {
       "titulo": "How to read the statement labels",
@@ -84,7 +85,8 @@
       "fecho": {
         "texto": "Your share is a line in a public ledger. Here it is.",
         "link": "See the shares of a sample account (fictitious)"
-      }
+      },
+      "regras": "See the contract rules"
     },
     "comprovar": {
       "titulo": "Need to show you have savings to rent or get a mortgage?",

@@ -123,7 +123,8 @@
       "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
       "passou": "revisado",
       "falhou": "falló",
-      "naoLido": "no se pudo revisar"
+      "naoLido": "no se pudo revisar",
+      "verFoto": "Ver la instantánea pública"
     },
     "naoConferido": "Todavía no se pudo revisar.",
     "ultimoPedido": "Tu última solicitud",
@@ -265,6 +266,15 @@
       "REGISTRO_INDISPONIVEL": "Este navegador no permitió guardar el historial. No se puede saber si este comprobante ya se presentó antes."
     },
     "semDados": "Los datos de esta demostración todavía no se publicaron en la red de prueba. En cuanto se publiquen, esta pantalla empezará a funcionar.",
-    "naoQuerDizerFalso": "Esto no quiere decir que el comprobante sea falso."
+    "naoQuerDizerFalso": "Esto no quiere decir que el comprobante sea falso.",
+    "noRegistro": {
+      "data": "Comprobar la fecha en el registro público",
+      "preco": "Comprobar el precio en el registro público",
+      "precoCambio": "Comprobar en el registro público el precio y el tipo de cambio (versión {versao})",
+      "dataUsada": "Comprobar en el registro público la fecha usada: {data}",
+      "listaPublica": "Ver la lista pública de esa fecha"
+    },
+    "conversao": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}).",
+    "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso."
   }
 }
