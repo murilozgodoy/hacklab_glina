@@ -51,8 +51,8 @@ describe("catálogo das telas do comprovante (web/messages/pt.json)", () => {
     }
   });
 
-  it("o bloco 'o que este comprovante não mostra' tem os 6 pontos da seção 4.7", () => {
-    for (const ponto of ["titulo", "lastro", "pagamento", "renda", "foraDoFundo", "pessoa", "preco"]) {
+  it("o bloco 'o que este comprovante não mostra' tem os 7 pontos da seção 4.7 (o sétimo, vários pedidos, entrou em 01/12)", () => {
+    for (const ponto of ["titulo", "lastro", "pagamento", "renda", "foraDoFundo", "pessoa", "preco", "variosPedidos"]) {
       expect(typeof no(`comprovante.naoMostra.${ponto}`), ponto).toBe("string");
     }
   });

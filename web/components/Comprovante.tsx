@@ -12,7 +12,7 @@ export function NaoMostra() {
     <section className="cartao" aria-labelledby="nao-mostra">
       <h2 id="nao-mostra">{t("titulo")}</h2>
       <ul className={estilos.lista}>
-        {(["lastro", "pagamento", "renda", "foraDoFundo", "pessoa", "preco"] as const).map((item) => (
+        {(["lastro", "pagamento", "renda", "foraDoFundo", "pessoa", "preco", "variosPedidos"] as const).map((item) => (
           <li key={item}>{t(item)}</li>
         ))}
       </ul>
