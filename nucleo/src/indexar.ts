@@ -14,8 +14,9 @@ import { normalizarEndereco } from "./movimentos";
 import { PAPEL, aplicarPapeis } from "./papeis";
 import { reconstruirBloqueios, reconstruirSaldos } from "./saldos";
 import { unidadesParaCotas } from "./tradutor";
+import { conferirHistoricoDeValor, lerHistoricoDeValor } from "./historico-valor";
 import { lerValores } from "./valores-rede";
-import type { Cache, Endereco, Papeis, TentativaRecusada } from "./tipos";
+import type { Cache, Endereco, EventoDeValor, Papeis, TentativaRecusada } from "./tipos";
 
 const ABI_SALDO = abiCotaToken; // de abis.ts: gerado dos contratos compilados e conferido contra eles
 
@@ -287,6 +288,26 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
   // (Carteira com cotas e sem evento lido não existe aqui: a conferência do total de cotas, abaixo, acusa.)
   const impressoes = e.impressoes ?? (semBlocos ? {} : await lerImpressoes(e.cliente, e.contratos.cadeados, comHistorico, bloco));
   const valores = e.valores ?? (semBlocos ? {} : await lerValores(e.cliente, e.contratos.valorCota, bloco));
+  // Histórico do valor da cota (seção 6.2, `historicoValor`): só quando o valor vem do contrato. Continua
+  // do cache anterior se ele já tinha o histórico; senão, lê desde o bloco inicial. Tem de fechar com o
+  // valor atual de cada foto, lido acima no mesmo bloco; se não fechar, não há cache.
+  let historicoValor: EventoDeValor[] | undefined;
+  if (e.valores === undefined) {
+    const historicoAnterior = anterior?.historicoValor;
+    historicoValor = semBlocos
+      ? []
+      : await lerHistoricoDeValor(e.cliente, e.contratos.valorCota, BigInt(historicoAnterior ? jaLido + 1 : e.blocoInicial), bloco, {
+          ...(historicoAnterior ? { anterior: historicoAnterior } : {}),
+          ...(e.opcoesLeitura?.tamanhoFaixa !== undefined ? { tamanhoFaixa: e.opcoesLeitura.tamanhoFaixa } : {}),
+          ...(e.opcoesLeitura?.faixaMinima !== undefined ? { faixaMinima: e.opcoesLeitura.faixaMinima } : {}),
+        });
+    const problemas = conferirHistoricoDeValor(historicoValor, valores);
+    if (problemas.length > 0) {
+      throw new ErroDeLeitura(`o histórico do valor da cota não fecha com o contrato no bloco ${blocoFinal}: ${problemas.join("; ")}`, {
+        codigo: "HISTORICO_INCOMPLETO",
+      });
+    }
+  }
   const carteiras = [...new Set([...comHistorico, ...Object.keys(impressoes).map(normalizarEndereco)])];
   if (!semBlocos) {
     await conferirHistorico(e.cliente, e.contratos.cotaToken, bloco, oferta, {
@@ -319,6 +340,7 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     saldosOnChain,
     impressoes,
     valores,
+    ...(historicoValor ? { historicoValor } : {}),
     // Quem pode mexer nas cotas: o estado do cache anterior mais os papéis concedidos e revogados desde então.
     papeis,
     ...(e.tentativasRecusadas ? { tentativasRecusadas: e.tentativasRecusadas } : {}),
