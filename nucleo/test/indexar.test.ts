@@ -29,6 +29,14 @@ const ADMIN = `0x${"ad".repeat(20)}`;
 const PAPEL_ADMIN = `0x${"00".repeat(32)}`;
 const LOGS_DE_PAPEL = [log(9, 95, 0, "RoleGranted", { role: PAPEL_ADMIN, account: ADMIN, sender: ADMIN })];
 
+// O mesmo ValorCota de mentira das consultas (readContract, abaixo), agora pelos eventos: foto 1
+// publicada no bloco 200; foto 2 publicada no 500 e corrigida no 600 (historicoValor, seção 6.2).
+const LOGS_DE_VALOR = [
+  log(20, 200, 1, "ValorPublicado", { snapshotId: 1n, versao: 1, dataISO: "2026-12-01", precoCotaUSD6: 10_200_000n, cambioBRLporUSD6: 5_000_000n }),
+  log(50, 500, 0, "ValorPublicado", { snapshotId: 2n, versao: 1, dataISO: "2026-12-02", precoCotaUSD6: 10_250_000n, cambioBRLporUSD6: 5_050_000n }),
+  log(60, 600, 2, "ValorCorrigido", { snapshotId: 2n, versao: 2, novoPrecoCotaUSD6: 10_300_000n, novoCambioBRLporUSD6: 5_050_000n, motivo: "preço digitado errado" }),
+];
+
 /** Rede de mentira: o saldo de cada carteira num bloco é a soma dos Transfer até aquele bloco. */
 function rede(
   opcoes: {
@@ -49,6 +57,8 @@ function rede(
     semPapeis?: boolean;
     /** O RPC não aceita a etiqueta "finalized": a leitura cai na margem fixa de 96 blocos. */
     semFinalizado?: boolean;
+    /** Eventos do ValorCota que o RPC "esquece" de devolver. */
+    logsDeValorEsquecidos?: (l: LogLido) => boolean;
   } = {
     blocoAtual: 1000,
   },
@@ -63,10 +73,14 @@ function rede(
       const numero = "blockTag" in pedido ? BigInt(opcoes.blocoAtual - 85) : pedido.blockNumber;
       return { number: numero, timestamp: BigInt(T0) + numero * 12n };
     },
-    getLogs: async ({ fromBlock, toBlock }) =>
-      [...LOGS, ...LOGS_DE_PAPEL].filter(
-        (l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock && !opcoes.logsEsquecidos?.(l),
-      ),
+    getLogs: async ({ address, fromBlock, toBlock }) =>
+      address === VALOR_COTA
+        ? LOGS_DE_VALOR.filter(
+            (l) => l.blockNumber! >= fromBlock && l.blockNumber! <= toBlock && !opcoes.logsDeValorEsquecidos?.(l),
+          )
+        : [...LOGS, ...LOGS_DE_PAPEL].filter(
+            (l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock && !opcoes.logsEsquecidos?.(l),
+          ),
     readContract: async ({ address, args, blockNumber, functionName }) => {
       const funcaoQueNaoExiste = () => Object.assign(new Error("execution reverted"), { name: "ContractFunctionRevertedError" });
       if (address === VALOR_COTA) {
@@ -190,6 +204,29 @@ describe("indexar", () => {
     expect(avisos).toEqual([{ ateBloco: 904, blocoAtual: 1000, blocoSeguro: 904, origemDoBlocoSeguro: "MARGEM" }]);
     // o cache não muda de formato (seção 6.2): a origem só vai para quem chamou
     expect(Object.keys(margem)).toEqual(Object.keys(final));
+  });
+
+  it("histórico do valor da cota: publicações e correções, em ordem, fechando com o valor atual de cada foto", async () => {
+    const cache = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente));
+    expect(cache.historicoValor?.map((e) => [e.tipo, e.snapshotId, e.versao, e.dataISO, e.precoCotaUSD6, e.motivo, e.bloco])).toEqual([
+      ["PUBLICADO", 1, 1, "2026-12-01", "10200000", null, 200],
+      ["PUBLICADO", 2, 1, "2026-12-02", "10250000", null, 500],
+      ["CORRIGIDO", 2, 2, "2026-12-02", "10300000", "preço digitado errado", 600],
+    ]);
+    // só até o bloco em que a leitura parou (finalizado 365: só a foto 1)
+    const cedo = await indexar(entrada(rede({ blocoAtual: 450 }).cliente));
+    expect(cedo.historicoValor?.map((e) => e.snapshotId)).toEqual([1]);
+    // continuar de um cache anterior não duplica, e dá o mesmo que ler de uma vez
+    const continuado = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente, { anterior: cedo }));
+    expect(continuado.historicoValor).toEqual(cache.historicoValor);
+    // sem ler o ValorCota (valores informados por quem chamou), o cache sai sem o campo, como antes
+    const semValorCota = await indexar(entrada(rede({ blocoAtual: 1000 }).cliente, { valores: {} }));
+    expect(semValorCota.historicoValor).toBeUndefined();
+  });
+
+  it("histórico do valor que não fecha com o contrato (o RPC esqueceu a correção) não vira cache", async () => {
+    const { cliente } = rede({ blocoAtual: 1000, logsDeValorEsquecidos: (l) => l.eventName === "ValorCorrigido" });
+    await expect(indexar(entrada(cliente))).rejects.toMatchObject({ codigo: "HISTORICO_INCOMPLETO", message: expect.stringContaining("foto 2") });
   });
 
   it("continuar de um cache anterior não duplica nada", async () => {
