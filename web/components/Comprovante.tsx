@@ -3,7 +3,7 @@
 // Peças comuns das telas /provar e /verificar. Dono: C (Murilo).
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
+import { cotasInteirasParaCima, formatarData, formatarReais, formatarUnidades } from "@/lib/formatos";
 import { NoRegistro } from "./NoRegistro";
 import estilos from "./comprovante.module.css";
 
@@ -136,13 +136,13 @@ export function ConversaoDoPedido({
   const t = useTranslations("comprovante");
   return (
     <p className={estilos.suave} data-campo="conversao-do-pedido">
-      {t(estrito ? "conversaoEstrita" : "conversao", {
+      {/* Na tela principal, cotas inteiras ("cerca de 1.177"): as 6 casas exatas ficam em "Como isso funciona?". */}
+      {t(estrito ? "conversaoTelaEstrita" : "conversaoTela", {
         valor: formatarReais(valorBRL6, locale),
-        cotas: formatarUnidades(estrito ? minimo - 1n : minimo, locale),
+        cotas: formatarUnidades(cotasInteirasParaCima(estrito ? minimo - 1n : minimo), locale),
         preco: formatarUnidades(precoCotaUSD6, locale, 6, 2),
         cambio: formatarUnidades(cambioBRLporUSD6, locale, 6, 2),
         data: formatarData(dataISO, locale),
-        versao,
       })}{" "}
       <NoRegistro compacto href={linkDoPreco} rotulo={t("noRegistro.precoCambio", { versao })} />
     </p>

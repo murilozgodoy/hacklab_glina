@@ -193,12 +193,12 @@
     "duasPartes": "Test: open the screen of the person proving, in this browser",
     "mensagem": {
       "assunto": "Request to confirm assets",
-      "texto": "Hello! For {motivo}, I need to confirm that you have {comparacao} {valor} in fund shares.\n\nOpen the link and tap “Prove”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect a wallet. Valid until {validade}.\n\n{link}"
+      "texto": "Hello! For {motivo}, I need to confirm that you have {comparacao} {valor} in fund shares.\n\nOpen the link and tap “Prove”. Your statement is not shown: I only receive the confirmation.\n\nThe link never asks for a password, a secret phrase or to connect any app or account. Valid until {validade}.\n\n{link}"
     },
     "seguro": {
       "titulo": "Why this link is safe",
       "senha": "It never asks for a password, a secret phrase or a code you received by message.",
-      "carteira": "It never asks you to connect a wallet or to transfer anything.",
+      "carteira": "It never asks you to connect any app or account, or to transfer anything.",
       "instalar": "Nothing to install and no account to create.",
       "extrato": "The math runs on the device of the person proving. The statement never leaves it.",
       "golpe": "If anyone asks for a password or a secret phrase on behalf of this site, it is a scam."
@@ -317,6 +317,8 @@
       "listaPublica": "See the public list for that date"
     },
     "conversao": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}).",
-    "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that."
+    "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
+    "conversaoTela": "{valor} is about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}.",
+    "conversaoTelaEstrita": "More than {valor} is more than about {cotas} fund shares, at the price of US${preco} and the dollar at R${cambio}, published for {data}."
   }
 }

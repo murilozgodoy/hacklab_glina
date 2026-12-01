@@ -107,3 +107,9 @@ export function extrairCodigo(texto: string): CodigoColado | null {
   if (!m) return null;
   return { tipo: m[1] === "p" ? "PEDIDO" : "RESPOSTA", codigo: m[0] };
 }
+
+/** Unidades mínimas (6 casas) -> cotas inteiras, arredondando para cima, ainda em unidades mínimas. */
+export function cotasInteirasParaCima(unidades: bigint): bigint {
+  const cota = 1_000_000n;
+  return ((unidades + cota - 1n) / cota) * cota;
+}
