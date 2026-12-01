@@ -31,8 +31,9 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 
 ### Leitura on-chain: eventos e funções de consulta
 - Os eventos da seção 6.1 continuam e servem ao histórico, ao indexador e à auditoria.
-- Entram três funções de consulta, para o navegador ler com uma chamada simples (`eth_call`), sem varrer blocos no RPC público:
+- Entram quatro funções de consulta, para o navegador ler com uma chamada simples (`eth_call`), sem varrer blocos no RPC público:
   - `Cadeados.raizDe(uint64 snapshotId) → (bytes32 raiz, uint64 bloco, uint32 nFolhas)`. Raiz zero quer dizer foto não publicada.
+  - `Cadeados.ultimoSnapshot() → uint64`. Zero quer dizer nenhuma foto. Para isso ficar bem definido, as fotos são sequenciais a partir de 1: o `publicarRaiz` só aceita `snapshotId == ultimoSnapshot() + 1`, sem buracos e sem fora de ordem.
   - `ValorCota.versaoAtual(uint64 snapshotId) → uint32`. Zero quer dizer nada publicado.
   - `ValorCota.valorDe(uint64 snapshotId, uint32 versao) → (string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)`. Devolve zeros se a versão não existe; nunca reverte.
 
@@ -47,7 +48,8 @@ O site usa os eventos do OpenZeppelin para mostrar "quem pode mexer nas cotas": 
 - **Filtrar impressões inválidas só no snapshot:** continua valendo como defesa extra, mas a regra mora no contrato, onde ninguém consegue contornar.
 
 ## Consequências
-- **B (Nader):** lê a raiz e o valor por `eth_call`, com as três funções.
+- **B (Nader):** lê a raiz e o valor por `eth_call`, com as quatro funções (`web/lib/fontes.ts`).
+- **C (Murilo):** o snapshot lê o `ultimoSnapshot()` e publica o seguinte.
 - **C (Murilo):** reconstrói o histórico pelos eventos.
 - **A (Gabriel):** o setup ganha mais casos de "tentativa recusada", porque também dá para tentar enviar para uma carteira bloqueada.
 - Os testes de `Cadeados` e `ValorCota` cobrem cada regra acima (seção 8, itens 7 e 8).

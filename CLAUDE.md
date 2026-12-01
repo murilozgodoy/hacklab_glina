@@ -464,7 +464,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - `registrar(bytes32 impressao)`: chamado pela própria carteira, um cadeado por carteira. Recusa impressão zero, impressão já usada por qualquer carteira (inclusive uma antiga, já trocada) e impressão maior ou igual ao módulo do BN254 (ADR 0023). Sem isso, uma impressão inválida faria o snapshot recusar a foto inteira.
 - `trocarCadeado(bytes32 nova)`: para quem perdeu o segredo. A antiga sai das próximas fotos. Mesmas recusas do `registrar` (ADR 0023).
 - O contrato não calcula Poseidon. Só guarda a impressão.
-- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. Consulta: `raizDe(snapshotId)` (seção 6.1, ADR 0023).
+- `publicarRaiz(...)`: só o `ADMIN`, nunca sobrescreve. As fotos são sequenciais a partir de 1: só aceita `snapshotId == ultimoSnapshot() + 1`. Consultas: `raizDe(snapshotId)` e `ultimoSnapshot()` (seção 6.1, ADR 0023).
 - `ValorCota`: `publicar(snapshotId, data, precoCotaUSD6, cambioBRLporUSD6)` e `corrigir(snapshotId, novoPreco, novoCambio, motivo)`. Cada publicação ou correção recebe um número de `versao`. O histórico nunca é apagado. **É necessário**, porque o comprovante é em reais. Entra na terça, com os outros contratos.
 - Contratos verificados no explorador.
 
@@ -585,8 +585,9 @@ Funções de consulta (ADR 0023). O navegador lê com uma chamada (`eth_call`), 
 ```solidity
 // CotaToken
 function bloqueada(address carteira) external view returns (bool);
-// Cadeados: raiz zero = foto não publicada
+// Cadeados: raiz zero = foto não publicada; ultimoSnapshot zero = nenhuma foto. As fotos são sequenciais a partir de 1
 function raizDe(uint64 snapshotId) external view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas);
+function ultimoSnapshot() external view returns (uint64);
 // ValorCota: versaoAtual zero = nada publicado; valorDe devolve zeros se a versão não existe e nunca reverte
 function versaoAtual(uint64 snapshotId) external view returns (uint32);
 function valorDe(uint64 snapshotId, uint32 versao) external view returns (string memory dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
@@ -985,7 +986,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
 | 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; emitir ou resgatar zero recusado; bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `versaoAtual`, `valorDe`, `bloqueada` (ADR 0023, pedido do Nader) | Fechada |
+| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
@@ -995,7 +996,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h00, por Gabriel (ADR 0023 com as decisões dos contratos e a leitura por consulta; vetor cruzado publicado como branch; `Cadeados` e `ValorCota` começando). Antes: 21h56, Gabriel; 21h55, Nader (sessão de agentes no resto da parte do B).
+Última atualização: 30/11, 22h07, por Gabriel (`ultimoSnapshot` e fotos sequenciais combinados com o Nader; branch do vetor cruzado sem tocar em arquivo reservado). Antes: 22h00, Gabriel (ADR 0023); 21h58, Nader (circuito com 3.790 portas).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1009,7 +1010,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
-| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde e publicado como branch `zk/vetor-cruzado-adr22`** (commit `8cb0ebb`), ainda fora da main. Adaptado ao ADR 0022: hash só pelo `poseidon.ts`, testes chamam as funções do `main.nr` (só entram as linhas `mod vetores; mod vetor_cruzado;`). Núcleo 57 de 57, nargo 26 de 26. Vetores novos: nullifier (3 entradas) e Poseidon2 de 5 entradas (formato do `desafio`). Teste que falha se `vetores.json` e `vetores.nr` divergirem. Tipos do Node separados: `nucleo/src` não compila com `Buffer` ou `process` (mexe em `nucleo/tsconfig.json`, `nucleo/package.json` e `scripts/package.json`). Revisão independente: nada grave | Merge na main quando o Gabriel liberar e depois do commit do B (para não conflitar em `nucleo/package.json`) |
+| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde e publicado como branch `zk/vetor-cruzado-adr22`** (commit `8466863`), ainda fora da main. Adaptado ao ADR 0022: hash só pelo `poseidon.ts`, testes chamam as funções do `main.nr` (só entram as linhas `mod vetores; mod vetor_cruzado;`). Com o circuito de 3.790 portas: núcleo 57 de 57, nargo 26 de 26; bytecode e ABI idênticos aos de `circuits/compilado/`. Vetores novos: nullifier (3 entradas) e Poseidon2 de 5 entradas (formato do `desafio`). Teste que falha se `vetores.json` e `vetores.nr` divergirem. **Não mexe em arquivo reservado do B**: fora os arquivos novos, só toca em `main.nr` (as duas linhas `mod`), `nucleo/package.json` (subcaminho `./arvore`) e `scripts/tsconfig.json`. Gerador: `cd scripts && npx tsx gerar-vetores.ts`. Revisão independente: nada grave | Rebase e merge na main logo depois do commit do B dos arquivos reservados |
 | Árvore em TypeScript | C | **Feita**, na branch `zk/vetor-cruzado-adr22`: `nucleo/src/arvore.ts` (`folha`, `montarArvore`, `raiz`, `posicao`, `caminho`, `raizPeloCaminho`, assíncronas, sobre o `poseidon.ts`), importável por `@hacklab/nucleo/arvore`. Murilo: não reescrever | Entra na main com o vetor cruzado. B troca a função interna do `foto.ts` por ela; C usa no snapshot |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | **Pronto** (30/11): 4 restrições, **3.790 portas** (eram 4.357; a revisão do Gabriel achou que o `if/else` fazia dois hashes por nível, e agora é um só, o que deixa o circuito abaixo de 4.096), 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
