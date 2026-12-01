@@ -1,4 +1,5 @@
 // Formatação da tela /cota. Tudo com Intl e BigInt: nada de ponto flutuante em valor.
+import { formatarDataLonga, formatarMoeda6 } from "@hacklab/nucleo/tradutor";
 
 const IDIOMAS_INTL: Record<string, string> = { pt: "pt-BR", en: "en-US", es: "es" };
 
@@ -88,4 +89,20 @@ export function dataHoraLonga(iso: string, idioma: string): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(d);
+}
+
+/**
+ * Parâmetros da frase de variação do resumo (`extrato.valor.variacao.*`): a diferença em reais
+ * inteiros (a frase diz "cerca de"), a data da foto em uso e a da foto anterior, por extenso.
+ */
+export function paramsDaVariacao(
+  v: { brl6: string; dataISOAnterior: string },
+  dataISO: string,
+  idioma: string,
+): Record<string, string> {
+  return {
+    variacao: formatarMoeda6(v.brl6, "BRL", idioma, { inteiro: true }),
+    data: formatarDataLonga(dataISO, idioma),
+    dataAnterior: formatarDataLonga(v.dataISOAnterior, idioma),
+  };
 }
