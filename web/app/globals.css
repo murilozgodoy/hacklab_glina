@@ -5,50 +5,50 @@
  * nem de outro domínio, o que importa nas páginas com COEP (/provar e /verificar).
  */
 /*
- * Direção (01/12): extrato de banco privado, não painel de cripto.
- * Claro: papel, tinta azul-marinho e um fio dourado. Escuro: grafite quente, marfim e dourado.
- * Títulos em serifa do sistema (New York no iPhone, Georgia no resto): cara de documento,
- * sem fonte externa nem licença nova.
+ * Direção (01/12, PRODUCT.md): claro, honesto, acolhedor. Um app de serviço que a Maria já
+ * saberia usar, não banco de luxo nem painel de cripto.
+ * Tema claro sempre: a cena é celular, de dia, leitura de extrato, público acima de 50 anos.
+ * Cor: estratégia contida. Neutros quentes levemente tingidos e uma cor só de marca, o jeans
+ * do macacão da Lina, para ações e seleção. Os selos (verde, âmbar, vermelho) são as únicas
+ * outras cores da tela: nada compete com eles.
+ * Fonte do sistema (SF Pro no iPhone): sem fonte externa nem licença nova (COEP).
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* superfícies */
-  --fundo: #f7f5f0;
-  --superficie: #ffffff;
-  --superficie-2: #f0ece3;
-  --borda: #e3ded3;
+  /* superfícies: papel quente, nunca branco puro */
+  --fundo: oklch(0.972 0.006 80);
+  --superficie: oklch(0.995 0.003 80);
+  --superficie-2: oklch(0.945 0.008 80);
+  --borda: oklch(0.885 0.01 80);
+  --borda-forte: oklch(0.78 0.012 80);
 
-  /* texto */
-  --texto: #10213a;
-  --suave: #525e6e;
+  /* texto: tinta azul-acinzentada, nunca preto */
+  --texto: oklch(0.255 0.022 240);
+  --suave: oklch(0.46 0.02 240);
 
-  /* marca */
-  --destaque: #17375e;
-  --destaque-forte: #0e2744;
-  --sobre-destaque: #ffffff;
-  --destaque-fundo: #e7edf4;
-  --ouro: #a37a2c;
+  /* marca: jeans da Lina */
+  --destaque: oklch(0.47 0.085 228);
+  --destaque-forte: oklch(0.4 0.085 228);
+  --sobre-destaque: oklch(0.99 0.004 228);
+  --destaque-fundo: oklch(0.948 0.022 228);
 
   /* selos (seção 4.1): cor sempre acompanhada de ícone e texto */
-  --comprovado: #13683f;
-  --comprovado-fundo: #e3f2e8;
-  --informado: #845600;
-  --informado-fundo: #fbf0d6;
-  --nao-confirmado: #a8361a;
-  --nao-confirmado-fundo: #fae4dc;
+  --comprovado: oklch(0.47 0.11 152);
+  --comprovado-fundo: oklch(0.952 0.035 152);
+  --informado: oklch(0.5 0.1 72);
+  --informado-fundo: oklch(0.955 0.045 85);
+  --nao-confirmado: oklch(0.52 0.15 32);
+  --nao-confirmado-fundo: oklch(0.952 0.03 32);
 
-  /* etiqueta FICTÍCIO */
-  --aviso: #fbf0d6;
-  --sobre-aviso: #6b4b00;
-  --aviso-ponto: #c98a00;
+  /* carimbo FICTÍCIO: neutro, para não ser confundido com o selo amarelo */
+  --aviso: oklch(0.945 0.008 80);
+  --sobre-aviso: oklch(0.33 0.02 240);
 
-  --foco: #2f6fb0;
-  --sombra: 0 1px 2px rgb(16 33 58 / 5%), 0 6px 24px rgb(16 33 58 / 6%);
-  --sombra-alta: 0 2px 6px rgb(16 33 58 / 8%), 0 16px 40px rgb(16 33 58 / 14%);
+  --foco: oklch(0.56 0.14 245);
+  --sombra: 0 1px 2px oklch(0.255 0.022 240 / 6%), 0 4px 14px oklch(0.255 0.022 240 / 5%);
+  --sombra-alta: 0 2px 6px oklch(0.255 0.022 240 / 8%), 0 14px 36px oklch(0.255 0.022 240 / 14%);
 
-  /* tipografia */
-  --serifa: "New York", ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 
@@ -60,7 +60,7 @@
   --e5: 24px;
   --e6: 32px;
   --e7: 48px;
-  --raio: 16px;
+  --raio: 14px;
   --raio-p: 10px;
   --largura: 720px;
   --toque: 48px;
@@ -69,36 +69,8 @@
   --lateral-esq: max(var(--e4), env(safe-area-inset-left));
   --lateral-dir: max(var(--e4), env(safe-area-inset-right));
 
-  --rapido: 160ms;
-  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #12161c;
-    --superficie: #1a2029;
-    --superficie-2: #222a35;
-    --borda: #2e3743;
-    --texto: #f2eee6;
-    --suave: #aeb6c1;
-    --destaque: #dcbc78;
-    --destaque-forte: #ead08f;
-    --sobre-destaque: #1b1609;
-    --destaque-fundo: #2a2518;
-    --ouro: #dcbc78;
-    --comprovado: #74d3a0;
-    --comprovado-fundo: #16301f;
-    --informado: #f0c766;
-    --informado-fundo: #322812;
-    --nao-confirmado: #ff9f80;
-    --nao-confirmado-fundo: #3a1d14;
-    --aviso: #2e2614;
-    --sobre-aviso: #f1d791;
-    --aviso-ponto: #f0c766;
-    --foco: #9cc3ea;
-    --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 24px rgb(0 0 0 / 25%);
-    --sombra-alta: 0 2px 6px rgb(0 0 0 / 35%), 0 16px 40px rgb(0 0 0 / 45%);
-  }
+  --rapido: 180ms;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint */
 }
 
 /* ---------- base ---------- */
@@ -140,23 +112,25 @@ h3 {
   overflow-wrap: normal;
   text-wrap: balance;
 }
-h1,
-h2 {
-  font-family: var(--serifa);
-  letter-spacing: -0.005em;
-}
 h1 {
-  font-size: clamp(1.9rem, 1.2rem + 3.2vw, 2.75rem);
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 750;
+  letter-spacing: -0.022em;
   margin: 0 0 var(--e3);
 }
+@media (min-width: 640px) {
+  h1 {
+    font-size: 2.4rem;
+  }
+}
 h2 {
-  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
+  font-size: 1.45rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
   margin: 0 0 var(--e3);
 }
 h3 {
-  font-size: 1.125rem;
+  font-size: 1.2rem;
   font-weight: 650;
   margin: 0 0 var(--e1);
 }
@@ -266,10 +240,7 @@ ul {
   top: 0;
   z-index: 20;
   padding-top: env(safe-area-inset-top);
-  border-top: 3px solid var(--ouro); /* fio dourado: a assinatura da marca */
-  background: color-mix(in srgb, var(--fundo) 88%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
-  backdrop-filter: saturate(160%) blur(12px);
+  background: var(--superficie);
   border-bottom: 1px solid var(--borda);
 }
 .cabecalho-dentro {
@@ -296,12 +267,11 @@ ul {
 }
 .marca svg {
   flex: none;
-  color: var(--ouro);
+  color: var(--destaque);
 }
 .marca span {
-  font-family: var(--serifa);
-  font-size: 1.12rem;
-  letter-spacing: -0.005em;
+  font-size: 1.08rem;
+  letter-spacing: -0.012em;
 }
 
 /* marca + etiqueta FICTÍCIO empilhadas: cabe ao lado do seletor de idioma num celular de 360 px */
@@ -330,15 +300,15 @@ ul {
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  padding: 2px 10px 2px 8px;
-  margin: -2px 0 2px -8px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--aviso-ponto) 45%, transparent);
+  padding: 2px 10px;
+  margin: -2px 0 2px -10px;
+  border-radius: 6px;
+  border: 1px dashed var(--borda-forte); /* tracejado: cara de carimbo "amostra" */
   background: var(--aviso);
   color: var(--sobre-aviso);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 750;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.2;
   white-space: nowrap;
@@ -346,17 +316,15 @@ ul {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
+  transition: border-color var(--rapido) var(--curva), background-color var(--rapido) var(--curva);
+}
+.ficticio > summary:hover,
+.ficticio[open] > summary {
+  border-color: var(--suave);
+  background: var(--superficie-2);
 }
 .ficticio > summary::-webkit-details-marker {
   display: none;
-}
-.ficticio > summary::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--aviso-ponto);
-  flex: none;
 }
 .ficticio > summary::after {
   content: "";
@@ -367,7 +335,7 @@ ul {
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--rapido) var(--curva);
-  opacity: 0.7;
+  opacity: 0.6;
 }
 .ficticio[open] > summary::after {
   transform: translateY(1px) rotate(-135deg);
@@ -391,7 +359,6 @@ ul {
   width: min(var(--largura) - 2 * var(--e4), calc(100% - 2 * var(--e4)));
   padding: var(--e4) var(--e5);
   border: 1px solid var(--borda);
-  border-top: 3px solid var(--aviso-ponto);
   border-radius: var(--raio);
   background: var(--superficie);
   box-shadow: var(--sombra-alta);
@@ -399,13 +366,14 @@ ul {
   line-height: 1.5;
 }
 .ficticio-painel h2 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   margin: 0 0 var(--e2);
 }
 .ficticio-painel ul {
   margin: 0;
   padding-left: 1.1em;
   color: var(--suave);
+  max-width: 65ch;
 }
 .ficticio-painel li + li {
   margin-top: var(--e1);
@@ -471,6 +439,7 @@ main {
 .rodape {
   border-top: 1px solid var(--borda);
   background: var(--superficie-2);
+  margin-top: var(--e6);
   color: var(--suave);
   font-size: 15px;
 }
@@ -556,7 +525,6 @@ main {
 .botao-primario {
   background: var(--destaque);
   color: var(--sobre-destaque);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 12%) inset, 0 6px 16px -6px color-mix(in srgb, var(--destaque) 60%, transparent);
 }
 .botao-primario:hover {
   background: var(--destaque-forte);
@@ -732,20 +700,6 @@ main {
 
 /* ---------- movimento ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  main > * {
-    animation: surgir 360ms var(--curva) both;
-  }
-  main > *:nth-child(2) {
-    animation-delay: 40ms;
-  }
-  main > *:nth-child(3) {
-    animation-delay: 80ms;
-  }
-  main > *:nth-child(n + 4) {
-    animation-delay: 120ms;
-  }
-}
 @keyframes surgir {
   from {
     opacity: 0;

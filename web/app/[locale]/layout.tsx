@@ -18,10 +18,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e141b" },
-  ],
+  // Tema claro sempre (PRODUCT.md): a barra do navegador acompanha o cabeçalho.
+  themeColor: "#fdfcfa",
 };
 
 export async function generateMetadata({
