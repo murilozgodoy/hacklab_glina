@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
 import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
 import estilos from "@/components/comprovante.module.css";
-import { armazenamentoLocal, ehSemDados, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
+import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
@@ -94,6 +94,8 @@ export function Provador({ locale }: { locale: string }) {
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
   const [simulando, setSimulando] = useState(false);
+  const [podeGuardar, setPodeGuardar] = useState(false);
+  useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
   const [gerando, setGerando] = useState(false);
@@ -340,7 +342,8 @@ export function Provador({ locale }: { locale: string }) {
         </p>
       )}
 
-      {!aberto && !semDados && (
+      {/* O pedido de exemplo precisa ficar guardado para quem confere achar: sem isso, não é oferecido. */}
+      {!aberto && !semDados && podeGuardar && (
         <section className="cartao" data-campo="simular">
           <div className={estilos.bloco}>
             <h2>{t("simular.titulo")}</h2>
@@ -501,9 +504,10 @@ export function Provador({ locale }: { locale: string }) {
               </>
             )}
             {etapa && gerando && (
-              <p role="status" className="carregando">
-                {tc(`etapa.${etapa}`)}
-              </p>
+              <div className="progresso" role="status">
+                <p id="etapa-gerar">{tc(`etapa.${etapa}`)}</p>
+                <progress aria-labelledby="etapa-gerar" />
+              </div>
             )}
             {situacao && (
               <p role="alert" className="caixa-aviso caixa-aviso-erro" data-campo="situacao" data-codigo={situacao}>

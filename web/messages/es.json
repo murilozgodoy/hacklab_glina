@@ -121,7 +121,7 @@
       "falhou": "falló",
       "naoLido": "no se pudo revisar"
     },
-    "naoConferido": "No se pudo revisar ahora.",
+    "naoConferido": "Todavía no se pudo revisar.",
     "ultimoPedido": "Tu última solicitud",
     "resumoPedidoSemData": "Pediste: {comparacao} {valor} en cuotas. Motivo: {motivo}.",
     "estadoPreparando": "Preparando la revisión en este dispositivo. Tarda unos segundos.",
@@ -140,7 +140,8 @@
     },
     "certidao": {
       "seloSim": "Revisado con el registro público",
-      "seloNao": "No se pudo confirmar",
+      "seloNao": "Comprobante rechazado",
+      "seloPendente": "Revisión pendiente",
       "data": "Fecha",
       "motivo": "Motivo"
     },

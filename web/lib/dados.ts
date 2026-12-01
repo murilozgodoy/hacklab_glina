@@ -108,6 +108,21 @@ export function obterDados(): Promise<DadosDoComprovante> {
 }
 
 /** O armazenamento do navegador, ou `null` quando ele não deixa usar (modo privado, bloqueio). */
+/**
+ * Este navegador deixa guardar o pedido? (aba anônima com bloqueio, armazenamento cheio ou
+ * desligado). Sem isso, o modo "fazer as duas partes" não fecha: quem confere não acha o pedido.
+ */
+export function podeGuardarNesteNavegador(): boolean {
+  try {
+    const teste = "glina-d5.teste";
+    window.localStorage.setItem(teste, "1");
+    window.localStorage.removeItem(teste);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function armazenamentoLocal(): Storage | null {
   try {
     return window.localStorage;

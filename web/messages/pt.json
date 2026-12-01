@@ -121,7 +121,7 @@
       "falhou": "falhou",
       "naoLido": "não foi possível conferir"
     },
-    "naoConferido": "Não foi possível conferir agora.",
+    "naoConferido": "Ainda não deu para conferir.",
     "ultimoPedido": "Seu último pedido",
     "resumoPedidoSemData": "Você pediu: {comparacao} {valor} em cotas. Motivo: {motivo}.",
     "estadoPreparando": "Preparando a conferência neste aparelho. Leva poucos segundos.",
@@ -140,7 +140,8 @@
     },
     "certidao": {
       "seloSim": "Conferido com o registro público",
-      "seloNao": "Não foi possível confirmar",
+      "seloNao": "Comprovante recusado",
+      "seloPendente": "Conferência pendente",
       "data": "Data",
       "motivo": "Motivo"
     },

@@ -121,7 +121,7 @@
       "falhou": "failed",
       "naoLido": "could not be checked"
     },
-    "naoConferido": "It could not be checked right now.",
+    "naoConferido": "It could not be checked yet.",
     "ultimoPedido": "Your last request",
     "resumoPedidoSemData": "You asked for: {comparacao} {valor} in fund shares. Reason: {motivo}.",
     "estadoPreparando": "Getting the check ready on this device. It takes a few seconds.",
@@ -140,7 +140,8 @@
     },
     "certidao": {
       "seloSim": "Checked against the public record",
-      "seloNao": "Could not be confirmed",
+      "seloNao": "Certificate rejected",
+      "seloPendente": "Check pending",
       "data": "Date",
       "motivo": "Reason"
     },
