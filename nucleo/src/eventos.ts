@@ -7,7 +7,7 @@
 //
 // Este arquivo roda no navegador: nada de APIs do Node aqui.
 import { parseAbi } from "viem";
-import { ENDERECO_ZERO, enderecoOuNull, normalizarEndereco, organizarEventos } from "./movimentos";
+import { enderecoOuNull, normalizarEndereco, organizarEventos } from "./movimentos";
 import type { Endereco, Evento } from "./tipos";
 
 /** Eventos do CotaToken que entram no extrato (seção 6.1). O Approval fica de fora. */
@@ -244,5 +244,3 @@ export async function lerEventos(
     blocoAtual: Number(blocoAtual),
   };
 }
-
-export { ENDERECO_ZERO };
