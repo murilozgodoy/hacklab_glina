@@ -4,6 +4,19 @@ Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patr
 
 > Projeto em construção. Os contratos estão publicados na rede de teste desde 01/12 (endereços abaixo). O link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
 
+## Como testar em 1 minuto
+
+Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. O endereço da demo entra aqui quando ela estiver no ar.
+
+1. Na página inicial, toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+2. Em qualquer frase, toque em "Ver registro original": a transação abre no explorador da rede de teste.
+3. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
+4. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a "Carteira com aportes", toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
+5. Repita com a "Carteira com pontos de atenção", que tem menos que isso: a página explica que nada foi gerado. O mesmo caminho começa no fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
+6. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
+
+Para trocar o idioma, use o seletor no topo.
+
 ## Estrutura
 
 | Pasta | O que é | Tecnologia |
@@ -13,6 +26,26 @@ Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patr
 | `nucleo/` | lógica compartilhada: eventos, saldos, anomalias, tradutor, árvore, conversão | TypeScript |
 | `scripts/` | setup, indexador, snapshot, auditar-raiz | TypeScript (tsx) |
 | `web/` | site em pt, en e es | Next.js 16, next-intl |
+
+### Como as peças se ligam
+
+```text
+Rede de teste Sepolia
+  CotaToken   cotas, movimentações, bloqueios e papéis
+  Cadeados    o cadeado de cada carteira e a raiz de cada foto
+  ValorCota   preço da cota e câmbio de cada foto, com correções numeradas
+      │ eventos e consultas
+      ▼
+scripts/indexador.ts ──► web/public/cache.json ──► /cota: o extrato, que o navegador confere ao vivo na rede
+scripts/snapshot.ts  ──► web/public/fotos/<id>.json, raiz no Cadeados e valor no ValorCota
+scripts/auditar-raiz.ts  qualquer pessoa refaz a raiz com os dados públicos
+      │ foto pública + raiz na rede
+      ▼
+/provar      o navegador acha a linha da carteira na foto e gera o comprovante no aparelho
+/verificar   confere o comprovante, a raiz, o código do pedido e o mínimo recalculado na rede
+```
+
+A lógica fica num pacote só, `nucleo/`, usado pelos scripts e pelo site: o que o indexador confere e o que a página confere sozinha é o mesmo código, testado uma vez. Não há servidor próprio para pedidos e comprovantes: eles viajam no link, depois do `#`, que o navegador não envia a servidor.
 
 ## Como rodar
 
@@ -143,6 +176,8 @@ A ideia de compromisso de identidade, árvore de Merkle e marca de repetição s
 Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código verificado no Etherscan (dá para conferir pelos links). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
 ## Como reproduzir o extrato, a foto e a auditoria
+
+Os contratos, as carteiras de teste, as movimentações e os cadeados foram criados pelo script de setup (`scripts/setup.ts`; as variáveis estão no `.env.example` e no cabeçalho do script). Numa rede local: `anvil` num terminal e `npm run setup:anvil -w scripts` em outro. Numa rede de teste pública: `npm run setup -w scripts -- --gerar-semente` uma vez e depois `npm run setup -w scripts -- --confirmo-rede 11155111`. Ele pode rodar de novo à vontade: continua de onde parou e não repete transação.
 
 Com os contratos publicados e o `.env` preenchido (ver `.env.example`):
 
