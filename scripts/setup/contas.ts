@@ -34,14 +34,19 @@ export function criarDerivador(mnemonico: string): (indice: number) => PrivateKe
   };
 }
 
-// Frases que qualquer pessoa conhece: a do Anvil (e do Hardhat), cujas contas têm chave publicada, e a
-// do vetor de teste do BIP39. Numa rede pública, robôs esvaziam essas contas na hora e qualquer um
-// assinaria como EMISSOR, COMPLIANCE ou investidor.
+// Frases que qualquer pessoa conhece: as de desenvolvimento do Anvil (a mesma do Hardhat), do Ganache e
+// do Hardhat e Truffle antigos, cujas contas têm chave publicada, e as dos vetores de teste do BIP39.
+// Numa rede pública, robôs esvaziam essas contas na hora e qualquer um assinaria como EMISSOR,
+// COMPLIANCE ou investidor. Vale para as 20 primeiras contas de cada frase (o Hardhat cria 20; o Anvil, 10).
 const FRASES_PUBLICAS = [
-  "test test test test test test test test test test test junk",
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "test test test test test test test test test test test junk", // Anvil e Hardhat
+  "candy maple cake sugar pudding cream honey rich smooth crumble sweet treat", // Ganache
+  "myth like bonus scare over problem client lizard pioneer submit female collect", // Hardhat e Truffle
+  "legal winner thank year wave sausage worth useful legal winner thank yellow", // vetor do BIP39
+  "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong", // vetor do BIP39
+  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", // vetor do BIP39
 ];
-const CONTAS_DO_ANVIL = 10;
+const CONTAS_POR_FRASE = 20;
 
 let enderecosPublicos: { frases: Set<string>; chaves: Set<string> } | undefined;
 function publicos(): { frases: Set<string>; chaves: Set<string> } {
@@ -51,7 +56,7 @@ function publicos(): { frases: Set<string>; chaves: Set<string> } {
     for (const frase of FRASES_PUBLICAS) {
       const derivar = criarDerivador(frase);
       frases.add(derivar(0).address.toLowerCase());
-      for (let i = 0; i < CONTAS_DO_ANVIL; i++) chaves.add(derivar(i).address.toLowerCase());
+      for (let i = 0; i < CONTAS_POR_FRASE; i++) chaves.add(derivar(i).address.toLowerCase());
     }
     enderecosPublicos = { frases, chaves };
   }
@@ -59,8 +64,8 @@ function publicos(): { frases: Set<string>; chaves: Set<string> } {
 }
 
 /**
- * Em rede pública, recusa a SETUP_MNEMONIC e a DEPLOYER_PRIVATE_KEY que são públicas (as do Anvil e a
- * do vetor do BIP39). Compara pelos endereços, para pegar a mesma frase com espaços diferentes, e nunca
+ * Em rede pública, recusa a SETUP_MNEMONIC e a DEPLOYER_PRIVATE_KEY que são públicas (as das frases
+ * de FRASES_PUBLICAS, nas 20 primeiras contas). Compara pelos endereços, para pegar a mesma frase com espaços diferentes, e nunca
  * põe a frase ou a chave na mensagem.
  */
 export function conferirContasNaoPublicas(mnemonico: string, chaveDoAdmin: `0x${string}`, redePublica: boolean): void {
@@ -68,13 +73,13 @@ export function conferirContasNaoPublicas(mnemonico: string, chaveDoAdmin: `0x${
   const { frases, chaves } = publicos();
   if (frases.has(criarDerivador(mnemonico)(0).address.toLowerCase())) {
     throw new Error(
-      "a SETUP_MNEMONIC é uma frase pública (a do Anvil ou a de um exemplo do BIP39): qualquer pessoa assinaria pelas carteiras de teste. " +
+      "a SETUP_MNEMONIC é uma frase pública (de teste do Anvil, do Hardhat, do Ganache, do Truffle ou de um exemplo do BIP39): qualquer pessoa assinaria pelas carteiras de teste. " +
         "Gere uma frase nova só para esta rede. Nada foi enviado.",
     );
   }
   if (chaves.has(privateKeyToAccount(chaveDoAdmin.toLowerCase() as `0x${string}`).address.toLowerCase())) {
     throw new Error(
-      "a DEPLOYER_PRIVATE_KEY é uma chave pública do Anvil: qualquer pessoa assinaria como ADMIN. " +
+      "a DEPLOYER_PRIVATE_KEY é uma chave pública (uma das contas de teste do Anvil, do Hardhat, do Ganache ou de um exemplo do BIP39): qualquer pessoa assinaria como ADMIN. " +
         "Use a carteira de publicação com moeda de teste. Nada foi enviado.",
     );
   }
