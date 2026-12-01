@@ -89,10 +89,9 @@ describe("cache de desenvolvimento (web/public/dev/cache.json)", () => {
       Object.entries(arquivo.carteiras).map(([carteira, c]) => [carteira, BigInt(c.saldoOnChain)]),
     );
     const impressoes = Object.fromEntries(Object.entries(arquivo.carteiras).map(([carteira, c]) => [carteira, c.impressao]));
-    // O historicoValor vai por fora do montarCache (campo opcional da seção 6.2).
-    const { aviso: _aviso, carteiras: _c, anomalias: _a, historicoValor, ...resto } = arquivo;
+    const { aviso: _aviso, carteiras: _c, anomalias: _a, ...resto } = arquivo;
     const refeito = montarCache({ ...resto, saldosOnChain, impressoes });
-    expect({ aviso: arquivo.aviso, ...refeito, historicoValor }).toEqual(arquivo);
+    expect({ aviso: arquivo.aviso, ...refeito }).toEqual(arquivo);
   });
 
   it("traz o histórico do valor: publicação, segunda foto e correção com motivo, coerente com `valores`", () => {

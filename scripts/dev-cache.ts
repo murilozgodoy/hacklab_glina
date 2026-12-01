@@ -197,10 +197,10 @@ async function principal(): Promise<void> {
       },
     },
     tentativasRecusadas: [tentativa],
+    historicoValor,
   });
 
-  // O historicoValor vai por fora do montarCache, que ainda não o recebe (seção 6.2: campo opcional).
-  writeFileSync(PASTA + "cache.json", JSON.stringify({ aviso: AVISO, ...cache, historicoValor }, null, 2) + "\n");
+  writeFileSync(PASTA + "cache.json", JSON.stringify({ aviso: AVISO, ...cache }, null, 2) + "\n");
   console.log(`dev-cache: ${cache.eventos.length} eventos, ${Object.keys(cache.carteiras).length} carteiras`);
   console.log(`dev-cache: anomalias: ${cache.anomalias.map((a) => a.tipo).join(", ")}`);
   console.log(`dev-cache: arquivo em ${PASTA}cache.json`);
