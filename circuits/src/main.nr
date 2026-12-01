@@ -9,6 +9,8 @@
 
 mod constantes;
 mod testes;
+mod vetor_cruzado;
+mod vetores;
 
 use constantes::{DOM_IMPRESSAO, DOM_NULLIFIER, PROFUNDIDADE};
 use poseidon::poseidon2::Poseidon2;
