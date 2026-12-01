@@ -38,7 +38,8 @@
 //                             (a data do valor não se corrige): publica a raiz mesmo assim
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, createWalletClient, formatEther, http, type Hex } from "viem";
+import { createPublicClient, createWalletClient, formatEther, type Hex } from "viem";
+import { transporteDosComandos } from "./rpc";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   ABI_CADEADOS,
@@ -107,7 +108,7 @@ async function principal(): Promise<void> {
   const esperaSegundos = Number(process.env["ESPERA_RECIBO_SEGUNDOS"]?.trim() || "600");
   if (!Number.isFinite(esperaSegundos) || esperaSegundos <= 0) throw new Error("ESPERA_RECIBO_SEGUNDOS precisa ser um número maior que zero");
 
-  const transporte = http(variavel("SEPOLIA_RPC_URL"), { timeout: 30_000 });
+  const transporte = transporteDosComandos(variavel("SEPOLIA_RPC_URL"));
   const publico = createPublicClient({ transport: transporte, cacheTime: 0 });
   if ((await publico.getChainId()) !== chainId) throw new Error(`o RPC não está na rede ${chainId}`);
 
