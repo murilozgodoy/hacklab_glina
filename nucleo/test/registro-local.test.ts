@@ -2,7 +2,7 @@
 // Guarda os pedidos feitos e os comprovantes já vistos. O armazenamento aqui é de mentira.
 import { describe, expect, it } from "vitest";
 import { conferirResposta, fontesDeDados } from "../src/conferencia";
-import { criarPedido } from "../src/pedido";
+import { criarPedido, TAMANHO_PROVA_BASE64 } from "../src/pedido";
 import { CHAVE_PEDIDOS, CHAVE_VISTOS, MAX_PEDIDOS_GUARDADOS, criarRegistroLocal, type Armazenamento } from "../src/registro-local";
 import type { Pedido, Resposta, ValorPublicado } from "../src/tipos";
 
@@ -112,7 +112,7 @@ describe("criarRegistroLocal com a conferência de verdade", () => {
       minimo: p.minimo,
       desafio: p.desafio,
       nullifier: N1,
-      prova: "AAAA",
+      prova: "A".repeat(TAMANHO_PROVA_BASE64), // do tamanho da prova do circuito; o motor de teste aceita
     };
     const resultado = await conferirResposta({
       pedido: p,

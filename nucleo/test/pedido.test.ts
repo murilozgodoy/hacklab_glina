@@ -13,6 +13,7 @@ import {
   validarResposta,
   ErroDeFormato,
   VERSAO_CIRCUITO,
+  TAMANHO_PROVA,
 } from "../src/pedido";
 import { poseidon2 } from "../src/poseidon";
 import { MODULO_BN254 } from "../src/constantes";
@@ -269,13 +270,19 @@ describe("resposta: montar, codificar e decodificar", () => {
     expect(Array.from(volta.prova)).toEqual(Array.from(comprovante.prova));
   });
 
-  it("vai e volta pelo link, com provas de vários tamanhos", () => {
-    for (const tamanho of [1, 2, 3, 4, 31, 32, 33, 1000, 14_656]) {
-      const resposta = montarResposta(comprovanteFalso(tamanho), 12);
+  it("vai e volta pelo link, com provas de conteúdos diferentes", () => {
+    for (const semente of [1, 2, 3, 99]) {
+      const resposta = montarResposta({ ...comprovanteFalso(), prova: provaFalsa(TAMANHO_PROVA, semente) }, 12);
       const texto = codificarResposta(resposta);
       expect(texto).toMatch(SEGURO_PARA_FRAGMENTO);
       expect(texto).toMatch(/[0-9]$/);
       expect(decodificarResposta(texto)).toEqual(resposta);
+    }
+  });
+
+  it("montarResposta só aceita a prova do tamanho do circuito (14.656 bytes)", () => {
+    for (const tamanho of [1, 32, 1000, TAMANHO_PROVA - 1, TAMANHO_PROVA + 1, TAMANHO_PROVA + 32]) {
+      expect(codigoDe(() => montarResposta(comprovanteFalso(tamanho), 1))).toBe("TIPO_ERRADO");
     }
   });
 
@@ -291,17 +298,24 @@ describe("resposta: montar, codificar e decodificar", () => {
   });
 
   it("recusa versão do circuito desconhecida, campo faltando e lixo no fim", () => {
-    const texto = codificarResposta(montarResposta(comprovanteFalso(64), 1));
+    const texto = codificarResposta(montarResposta(comprovanteFalso(), 1));
     const partes = texto.split(".");
     // partes: versão do formato, versão do circuito, snapshotId, raiz, desafio, nullifier, prova, minimo
     const troca = (i: number, valor: string) => partes.map((p, j) => (j === i ? valor : p)).join(".");
     expect(codigoDe(() => decodificarResposta("r9" + texto.slice(2)))).toBe("VERSAO_DESCONHECIDA");
     expect(codigoDe(() => decodificarResposta(troca(1, "2")))).toBe("VERSAO_DESCONHECIDA");
-    expect(codigoDe(() => decodificarResposta(partes.slice(0, 6).join(".")))).toBe("CAMPO_FALTANDO");
+    // faltando campo no fim: o texto foi cortado no caminho
+    expect(codigoDe(() => decodificarResposta(partes.slice(0, 6).join(".")))).toBe("COMPROVANTE_INCOMPLETO");
     expect(codigoDe(() => decodificarResposta(texto + ".0"))).toBe("LIXO_NO_FIM");
     expect(codigoDe(() => decodificarResposta(troca(6, "")))).toBe("TIPO_ERRADO"); // prova vazia
-    expect(codigoDe(() => decodificarResposta(troca(6, "AAAAA")))).toBe("TIPO_ERRADO"); // base64 de tamanho impossível
-    expect(codigoDe(() => decodificarResposta(troca(6, "AB")))).toBe("TIPO_ERRADO"); // bits sobrando: não canônico
+    // o tamanho é conferido antes de decodificar: mais curta é incompleta, mais longa é ilegível
+    expect(codigoDe(() => decodificarResposta(troca(6, "AAAAA")))).toBe("COMPROVANTE_INCOMPLETO");
+    expect(codigoDe(() => decodificarResposta(troca(6, partes[6]!.slice(0, -2))))).toBe("COMPROVANTE_INCOMPLETO");
+    expect(codigoDe(() => decodificarResposta(troca(6, partes[6]! + "AAAA")))).toBe("TIPO_ERRADO");
+    // do tamanho certo, mas não canônico: o último caractere com bits sobrando
+    const ultimo = partes[6]!.at(-1)!;
+    const naoCanonico = partes[6]!.slice(0, -1) + (ultimo === "A" ? "B" : ultimo === "B" ? "C" : "B");
+    expect(codigoDe(() => decodificarResposta(troca(6, naoCanonico)))).toBe("TIPO_ERRADO");
     expect(codigoDe(() => decodificarResposta(troca(6, "AA+/")))).toBe("TIPO_ERRADO"); // base64 comum, não url
     expect(codigoDe(() => decodificarResposta(troca(6, "AA==")))).toBe("TIPO_ERRADO"); // preenchimento
     expect(codigoDe(() => decodificarResposta(troca(3, "_".repeat(42) + "8")))).toBe("FORA_DO_CAMPO");
@@ -309,7 +323,7 @@ describe("resposta: montar, codificar e decodificar", () => {
   });
 
   it("respostaParaComprovante e validarResposta recusam objeto malformado", () => {
-    const boa = montarResposta(comprovanteFalso(64), 1);
+    const boa = montarResposta(comprovanteFalso(), 1);
     const ruins: unknown[] = [
       null,
       undefined,
@@ -338,7 +352,7 @@ describe("resposta: montar, codificar e decodificar", () => {
   });
 
   it("montarResposta recusa valor público fora do intervalo", () => {
-    const c = comprovanteFalso(64);
+    const c = comprovanteFalso();
     expect(() => montarResposta({ ...c, publicos: { ...c.publicos, raiz: MODULO_BN254 } }, 1)).toThrow(
       ErroDeFormato,
     );
@@ -392,7 +406,7 @@ describe("decodificar nunca lança erro não tratado", () => {
     const pedido = codificarPedido(
       await criarPedido({ motivo: "ALUGUEL", valorBRL6: SESSENTA_MIL, snapshotId: 1, valor: VALOR, aleatorio: 42n }),
     );
-    const resposta = codificarResposta(montarResposta(comprovanteFalso(300), 1));
+    const resposta = codificarResposta(montarResposta(comprovanteFalso(), 1));
     for (let i = 0; i < pedido.length; i++) tenta(decodificarPedido, codificarPedido, pedido.slice(0, i));
     for (let i = 0; i < resposta.length; i++) tenta(decodificarResposta, codificarResposta, resposta.slice(0, i));
     expect(tenta(decodificarPedido, codificarPedido, pedido)).toBe(true);
@@ -406,7 +420,7 @@ describe("decodificar nunca lança erro não tratado", () => {
     const pedido = codificarPedido(
       await criarPedido({ motivo: "EMPRESTIMO", valorBRL6: UM_MILHAO, snapshotId: 9, valor: VALOR, aleatorio: 77n }),
     );
-    const resposta = codificarResposta(montarResposta(comprovanteFalso(200), 3));
+    const resposta = codificarResposta(montarResposta(comprovanteFalso(), 3));
     const prox = gerador(5);
     const alfabeto = alfabetos[0]! + alfabetos[3]!;
     for (const [texto, decodificar, codificar] of [

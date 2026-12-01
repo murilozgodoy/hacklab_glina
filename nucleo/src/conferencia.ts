@@ -4,6 +4,7 @@ import type { Motor } from "./comprovante";
 import { converterBRLparaCotas, precoECambio, ErroConversao } from "./conversao";
 import { campoParaHex, hexParaCampo, raizDaFoto } from "./foto";
 import {
+  ErroDeFormato,
   calcularDesafio,
   motivoEhEstrito,
   pedidoEmNumeros,
@@ -50,6 +51,8 @@ export type CodigoFalha =
   // entrada
   | "PEDIDO_MALFORMADO"
   | "RESPOSTA_MALFORMADA"
+  /** A prova chegou mais curta que a do circuito: cortada no caminho. Não diz nada sobre o comprovante. */
+  | "COMPROVANTE_INCOMPLETO"
   | "ERRO_INESPERADO"
   // 1. prova
   | "PROVA_INVALIDA"
@@ -230,8 +233,9 @@ async function conferir(e: EntradaConferencia): Promise<ResultadoConferencia> {
   let r;
   try {
     r = respostaEmNumeros(e.resposta);
-  } catch {
-    return tudoFalhou("RESPOSTA_MALFORMADA", exame.dados, avisos);
+  } catch (erro) {
+    const incompleto = erro instanceof ErroDeFormato && erro.codigo === "COMPROVANTE_INCOMPLETO";
+    return tudoFalhou(incompleto ? "COMPROVANTE_INCOMPLETO" : "RESPOSTA_MALFORMADA", exame.dados, avisos);
   }
 
   // 1. A prova vale para os valores públicos que a resposta declara.

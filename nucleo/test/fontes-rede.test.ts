@@ -14,6 +14,7 @@ import {
   type FontesDaRede,
   type LeitorDeContrato,
 } from "../src/fontes-rede";
+import { abiCadeados, abiValorCota } from "../src/abis";
 import { conferirFoto, conferirPedido, conferirResposta, criarRegistroEmMemoria } from "../src/conferencia";
 import { criarMotor, type Motor } from "../src/comprovante";
 import { MODULO_BN254 } from "../src/constantes";
@@ -913,5 +914,73 @@ describe("conferência do comprovante lendo das fontes da rede, com prova real",
     expect(r.confirmado).toBe(true);
     expect(r.avisos).toEqual(["VALOR_CORRIGIDO_DEPOIS"]);
     expect(r.dados).toMatchObject({ versaoValor: 1, versaoAtual: 2, precoCotaUSD6: 10_200_000n });
+  });
+
+  // 01/12: o thirdweb (reserva) responde 429 quando recebe chamadas demais (seção 13). Se o principal
+  // cair na mesma hora, a tela precisa dizer "não foi possível conferir", nunca "não confirmado".
+  // O Verificador.tsx trata como "sem veredito" só FONTE_INDISPONIVEL, PROVA_NAO_CONFERIDA e ERRO_INESPERADO.
+  const SEM_VEREDITO = new Set(["FONTE_INDISPONIVEL", "PROVA_NAO_CONFERIDA", "ERRO_INESPERADO"]);
+
+  it.each([
+    ["principal fora do ar (503) e reserva com limite estourado (429)", () => new Response("upstream down", { status: 503 })],
+    ["principal com fetch falhando e reserva com limite estourado (429)", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("%s: não foi possível conferir, sem nenhuma falha definitiva", async (_nome, quedaDoPrincipal) => {
+    const principal = noDeMentira(cadeiaComFoto(), { interferir: quedaDoPrincipal });
+    const reserva = noDeMentira(cadeiaComFoto(), { interferir: () => limiteEstourado() });
+    const fetchFn = (alvo: string | URL | Request, init?: RequestInit) =>
+      (String(alvo) === RPC_PRINCIPAL ? principal : reserva).fetchFn(alvo, init);
+    const fontes = criarFontesDaRede({
+      leitores: criarLeitoresPublicos([RPC_PRINCIPAL, RPC_RESERVA], SEPOLIA, { fetchFn }),
+      enderecos: ENDERECOS,
+    });
+
+    const r = await conferir(fontes);
+    expect(r.confirmado).toBe(false);
+    expect(r.checagens.find((c) => c.item === "PROVA")).toMatchObject({ ok: true });
+    const falhas = r.checagens.filter((c) => !c.ok).map((c) => c.codigo);
+    expect(falhas.length).toBeGreaterThan(0);
+    for (const codigo of falhas) expect(SEM_VEREDITO.has(codigo!)).toBe(true);
+    expect(codigos(r)).not.toContain("RAIZ_NAO_PUBLICADA");
+    expect(codigos(r)).not.toContain("VALOR_AUSENTE");
+    // a reserva foi mesmo tentada
+    expect(reserva.pedidos.length).toBeGreaterThan(0);
+  });
+
+  it("reserva com 429 só nas chamadas aos contratos (a rede confere): também não há veredito", async () => {
+    const principal = noDeMentira(cadeiaComFoto(), { interferir: () => new Response("down", { status: 503 }) });
+    const reserva = noDeMentira(cadeiaComFoto(), {
+      interferir: (p) => (p.metodo === "eth_call" ? limiteEstourado() : undefined),
+    });
+    const fetchFn = (alvo: string | URL | Request, init?: RequestInit) =>
+      (String(alvo) === RPC_PRINCIPAL ? principal : reserva).fetchFn(alvo, init);
+    const fontes = criarFontesDaRede({
+      leitores: criarLeitoresPublicos([RPC_PRINCIPAL, RPC_RESERVA], SEPOLIA, { fetchFn }),
+      enderecos: ENDERECOS,
+    });
+    for (const [, ler] of LEITURAS) expect((await erroDe(ler(fontes))).codigo).toBe("FONTE_INDISPONIVEL");
+    expect(reserva.deMetodo("eth_chainId")).toHaveLength(1);
+    expect(reserva.deMetodo("eth_call").length).toBeGreaterThan(0);
+  });
+});
+
+describe("as ABIs vêm de abis.ts (geradas dos contratos compilados)", () => {
+  it("raizDe e ultimoSnapshot usam abiCadeados; versaoAtual e valorDe usam abiValorCota", async () => {
+    const { leitor, chamadas } = leitorDeMentira({
+      raizDe: RAIZ_PUBLICADA,
+      ultimoSnapshot: 1n,
+      versaoAtual: 1,
+      valorDe: VALOR,
+    });
+    const f = criarFontesDaRede({ leitores: [leitor], enderecos: ENDERECOS });
+    await f.raizPublicada(1);
+    await f.ultimoSnapshot();
+    await f.versaoAtual(1);
+    await f.valor(1, 1);
+    expect(chamadas.map((c) => [c.functionName, c.abi])).toEqual([
+      ["raizDe", abiCadeados],
+      ["ultimoSnapshot", abiCadeados],
+      ["versaoAtual", abiValorCota],
+      ["valorDe", abiValorCota],
+    ]);
   });
 });

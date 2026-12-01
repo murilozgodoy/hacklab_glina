@@ -335,3 +335,29 @@ fn posicao_vazia_nao_abre_com_segredo_zero_e_saldo_zero() {
     c[0] = folhas()[2];
     let _ = main(0, 0, 3, c, raiz_esperada(), 0, DESAFIO);
 }
+
+// ---------- Árvore cheia contra o TypeScript (revisão de 01/12) ----------
+// O vetor cruzado (vetores.nr) só compara TS e Noir numa árvore de 3 folhas, na posição 2.
+// Estes números são os da árvore cheia acima (256 folhas, segredo p - 1, saldos 0, 2^63 e 2^64 - 1).
+// nucleo/test/arvore-cheia.test.ts monta a mesma árvore com o bb.js e exige os mesmos números:
+// se o caminho do TS errar em bits altos do índice, um dos dois testes quebra.
+global ARVORE_CHEIA_RAIZ: Field = 0x1681f8f958b9c3d6f1785494ac0b3ebd0ca8ba281cbde039c45e7acc69d1c6b3;
+global ARVORE_CHEIA_CAMINHO_213: [Field; 8] = [
+    0x07f5186229e2879857179e8cc7cd4ce3a0de8c976e9670ab6f3987c1a7c4dd88,
+    0x2f5ed210112fb1837ff8b92fbcaf052c8f5ec5749519b21760bb0b51dfd2c238,
+    0x14e89a30e0cc1ee06779e54f82a659ce4aa0f1adfe00f7b4d4e639b289306b36,
+    0x300cf3a90a23ec24aaae0295ac14d17e23b5c98dc9c932009192b1da0d59783c,
+    0x231aa31785d3a8ce605b14167764dd33d989b5c73d7d32f4584dcc18f3bcc7c7,
+    0x15dfd2595ba4c0cac303217a6e8d793b6b1a84420b67a4fa7124e9d7f57f8557,
+    0x1f432762a5f9bb0968c2ba58974f33de7873a01a8f9c053327185813f07c955f,
+    0x2db6be31152537d5f2e2113ed0de1f05107dd98a554050f90e808f8d80ab2480,
+];
+
+#[test]
+fn arvore_cheia_tem_a_raiz_e_o_caminho_do_typescript() {
+    let t = arvore_cheia();
+    assert(t[8][0] == ARVORE_CHEIA_RAIZ);
+    assert(caminho_de(t, 213) == ARVORE_CHEIA_CAMINHO_213);
+    // E o circuito aceita a posição 213 com o caminho que veio do TS.
+    let _ = main(segredo_de(213), saldo_de(213), 213, ARVORE_CHEIA_CAMINHO_213, ARVORE_CHEIA_RAIZ, 1, 1);
+}

@@ -12,21 +12,17 @@
 // Nenhuma leva carteira, impressão ou saldo de quem está comprovando.
 //
 // Roda no navegador e no Node. Sem API exclusiva do Node.
-import { createPublicClient, http, isAddress, parseAbi, type HttpTransportConfig } from "viem";
+import { createPublicClient, http, isAddress, type HttpTransportConfig } from "viem";
+import { abiCadeados, abiValorCota } from "./abis";
 import type { Fontes } from "./conferencia";
 import { MODULO_BN254 } from "./constantes";
 import type { Endereco, ValorPublicado } from "./tipos";
 
-// ABIs mínimas das quatro funções de consulta (seção 6.1 do CLAUDE.md, ADR 0023).
-// Passam a vir de ./abis.ts (@hacklab/nucleo/abis) quando o dono dos contratos publicar esse arquivo.
-const ABI_CADEADOS = parseAbi([
-  "function raizDe(uint64 snapshotId) view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas)",
-  "function ultimoSnapshot() view returns (uint64)",
-]);
-const ABI_VALOR_COTA = parseAbi([
-  "function versaoAtual(uint64 snapshotId) view returns (uint32)",
-  "function valorDe(uint64 snapshotId, uint32 versao) view returns (string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)",
-]);
+// ABIs das funções de consulta (seção 6.1 do CLAUDE.md, ADR 0023), de ./abis.ts: geradas dos
+// contratos compilados e conferidas contra contracts/out pelo teste do núcleo, como em
+// cadeados-rede.ts e valores-rede.ts. Daqui usamos raizDe, ultimoSnapshot, versaoAtual e valorDe.
+const ABI_CADEADOS = abiCadeados;
+const ABI_VALOR_COTA = abiValorCota;
 
 /** O que as fontes pedem a um leitor: uma função de consulta de um contrato. */
 export type ChamadaDeLeitura = {
