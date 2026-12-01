@@ -5,7 +5,12 @@ import { DOM_IMPRESSAO, DOM_NULLIFIER, MODULO_BN254 } from "./constantes";
 
 let api: Promise<BarretenbergSync> | undefined;
 function obterApi(): Promise<BarretenbergSync> {
-  api ??= BarretenbergSync.initSingleton();
+  api ??= BarretenbergSync.initSingleton().catch((erro: unknown) => {
+    // Falha passageira (WASM que não carregou, falta de memória): não fica guardada,
+    // a próxima chamada tenta de novo. O bb.js faz o mesmo com o singleton dele.
+    api = undefined;
+    throw erro;
+  });
   return api;
 }
 

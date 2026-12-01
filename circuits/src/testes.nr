@@ -3,7 +3,8 @@
 // e não com a função do circuito que sobe pelo caminho.
 
 use crate::{folha, hash2, impressao, main, nullifier};
-use crate::constantes::PROFUNDIDADE;
+use crate::constantes::{DOM_IMPRESSAO, DOM_NULLIFIER, PROFUNDIDADE};
+use crate::vetores;
 
 // Três cadeados nas posições 0, 1 e 2. O resto da árvore é zero.
 global SEGREDOS: [Field; 3] = [111, 222, 333];
@@ -135,8 +136,13 @@ fn indice_adulterado_e_recusado() {
 // ---------- Nullifier (seção 8, item 6) ----------
 
 #[test]
-fn nullifier_e_deterministico() {
-    assert(nullifier(SEGREDOS[2], DESAFIO) == nullifier(SEGREDOS[2], DESAFIO));
+fn mesmo_segredo_e_mesmo_codigo_dao_o_mesmo_nullifier_em_comprovantes_diferentes() {
+    // Dois comprovantes do mesmo cadeado para o mesmo pedido, com mínimos diferentes:
+    // o nullifier é o mesmo, e é por isso que a repetição aparece para quem verifica.
+    let a = main(SEGREDOS[2], SALDOS[2], 2, caminho_da_folha_2(), raiz_esperada(), MINIMO_60MIL, DESAFIO);
+    let b = main(SEGREDOS[2], SALDOS[2], 2, caminho_da_folha_2(), raiz_esperada(), 1, DESAFIO);
+    assert(a == b);
+    assert(a == nullifier(SEGREDOS[2], DESAFIO));
 }
 
 #[test]
@@ -150,7 +156,182 @@ fn nullifier_muda_com_o_segredo() {
 }
 
 #[test]
-fn impressao_e_nullifier_usam_dominios_diferentes() {
-    // Sem domínios, H(segredo, x) poderia coincidir entre os dois usos.
-    assert(impressao(SEGREDOS[2]) != nullifier(SEGREDOS[2], 1));
+fn dominios_de_impressao_e_nullifier_sao_diferentes() {
+    // Compara as constantes, e não impressao() com nullifier(): um é hash de 2 entradas e o outro
+    // de 3, então seriam diferentes mesmo com os domínios iguais (achado da revisão de 30/11).
+    assert(DOM_IMPRESSAO != DOM_NULLIFIER);
+    assert(hash2(DOM_IMPRESSAO, SEGREDOS[2]) != hash2(DOM_NULLIFIER, SEGREDOS[2]));
+    assert(impressao(SEGREDOS[2]) == hash2(DOM_IMPRESSAO, SEGREDOS[2]));
+}
+
+// ---------- Prova inteira com números do TypeScript ----------
+
+#[test]
+fn prova_inteira_com_raiz_e_caminho_calculados_no_typescript() {
+    // Segredo, saldo, caminho e raiz vêm de vetores.nr (bb.js). Nada é calculado aqui com as
+    // funções do circuito: se o hash dos dois lados divergir, é "cadeado fora da foto".
+    let n = main(
+        vetores::ARVORE3_SEGREDOS[2],
+        vetores::ARVORE3_SALDOS[2],
+        vetores::FOLHA2_INDICE,
+        vetores::FOLHA2_CAMINHO,
+        vetores::ARVORE3_RAIZ,
+        vetores::ARVORE3_SALDOS[2],
+        vetores::NULLIFIER_DESAFIO,
+    );
+    assert(n == nullifier(vetores::ARVORE3_SEGREDOS[2], vetores::NULLIFIER_DESAFIO));
+}
+
+// ---------- Árvore cheia: 256 cadeados (achado da revisão de 30/11) ----------
+// Os testes acima só usam as posições 0, 2 e 3 e valores abaixo de 2^32. Um circuito que
+// ignorasse os bits altos do índice, ou comparasse saldo e mínimo em 32 bits, passava em todos.
+
+global U64_MAX: u64 = 18446744073709551615; // 2^64 - 1
+global DOIS_A_63: u64 = 9223372036854775808;
+global MINIMO_1_MILHAO: u64 = 19_607_843_138; // R$ 1 milhão (seção 4.5): acima de 2^32 = 4.294.967.296
+
+fn segredo_de(i: u32) -> Field {
+    if i == 255 {
+        0 - 1 // maior valor do campo: p - 1
+    } else {
+        1000 + i as Field
+    }
+}
+
+fn saldo_de(i: u32) -> u64 {
+    if i == 255 {
+        U64_MAX
+    } else if i == 170 {
+        DOIS_A_63
+    } else if i == 128 {
+        0
+    } else if i == 100 {
+        2_500_000_000 // 2.500 cotas
+    } else if i == 101 {
+        20_000_000_000 // 20.000 cotas
+    } else {
+        (i as u64) * 1_000_000 // i cotas
+    }
+}
+
+// niveis[k] ocupa as primeiras 256 >> k posições. Montada nível por nível, sem raiz_pelo_caminho.
+fn arvore_cheia() -> [[Field; 256]; 9] {
+    let mut niveis = [[0; 256]; 9];
+    for i in 0..256 {
+        niveis[0][i] = folha(impressao(segredo_de(i)), saldo_de(i));
+    }
+    let mut largura = 256;
+    for k in 0..8 {
+        largura = largura / 2;
+        for i in 0..largura {
+            niveis[k + 1][i] = hash2(niveis[k][2 * i], niveis[k][2 * i + 1]);
+        }
+    }
+    niveis
+}
+
+fn caminho_de(niveis: [[Field; 256]; 9], indice: u32) -> [Field; 8] {
+    let mut c = [0; 8];
+    let mut i = indice;
+    for k in 0..8 {
+        c[k] = niveis[k][i ^ 1];
+        i = i / 2;
+    }
+    c
+}
+
+#[test]
+fn honesto_em_todas_as_256_posicoes_e_aceito() {
+    let t = arvore_cheia();
+    let raiz = t[8][0];
+    for i in 0..256 {
+        let n = main(segredo_de(i), saldo_de(i), i as u8, caminho_de(t, i), raiz, saldo_de(i), 5);
+        assert(n == nullifier(segredo_de(i), 5));
+    }
+}
+
+#[test(should_fail_with = "cadeado fora da foto")]
+fn indice_com_o_bit_mais_alto_trocado_e_recusado() {
+    // Posição 85 (0b01010101) apresentada como 213 (0b11010101): só o bit 7 muda.
+    let t = arvore_cheia();
+    let _ = main(segredo_de(85), saldo_de(85), 213, caminho_de(t, 85), t[8][0], 1, 1);
+}
+
+#[test(should_fail_with = "cadeado fora da foto")]
+fn caminho_da_vizinha_e_recusado() {
+    let t = arvore_cheia();
+    let _ = main(segredo_de(254), saldo_de(254), 254, caminho_de(t, 255), t[8][0], 1, 1);
+}
+
+// ---------- Valores acima de 2^32 ----------
+
+#[test(should_fail_with = "saldo abaixo do minimo")]
+fn saldo_de_2500_cotas_nao_comprova_1_milhao() {
+    // 2.500.000.000 unidades. Em 32 bits o mínimo viraria 2.427.973.954 e o comprovante passaria.
+    let t = arvore_cheia();
+    let _ = main(segredo_de(100), saldo_de(100), 100, caminho_de(t, 100), t[8][0], MINIMO_1_MILHAO, 1);
+}
+
+#[test]
+fn saldo_de_20_mil_cotas_comprova_1_milhao() {
+    let t = arvore_cheia();
+    let _ = main(segredo_de(101), saldo_de(101), 101, caminho_de(t, 101), t[8][0], MINIMO_1_MILHAO, 1);
+}
+
+#[test(should_fail_with = "saldo abaixo do minimo")]
+fn minimo_logo_acima_de_2_elevado_a_32_e_recusado_para_saldo_pequeno() {
+    // 254 cotas contra um mínimo de 2^32 + 1, que em 32 bits viraria 1.
+    let t = arvore_cheia();
+    let _ = main(segredo_de(254), saldo_de(254), 254, caminho_de(t, 254), t[8][0], 4_294_967_297, 1);
+}
+
+// ---------- Limites de u64 ----------
+
+#[test]
+fn limites_de_u64_honestos_sao_aceitos() {
+    let t = arvore_cheia();
+    let raiz = t[8][0];
+    // saldo = mínimo = 2^64 - 1, com segredo e desafio no maior valor do campo (p - 1)
+    let _ = main(segredo_de(255), U64_MAX, 255, caminho_de(t, 255), raiz, U64_MAX, 0 - 1);
+    // mínimo 0 e desafio 0
+    let _ = main(segredo_de(255), U64_MAX, 255, caminho_de(t, 255), raiz, 0, 0);
+    // saldo 0 com mínimo 0
+    let _ = main(segredo_de(128), 0, 128, caminho_de(t, 128), raiz, 0, 1);
+    // 2^63: o bit mais alto ligado
+    let _ = main(segredo_de(170), DOIS_A_63, 170, caminho_de(t, 170), raiz, DOIS_A_63, 1);
+}
+
+#[test(should_fail_with = "saldo abaixo do minimo")]
+fn dois_elevado_a_63_com_minimo_uma_unidade_acima_e_recusado() {
+    let t = arvore_cheia();
+    let _ = main(segredo_de(170), DOIS_A_63, 170, caminho_de(t, 170), t[8][0], DOIS_A_63 + 1, 1);
+}
+
+#[test(should_fail_with = "saldo abaixo do minimo")]
+fn saldo_uma_unidade_abaixo_do_maximo_de_u64_e_recusado() {
+    // A posição 254 tem 254 cotas; o mínimo pedido é o maior u64.
+    let t = arvore_cheia();
+    let _ = main(segredo_de(254), saldo_de(254), 254, caminho_de(t, 254), t[8][0], U64_MAX, 1);
+}
+
+#[test(should_fail_with = "saldo abaixo do minimo")]
+fn saldo_zero_com_minimo_um_e_recusado() {
+    let t = arvore_cheia();
+    let _ = main(segredo_de(128), 0, 128, caminho_de(t, 128), t[8][0], 1, 1);
+}
+
+#[test(should_fail_with = "cadeado fora da foto")]
+fn saldo_declarado_no_maximo_de_u64_e_recusado() {
+    let t = arvore_cheia();
+    let _ = main(segredo_de(254), U64_MAX, 254, caminho_de(t, 254), t[8][0], U64_MAX, 1);
+}
+
+// ---------- Posição vazia ----------
+
+#[test(should_fail_with = "cadeado fora da foto")]
+fn posicao_vazia_nao_abre_com_segredo_zero_e_saldo_zero() {
+    // Posição 3 da árvore de 3 folhas: vazia (folha = 0). A irmã dela é a posição 2.
+    let mut c = caminho_da_folha_2();
+    c[0] = folhas()[2];
+    let _ = main(0, 0, 3, c, raiz_esperada(), 0, DESAFIO);
 }
