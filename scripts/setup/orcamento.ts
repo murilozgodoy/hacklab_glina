@@ -21,11 +21,15 @@ export const UM_GWEI = 1_000_000_000n;
 /** Teto padrão do preço máximo do gás: 50 gwei. */
 export const TETO_DO_GAS_PADRAO = 50n * UM_GWEI;
 
-/** Estimativa com margem de 25% (no máximo MARGEM_MAXIMA), sem passar do limite do bloco. */
+/** Limite de gás de uma transação (EIP-7825, no Fusaka): 2^24. Nó recusa transação com limite maior. */
+export const TETO_POR_TRANSACAO = 16_777_216n;
+
+/** Estimativa com margem de 25% (no máximo MARGEM_MAXIMA), sem passar do limite do bloco nem do teto por transação. */
 export function limiteComMargem(estimado: bigint, tetoDoBloco?: bigint): bigint {
   const margem = estimado / 4n > MARGEM_MAXIMA ? MARGEM_MAXIMA : estimado / 4n;
-  const limite = estimado + margem;
-  return tetoDoBloco !== undefined && limite > tetoDoBloco ? tetoDoBloco : limite;
+  let limite = estimado + margem;
+  if (tetoDoBloco !== undefined && limite > tetoDoBloco) limite = tetoDoBloco;
+  return limite > TETO_POR_TRANSACAO ? TETO_POR_TRANSACAO : limite;
 }
 
 /** Preço máximo padrão: 3x a taxa-base, no mínimo 1 gwei e no máximo o teto (padrão 50 gwei). */

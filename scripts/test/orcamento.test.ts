@@ -10,6 +10,7 @@ import {
   gasPrevisto,
   gasQueFalta,
   limiteComMargem,
+  TETO_POR_TRANSACAO,
   MARGEM_MAXIMA,
   precoMaximoPadrao,
   SEM_CALIBRACAO,
@@ -31,6 +32,12 @@ describe("limite de gás e preço máximo", () => {
     expect(limiteComMargem(7_178_566n)).toBe(7_178_566n + MARGEM_MAXIMA);
     expect(limiteComMargem(7_178_566n, 7_500_000n)).toBe(7_500_000n);
     expect(limiteComMargem(0n)).toBe(0n);
+    // Teto por transação (EIP-7825, 2^24 de gás): nem a margem passa dele, mesmo com bloco maior.
+    expect(TETO_POR_TRANSACAO).toBe(16_777_216n);
+    expect(limiteComMargem(16_000_000n)).toBe(16_777_216n);
+    expect(limiteComMargem(16_000_000n, 60_000_000n)).toBe(16_777_216n);
+    expect(limiteComMargem(15_000_000n, 15_500_000n)).toBe(15_500_000n);
+    expect(limiteComMargem(15_000_000n)).toBe(16_000_000n);
   });
 
   it("preço máximo padrão: 3x a taxa-base, no mínimo 1 gwei, no máximo o teto (50 gwei)", () => {
