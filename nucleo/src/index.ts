@@ -31,3 +31,4 @@ export * from "./snapshot";
 export * from "./cadeados-rede";
 export * from "./valores-rede";
 export * from "./papeis";
+export * from "./registro-local";
