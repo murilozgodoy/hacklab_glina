@@ -971,7 +971,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 21h50, por Nader (circuito pronto e motor do comprovante provando e verificando no Node).
+Última atualização: 30/11, 21h46, por Gabriel (vetor cruzado verde em branch, árvore em TypeScript feita, `CotaToken` começou). Antes: 21h50, Nader (circuito pronto e motor do comprovante provando e verificando no Node).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -981,12 +981,12 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
 | Repositório e Vercel | A | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | A fazer | `CotaToken` primeiro |
+| Contratos (token, cadeados, raízes, `ValorCota`) | A | **Em andamento** (30/11, 21h45): `CotaToken` no Anvil, testes primeiro, branch `contratos/cota-token` (ainda não está na main). `Cadeados` e `ValorCota` não começaram | Terminar o `CotaToken`, revisão nova (seção 7.2), depois `Cadeados` e `ValorCota` |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
-| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | Em andamento | Terminar e avisar B e C |
-| Árvore em TypeScript | C | A fazer | Terça, usando os vetores de A |
+| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | **Verde na branch `zk/vetor-cruzado`** (30/11), ainda não está na main: TS 25 de 25, Noir 10 de 10, mais a referência externa `Poseidon2(4, 8)` publicada pelo próprio bb.js. Em revisão por sessão nova (seção 7.2). Foi feito antes do ADR 0022 e precisa de ajuste: usar `poseidon.ts` e as funções do `main.nr`, sem duplicar constantes | Adaptar ao ADR 0022 e juntar na main |
+| Árvore em TypeScript | C | **Feita na branch `zk/vetor-cruzado`** (`nucleo/src/arvore.ts`: `montarArvore`, `caminho`, `raiz`, `raizPeloCaminho`), junto com o vetor cruzado. Murilo: não reescrever | Entra na main com o vetor cruzado; C revisa e usa no snapshot |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | **Pronto** (30/11): 4 restrições, 4.357 portas, 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
 | Motor do comprovante (`criarMotor` → `gerarComprovante`, `verificarComprovante`) | B | **Funciona no Node** (30/11): 6 de 6 testes com prova real (válido aceito; mínimo acima do saldo e segredo errado recusados ao gerar; prova com 1 byte trocado, outro mínimo e outro código de pedido recusados ao verificar). 94 ms para gerar no Mac (backend nativo), 14.656 bytes | Medir no navegador e no iPhone; CRS servido pelo próprio site |
