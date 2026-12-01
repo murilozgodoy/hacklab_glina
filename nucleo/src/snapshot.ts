@@ -8,8 +8,8 @@
 //   desconhecido lotaria a foto com carteiras vazias;
 // - folhas em ordem crescente de impressão, como número inteiro;
 // - mais de 256 cadeados não cabe: o snapshot recusa e avisa;
-// - carteira bloqueada entra normalmente (o bloqueio impede mover, não tira a posse). Esta
-//   decisão ainda está aberta na seção 12.
+// - carteira bloqueada NÃO entra. É para combinar com a tela /cota, que não oferece o comprovante
+//   a carteira bloqueada: se ela estivesse na foto, daria para gerar o comprovante por fora.
 import { MAX_FOLHAS } from "./constantes";
 import { campoParaHex, hexParaCampo, raizDaFoto, validarFoto } from "./foto";
 import { normalizarEndereco } from "./movimentos";
@@ -20,6 +20,7 @@ const LIMITE_U64 = 2n ** 64n;
 export type MotivoForaDaFoto =
   | "SEM_CADEADO"
   | "SALDO_ZERO"
+  | "BLOQUEADA"
   /** O contrato não deixa registrar, mas a foto se defende de novo: uma linha ruim não derruba as outras. */
   | "IMPRESSAO_INVALIDA"
   | "IMPRESSAO_REPETIDA"
@@ -32,7 +33,7 @@ export type EntradaDaFoto = {
   /** Dia em Brasília do bloco da foto (ver `diaEmBrasilia`). */
   dataISO: string;
   /** Saldo em unidades mínimas e impressão do cadeado em hexadecimal (`null`: sem cadeado). */
-  carteiras: Readonly<Record<string, { saldo: bigint; impressao: string | null }>>;
+  carteiras: Readonly<Record<string, { saldo: bigint; impressao: string | null; bloqueada?: boolean }>>;
 };
 
 export type FotoMontada = {
@@ -70,6 +71,10 @@ export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
   for (const [carteira, c] of carteiras) {
     if (c.impressao === null) {
       fora.push({ carteira, motivo: "SEM_CADEADO" });
+      continue;
+    }
+    if (c.bloqueada === true) {
+      fora.push({ carteira, motivo: "BLOQUEADA" });
       continue;
     }
     const impressao = hexParaCampo(c.impressao.toLowerCase());
@@ -114,12 +119,12 @@ export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
  * diferente do histórico: não se publica foto de dado que não bate.
  */
 export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; dataISO: string }): Promise<FotoMontada> {
-  const carteiras: Record<string, { saldo: bigint; impressao: string | null }> = {};
+  const carteiras: Record<string, { saldo: bigint; impressao: string | null; bloqueada: boolean }> = {};
   for (const [carteira, c] of Object.entries(cache.carteiras)) {
     if (c.impressao !== null && !c.consistente) {
       throw new ErroSnapshot("SALDO_DIVERGENTE", `carteira ${carteira}: contrato ${c.saldoOnChain}, histórico ${c.saldoReconstruido}`);
     }
-    carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao };
+    carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao, bloqueada: c.bloqueada };
   }
   return montarFoto({ snapshotId: onde.snapshotId, bloco: cache.blocoFinal, dataISO: onde.dataISO, carteiras });
 }
