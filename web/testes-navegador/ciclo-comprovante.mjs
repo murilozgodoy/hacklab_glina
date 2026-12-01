@@ -84,13 +84,26 @@ const conversao = await pagina.locator("details p").nth(1).innerText();
 ok("mostra a conversão usada", /R\$ 60\.000 = 1\.176,470589 cotas, pelo preço de US\$ 10,20 e câmbio de R\$ 5,00/.test(conversao), conversao);
 await pagina.screenshot({ path: `${PASTA}/4-como-funciona.png`, fullPage: true });
 
-// 2. Abrir o mesmo link de novo: avisa a repetição, sem recusar
+// 2. O mesmo link aberto de novo
 const linkDoComprovante = pagina.url();
-await pagina.goto("about:blank");
-await pagina.goto(linkDoComprovante);
+// 2a. Na mesma aba (recarregar): continua confirmado e NÃO acusa repetição, porque não é reapresentação
+await pagina.reload();
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
-ok("reapresentado: continua confirmado e avisa que já foi visto",
-  (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim" && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 1);
+ok("recarregar a página: continua confirmado, sem aviso de repetição",
+  (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim" && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 0);
+// 2b. Trocar o idioma na tela do confirmado (o vídeo faz isso): mesmo resultado
+await pagina.locator("a", { hasText: /^EN$/ }).first().click();
+await pagina.waitForURL(/\/en\/verificar/);
+await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
+ok("trocar o idioma: continua confirmado, sem aviso de repetição",
+  (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim" && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 0);
+// 2c. Em outra aba do mesmo navegador (reapresentação de verdade): confirmado, com o aviso
+const outraAba = await contexto.newPage();
+await outraAba.goto(linkDoComprovante);
+await outraAba.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
+ok("reapresentado em outra aba: continua confirmado e avisa que o pedido já tinha sido respondido",
+  (await outraAba.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim" && (await outraAba.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 1);
+await outraAba.close();
 
 // 3. Comprovante com um caractere trocado, colado na tela
 const meio = Math.floor(comprovante.length / 2);
@@ -102,6 +115,24 @@ await pagina.locator("button", { hasText: "Conferir" }).click();
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const codigoAdulterado = await pagina.locator("[data-campo=resultado] [data-codigo], [data-campo=resultado][data-codigo]").first().getAttribute("data-codigo");
 ok("comprovante adulterado: NÃO confirmado", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "nao", codigoAdulterado);
+
+// 3b. Não confirmado não pode afirmar nada: sem a frase "conhece o segredo…" nem o grupo, nem aviso de repetição
+await pagina.locator("details summary").click();
+ok("não confirmado: os detalhes não afirmam que a pessoa tem as cotas",
+  (await pagina.locator("[data-campo=frase]").count()) === 0 && (await pagina.locator("[data-campo=grupo]").count()) === 0 && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 0);
+
+// 3c. Comprovante colado no meio de uma mensagem, com palavra depois e uma quebra de linha no meio
+const metade = Math.floor(comprovante.length / 3);
+await pagina.locator("#colado").fill(`Segue meu comprovante: ${BASE}/pt/verificar#${comprovante.slice(0, metade)}\n${comprovante.slice(metade)}\nobrigado`);
+await pagina.locator("button", { hasText: "Conferir" }).click();
+await pagina.waitForFunction(() => document.querySelector("[data-campo=resultado]")?.getAttribute("data-confirmado") === "sim", null, { timeout: 180000 });
+ok("comprovante colado dentro de uma mensagem, quebrado em linhas: confirmado", true);
+
+// 3d. Um pedido colado no lugar do comprovante: a tela explica a troca
+await pagina.locator("#colado").fill(link);
+await pagina.locator("button", { hasText: "Conferir" }).click();
+await pagina.locator("[data-campo=resultado][data-codigo=E_UM_PEDIDO]").waitFor({ timeout: 60000 });
+ok("pedido colado no lugar do comprovante: a tela diz que é um pedido", true);
 
 // 4. Comprovante colado inteiro (caminho de reserva do link longo): confirmado
 await pagina.locator("#colado").fill(comprovante);
@@ -147,6 +178,50 @@ await pagina.goto("about:blank");
 await pagina.goto(`${BASE}/pt/provar#${partes.join(".")}`);
 await pagina.locator("[data-campo=falha]").waitFor({ timeout: 60000 });
 ok("pedido adulterado: a tela de quem comprova recusa", ["PEDIDO_ADULTERADO", "MINIMO_DO_PEDIDO_DIFERENTE", "PEDIDO_MALFORMADO"].includes(await pagina.locator("[data-campo=falha]").getAttribute("data-codigo")), await pagina.locator("[data-campo=falha]").getAttribute("data-codigo"));
+
+// 9b. Valor escrito com ponto e centavos não vira cem vezes maior
+await pagina.goto(`${BASE}/pt/verificar`);
+await pagina.waitForFunction(() => !document.querySelector("button.botao-primario")?.disabled);
+await pagina.locator("#valor").fill("R$ 60.000,00");
+await pagina.locator("#valor").press("Enter"); // Enter no campo também gera o pedido
+await pagina.locator("[data-campo=pedido] h3", { hasText: "Pedido pronto" }).waitFor({ timeout: 60000 });
+const resumoComCentavos = await pagina.locator("[data-campo=pedido] p").first().innerText();
+ok('"R$ 60.000,00" é lido como sessenta mil reais', /pelo menos R\$ 60\.000 em cotas/.test(resumoComCentavos), resumoComCentavos);
+// 9c. Recarregar depois de gerar o pedido: o link não some
+await pagina.reload();
+await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
+ok("recarregar: o último pedido continua na tela, com o link", /\/pt\/provar#p1\./.test(await pagina.locator("#link-do-pedido").inputValue()));
+// 9d. Trocar de motivo não apaga o valor digitado
+await pagina.locator("#valor").fill("85000");
+await pagina.locator("input[name=motivo][value=FINANCIAMENTO]").check();
+ok("trocar o motivo mantém o valor digitado", (await pagina.locator("#valor").inputValue()) === "85000");
+// 9e. Investidor qualificado com valor baixo: recusado com explicação
+await pagina.locator("input[name=motivo][value=INVESTIDOR_QUALIFICADO]").check();
+await pagina.locator("#valor").fill("100");
+await pagina.locator("button", { hasText: "Gerar pedido" }).click();
+await pagina.locator("[data-campo=falha-do-pedido][data-codigo=VALOR_BAIXO_PARA_QUALIFICADO]").waitFor({ timeout: 30000 });
+ok("investidor qualificado com R$ 100: recusado", true);
+// 9f. Fragmento que não é código (atalho de pular para o conteúdo) não vira "ilegível"
+await pagina.goto("about:blank");
+await pagina.goto(`${BASE}/pt/verificar#conteudo`);
+await pagina.waitForFunction(() => !document.querySelector("button.botao-primario")?.disabled);
+ok("/verificar#conteudo: nenhum resultado na tela", (await pagina.locator("[data-campo=resultado]").count()) === 0);
+await pagina.goto("about:blank");
+await pagina.goto(`${BASE}/pt/provar#conteudo`);
+await pagina.locator("#pedido").waitFor();
+ok("/provar#conteudo: nenhuma falha na tela", (await pagina.locator("[data-campo=falha]").count()) === 0);
+// 9g. Registro público que não baixa: "não foi possível conferir", e não "não confirmado"
+await pagina.route("**/dev/foto-1.json", (rota) => rota.abort());
+await pagina.route("**/dev/fontes.json", (rota) => rota.abort());
+await pagina.goto("about:blank");
+await pagina.goto(linkDoComprovante);
+await pagina.locator("[data-campo=resultado], [data-campo=sem-dados]").first().waitFor({ timeout: 120000 });
+const semFonte = await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado").catch(() => null);
+ok("fonte fora do ar: a tela não diz 'não confirmado'", semFonte !== "nao" && semFonte !== "sim", `estado: ${semFonte}`);
+await pagina.unroute("**/dev/foto-1.json");
+await pagina.unroute("**/dev/fontes.json");
+// As duas falhas de rede acima foram provocadas pelo próprio teste: não contam como erro da página.
+for (let i = errosDaPagina.length - 1; i >= 0; i--) if (/ERR_FAILED|Failed to load resource/.test(errosDaPagina[i])) errosDaPagina.splice(i, 1);
 
 // 10. Privacidade: nenhum pedido de rede leva carteira, segredo ou impressão, e nada sai do site
 const sensiveis = exemplos.flatMap((e) => [e.carteira.toLowerCase(), e.segredo.toLowerCase()]);

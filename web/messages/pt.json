@@ -19,7 +19,7 @@
     "pelomenos": "pelo menos",
     "maisDe": "mais de",
     "escolha": "Escolha a carteira de exemplo",
-    "escolhaExplicacao": "Nesta demonstração, as carteiras de exemplo já trazem o segredo do cadeado. Numa versão real, ele ficaria guardado só no seu aparelho.",
+    "escolhaExplicacao": "Nesta demonstração, as carteiras de exemplo já trazem o segredo que só o dono teria. Numa versão real, ele ficaria guardado só no seu aparelho.",
     "exemplo": {
       "passa-60-mil": "Carteira de exemplo A",
       "nao-passa": "Carteira de exemplo B",
@@ -35,11 +35,11 @@
     "gerando": "Gerando o comprovante neste aparelho…",
     "situacao": {
       "FOTO_DE_OUTRA_DATA": "O registro público baixado é de outra data. Nada foi gerado.",
-      "CADEADO_FORA_DA_FOTO": "Esta carteira não tem cadeado registrado na data pedida. Nada foi gerado.",
+      "CADEADO_FORA_DA_FOTO": "Esta carteira não está no registro público da data pedida. Nada foi gerado.",
       "SALDO_INSUFICIENTE": "O saldo desta carteira naquela data não chega ao valor pedido. Nada foi gerado, e quem pediu não fica sabendo de nada."
     },
     "pronto": "Comprovante pronto",
-    "prontoExplicacao": "Devolva este link para quem pediu. Ele mostra só \"confirmado\" ou \"não confirmado\".",
+    "prontoExplicacao": "Devolva este link para quem pediu. Quem pediu vê se confirma ou não, com o valor, a data e o motivo do pedido. Não vê sua carteira, seu saldo nem seu histórico.",
     "linkDoComprovante": "Link do comprovante",
     "seCortar": "Se o link for cortado no aplicativo de mensagens, copie o comprovante inteiro abaixo e peça para colarem na tela de conferência.",
     "comprovante": "Comprovante (texto completo)",
@@ -48,14 +48,18 @@
     "semExemplos": "Não há carteiras de exemplo disponíveis.",
     "pedidosDaqui": "Pedidos feitos neste navegador",
     "pedidoCurto": "{comparacao} {valor} em cotas. Motivo: {motivo}.",
-    "usarPedido": "Usar este pedido"
+    "usarPedido": "Usar este pedido",
+    "grupo": "Naquela data, {n, plural, one {# carteira tinha} other {# carteiras tinham}} pelo menos esse valor. Quanto mais, mais difícil saber quem você é.",
+    "grupoPequeno": "Atenção: são menos de 5. Quem pediu pode deduzir quem você é.",
+    "carteiraSemExemplo": "A carteira que você estava vendo não tem segredo de demonstração neste site. Escolha uma das carteiras de exemplo.",
+    "tempoSemMedida": "Gerado neste aparelho."
   },
   "verificar": {
     "titulo": "Conferir um comprovante",
     "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você não vê a carteira, o saldo nem o histórico dela.",
     "passo1": "1. Faça o pedido",
     "motivo": "Para que é o comprovante?",
-    "valor": "Valor mínimo, em reais",
+    "valor": "Valor em reais",
     "sugestoes": "Sugestões:",
     "gerarPedido": "Gerar pedido",
     "gerando": "Gerando o pedido…",
@@ -78,7 +82,7 @@
       "titulo": "Como isso funciona?",
       "frase": "Quem gerou este comprovante conhece o segredo de um cadeado registrado que tinha {comparacao} {cotas} cotas na foto de {data}. Não revelou qual cadeado é.",
       "conversao": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}).",
-      "grupo": "{n, plural, one {# cadeado tinha} other {# cadeados tinham}} esse mínimo naquela foto. Quanto mais, mais difícil saber de quem é o comprovante.",
+      "grupo": "{n, plural, one {# cadeado tinha} other {# cadeados tinham}} pelo menos essa quantidade naquela foto. Quanto mais, mais difícil saber de quem é o comprovante.",
       "grupoPequeno": "Atenção: são menos de 5. A privacidade deste comprovante é fraca.",
       "checagens": "O que foi conferido neste aparelho",
       "item": {
@@ -86,11 +90,18 @@
         "RAIZ": "A raiz da foto é a publicada no contrato",
         "DESAFIO": "O comprovante foi feito para este pedido",
         "MINIMO": "O mínimo em cotas é o recalculado aqui",
-        "NULLIFIER": "Marca de repetição lida (nullifier)"
+        "NULLIFIER": "Histórico de repetição consultado (nullifier)"
       },
-      "tempo": "Conferido em {ms} ms, sem enviar nada a um servidor.",
-      "auditar": "Qualquer pessoa pode recalcular a raiz da foto com dados públicos: npm run auditar-raiz -w scripts -- {foto}"
-    }
+      "tempo": "Conferido em {ms} ms, neste aparelho. O comprovante não foi enviado a nenhum servidor.",
+      "auditar": "Qualquer pessoa pode recalcular a raiz da foto com dados públicos: npm run auditar-raiz -w scripts -- {foto}",
+      "conversaoEstrita": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}). O comprovante exige mais do que isso.",
+      "passou": "conferido",
+      "falhou": "falhou",
+      "naoLido": "não foi possível conferir"
+    },
+    "naoConferido": "Não foi possível conferir agora.",
+    "ultimoPedido": "Seu último pedido",
+    "resumoPedidoSemData": "Você pediu: {comparacao} {valor} em cotas. Motivo: {motivo}."
   },
   "diagnostico": {
     "titulo": "Diagnóstico do comprovante",
@@ -162,7 +173,7 @@
       "PEDIDO_MALFORMADO": "O pedido está ilegível ou incompleto. Peça para enviarem de novo.",
       "RESPOSTA_MALFORMADA": "O comprovante está ilegível ou incompleto. Peça para enviarem de novo, copiando o comprovante inteiro.",
       "ERRO_INESPERADO": "Algo deu errado. Tente de novo.",
-      "PROVA_INVALIDA": "O comprovante não é válido.",
+      "PROVA_INVALIDA": "O comprovante não é válido. Se ele veio cortado na mensagem, peça o comprovante inteiro.",
       "PROVA_NAO_CONFERIDA": "Não foi possível conferir o comprovante neste aparelho. Tente de novo.",
       "SNAPSHOT_DIFERENTE": "O comprovante é de outra data, diferente da que foi pedida.",
       "RAIZ_NAO_PUBLICADA": "Não existe registro público para a data deste comprovante.",
@@ -173,18 +184,22 @@
       "VALOR_INVALIDO": "O preço da cota publicado para aquela data não é válido.",
       "MINIMO_DO_PEDIDO_DIFERENTE": "O valor do pedido não bate com o preço da cota publicado.",
       "MINIMO_DIFERENTE": "O comprovante foi feito para um valor diferente do pedido.",
-      "FONTE_INDISPONIVEL": "Não foi possível consultar o registro público agora. Isso não quer dizer que o comprovante é falso. Tente de novo em instantes.",
-      "SEM_PEDIDO": "Este comprovante não responde a um pedido feito neste navegador. Abra-o no mesmo navegador em que o pedido foi criado.",
+      "FONTE_INDISPONIVEL": "Não foi possível consultar o registro público agora. Tente de novo em instantes.",
+      "SEM_PEDIDO": "Este comprovante não responde a um pedido feito neste navegador. Abra-o no mesmo navegador em que o pedido foi criado. Se o navegador não guarda dados, mantenha aberta a aba do pedido e cole o comprovante nela.",
       "SEM_FOTO": "Ainda não há uma data com registro público para comprovar.",
       "FOTO_NAO_CONFERE": "O registro público baixado não bate com o que está publicado. Nada foi gerado.",
-      "VALOR_DO_PEDIDO_INVALIDO": "Digite o valor em reais, só com números, maior que zero."
+      "VALOR_DO_PEDIDO_INVALIDO": "Digite um valor em reais maior que zero, como 60000 ou 60.000,00.",
+      "VALOR_BAIXO_PARA_QUALIFICADO": "Para investidor qualificado, o valor é de R$ 1.000.000 ou mais.",
+      "E_UM_PEDIDO": "Isto é um pedido, não um comprovante. Quem comprova abre este link; aqui entra o que você recebeu de volta.",
+      "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "A gestora corrigiu o preço da cota depois que o pedido foi feito. A conferência usou o preço que valia no pedido.",
-      "NULLIFIER_REPETIDO": "Este comprovante já foi conferido aqui antes, para este mesmo pedido.",
+      "NULLIFIER_REPETIDO": "Este pedido já tinha recebido antes um comprovante da mesma pessoa.",
       "VERSAO_ATUAL_INDISPONIVEL": "Não foi possível saber se o preço da cota foi corrigido depois do pedido.",
       "REGISTRO_INDISPONIVEL": "Este navegador não deixou guardar o histórico. Não dá para saber se este comprovante já foi apresentado antes."
     },
-    "semDados": "Os dados desta demonstração ainda não foram publicados na rede de teste. Assim que forem, esta tela passa a funcionar."
+    "semDados": "Os dados desta demonstração ainda não foram publicados na rede de teste. Assim que forem, esta tela passa a funcionar.",
+    "naoQuerDizerFalso": "Isso não quer dizer que o comprovante é falso."
   }
 }
