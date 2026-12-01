@@ -19,6 +19,7 @@ export * from "./conversao";
 export * from "./foto";
 export * from "./pedido";
 export * from "./conferencia";
+export * from "./fontes-rede";
 export * from "./movimentos";
 export * from "./saldos";
 export * from "./tradutor";
