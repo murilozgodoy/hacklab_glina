@@ -30,3 +30,11 @@ Thumbs.db
 
 # Arquivos locais do agente (não sobem)
 .claude/
+
+# Gerados pelo Next.js e pelo TypeScript
+next-env.d.ts
+*.tsbuildinfo
+
+# Saídas do Foundry e do Noir
+contracts/out/
+circuits/Prover.toml

@@ -1,0 +1,8 @@
+[package]
+name = "comprovante"
+type = "bin"
+authors = ["Hacklab Glina 2026, D-5"]
+# Travado: o bb 6.0.0 e o @aztec/bb.js 6.0.0 foram escolhidos para esta versão (seção 5.2).
+compiler_version = ">=1.0.0"
+
+[dependencies]

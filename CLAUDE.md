@@ -520,9 +520,12 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 | `@openzeppelin/contracts` 5.x | MIT | Permitido |
 | `viem`, `ethers` 6.x | MIT | Permitido |
 | `next` | MIT | Permitido |
-| `next-intl` (idiomas) | conferir | [Proposta] |
+| `next-intl` 4.16.2 (idiomas) | MIT | Permitido, instalado |
 | `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
-| nargo, bb (CLI), Foundry, Poseidon do Noir | conferir | Pendente |
+| nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
+| Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
+| `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
+| `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
 | web3.js | LGPL-3.0 | **Proibido** |
 
@@ -896,6 +899,8 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 
 ## 12. Decisões
 
+Cada decisão tem um registro com contexto, alternativas e consequências em [`docs/adr/`](docs/adr/README.md). Mudou uma decisão: atualizar o ADR, esta tabela e o índice no mesmo commit.
+
 | Data | Decisão | Situação |
 | --- | --- | --- |
 | 30/11 | Desafio D-5 | Fechada |
@@ -928,6 +933,8 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 | 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado | Proposta |
 | 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
 | 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
+| 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
+| 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
 | — | Quem é A, B e C | Aberta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
@@ -939,14 +946,14 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 20h50, por Nader (v5.2; ainda sem commit).
+Última atualização: 30/11, 21h30, por Nader (v5.2 + esqueleto do monorepo).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | Time na plataforma com D-5 | todos | A fazer | Criar e conferir |
 | Papéis A, B, C | todos | A fazer | Definir hoje |
 | Rede de teste e fundos | A | A fazer | Sepolia: testar faucets, deploy verificado e `eth_getLogs` (seção 11.1) |
-| Repositório e Vercel | C | A fazer | Esqueleto com idiomas |
+| Repositório e Vercel | C | Esqueleto pronto (monorepo, site pt/en/es com fallback, COOP/COEP em `/provar` e `/verificar`, build ok). Vercel: a fazer | Ligar o repositório na Vercel (raiz `web/`) |
 | Interfaces da seção 6 | todos | Proposta | Aprovar ou ajustar hoje |
 | Contratos (token, cadeados, raízes, `ValorCota`) | A | A fazer | `CotaToken` primeiro |
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |

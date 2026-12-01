@@ -1,0 +1,24 @@
+{
+  "comum": {
+    "ficticio": "FICTÍCIO: rede de teste e dados de demonstração. Nada aqui é investimento real.",
+    "idioma": "Idioma"
+  },
+  "inicio": {
+    "titulo": "O que é a minha cota, afinal?",
+    "subtitulo": "Entenda como a sua cota nasce, muda de mão e é resgatada, e confira tudo sozinho.",
+    "verMinhaCota": "Ver o extrato da minha cota",
+    "verificar": "Conferir um comprovante"
+  },
+  "cota": {
+    "titulo": "Verifique sua cota",
+    "emBreve": "A linha do tempo das suas cotas aparece aqui."
+  },
+  "provar": {
+    "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
+    "emBreve": "A geração do comprovante aparece aqui."
+  },
+  "verificar": {
+    "titulo": "Conferir um comprovante",
+    "emBreve": "A conferência do comprovante aparece aqui."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@hacklab/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "tsx --env-file=../.env setup.ts",
+    "indexador": "tsx --env-file=../.env indexador.ts",
+    "snapshot": "tsx --env-file=../.env snapshot.ts",
+    "auditar-raiz": "tsx --env-file=../.env auditar-raiz.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@hacklab/nucleo": "*",
+    "viem": "2.58.8"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

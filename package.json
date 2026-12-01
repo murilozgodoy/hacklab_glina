@@ -1,0 +1,22 @@
+{
+  "name": "hacklab-glina-d5",
+  "private": true,
+  "description": "Hacklab Glina 2026, desafio D-5: extrato claro da cota tokenizada e comprovante de patrimônio sem mostrar o extrato.",
+  "license": "MIT",
+  "workspaces": ["nucleo", "scripts", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "test": "npm test -w nucleo && npm run test:contratos && npm run test:circuito",
+    "test:nucleo": "npm test -w nucleo",
+    "test:contratos": "cd contracts && forge test",
+    "test:circuito": "cd circuits && nargo test",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "licencas": "npx license-checker --summary"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "26.6.11"
+  }
+}

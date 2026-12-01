@@ -1,0 +1,39 @@
+# Registro de decisões (ADR)
+
+Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi descartado e as consequências. Como usar: ADR 0001.
+
+**Regra:** mudou uma decisão, atualize o ADR, a seção 12 do `CLAUDE.md` e esta tabela no mesmo commit.
+
+## Decisões
+
+| # | Decisão | Situação |
+| --- | --- | --- |
+| [0001](0001-registrar-decisoes-em-adr.md) | Registrar decisões em ADRs | Aceita |
+| [0002](0002-desafio-d5-extrato-e-o-produto.md) | Desafio D-5; o extrato é o produto, o comprovante é a continuação | Aceita |
+| [0003](0003-casos-de-uso-aluguel-e-financiamento.md) | Aluguel e financiamento como casos principais; patrimônio, não renda | Aceita |
+| [0004](0004-cadeado-pedido-e-nullifier.md) | Cadeado, código de pedido e nullifier; carta da gestora como plano B | Aceita |
+| [0005](0005-tela-sem-jargao.md) | Tela principal sem jargão técnico | Aceita |
+| [0006](0006-valor-em-reais-valorcota.md) | Valor em reais pelo `ValorCota`, arredondando para cima | Aceita |
+| [0007](0007-tres-idiomas.md) | pt, en e es, com o português primeiro | Aceita; processo falta ok |
+| [0008](0008-rede-sepolia.md) | Sepolia, com Base Sepolia de reserva | Aceita |
+| [0009](0009-nucleo-unico-typescript.md) | Núcleo único em TypeScript, sem Python | Falta ok do time |
+| [0010](0010-arvore-escrita-a-mao.md) | Árvore escrita à mão e teste de vetor cruzado | Falta ok do time |
+| [0011](0011-coop-coep-carregamento-completo.md) | COOP/COEP só em `/provar` e `/verificar` | Falta ok do time |
+| [0012](0012-sem-servidor-proprio.md) | Sem servidor próprio; comprovante no fragmento da URL | Proposta |
+| [0013](0013-foto-raiz-e-cadeados.md) | Raiz recalculada no navegador; cadeados por script | Proposta |
+| [0014](0014-selos-da-linha-do-tempo.md) | Selos ✅ 🟡 ⚠️; amarelo para tudo o que a gestora publica | Aceita; regra do amarelo é proposta |
+| [0015](0015-leitura-de-eventos.md) | Só eventos confirmados; tentativas recusadas vindas do setup | Proposta |
+| [0016](0016-sem-ia-em-tempo-de-execucao.md) | Sem IA gerando texto na demo | Proposta |
+| [0017](0017-estrutura-do-monorepo.md) | Estrutura do monorepo e versões fixadas | Aceita |
+| [0018](0018-dependencias-com-licenca-nao-permissiva.md) | `sharp`/libvips (LGPL) e `lightningcss` (MPL) | **Aberta** |
+| [0019](0019-reforcos-propostos.md) | Reforços da seção 4.8 | Parte proposta, parte aberta |
+
+## Ainda sem decisão (sem ADR)
+
+- Quem é A, B e C
+- Nome do projeto e do time (não usar "Cota Clara")
+- Carteira bloqueada entra na foto?
+- Na tela: "carteira" ou "conta"?
+- Glossário em inglês e espanhol
+
+Quando uma dessas for decidida, ela ganha o próximo número.

@@ -1,0 +1,23 @@
+{
+  "name": "@hacklab/nucleo",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "viem": "2.58.8",
+    "@aztec-foundation/bb.js": "6.0.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
