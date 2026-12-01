@@ -144,6 +144,14 @@ describe("fotoDoCache", () => {
     expect(fora).toContainEqual({ carteira, motivo: "BLOQUEADA" });
   });
 
+  it("saldo divergente em QUALQUER carteira recusa a foto, mesmo sem cadeado: histórico que não fecha pode esconder outra carteira", async () => {
+    const [carteira, estado] = Object.entries(cache.carteiras).find(([, c]) => c.impressao === null)!;
+    const adulterado: Cache = { ...cache, carteiras: { ...cache.carteiras, [carteira]: { ...estado, consistente: false } } };
+    await expect(fotoDoCache(adulterado, { snapshotId: 1, dataISO: "2026-11-30" })).rejects.toMatchObject({
+      codigo: "SALDO_DIVERGENTE",
+    });
+  });
+
   it("não tira foto de carteira com saldo divergente", async () => {
     const [carteira, estado] = Object.entries(cache.carteiras).find(([, c]) => c.impressao !== null)!;
     const adulterado: Cache = { ...cache, carteiras: { ...cache.carteiras, [carteira]: { ...estado, consistente: false } } };
@@ -206,6 +214,38 @@ describe("auditarFoto", () => {
     expect(auditoria).toMatchObject({ raizPublicada: null, raizBate: false, aprovada: false });
   });
 
+  describe("o que acompanha a raiz também é conferido", () => {
+    const publicada = { bloco: fotoDev.bloco as number, nFolhas: fotoDev.folhas.length as number };
+    const esperado = { snapshotId: 1, dataISO: fotoDev.dataISO as string };
+
+    it("número, bloco, quantidade de linhas e data iguais ao contrato: aprovada, sem diferenças", async () => {
+      const a = await auditarFoto({ foto: fotoDev, raizPublicada: await fontes.raizPublicada(1), publicada, esperado });
+      expect(a.diferencas).toEqual([]);
+      expect(a.aprovada).toBe(true);
+    });
+
+    it("arquivo com outro número de foto, outro bloco ou outra data: a raiz bate, mas a foto é reprovada", async () => {
+      // A raiz só cobre as linhas. Bloco e data errados no arquivo fariam o comprovante mostrar outra data.
+      const raizPublicada = await fontes.raizPublicada(1);
+      for (const [campo, valor] of [["snapshotId", 7], ["bloco", 1], ["dataISO", "2031-01-01"]] as const) {
+        const a = await auditarFoto({ foto: { ...fotoDev, [campo]: valor }, raizPublicada, publicada, esperado });
+        expect(a.raizBate, campo).toBe(true);
+        expect(a.diferencas.map((d) => d.campo), campo).toEqual([campo]);
+        expect(a.aprovada, campo).toBe(false);
+      }
+    });
+
+    it("quantidade de linhas diferente da publicada no contrato: reprovada", async () => {
+      const a = await auditarFoto({
+        foto: fotoDev,
+        raizPublicada: await fontes.raizPublicada(1),
+        publicada: { ...publicada, nFolhas: publicada.nFolhas + 1 },
+      });
+      expect(a.diferencas).toEqual([{ campo: "nFolhas", naFoto: String(publicada.nFolhas), esperado: String(publicada.nFolhas + 1) }]);
+      expect(a.aprovada).toBe(false);
+    });
+  });
+
   describe("refazendo a foto a partir do cache", () => {
     const IMP_MARIA = campoParaHex(123n);
     const IMP_JOAO = campoParaHex(456n);
@@ -241,6 +281,14 @@ describe("auditarFoto", () => {
         sobrando: [[IMP_JOAO, "50000001"]],
       });
       expect(auditoria.aprovada).toBe(false);
+    });
+
+    it("maiúsculas no hexadecimal da foto não fazem a comparação linha a linha falhar", async () => {
+      const { foto, raiz } = await fotoDoCache(cache, { snapshotId: 1, dataISO: "2026-12-02" });
+      const maiuscula = { ...foto, folhas: foto.folhas.map(([i, saldo]) => [`0x${i.slice(2).toUpperCase()}`, saldo]) };
+      const auditoria = await auditarFoto({ foto: maiuscula, raizPublicada: raiz, cache });
+      expect(auditoria.refeita).toEqual({ igual: true, faltando: [], sobrando: [] });
+      expect(auditoria.aprovada).toBe(true);
     });
 
     it("cache de outro bloco não serve para refazer a foto", async () => {

@@ -116,13 +116,16 @@ export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
 
 /**
  * Foto a partir do cache do indexador: saldo lido do contrato e cadeado de cada carteira, no
- * `blocoFinal` do cache. Recusa se alguma carteira com cadeado tiver o saldo do contrato
- * diferente do histórico: não se publica foto de dado que não bate.
+ * `blocoFinal` do cache. Recusa se alguma carteira tiver o saldo do contrato diferente do
+ * histórico: não se publica foto de dado que não bate.
  */
 export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; dataISO: string }): Promise<FotoMontada> {
   const carteiras: Record<string, { saldo: bigint; impressao: string | null; bloqueada: boolean }> = {};
   for (const [carteira, c] of Object.entries(cache.carteiras)) {
-    if (c.impressao !== null && !c.consistente) {
+    // Vale para QUALQUER carteira, com ou sem cadeado: num contrato de verdade, saldo que não bate
+    // com o histórico quer dizer evento faltando ou sobrando, e o que falta pode ser de outra
+    // carteira (uma que recebeu cotas e nem aparece no cache).
+    if (!c.consistente) {
       throw new ErroSnapshot("SALDO_DIVERGENTE", `carteira ${carteira}: contrato ${c.saldoOnChain}, histórico ${c.saldoReconstruido}`);
     }
     carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao, bloqueada: c.bloqueada };
@@ -145,7 +148,12 @@ export type Auditoria = {
    * `sobrando`: linhas que estão na foto e não saem dos dados.
    */
   refeita: { igual: boolean; faltando: [string, string][]; sobrando: [string, string][] } | null;
-  /** A raiz bate e, se a foto foi refeita, as linhas são as mesmas. */
+  /**
+   * O que acompanha a raiz e não entra nela: número da foto, bloco, quantidade de linhas e data.
+   * Cada item é um campo do arquivo que não é o esperado. Vazio: tudo igual (ou nada foi informado).
+   */
+  diferencas: { campo: "snapshotId" | "bloco" | "nFolhas" | "dataISO"; naFoto: string; esperado: string }[];
+  /** A raiz bate, não há diferenças e, se a foto foi refeita, as linhas são as mesmas. */
   aprovada: boolean;
 };
 
@@ -157,10 +165,29 @@ export type Auditoria = {
  *    mas com o saldo de alguém trocado antes da publicação.
  * Foto malformada lança ErroFoto.
  */
-export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | null; cache?: Cache }): Promise<Auditoria> {
+export async function auditarFoto(e: {
+  foto: unknown;
+  raizPublicada: bigint | null;
+  cache?: Cache;
+  /** Bloco e quantidade de linhas que o contrato guarda junto da raiz (`raizDe`). */
+  publicada?: { bloco: number; nFolhas: number };
+  /** Número da foto que se pediu para auditar e a data certa (o dia em Brasília do bloco da foto). */
+  esperado?: { snapshotId?: number; dataISO?: string };
+}): Promise<Auditoria> {
   const foto = validarFoto(e.foto);
   const raizCalculada = await raizDaFoto(foto);
   const raizBate = e.raizPublicada !== null && e.raizPublicada === raizCalculada;
+
+  // A raiz só cobre as linhas (cadeado e saldo). Número, bloco e data vão soltos no arquivo, e é
+  // deles que sai a data mostrada no comprovante: confere com o contrato e com o que foi pedido.
+  const diferencas: Auditoria["diferencas"] = [];
+  const comparar = (campo: Auditoria["diferencas"][number]["campo"], naFoto: string | number, esperado: string | number | undefined) => {
+    if (esperado !== undefined && String(naFoto) !== String(esperado)) diferencas.push({ campo, naFoto: String(naFoto), esperado: String(esperado) });
+  };
+  comparar("snapshotId", foto.snapshotId, e.esperado?.snapshotId);
+  comparar("bloco", foto.bloco, e.publicada?.bloco);
+  comparar("nFolhas", foto.folhas.length, e.publicada?.nFolhas);
+  comparar("dataISO", foto.dataISO, e.esperado?.dataISO);
 
   let refeita: Auditoria["refeita"] = null;
   if (e.cache !== undefined) {
@@ -168,7 +195,8 @@ export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | nu
       throw new ErroSnapshot("BLOCO_DIFERENTE", `a foto é do bloco ${foto.bloco} e o cache vai até o bloco ${e.cache.blocoFinal}`);
     }
     const esperada = (await fotoDoCache(e.cache, { snapshotId: foto.snapshotId, dataISO: foto.dataISO })).foto;
-    const linha = (f: [string, string]) => `${f[0]}:${f[1]}`;
+    // Em minúsculas: a raiz não muda com maiúsculas no hexadecimal, e a comparação também não pode mudar.
+    const linha = (f: [string, string]) => `${f[0].toLowerCase()}:${f[1]}`;
     const naFoto = new Set(foto.folhas.map(linha));
     const nosDados = new Set(esperada.folhas.map(linha));
     const faltando = esperada.folhas.filter((f) => !naFoto.has(linha(f)));
@@ -184,7 +212,8 @@ export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | nu
     raizPublicada: e.raizPublicada === null ? null : campoParaHex(e.raizPublicada),
     raizBate,
     refeita,
-    aprovada: raizBate && (refeita === null || refeita.igual),
+    diferencas,
+    aprovada: raizBate && diferencas.length === 0 && (refeita === null || refeita.igual),
   };
 }
 
