@@ -151,6 +151,15 @@
       "saldo": "Exact balance",
       "historico": "History of movements",
       "oculto": "kept private"
+    },
+    "registro": {
+      "titulo": "Check it yourself on the public record",
+      "explicacao": "These links open the test network's public record in the network explorer. Nothing here depends on trusting this page.",
+      "foto": "The {data} snapshot recorded in the contract (snapshot no. {foto})",
+      "preco": "The share price and exchange rate published by the fund manager, with corrections",
+      "codigo": "The contract rules, with the published and verified code",
+      "arquivo": "Download the full public snapshot to recompute the summary",
+      "novaAba": "(opens in a new tab)"
     }
   },
   "diagnostico": {

@@ -17,6 +17,7 @@ import { extrairCodigo, formatarData, formatarReais, formatarUnidades } from "@/
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
+import { linksDoRegistro } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -309,6 +310,15 @@ export function Verificador({ locale }: { locale: string }) {
 
   const linkDoPedido = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/provar#${feito.codigo}` : "";
   const dados = conferido?.resultado.dados ?? null;
+  // "Confira você mesmo no registro público": links para a fonte do resultado (só com dados da rede).
+  const registro = linksDoRegistro({
+    origem,
+    chainId: process.env.NEXT_PUBLIC_CHAIN_ID,
+    explorador: process.env.NEXT_PUBLIC_EXPLORADOR_URL,
+    cadeados: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
+    valorCota: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
+    snapshotId: dados?.snapshotId,
+  });
   const fim = conferido ? { veredito: conferido.veredito, codigo: conferido.codigo } : falhaDaConferencia;
   const semRegistro = conferido?.resultado.avisos.includes("REGISTRO_INDISPONIVEL") ?? false;
 
@@ -586,6 +596,38 @@ export function Verificador({ locale }: { locale: string }) {
                 <span>{tc(`aviso.${aviso}`)}</span>
               </p>
             ))}
+
+            {conferido && registro && dados && (
+              <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
+                <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
+                <p className={estilos.suave}>{t("registro.explicacao")}</p>
+                <ul className={estilos.lista}>
+                  <li>
+                    <a href={registro.foto} target="_blank" rel="noopener noreferrer" data-link="foto">
+                      {t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.preco} target="_blank" rel="noopener noreferrer" data-link="preco">
+                      {t("registro.preco")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.codigo} target="_blank" rel="noopener noreferrer" data-link="codigo">
+                      {t("registro.codigo")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.arquivoDaFoto} download data-link="arquivo">
+                      {t("registro.arquivo")}
+                    </a>
+                  </li>
+                </ul>
+              </section>
+            )}
 
             {conferido && (
               <details className={estilos.detalhes}>
