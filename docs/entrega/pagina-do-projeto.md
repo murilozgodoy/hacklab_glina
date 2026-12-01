@@ -1,0 +1,267 @@
+# Página do projeto: textos da aba "Meu projeto" (rascunho)
+
+Rascunho de 30/11/2026, 23h. Dono: B (Nader). Base: `main` no commit `f6f6a54`. Números de teste conferidos nesse commit: núcleo 242 de 242 (mais 1 teste marcado como "a fazer"), circuito 26 de 26. A `main` muda várias vezes por hora: conferir de novo o estado antes de usar.
+
+**Estado: não publicar ainda.** Vários trechos descrevem o que foi decidido construir e ainda não existe. A lista está na seção 6.
+
+Como usar:
+- Cada bloco de texto abaixo é um campo do formulário, pronto para copiar e colar. Os blocos são texto puro, sem Markdown, porque não sabemos se a plataforma formata.
+- Todo trecho `[PENDENTE Pn: ...]` ainda não é fato. Antes de colar, troque pelo dado real ou corte a frase. O `Pn` aponta para a seção 6.
+- Informação falsa ou incompleta desclassifica (Edital, item 18.1). Na dúvida, corte.
+- O texto final vai para o Google Docs do time, e uma pessoa só cola na plataforma (seção 2.3 do `CLAUDE.md`).
+- Os limites de 1.500 e de 15.000 caracteres vieram da live, não do Edital. Conferir na plataforma (P16).
+
+---
+
+## 1. Nome do projeto: PENDENTE (P1)
+
+O time ainda não decidiu. Não pode ser "Cota Clara": um time do D-5 e um do D-2 já usam. Pela live, o nome do projeto é igual ao nome do time.
+
+| Proposta | Por quê |
+| --- | --- |
+| **Selo e Cadeado** | Junta as duas imagens do projeto na ordem certa: o selo de cada frase do extrato (o produto) e o cadeado do comprovante (a continuação). Não tem palavra técnica e não começa com "Cota", então não se confunde com os outros times. |
+| **Extrato Honesto** | Diz a promessa central do extrato: cada frase conta o que a blockchain prova e o que ela não prova. Põe o produto no nome, mas não cita o comprovante. |
+| **Prove sem Mostrar** | É o título de trabalho do time e explica o diferencial em três palavras. Dois riscos: põe o comprovante na frente do extrato, e "prove" fica perto de "prova", palavra que decidimos não usar na tela principal. |
+
+Recomendação desta sessão: "Selo e Cadeado". Antes de fechar, conferir na galeria do evento se nenhum time usa o nome escolhido.
+
+---
+
+## 2. Resumo
+
+**Total: 1.490 de 1.500 caracteres**, contando espaços, quebras de linha e os 4 marcadores `[PENDENTE]`. Sem os marcadores: 1.324. Se a plataforma contar cada quebra de linha como dois caracteres, o total com marcadores é 1.498.
+
+```text
+O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. O registro é público, mas está escrito em código.
+
+[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate. [PENDENTE P3]
+
+A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
+
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 242 de 242 na lógica do site, 26 de 26 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+
+Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
+```
+
+Notas para o time:
+- A primeira frase é o problema nas palavras do Edital (Anexo I), como está na seção 3.1 do `CLAUDE.md`. Conferir a redação no PDF antes de publicar (P16).
+- "De 69 a 136 ms" junta as duas medidas do Chrome: de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma.
+- O resumo não usa palavra técnica. Os outros casos de uso (garantia de empréstimo e investidor qualificado) ficaram nos detalhes, por falta de espaço.
+- Os números de testes são os da `main` no commit `d93ad12` (P14).
+
+---
+
+## 3. Links: PENDENTE
+
+| Campo | Estado | O que falta |
+| --- | --- | --- |
+| Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
+| Repositório público | PENDENTE (P10) | O remoto atual é `https://github.com/murilozgodoy/hacklab_glina`. Falta confirmar que é este o link e que ele abre em aba anônima; criar o arquivo `LICENSE` na raiz; completar o README (seção 15); fechar a pendência do ADR 0018; conferir que não há chave nem `.env` no histórico. |
+| Demo | PENDENTE (P6) | Ligar o repositório na Vercel com `web/` como raiz. Depende dos contratos publicados (P2), do extrato (P3) e das telas do comprovante (P4). Depois: abrir `/pt/diagnostico` na demo publicada e conferir "Página isolada: sim" e "Parâmetros de criptografia: servidos pelo site"; testar em aba anônima e no celular; congelar o deploy na sexta às 20h. |
+
+---
+
+## 4. Detalhes do projeto
+
+**Total: 14.846 de 15.000 caracteres**, contando espaços, quebras de linha e os 25 marcadores `[PENDENTE]`. Sem os marcadores: 13.213. Se a plataforma contar cada quebra de linha como dois caracteres, o total com marcadores é 14.978.
+
+```text
+O QUE FAZ
+
+O problema. O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. O registro é público, mas está escrito em código. E quem precisa provar patrimônio hoje manda o extrato inteiro.
+
+O projeto tem duas partes. A primeira é o produto. A segunda é a continuação dela.
+
+1. O EXTRATO: a página "verifique sua cota"
+[PENDENTE P3: a lógica do extrato está testada com eventos de exemplo. Faltam a leitura do contrato de verdade e a tela.]
+- A pessoa toca numa carteira de exemplo ou digita um endereço.
+- A página lê o saldo e os eventos do contrato na rede de teste e monta uma linha do tempo em português simples: emissão, transferência, bloqueio, desbloqueio e resgate, em ordem, com data, quantidade e contraparte.
+- Cada frase tem o link "ver registro original", que abre a transação no explorador da rede.
+- Cada frase leva um selo:
+  . Comprovado pela blockchain: o próprio contrato garante. Vale para saldo e movimentações.
+  . Informado pela gestora: a gestora publicou e a blockchain só guardou. Vale para preço da cota, câmbio, motivo de bloqueio e valor em reais. Estar gravado não torna a informação verdadeira.
+  . Não foi possível confirmar: algo falta ou não bate.
+- A página separa o que o registro prova (a carteira tem as cotas, e por onde elas passaram) do que ele não prova (que houve pagamento, que o fundo tem lastro, quanto vai render).
+- Dados ausentes ou inconsistentes aparecem e são explicados: emissão sem referência de pagamento, cotas vindas de endereço desconhecido, saldo que não bate com o histórico, tentativa recusada em carteira bloqueada, evento repetido, valor da cota desatualizado ou corrigido. Saldo zero e erro de consulta são respostas diferentes.
+- A página mostra quem pode emitir, bloquear e administrar as cotas. A página inicial explica como a cota nasce, muda de mão e é resgatada.
+
+2. O COMPROVANTE: mostrar patrimônio sem mostrar o extrato
+No fim do extrato há o botão "Comprovar meu patrimônio sem mostrar meu extrato". Exemplo: a Maria, de 55 anos, vai alugar um apartamento e a imobiliária pede prova de reserva.
+- A imobiliária escolhe o motivo (aluguel) e o valor (pelo menos R$ 60 mil) e manda um link de pedido.
+- A Maria abre o link. O navegador dela confere se o pedido é coerente: se ele mostra R$ 60 mil, não pode exigir mais por baixo. Depois gera o comprovante ali mesmo, no aparelho.
+- A imobiliária abre o link de resposta e lê: "Confirmado: tem pelo menos R$ 60 mil em cotas em [data]. Motivo: aluguel." Ela não vê a carteira, o saldo exato nem o histórico.
+É como mostrar a foto da turma e provar que você está nela, sem apontar qual rosto é o seu.
+O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e, em segundo plano, como reforço da autodeclaração de investidor qualificado (mais de R$ 1 milhão). O comprovante mostra patrimônio numa data. Não mostra renda.
+[PENDENTE P4: a lógica deste trecho está pronta e testada. As telas estão em construção.]
+
+A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica.
+
+COMO O COMPROVANTE FUNCIONA (na demo, fica atrás de "Como isso funciona?")
+[PENDENTE P2, P4, P5: regras e contas prontas e testadas. Faltam os contratos, as telas e a foto publicados.]
+- Cadeado. Os saldos são públicos: se bastasse a carteira, qualquer pessoa comprovaria o saldo de outra. Por isso cada investidor guarda um segredo no aparelho e registra no contrato a "impressão" dele, um número do qual ninguém volta ao segredo.
+- Foto do dia. A gestora publica a lista "cadeado e saldo" de uma data, e só o resumo dela, a raiz, vai para o contrato. O navegador baixa a lista inteira, refaz a conta e só segue se der o mesmo resultado. Como ele acha sozinho a linha do investidor, nenhum servidor fica sabendo quem está comprovando.
+- O comprovante é uma prova de conhecimento zero. Mostra quatro coisas sem revelar o segredo, o saldo nem a posição na lista: quem gerou conhece o segredo de um cadeado; esse cadeado está na foto com aquele saldo; o saldo é maior ou igual ao mínimo; e o comprovante foi feito para aquele pedido.
+- Quem recebe confere cinco coisas: a prova é válida; a raiz é a publicada para aquela data; o código do pedido é o que ele gerou; o mínimo é igual ao que ele mesmo recalcula com o preço e o câmbio publicados; e se aquele comprovante já foi apresentado para o mesmo pedido.
+- De reais para cotas. A conta usa só números inteiros e arredonda para cima: nunca confirma quem ficou abaixo. Exemplo com valores fictícios: com a cota a US$ 10,20 e o câmbio a R$ 5,00, R$ 60 mil são 1.176,470589 cotas. Se a gestora corrigir o preço depois do pedido, o comprovante honesto continua valendo e quem confere recebe um aviso.
+- Sem servidor próprio. O pedido e o comprovante viajam na parte do link que o navegador não envia a servidor (depois do #).
+
+POR QUE NÃO UMA CARTA ASSINADA PELA GESTORA?
+1. O comprovante não depende de a gestora estar disponível nem disposta a emitir.
+2. A gestora não fica sabendo quem pediu, para quem, nem para quê.
+3. Qualquer pessoa confere contra o registro público, sem precisar confiar na assinatura de ninguém.
+
+COMO TESTAR EM 1 MINUTO
+
+[PENDENTE P2, P3, P4, P6: este roteiro só vale com a demo no ar. Conferir os nomes dos botões na tela final.]
+Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador.
+1. Abra [PENDENTE P6: endereço da demo].
+2. Toque em "Ver o extrato da minha cota" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+3. Em qualquer frase, toque em "ver registro original". A transação abre no explorador da rede de teste.
+4. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com anomalia. Digite um endereço inválido para ver a mensagem de erro.
+5. No fim do extrato, toque em "Comprovar meu patrimônio sem mostrar meu extrato" e escolha "fazer as duas partes nesta tela". Peça aluguel, pelo menos R$ 60 mil, e veja o "Confirmado".
+6. Repita com a carteira de exemplo que tem menos que isso. A página explica que não é possível comprovar.
+7. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
+Para trocar o idioma, use o seletor no topo. Para repetir os testes automatizados, siga o README do repositório.
+
+TECNOLOGIAS
+
+- Contratos em Solidity, com OpenZeppelin Contracts 5.7.0 e Foundry 1.10.1. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN, e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço da cota e câmbio por data, com correções numeradas que nunca apagam o histórico. [PENDENTE P2: contratos ainda não publicados]
+- Rede de teste Sepolia, chainId 11155111. [PENDENTE P2: endereços, bloco inicial e links do explorador]
+- Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador. O hash é o Poseidon2.
+- Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts e no site e é testada uma vez só. [PENDENTE P3: falta ligar o extrato ao contrato e à tela]
+- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel [PENDENTE P6], em português, inglês e espanhol [PENDENTE P12].
+
+TESTES FEITOS
+
+Números medidos em 30/11/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
+- Regras do comprovante (circuito): 26 de 26 testes passam. 15 testam as regras: comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, todos recusados. O teste principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. Os outros 11 conferem que o circuito e o TypeScript calculam os mesmos números.
+- Núcleo: 242 de 242 testes passam. Há mais 1, escrito e ainda desligado: a leitura dos eventos contra o contrato de verdade. [PENDENTE P2, P3]
+- Extrato: 71 desses testes cobrem a tradução de cada tipo de evento, o saldo refeito pelo histórico e as anomalias, com eventos de exemplo no formato do contrato. Consultar de novo não duplica a linha do tempo, e erro de consulta não vira zero.
+- Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade, do pedido à conferência. Neles são recusados: raiz não publicada, foto de outra data, foto adulterada pelo próprio investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite: o mínimo confirma, uma unidade abaixo não confirma.
+- Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
+- Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
+- [PENDENTE P7: nada foi medido em celular.]
+- [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
+- [PENDENTE P2, P3, P5: testes dos contratos, do saldo lido do contrato contra o saldo refeito pelo histórico, dos casos de borda na tela e da auditoria da raiz.]
+
+LIMITAÇÕES
+
+O que este comprovante não mostra:
+- não prova lastro, nem que os ativos por trás da cota existem ou foram auditados;
+- não prova que houve pagamento pelas cotas;
+- não prova renda, só patrimônio numa data;
+- não prova o patrimônio fora deste fundo;
+- não prova quem é a pessoa: prova que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou;
+- preço e câmbio são os publicados pela gestora para aquela data, e são fictícios nesta demo.
+
+Outras limitações: [PENDENTE P2, P3, P4: conferir cada item contra a demo final]
+- Rede de teste e dados fictícios. Nada aqui é investimento real, recomendação nem promessa de retorno.
+- O cadastro do cadeado é público. O comprovante não revela qual cadeado foi usado, mas qualquer um vê quais carteiras têm cadeado.
+- A privacidade depende do tamanho do grupo. Se poucas pessoas têm aquele valor, o comprovante aponta para poucas. A tela avisa quando são menos de 5.
+- Ter o cadeado é conhecer o segredo. Quem roubar o segredo do aparelho comprova no lugar do dono, até ele trocar o cadeado.
+- O comprovante não é ligado à pessoa. Quem tem o segredo pode, por vontade própria, gerar um comprovante para um pedido feito a outra pessoa. Num produto real, quem pede ligaria o pedido a uma sessão identificada.
+- O código contra reuso só percebe repetição dentro do mesmo pedido. Não é um sistema de identidade.
+- A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora.
+- Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Os cadeados foram cadastrados por script: não há tela de cadastro com carteira real.
+- A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento. As que aparecem vêm de uma lista publicada pelo nosso script de preparação.
+- Cabem no máximo 256 cadeados em cada foto.
+- O link do comprovante é longo (19.692 caracteres) e não cabe num QR code. A alternativa é copiar e colar. [PENDENTE P15: testar o link no WhatsApp]
+- A primeira abertura da tela do comprovante baixa cerca de 5,7 MB.
+- As datas da linha do tempo são as reais da rede de teste: a história das carteiras de exemplo acontece na semana do evento.
+- A demo depende de terceiros: a rede de teste, os pontos públicos de acesso a ela e a hospedagem. Se a rede não responder, a página mostra uma cópia guardada, com a data.
+- O contrato da cota recusa movimentações de valor zero, o que foge do padrão ERC-20. É de propósito: impede que um estranho grave "enviou 0 cotas" no histórico de outra carteira.
+
+DADOS FICTÍCIOS
+
+Tudo é fictício e roda só em rede de teste.
+- As carteiras de exemplo e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada. [PENDENTE P2]
+- O preço da cota, o câmbio, os motivos de bloqueio e as referências de pagamento são inventados e publicados por nós, no papel de gestora.
+- A Maria é uma personagem. As pessoas do teste aparecem como P01 a P05, sem identificação. [PENDENTE P8]
+- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório. [PENDENTE P10: conferir]
+- Os exemplos não descrevem produtos, taxas ou políticas reais da Glina.
+
+COMPONENTES DE TERCEIROS E LICENÇAS
+
+Nosso código: licença MIT. [PENDENTE P10: criar o arquivo LICENSE]
+No site e nos contratos:
+- Next.js 16.4.6, React 19.3.1, next-intl 4.16.2, viem 2.58.8 e @aztec-foundation/bb.js 6.0.0: MIT.
+- @noir-lang/noir_js 1.0.0: MIT ou Apache-2.0.
+- noir-lang/poseidon v0.4.0 (o Poseidon2 do circuito): Apache-2.0.
+- OpenZeppelin Contracts 5.7.0: MIT.
+Só no desenvolvimento:
+- forge-std 1.17.0: MIT ou Apache-2.0. TypeScript 6.0.3: Apache-2.0. vitest 5.1.2 e tsx 4.23.15: MIT.
+- Foundry 1.10.1, nargo 1.0.0 e bb 6.0.0. [PENDENTE P11: conferir a licença de cada um]
+Arquivos que não são código:
+- web/public/crs/bn254_g1.dat (524.288 bytes, sha256 d5701a8cefb13111ea71576314c1d5687c6f63efac8ef0f8055316f20d6fbaa0) e web/public/crs/bn254_g2.dat (128 bytes, sha256 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f). São parâmetros públicos de criptografia, resultado de uma cerimônia pública. O site serve os dois, para a demo não depender de outro domínio durante a avaliação. Origem: crs.aztec-cdn.foundation, os mesmos bytes que o bb.js baixa sozinho. Não têm licença escrita. Se a organização preferir, apagamos a pasta: a demo continua funcionando e volta a baixar os parâmetros do domínio da Aztec.
+Ponto em aberto:
+- [PENDENTE P11: o Next.js instala o sharp 0.35.6 (Apache-2.0), que traz o binário da libvips (LGPL-3.0-or-later). O projeto não usa a função de imagens do Next.js. Reescrever com a decisão do time: tirar o pacote ou manter e declarar.]
+- O lightningcss 1.33.0 (MPL-2.0) entra só com a ferramenta de testes e não vai para o site.
+Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade. [PENDENTE P11: colar o resumo do verificador de licenças]
+Inspiração: o Semaphore, pelo padrão de segredo, árvore e código contra reuso. Não é dependência do projeto.
+[PENDENTE P13: citar a Lina, personagem da Glina, se ela aparecer na demo.]
+```
+
+Notas para o time:
+- Folga: sem os marcadores sobram 1.787 caracteres para os endereços dos contratos, os resultados do teste com pessoas e os testes que ainda vão existir. Se faltar espaço, encurtar primeiro "Como o comprovante funciona", que também estará na demo e no README.
+- Nomes de botões: hoje só existem em `web/messages/pt.json` "Ver o extrato da minha cota", "Conferir um comprovante" e "Comprovar meu patrimônio sem mostrar meu extrato". Os outros ("ver registro original", "fazer as duas partes nesta tela", "Como isso funciona?") vieram do `CLAUDE.md` e precisam bater com a tela final.
+- As licenças dos pacotes foram lidas em `node_modules` nesta sessão. O relatório completo, com as dependências indiretas, é a pendência P11.
+- Os arquivos do CRS estão declarados com origem, tamanho e sha256, como manda o ADR 0024.
+
+---
+
+## 5. Declaração de uso de IA
+
+**Total: 2.081 caracteres**, com os marcadores. Sem eles: 1.788. Não sabemos se este campo tem limite (P16).
+
+```text
+Usamos IA no desenvolvimento, e não na demo. Abaixo, o que ela fez e o que ficou com as pessoas.
+
+FERRAMENTAS
+- Claude Code e Claude (claude.ai), da Anthropic, usados pelos três integrantes. [PENDENTE P17: cada integrante confirma as ferramentas e os modelos que usou, e se usou alguma outra]
+
+PARA QUE USAMOS
+- Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do time (o arquivo CLAUDE.md do repositório).
+- Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Pedimos os testes antes da implementação.
+- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. [PENDENTE P17: a revisão independente do circuito ainda está por fazer]
+- Rascunhar os textos desta página e do README.
+- Traduzir o site para inglês e espanhol, num lote só, a partir do texto final em português, com revisão de uma pessoa do time. [PENDENTE P12: ainda não feito]
+
+O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
+- As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o nome de quem decidiu, o contexto e as alternativas descartadas. São 26 registros até 30/11/2026. A IA ajuda a redigir o registro; a decisão é de quem assina.
+- O teste com 5 pessoas com mais de 50 anos, conduzido pelos integrantes. [PENDENTE P8]
+- A conferência final: cada integrante roda os testes da sua parte, confere os números desta página e sabe explicar o que entregou. [PENDENTE P17: cada integrante escreve aqui o que conferiu pessoalmente]
+
+O QUE A IA NÃO FAZ
+Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do comprovante vêm de modelos fixos e testados.
+```
+
+---
+
+## 6. O que ainda falta para este texto ficar verdadeiro
+
+Estado conferido no repositório em 30/11/2026, às 22h35 (`main`, commit `d93ad12`, e seção 13 do `CLAUDE.md`). Donos conforme o ADR 0020: A = Gabriel, B = Nader, C = Murilo.
+
+O que impede publicar hoje:
+
+- **P1. Nome do projeto e do time.** Dono: todos. Sem decisão. Entra no campo 1 e na segunda frase do resumo.
+- **P2. Contratos publicados e verificados na Sepolia, e o script de preparação.** Dono: A. Em 30/11, às 23h, o `CotaToken` já está na `main`; `Cadeados` e `ValorCota` estão escritos e testados em branches. Falta: merge desses dois, publicação, verificação no Etherscan, endereços, bloco inicial, carteiras de exemplo com transações reais e cadeados cadastrados, e pelo menos 5 carteiras acima de cada valor usado na demo. Sem isso, não valem: a seção de tecnologias, os dados fictícios, o roteiro de teste e a limitação do valor zero.
+- **P3. Extrato `/cota`, página inicial e motor de dados.** Donos: A (site) e C (motor, indexador e cache). O motor entrou na `main` às 22h25: saldos, tradutor e anomalias testados com eventos de exemplo; a leitura dos eventos só foi testada com um cliente de mentira, e o teste contra o contrato está desligado. Hoje `/cota` mostra só "A linha do tempo das suas cotas aparece aqui". É o produto: sem a tela lendo a rede de teste, o resumo e a parte 1 dos detalhes não são verdade.
+- **P4. Telas de `/provar` e `/verificar`.** Dono: B. Na `main` as duas páginas são só um título; o trabalho está em andamento. A lógica está pronta no `nucleo/`. Falta: o ciclo completo no navegador, o modo "fazer as duas partes nesta tela", o "Como isso funciona?", o bloco "o que este comprovante não mostra", o aviso de grupo pequeno, e a leitura dos contratos no lugar dos dados de desenvolvimento de `web/public/dev/`.
+- **P5. Foto do dia, raiz publicada e `auditar-raiz`.** Dono: C. A árvore já está na `main`; faltam os scripts de snapshot e de auditoria, e a primeira raiz no contrato.
+- **P6. Demo na Vercel.** Dono: A. Sem endereço. Depois de publicar: conferir em `/pt/diagnostico` "Página isolada: sim" e "Parâmetros de criptografia: servidos pelo site", abrir em aba anônima e no celular.
+- **P7. Medida no celular.** Dono: B. Nada foi medido em celular. Medir no Safari do iPhone e num Android, com várias threads e com uma só, e escrever os tempos no resumo e nos detalhes.
+- **P8. Teste com 5 pessoas com mais de 50 anos.** Donos: A e B conduzem 2 cada, C conduz 1 e junta. Não começou. O resumo, os testes e o vídeo dependem dos resultados, sempre como "x de 5".
+- **P9. Vídeo.** Dono: A. Sem roteiro final nem gravação. Sem link no campo, não há selo.
+- **P10. Repositório.** Confirmar o link público, criar o `LICENSE` (os `package.json` dizem MIT; ADR 0017), completar o README (seção 15) e conferir que não há chave nem `.env` no histórico.
+- **P11. Licenças.** Decidir o ADR 0018 (`sharp`/libvips, LGPL) e reescrever o item nos detalhes. Conferir a licença do Foundry, do nargo e do bb. Rodar o verificador de licenças na versão final e colar o resumo.
+- **P12. Inglês e espanhol.** Dono: A. Hoje `en.json` e `es.json` estão vazios e o site mostra português. Previsto para quinta, depois de congelar o `pt.json`.
+
+O que precisa ser conferido antes de colar:
+
+- **P13. Só citar o que existir na demo.** A Lina, a leitura em duas camadas e a conferência à vista ainda são propostas (ADR 0019). O texto não cita as duas últimas. A leitura em duas camadas já tem teste no tradutor, mas não tem tela. "Quem pode emitir, bloquear e administrar" também é proposta: cortar a frase se não entrar.
+- **P14. Números dos testes.** O texto usa os da `main` no commit `d93ad12`, como registrados na seção 13: núcleo 242 de 242, mais 1 desligado, e circuito 26 de 26 (15 de regras e 11 do vetor cruzado). A contagem mudou três vezes na noite de 30/11: 128 de 128 e 15 de 15 antes do vetor cruzado, 171 de 171 depois dele, 242 de 242 depois do motor de dados. Esta sessão conferiu as contagens lendo os arquivos de teste, sem rodar. Rodar `npm test` no commit congelado e atualizar. Reconferir também os números que vieram dos ADRs: 6 de 6 e 19.692 caracteres (ADR 0025), 5,7 MB (ADR 0024) e 4.357 para 3.790 portas (seção 13).
+- **P15. Link longo no WhatsApp.** O teste proposto pelo Murilo não foi feito. O link de resposta tem quase 20 mil caracteres.
+- **P16. Conferir fora do repositório.** A frase do problema no Anexo I do Edital, palavra por palavra. Os limites de caracteres de cada campo e se a plataforma aceita Markdown. Se o nome do projeto precisa ser igual ao do time. O texto da Resolução CVM 30, art. 12, antes de manter "investidor qualificado (mais de R$ 1 milhão)".
+- **P17. Declaração de IA.** Cada integrante confirma as ferramentas e os modelos que usou e escreve o que conferiu pessoalmente. Fazer a revisão independente do circuito, que ainda é o próximo passo na seção 13. Se alguém usar o servidor MCP da Etherscan (ADR 0021), declarar. Conferir se os termos de uso da Anthropic permitem ceder ou licenciar o resultado à Glina (Edital, item 9.4).
+- **P18. Decisões que o texto trata como fechadas e ainda são proposta.** Sem servidor próprio (ADR 0012), raiz recalculada no navegador e cadastro por script (0013), selo amarelo para tudo o que a gestora publica (0014), tentativas recusadas vindas do script (0015), sem IA na demo (0016) e cache como fonte principal do histórico (0026). Se alguma mudar, o texto muda junto.
+- **P19. Selo "Projeto enviado".** Todos os campos preenchidos na quarta à noite, com o vídeo rascunho. Limite: quinta, 22h. A versão final é a que estiver salva na sexta às 23h59.
