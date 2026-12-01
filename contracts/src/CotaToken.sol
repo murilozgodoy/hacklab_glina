@@ -31,6 +31,7 @@ contract CotaToken is ERC20, AccessControl {
     error CarteiraJaBloqueada(address carteira);
     error CarteiraNaoBloqueada(address carteira);
     error CarteiraInvalida();
+    /// Movimento de valor zero (emissão, resgate, `transfer` ou `transferFrom`). Conferido em `_update`.
     error QuantidadeZero();
 
     constructor(address admin, address emissor, address compliance) ERC20("Cota FICTICIA D-5", "COTAFIC") {
@@ -46,9 +47,8 @@ contract CotaToken is ERC20, AccessControl {
 
     /// @notice Cria `qtd` cotas para `para`. `refPagamento` liga a emissão a um pagamento informado pela gestora;
     ///         0x0 é aceito e aparece no site como "emissão sem referência" (anomalia). A blockchain não prova
-    ///         que o pagamento aconteceu.
+    ///         que o pagamento aconteceu. `qtd` zero é recusada em `_update`.
     function emitir(address para, uint256 qtd, bytes32 refPagamento) external onlyRole(EMISSOR) {
-        if (qtd == 0) revert QuantidadeZero();
         _mint(para, qtd);
         emit Emissao(para, qtd, refPagamento);
     }
@@ -67,9 +67,8 @@ contract CotaToken is ERC20, AccessControl {
         emit Desbloqueio(carteira);
     }
 
-    /// @notice O dono resgata (queima) as próprias cotas.
+    /// @notice O dono resgata (queima) as próprias cotas. `qtd` zero é recusada em `_update`.
     function resgatar(uint256 qtd) external {
-        if (qtd == 0) revert QuantidadeZero();
         _burn(_msgSender(), qtd);
         emit Resgate(_msgSender(), qtd);
     }
@@ -80,12 +79,26 @@ contract CotaToken is ERC20, AccessControl {
         return super.transferFrom(from, to, value);
     }
 
+    /// @notice Todo movimento de valor zero é recusado com `QuantidadeZero`: emissão, resgate, `transfer` e
+    ///         `transferFrom`.
     /// @dev Ponto único por onde passam emissão, transferência e resgate no ERC-20 do OpenZeppelin 5.
-    ///      Bloqueio vale para quem envia e para quem recebe. O endereço zero nunca está bloqueado
-    ///      (bloquear recusa), então emissão e queima só param se a outra ponta estiver bloqueada.
+    ///
+    ///      Ordem das conferências: primeiro o bloqueio, depois o valor. Assim a carteira bloqueada recebe sempre
+    ///      `CarteiraBloqueada`, com qualquer valor. O bloqueio vale para quem envia e para quem recebe. O endereço
+    ///      zero nunca está bloqueado (`bloquear` recusa), então emissão e queima só param se a outra ponta
+    ///      estiver bloqueada.
+    ///
+    ///      DESVIO PROPOSITAL DO EIP-20. A norma diz que "transfers of 0 values MUST be treated as normal
+    ///      transfers and fire the Transfer event". Aqui não: um `transferFrom(vitima, x, 0)` não precisa de
+    ///      permissão (allowance) e um `transfer(vitima, 0)` não precisa de saldo, então qualquer pessoa gravaria
+    ///      um `Transfer` de 0 no histórico de outra carteira, e o site mostraria isso como evento comprovado.
+    ///      Quem não tem cotas só consegue mover zero; recusando zero, só mexe no histórico de uma carteira quem
+    ///      tem cotas ou permissão dela. Integrações que dependem de transferência de 0 não funcionam com este
+    ///      contrato.
     function _update(address from, address to, uint256 value) internal override {
         if (bloqueada[from]) revert CarteiraBloqueada(from);
         if (bloqueada[to]) revert CarteiraBloqueada(to);
+        if (value == 0) revert QuantidadeZero();
         super._update(from, to, value);
     }
 }

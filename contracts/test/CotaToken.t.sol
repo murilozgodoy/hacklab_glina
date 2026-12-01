@@ -293,9 +293,7 @@ contract CotaTokenTest is Test {
         cota.emitir(maria, 0, REF);
     }
 
-    function testFuzz_movimento_de_zero_sempre_reverte_e_nao_gera_log(address quem, address de, address para)
-        public
-    {
+    function testFuzz_movimento_de_zero_sempre_reverte_e_nao_gera_log(address quem, address de, address para) public {
         vm.assume(quem != address(0) && de != address(0) && para != address(0));
         _emitir(maria, 10 * UMA_COTA);
 
