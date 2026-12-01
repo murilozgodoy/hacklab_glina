@@ -90,6 +90,141 @@ contract CotaTokenTest is Test {
         cota.grantRole(papelEmissor, maria);
     }
 
+    // ------------------------------------------------------------------ papéis
+
+    function test_hashes_dos_papeis() public view {
+        // O site e o indexador filtram RoleGranted por estes valores (seção 6.1 do CLAUDE.md).
+        assertEq(cota.ADMIN(), bytes32(0));
+        assertEq(cota.EMISSOR(), keccak256("EMISSOR"));
+        assertEq(cota.COMPLIANCE(), keccak256("COMPLIANCE"));
+    }
+
+    function test_construtor_emite_RoleGranted_dos_tres_papeis() public {
+        vm.recordLogs();
+        CotaToken nova = new CotaToken(admin, emissor, compliance);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        // Quem concede (sender) é quem publica o contrato: aqui, este teste.
+        assertEq(logs.length, 3);
+        _conferirRoleGranted(logs[0], address(nova), bytes32(0), admin, address(this));
+        _conferirRoleGranted(logs[1], address(nova), keccak256("EMISSOR"), emissor, address(this));
+        _conferirRoleGranted(logs[2], address(nova), keccak256("COMPLIANCE"), compliance, address(this));
+    }
+
+    function test_so_admin_concede_e_revoga_papeis() public {
+        bytes32 papelAdmin = cota.ADMIN();
+        bytes32[3] memory papeis = [cota.ADMIN(), cota.EMISSOR(), cota.COMPLIANCE()];
+        address[3] memory donos = [admin, emissor, compliance];
+        address[4] memory outros = [emissor, compliance, maria, estranho];
+
+        for (uint256 i = 0; i < outros.length; i++) {
+            bytes memory erro =
+                abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, outros[i], papelAdmin);
+            for (uint256 j = 0; j < papeis.length; j++) {
+                vm.prank(outros[i]);
+                vm.expectRevert(erro);
+                cota.grantRole(papeis[j], pedro);
+                // Nem dar o papel a si mesmo, nem tirar o de quem tem.
+                vm.prank(outros[i]);
+                vm.expectRevert(erro);
+                cota.grantRole(papeis[j], outros[i]);
+                vm.prank(outros[i]);
+                vm.expectRevert(erro);
+                cota.revokeRole(papeis[j], donos[j]);
+            }
+        }
+
+        // Nada mudou.
+        for (uint256 j = 0; j < papeis.length; j++) {
+            assertTrue(cota.hasRole(papeis[j], donos[j]));
+            assertFalse(cota.hasRole(papeis[j], pedro));
+            assertFalse(cota.hasRole(papeis[j], estranho));
+        }
+    }
+
+    function test_admin_concede_papel_e_emite_RoleGranted() public {
+        bytes32 papelCompliance = cota.COMPLIANCE();
+        vm.expectEmit(true, true, true, true, address(cota));
+        emit IAccessControl.RoleGranted(papelCompliance, pedro, admin);
+        vm.prank(admin);
+        cota.grantRole(papelCompliance, pedro);
+
+        vm.prank(pedro);
+        cota.bloquear(maria, "x");
+        assertTrue(cota.bloqueada(maria));
+    }
+
+    function test_emissor_revogado_nao_emite_mais() public {
+        bytes32 papelEmissor = cota.EMISSOR();
+        _emitir(maria, UMA_COTA);
+
+        vm.expectEmit(true, true, true, true, address(cota));
+        emit IAccessControl.RoleRevoked(papelEmissor, emissor, admin);
+        vm.prank(admin);
+        cota.revokeRole(papelEmissor, emissor);
+        assertFalse(cota.hasRole(papelEmissor, emissor));
+
+        vm.prank(emissor);
+        vm.expectRevert(
+            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, emissor, papelEmissor)
+        );
+        cota.emitir(maria, UMA_COTA, REF);
+        // O que já foi emitido continua valendo.
+        assertEq(cota.balanceOf(maria), UMA_COTA);
+        assertEq(cota.totalSupply(), UMA_COTA);
+    }
+
+    // Os três testes abaixo documentam o comportamento atual. São limitações declaradas no README, não regras
+    // desejadas: o bloqueio trava as cotas da carteira, não os papéis dela.
+
+    function test_emissor_bloqueado_ainda_emite_para_outros() public {
+        vm.prank(compliance);
+        cota.bloquear(emissor, "x");
+
+        vm.prank(emissor);
+        cota.emitir(joao, UMA_COTA, REF);
+        assertEq(cota.balanceOf(joao), UMA_COTA);
+
+        // Só não recebe as próprias emissões, como qualquer carteira bloqueada.
+        vm.prank(emissor);
+        vm.expectRevert(abi.encodeWithSelector(CotaToken.CarteiraBloqueada.selector, emissor));
+        cota.emitir(emissor, UMA_COTA, REF);
+    }
+
+    function test_compliance_bloqueado_desbloqueia_a_si_mesmo() public {
+        vm.startPrank(compliance);
+        cota.bloquear(compliance, "x");
+        assertTrue(cota.bloqueada(compliance));
+        cota.bloquear(maria, "y"); // e continua bloqueando os outros
+        cota.desbloquear(compliance);
+        vm.stopPrank();
+        assertFalse(cota.bloqueada(compliance));
+        assertTrue(cota.bloqueada(maria));
+    }
+
+    function test_admin_que_renuncia_deixa_o_contrato_sem_administrador() public {
+        bytes32 papelAdmin = cota.ADMIN();
+        bytes32 papelCompliance = cota.COMPLIANCE();
+
+        vm.expectEmit(true, true, true, true, address(cota));
+        emit IAccessControl.RoleRevoked(papelAdmin, admin, admin);
+        vm.prank(admin);
+        cota.renounceRole(papelAdmin, admin);
+
+        // Ninguém mais concede nem revoga. Quem já tinha papel continua com ele.
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, admin, papelAdmin)
+        );
+        cota.grantRole(papelCompliance, joao);
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, admin, papelAdmin)
+        );
+        cota.revokeRole(papelCompliance, compliance);
+        assertTrue(cota.hasRole(papelCompliance, compliance));
+    }
+
     // ------------------------------------------------------------------ emissão
 
     function test_emitir_com_referencia_gera_transfer_e_emissao() public {
@@ -535,5 +670,18 @@ contract CotaTokenTest is Test {
     function _emitir(address para, uint256 qtd) internal {
         vm.prank(emissor);
         cota.emitir(para, qtd, REF);
+    }
+
+    function _conferirRoleGranted(Vm.Log memory log, address contrato, bytes32 papel, address conta, address quem)
+        internal
+        pure
+    {
+        assertEq(log.emitter, contrato);
+        assertEq(log.topics.length, 4);
+        assertEq(log.topics[0], IAccessControl.RoleGranted.selector);
+        assertEq(log.topics[1], papel);
+        assertEq(log.topics[2], bytes32(uint256(uint160(conta))));
+        assertEq(log.topics[3], bytes32(uint256(uint160(quem))));
+        assertEq(log.data.length, 0);
     }
 }
