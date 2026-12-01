@@ -129,6 +129,27 @@ describe("semente dos segredos dos cadeados", () => {
     }
   }, 60_000);
 
+  it("com SETUP_RPC_URL, a SEPOLIA_RPC_URL_RESERVA não é usada, e o setup avisa em voz alta (sem mostrar a URL)", () => {
+    const pasta = fileURLToPath(new URL("../", import.meta.url));
+    const ambiente = {
+      PATH: process.env["PATH"] ?? "",
+      HOME: process.env["HOME"] ?? "",
+      CHAIN_ID: "31337",
+      DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+      // nenhuma das duas responde: o setup para no chainId, depois do aviso
+      SETUP_RPC_URL: "http://127.0.0.1:9/",
+      SEPOLIA_RPC_URL_RESERVA: "http://127.0.0.1:9/v2/CHAVE-DA-RESERVA",
+      SETUP_MNEMONIC: "test test test test test test test test test test test junk",
+      SETUP_SEGREDO_SEMENTE: "semente-publica-do-anvil",
+    };
+    const r = spawnSync(process.execPath, ["--import", "tsx", "setup.ts"], { cwd: pasta, env: ambiente, encoding: "utf8", timeout: 90_000 });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/ATENÇÃO: SETUP_RPC_URL está definida, então SEPOLIA_RPC_URL_RESERVA NÃO é usada.*SETUP_RPC_URL_RESERVA/s);
+    expect(r.stderr).toMatch(/o RPC principal não respondeu ao chainId/);
+    expect(r.stderr).not.toMatch(/reserva não respondeu/);
+    expect(r.stderr + r.stdout).not.toMatch(/CHAVE-DA-RESERVA/);
+  }, 90_000);
+
   it("a impressão da semente é um hash com domínio próprio: muda com a semente e não a contém", () => {
     const s = gerarSemente();
     expect(impressaoDaSemente(s)).toMatch(/^0x[0-9a-f]{64}$/);

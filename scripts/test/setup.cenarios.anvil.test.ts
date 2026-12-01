@@ -534,6 +534,47 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
     expect((await executarSetup(opcoes)).transacoesEnviadas).toBe(0);
   }, 240_000);
 
+  it("revisão 3, achado 3: reserva na rede errada (a Base Sepolia, com a mesma frase) é recusada na partida, antes de qualquer envio", async () => {
+    const { anvil, opcoes, publico } = await preparar();
+    const outraRede = await subirIntermediario(anvil.url, (p, r) => (p.method === "eth_chainId" ? { ...r, result: "0x14a34" } : r));
+    limpar.push(() => outraRede.fechar());
+    await expect(executarSetup({ ...opcoes, urlReserva: outraRede.url })).rejects.toThrow(
+      /o RPC está na rede 84532 \(Base Sepolia, RPC reserva\), e a configuração \(CHAIN_ID\) pede a rede 31337 \(Anvil\)\. Confira a URL do RPC reserva\. Nada foi enviado/,
+    );
+    expect(await publico.getBlockNumber()).toBe(0n);
+    expect(outraRede.contagem.get("eth_chainId")).toBeGreaterThan(0);
+    expect(outraRede.contagem.get("eth_sendRawTransaction") ?? 0).toBe(0);
+    // reserva fora do ar também para tudo, na partida
+    await expect(executarSetup({ ...opcoes, urlReserva: "http://127.0.0.1:9/" })).rejects.toThrow(/o RPC reserva não respondeu ao chainId.*Nada foi enviado/s);
+    expect(await publico.getBlockNumber()).toBe(0n);
+    // reserva na rede certa: segue
+    const certa = await subirIntermediario(anvil.url);
+    limpar.push(() => certa.fechar());
+    await executarSetup({ ...opcoes, urlReserva: certa.url, fases: ["contratos"] });
+    expect(await publico.getBlockNumber()).toBeGreaterThan(0n);
+  }, 120_000);
+
+  it("revisão 3, achado 3: --resolver-conflito em rede pública exige dois RPCs diferentes; recusado antes de qualquer contato com a rede", async () => {
+    const base: OpcoesDoSetup = {
+      url: "http://127.0.0.1:9/v2/CHAVE",
+      chainId: 11155111,
+      redePublicaConfirmada: 11155111,
+      chaveDoAdmin: CHAVE_ANVIL,
+      mnemonico: FRASE,
+      sementeDosSegredos: "9f3c1a7e5b2d4c6f8a0e1b3d5f7a9c2e",
+      pastaDeSaida: "/nao/existe",
+      pastaDosContratos: PASTA_CONTRATOS,
+      log: () => {},
+      resolverConflito: { passo: "movimentos:001:x", hashDaVez: `0x${"ab".repeat(32)}` },
+    };
+    await expect(executarSetup(base)).rejects.toThrow(/precisa de dois RPCs diferentes.*Nada foi enviado/s);
+    await expect(executarSetup({ ...base, urlReserva: " http://127.0.0.1:9/v2/CHAVE/ " })).rejects.toThrow(/a reserva é a mesma URL do principal/);
+    // com dois diferentes, passa desta conferência e para no chainId (nenhum dos dois responde)
+    await expect(executarSetup({ ...base, urlReserva: "http://127.0.0.1:9/outra" })).rejects.toThrow(/não respondeu ao chainId/);
+    // no Anvil (rede local) um RPC só basta
+    await expect(executarSetup({ ...base, chainId: 31337, redePublicaConfirmada: undefined, sementeDosSegredos: "x" })).rejects.toThrow(/o RPC principal não respondeu ao chainId/);
+  }, 90_000);
+
   it("cópia velha do estado de ANTES dos passos fixos de quem publica é recusada (a carteira que publica só aceita transações de fora depois deles)", async () => {
     // Revisão 2, mutante M2 (passosFixosDoAdminFeitos sempre verdadeiro) sobrevivia: nenhum teste copiava o estado antes da fase fundos.
     const { opcoes, pasta, publico, nonces } = await preparar();

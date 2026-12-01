@@ -161,8 +161,11 @@ export function dadosDoRevert(erro: unknown): Hex | null {
 }
 
 /**
- * Abre a conexão e confere que o RPC está na rede esperada. `cacheTime: 0`: o viem guarda o número
- * do bloco por 4 segundos, e o setup lê logo depois de escrever.
+ * Abre a conexão e confere que CADA RPC da lista (o principal e a reserva) está na rede esperada,
+ * perguntando a cada um sozinho: com o `fallback`, só o primeiro que responde seria conferido, e uma
+ * reserva na rede errada (a Base Sepolia, por exemplo, com a mesma frase) só apareceria quando o
+ * principal falhasse, no meio do setup. RPC que não responde ao chainId também para tudo.
+ * `cacheTime: 0`: o viem guarda o número do bloco por 4 segundos, e o setup lê logo depois de escrever.
  */
 export async function abrirRede(e: {
   url: string;
@@ -175,13 +178,28 @@ export async function abrirRede(e: {
   const transporte =
     e.urlReserva === undefined ? http(e.url, opcoesHttp) : fallback([http(e.url, opcoesHttp), http(e.urlReserva, opcoesHttp)]);
   const publico = createPublicClient({ transport: transporte, cacheTime: 0 });
-  const chainId = await comRetentativa(() => publico.getChainId(), { oQue: "consultar o chainId do RPC" });
-  if (chainId !== e.chainIdEsperado) {
-    throw new Error(`o RPC está na rede ${chainId}, e a configuração (CHAIN_ID) pede a rede ${e.chainIdEsperado}. Nada foi enviado.`);
-  }
-  const local = chainId === CHAIN_ID_ANVIL;
   const nos: No[] = [{ nome: "principal", publico: createPublicClient({ transport: http(e.url, opcoesHttp), cacheTime: 0 }) }];
   if (e.urlReserva !== undefined) nos.push({ nome: "reserva", publico: createPublicClient({ transport: http(e.urlReserva, opcoesHttp), cacheTime: 0 }) });
+  for (const no of nos) {
+    let chainId: number;
+    try {
+      chainId = await comRetentativa(() => no.publico.getChainId(), { oQue: `consultar o chainId do RPC ${no.nome}` });
+    } catch (erro) {
+      throw new Error(
+        `o RPC ${no.nome} não respondeu ao chainId. Todos os RPCs da lista (o principal e a reserva) precisam responder e estar na rede ` +
+          `${e.chainIdEsperado} antes de qualquer envio. Espere ele voltar${no.nome === "reserva" ? ", ou tire a reserva da configuração" : ""}. Nada foi enviado.`,
+        { cause: erro },
+      );
+    }
+    if (chainId !== e.chainIdEsperado) {
+      throw new Error(
+        `o RPC está na rede ${chainId} (${nomeDaRede(chainId)}, RPC ${no.nome}), e a configuração (CHAIN_ID) pede a rede ${e.chainIdEsperado} ` +
+          `(${nomeDaRede(e.chainIdEsperado)}). Confira a URL do RPC ${no.nome}. Nada foi enviado.`,
+      );
+    }
+  }
+  const chainId = e.chainIdEsperado;
+  const local = chainId === CHAIN_ID_ANVIL;
   return {
     publico,
     nos,
@@ -191,4 +209,21 @@ export async function abrirRede(e: {
     intervaloMs: e.intervaloMs ?? (local ? 50 : 3000),
     esperaMaximaMs: e.esperaMaximaMs ?? (local ? 30_000 : 300_000),
   };
+}
+
+/** Rede pública (Sepolia, Base Sepolia): nem o Anvil, nem a rede local 1337. */
+export const ehRedePublica = (chainId: number): boolean => chainId !== CHAIN_ID_ANVIL && chainId !== 1337;
+
+/** A mesma URL escrita de outro jeito (espaços, barra no fim, maiúsculas no servidor) conta como a mesma. */
+export function mesmaUrl(a: string, b: string): boolean {
+  const normalizar = (u: string) => {
+    const t = u.trim();
+    try {
+      const x = new URL(t);
+      return `${x.protocol}//${x.username}:${x.password}@${x.host.toLowerCase()}${x.pathname.replace(/\/+$/, "")}${x.search}`;
+    } catch {
+      return t.replace(/\/+$/, "");
+    }
+  };
+  return normalizar(a) === normalizar(b);
 }

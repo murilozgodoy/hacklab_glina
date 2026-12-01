@@ -69,8 +69,10 @@ import {
   comRetentativa,
   conferirRedePermitida,
   dadosDoRevert,
+  ehRedePublica,
   erroSemUrls,
   exploradorDaRede,
+  mesmaUrl,
   nomeDaRede,
   ocultarUrls,
   type Rede,
@@ -138,8 +140,8 @@ export type OpcoesDoSetup = {
    * Só depois de conferir no explorador (--resolver-conflito <passo> --nao-minerou <hash>): nenhuma
    * transação do passo em CONFLITO entrou em bloco, e `hashDaVez` é a transação que ocupa a vez dele.
    * O setup confere o hash em cada RPC. Mesma chamada do passo: o passo fica feito com esse hash.
-   * Outra chamada: o passo é assinado de novo numa vez nova, uma vez só. Nunca há vez nova sem este
-   * pedido.
+   * Outra chamada: o passo é assinado de novo numa vez nova, uma vez só. Em rede pública, exige dois
+   * RPCs diferentes (url e urlReserva). Nunca há vez nova sem este pedido.
    */
   resolverConflito?: ResolucaoHumana | undefined;
   log?: ((mensagem: string) => void) | undefined;
@@ -1089,6 +1091,24 @@ async function executarSetupSemProtecao(o: OpcoesDoSetup & { log: (m: string) =>
     );
   }
   conferirSemente(o.sementeDosSegredos, o.chainId !== CHAIN_ID_ANVIL);
+  // Resolver um CONFLITO pode assinar o passo de novo. Em rede pública, só com dois RPCs diferentes:
+  // a conferência é feita em cada um, sozinho, e um nó só (atrasado, ou com defeito) decidiria tudo.
+  if (o.resolverConflito !== undefined && ehRedePublica(o.chainId)) {
+    const reserva = o.urlReserva?.trim() ?? "";
+    if (reserva === "") {
+      throw new Error(
+        `--resolver-conflito em rede pública (${nomeDaRede(o.chainId)}) precisa de dois RPCs diferentes: o principal e a reserva ` +
+          "(SEPOLIA_RPC_URL e SEPOLIA_RPC_URL_RESERVA, ou SETUP_RPC_URL e SETUP_RPC_URL_RESERVA). O hash informado é conferido em cada " +
+          "um, sozinho; com um nó só, um RPC atrasado ou com defeito decidiria se o passo é assinado de novo. Nada foi enviado.",
+      );
+    }
+    if (mesmaUrl(reserva, o.url)) {
+      throw new Error(
+        "--resolver-conflito em rede pública precisa de dois RPCs DIFERENTES, e a reserva é a mesma URL do principal. Use um RPC de " +
+          "outro provedor na reserva. Nada foi enviado.",
+      );
+    }
+  }
   // A fase valor é opcional e só roda quando pedida: no dia a dia, quem publica o valor da foto é o
   // snapshot, junto com a raiz.
   const fases = o.fases ?? FASES.filter((f) => f !== "valor" || o.valor !== undefined);

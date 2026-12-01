@@ -49,8 +49,8 @@
 //     O setup confere o hash em cada RPC (mesma carteira, mesma vez, bloco finalizado). Se é a MESMA
 //     chamada do passo (outra execução do setup com as mesmas chaves), o passo fica feito com esse
 //     hash e nada é reenviado. Se é outra chamada, o passo é assinado de novo numa vez nova, uma vez
-//     só, e o registro antigo fica em conflitosResolvidos no estado.json. Nunca há vez nova sem este
-//     pedido.
+//     só, e o registro antigo fica em conflitosResolvidos no estado.json. Em rede pública, isso exige
+//     dois RPCs diferentes (o principal e a reserva). Nunca há vez nova sem este pedido.
 //
 // FASES, nesta ordem (--fase a,b roda só as escolhidas):
 //   contratos     publica CotaToken, Cadeados e ValorCota (o ADMIN é quem publica)
@@ -92,7 +92,11 @@
 // VARIÁVEIS (.env da raiz; ver .env.example):
 //   CHAIN_ID                 rede esperada; o setup confere com o RPC antes de enviar
 //   SEPOLIA_RPC_URL          RPC (SETUP_RPC_URL, se existir, tem preferência; é o que o setup:anvil usa)
-//   SEPOLIA_RPC_URL_RESERVA  opcional
+//   SEPOLIA_RPC_URL_RESERVA  reserva de SEPOLIA_RPC_URL, de outro provedor. Opcional, mas obrigatória
+//                            para --resolver-conflito em rede pública
+//   SETUP_RPC_URL_RESERVA    reserva de SETUP_RPC_URL. Cada URL só anda com a sua reserva: com
+//                            SETUP_RPC_URL, a SEPOLIA_RPC_URL_RESERVA não é usada (o setup avisa)
+//   O setup confere o chainId de CADA RPC (principal e reserva) antes de enviar qualquer coisa.
 //   DEPLOYER_PRIVATE_KEY     publica os contratos, vira o ADMIN e distribui moeda de teste
 //   SETUP_MNEMONIC           frase das carteiras de teste (EMISSOR, COMPLIANCE e investidores)
 //   SETUP_SEGREDO_SEMENTE    semente dos segredos dos cadeados (em rede pública: --gerar-semente)
@@ -204,9 +208,20 @@ async function principal(): Promise<void> {
     throw new Error(`--nao-minerou precisa do hash da transação que ocupa a vez do passo: 0x e mais 64 algarismos hexadecimais (veio ${hashDaVez})`);
   }
 
+  // Cada URL anda com a sua reserva. Nunca misturar: a reserva da Sepolia atrás de um RPC de teste
+  // (ou o contrário) seria conferida contra a rede errada.
+  const comSetupUrl = opcional("SETUP_RPC_URL") !== undefined;
+  const urlReserva = comSetupUrl ? opcional("SETUP_RPC_URL_RESERVA") : opcional("SEPOLIA_RPC_URL_RESERVA");
+  if (comSetupUrl && urlReserva === undefined && opcional("SEPOLIA_RPC_URL_RESERVA") !== undefined) {
+    console.error(
+      "setup: ATENÇÃO: SETUP_RPC_URL está definida, então SEPOLIA_RPC_URL_RESERVA NÃO é usada: esta execução roda com um RPC só, sem reserva. " +
+        "Para ter reserva junto com SETUP_RPC_URL, defina SETUP_RPC_URL_RESERVA.",
+    );
+  }
+
   const opcoes: OpcoesDoSetup = {
     url: opcional("SETUP_RPC_URL") ?? variavel("SEPOLIA_RPC_URL"),
-    urlReserva: opcional("SETUP_RPC_URL") === undefined ? opcional("SEPOLIA_RPC_URL_RESERVA") : undefined,
+    urlReserva,
     chainId,
     redePublicaConfirmada: confirmada === undefined ? undefined : inteiro(confirmada, "--confirmo-rede"),
     chaveDoAdmin: chave as Hex,
@@ -244,7 +259,7 @@ async function principal(): Promise<void> {
 principal().catch((erro: unknown) => {
   // Nunca imprime variáveis de ambiente: a mensagem do erro não carrega chave, frase nem semente,
   // e as URLs dos RPCs (que podem ter chave de API) saem escondidas.
-  const urls = [process.env["SETUP_RPC_URL"], process.env["SEPOLIA_RPC_URL"], process.env["SEPOLIA_RPC_URL_RESERVA"]];
+  const urls = [process.env["SETUP_RPC_URL"], process.env["SETUP_RPC_URL_RESERVA"], process.env["SEPOLIA_RPC_URL"], process.env["SEPOLIA_RPC_URL_RESERVA"]];
   const limpo = (t: string) => ocultarUrls(t, urls);
   console.error(`setup: PAROU. ${limpo(erro instanceof Error ? erro.message : String(erro))}`);
   let causa = erro instanceof Error ? erro.cause : undefined;
