@@ -12,8 +12,12 @@ import {
   comRecusa,
   conferirEstado,
   hashesDoPasso,
-  semRegistro,
+  comConflito,
   ErroDeEstado,
+  conflitosPendentes,
+  resolvidoSemMinerar,
+  vezesDeFora,
+  voltarAEsperar,
   estadoNovo,
   gravarEstado,
   lerEstado,
@@ -67,11 +71,12 @@ describe("estado do setup: o que já foi feito e o que falta", () => {
       retomar: ["fase:003:c"],
       novos: ["fase:004:d"],
       falharam: [],
+      conflitos: [],
     });
     // depois que c e d entram em bloco, não falta nada, em qualquer ordem de consulta
     let fim = comRecibo(e, "fase:003:c", recibo(12, "success"));
     fim = comRecibo(comAssinatura(fim, "fase:004:d", assinada(3)), "fase:004:d", recibo(13, "success"));
-    expect(oQueFalta(plano, fim)).toEqual({ feitos: plano, retomar: [], novos: [], falharam: [] });
+    expect(oQueFalta(plano, fim)).toEqual({ feitos: plano, retomar: [], novos: [], falharam: [], conflitos: [] });
     expect(oQueFalta([...plano].reverse(), fim).feitos).toEqual([...plano].reverse());
   });
 
@@ -90,7 +95,7 @@ describe("estado do setup: o que já foi feito e o que falta", () => {
     let e = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "movimentos:001:y", assinada(0));
     e = comRecibo(e, "movimentos:001:y", recibo(20, "reverted"));
     expect(situacaoDoPasso(e, "movimentos:001:y")).toBe("falhou");
-    expect(oQueFalta(["movimentos:001:y"], e)).toEqual({ feitos: [], retomar: [], novos: [], falharam: ["movimentos:001:y"] });
+    expect(oQueFalta(["movimentos:001:y"], e)).toEqual({ feitos: [], retomar: [], novos: [], falharam: ["movimentos:001:y"], conflitos: [] });
   });
 
   it("registro de cadeado aceita os dois resultados: perder a corrida pela impressão não é falha", () => {
@@ -160,15 +165,81 @@ describe("estado do setup: reassinatura, passo perdido e motivo da recusa", () =
     expect(() => comoPerdido(e, "fase:003:c")).toThrow(ErroDeEstado);
   });
 
-  it("transação que nunca vai entrar em bloco (a vez foi tomada) sai do estado; o motivo da recusa fica gravado", () => {
-    const e = semRegistro(estadoPelaMetade(), "fase:003:c");
-    expect(situacaoDoPasso(e, "fase:003:c")).toBe("novo");
-    expect(() => semRegistro(estadoPelaMetade(), "fase:001:a")).toThrow(ErroDeEstado);
+  it("o motivo da recusa fica gravado no passo minerado", () => {
     let r = comAssinatura(estadoNovo(CHAIN, ASSINATURA), "cadeados:registrar:c7:t0", assinada(0, "qualquer"));
     r = comRecibo(r, "cadeados:registrar:c7:t0", recibo(30, "reverted"));
     r = comRecusa(r, "cadeados:registrar:c7:t0", "ImpressaoJaUsada");
     expect(r.passos["cadeados:registrar:c7:t0"]!.recusa).toBe("ImpressaoJaUsada");
     expect(conferirEstado(JSON.parse(JSON.stringify(r)), CHAIN, ASSINATURA)).toEqual(r);
+  });
+});
+
+describe("estado do setup: CONFLITO (a vez foi usada e nenhuma transação do passo foi achada)", () => {
+  const motivo = { motivo: "a vez foi usada e nenhuma transação do passo foi achada", vezNaRede: 5, em: "2026-12-01T03:00:00.000Z" };
+  /** c com duas transações na mesma vez (reassinada) e em CONFLITO. */
+  const emConflito = () => comConflito(comReassinatura(estadoPelaMetade(), "fase:003:c", { hash: hash(90), bruta: "0x02aa" }), "fase:003:c", motivo);
+
+  it("o CONFLITO nunca apaga nada: guarda os hashes, a vez (nonce), a transação assinada e o motivo", () => {
+    const e = emConflito();
+    const c = e.passos["fase:003:c"]!;
+    expect(c).toMatchObject({ situacao: "conflito", de: DE, nonce: 2, hash: hash(90), hashesAnteriores: [hash(2)], bruta: "0x02aa", conflito: motivo });
+    expect(hashesDoPasso(c)).toEqual([hash(90), hash(2)]);
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("conflito");
+    expect(oQueFalta(["fase:001:a", "fase:003:c", "fase:004:d"], e)).toEqual({ feitos: ["fase:001:a"], retomar: [], novos: ["fase:004:d"], falharam: [], conflitos: ["fase:003:c"] });
+    expect(conflitosPendentes(e)).toEqual(["fase:003:c"]);
+    // vai e volta do disco igual
+    expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
+    // só passo esperando recibo entra em CONFLITO
+    expect(() => comConflito(e, "fase:001:a", motivo)).toThrow(ErroDeEstado);
+    expect(() => comConflito(e, "fase:004:d", motivo)).toThrow(ErroDeEstado);
+  });
+
+  it("passo em CONFLITO não é assinado nem reassinado por cima: nenhuma vez nova sai dele sozinha", () => {
+    const e = emConflito();
+    expect(() => comAssinatura(e, "fase:003:c", { ...assinada(7), hash: hash(77) })).toThrow(/CONFLITO/);
+    expect(() => comReassinatura(e, "fase:003:c", { hash: hash(91), bruta: "0x02" })).toThrow(ErroDeEstado);
+    expect(() => comoPerdido(e, "fase:003:c")).toThrow(ErroDeEstado);
+  });
+
+  it("o recibo de qualquer uma das transações resolve o CONFLITO como minerado (era atraso do RPC)", () => {
+    const e = comRecibo(emConflito(), "fase:003:c", { ...recibo(12, "success"), hash: hash(2) });
+    const c = e.passos["fase:003:c"]!;
+    expect(c).toMatchObject({ situacao: "minerada", nonce: 2, hash: hash(2), hashesAnteriores: [hash(90)], bloco: 12 });
+    expect(c.conflito).toBeUndefined();
+    expect(c.bruta).toBeUndefined();
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("feito");
+    expect(conflitosPendentes(e)).toEqual([]);
+  });
+
+  it("a vez ainda livre: o passo volta a esperar recibo na MESMA vez, com tudo o que tinha", () => {
+    const e = voltarAEsperar(emConflito(), "fase:003:c");
+    expect(e.passos["fase:003:c"]).toMatchObject({ situacao: "assinada", nonce: 2, hash: hash(90), hashesAnteriores: [hash(2)], bruta: "0x02aa" });
+    expect(e.passos["fase:003:c"]!.conflito).toBeUndefined();
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("retomar");
+    expect(() => voltarAEsperar(estadoPelaMetade(), "fase:003:c")).toThrow(ErroDeEstado);
+  });
+
+  it("só a pessoa (--nao-minerou) tira o passo do CONFLITO para nova vez; o registro antigo vai para o histórico, com os hashes", () => {
+    const antes = emConflito();
+    const e = resolvidoSemMinerar(antes, "fase:003:c", { vezNaRede: 5, em: "2026-12-01T09:00:00.000Z" });
+    expect(situacaoDoPasso(e, "fase:003:c")).toBe("novo");
+    expect(e.conflitosResolvidos).toEqual([
+      { passo: "fase:003:c", como: "nao-minerou", vezNaRede: 5, em: "2026-12-01T09:00:00.000Z", registro: antes.passos["fase:003:c"] },
+    ]);
+    // a vez antiga foi usada por uma transação de fora: conta para a trava de vez daquela carteira
+    expect(vezesDeFora(e, DE)).toEqual([2]);
+    expect(vezesDeFora(e, `0x${"b2".repeat(20)}`)).toEqual([]);
+    expect(conferirEstado(JSON.parse(JSON.stringify(e)), CHAIN, ASSINATURA)).toEqual(e);
+    expect(() => resolvidoSemMinerar(estadoPelaMetade(), "fase:003:c", { vezNaRede: 5, em: "x" })).toThrow(ErroDeEstado);
+  });
+
+  it("CONFLITO sem motivo, ou histórico fora do formato, é estado inválido", () => {
+    const e = emConflito();
+    const semMotivo = JSON.parse(JSON.stringify(e));
+    delete semMotivo.passos["fase:003:c"].conflito;
+    expect(() => conferirEstado(semMotivo, CHAIN, ASSINATURA)).toThrow(ErroDeEstado);
+    const historicoRuim = { ...JSON.parse(JSON.stringify(e)), conflitosResolvidos: [{ passo: "x" }] };
+    expect(() => conferirEstado(historicoRuim, CHAIN, ASSINATURA)).toThrow(ErroDeEstado);
   });
 });
 
