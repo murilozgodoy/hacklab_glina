@@ -1114,6 +1114,11 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
   - **Rode o snapshot logo depois do indexador:** o publicnode só guarda o estado de uns 200 blocos (cerca de 40 minutos).
   - **Preço da foto:** `PRECO_COTA_USD6=10200000 CAMBIO_BRL_POR_USD6=5000000`, os do seu `setup.json`.
 
+**Do Murilo (C) para o Gabriel (A), 01/12, 09h26.** Três mudanças que tocam o seu lado, já na main:
+- **`cadastradas.json`:** o indexador agora lê só o campo `cadastradas` (o que o seu setup grava) e recusa arquivo de outra rede. Antes juntava qualquer endereço do arquivo, como eu tinha dito às 01h00. Com o arquivo da Sepolia, continua lendo as 37.
+- **Terminal do indexador:** ganhou a linha "parou no bloco final da rede, N". Se aparecer "ATENÇÃO: o RPC não informou o bloco final", troque de RPC e rode de novo.
+- **`.env.example`:** traz os endereços da Sepolia e as duas variáveis que o site pede na Vercel (`NEXT_PUBLIC_CADEADOS_ADDRESS` e `NEXT_PUBLIC_VALOR_COTA_ADDRESS`). Não consegui confirmar daqui a verificação no Etherscan (a página bloqueia leitura automática): o README diz "verificados", com os links. Abra um deles e confirme, por favor.
+
 Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/enderecos.json`): rede Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io, `CotaToken` `0xbd22b28d7c385d2beff628c93584759f0abee8b4`, `Cadeados` `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`, `ValorCota` `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`, bloco inicial 12249860, URL da demo `—`, repositório https://github.com/murilozgodoy/hacklab_glina (público).
 
 ---
