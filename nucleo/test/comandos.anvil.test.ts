@@ -189,6 +189,38 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(await ultimaFoto(cadeados)).toBe(0n);
   });
 
+  it("snapshot: RPC que, como os públicos, devolve \"nó sem o estado\" a cada 3ª leitura, ou principal fora do ar com reserva: o ensaio passa", async () => {
+    // Intermediário em outro processo (o comando roda com spawnSync, que trava este processo).
+    const PORTA_INSTAVEL = PORTA + 7;
+    const codigo = `
+      const http = require("node:http"); let n = 0;
+      http.createServer((req, res) => { let corpo = ""; req.on("data", (p) => (corpo += p)); req.on("end", () => {
+        const pedido = JSON.parse(corpo);
+        if (!Array.isArray(pedido) && pedido.method === "eth_call" && ++n % 3 === 0) {
+          res.writeHead(200, { "content-type": "application/json" });
+          return res.end(JSON.stringify({ jsonrpc: "2.0", id: pedido.id, error: { code: -32000, message: "missing trie node" } }));
+        }
+        const r = http.request("${URL_RPC}", { method: "POST", headers: { "content-type": "application/json" } }, (resp) => {
+          res.writeHead(resp.statusCode, resp.headers); resp.pipe(res); });
+        r.end(corpo);
+      }); }).listen(${PORTA_INSTAVEL}, "127.0.0.1", () => console.log("pronto"));`;
+    const intermediario = spawn(process.execPath, ["-e", codigo], { stdio: ["ignore", "pipe", "inherit"] });
+    try {
+      await new Promise<void>((pronto) => intermediario.stdout!.once("data", () => pronto()));
+      const instavel = rodar("snapshot.ts", [], { ...PRECO, ADMIN_PRIVATE_KEY: chave, SEPOLIA_RPC_URL: `http://127.0.0.1:${PORTA_INSTAVEL}` });
+      expect(instavel.codigo, instavel.saida).toBe(0);
+      expect(instavel.saida).toMatch(/cache conferido com a rede.*foto 1, bloco \d+.*7 cadeados.*ENSAIO/s);
+
+      const comReserva = rodar("snapshot.ts", [], { ...PRECO, ADMIN_PRIVATE_KEY: chave, SEPOLIA_RPC_URL: "http://127.0.0.1:9", SEPOLIA_RPC_URL_RESERVA: URL_RPC });
+      expect(comReserva.codigo, comReserva.saida).toBe(0);
+      expect(comReserva.saida).toMatch(/ENSAIO/);
+    } finally {
+      intermediario.kill();
+    }
+    expect(existsSync(arquivoDaFoto(1))).toBe(false);
+    expect(await ultimaFoto(cadeados)).toBe(0n);
+  }, 180_000);
+
   it("snapshot: cache que não é o retrato do bloco (saldo trocado à mão) é recusado antes de qualquer coisa", () => {
     const cache = lerCache();
     const [carteira, estado] = Object.entries(cache.carteiras)[0]!;
