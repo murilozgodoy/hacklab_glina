@@ -72,8 +72,9 @@ function rede(
       let saldo = 0n;
       for (const l of LOGS) {
         if (l.eventName !== "Transfer" || l.blockNumber! > blockNumber!) continue;
-        if (l.args["to"] === carteira) saldo += l.args["value"] as bigint;
-        if (l.args["from"] === carteira) saldo -= l.args["value"] as bigint;
+        const a = l.args as Record<string, unknown>;
+        if (a["to"] === carteira) saldo += a["value"] as bigint;
+        if (a["from"] === carteira) saldo -= a["value"] as bigint;
       }
       return carteira === opcoes.saldoErrado ? saldo + 1n : saldo;
     },

@@ -2,19 +2,16 @@
 // 6.1, ADR 0023). As telas leem o valor de uma foto por fontes-rede.ts; aqui o indexador lê o
 // valor de TODAS as fotos, para o cache, e o snapshot confere a sequência antes de publicar.
 // Roda no navegador: nada de APIs do Node aqui.
-import { parseAbi } from "viem";
+import { abiValorCota } from "./abis";
 import { ErroDeLeitura } from "./eventos";
 import type { LeitorDeSaldo } from "./indexar";
 import type { Cache, Endereco, ValorPublicado } from "./tipos";
 
-/** O que usamos do contrato ValorCota. Passa a vir de ./abis.ts quando esse arquivo chegar. */
-export const ABI_VALOR_COTA_LEITURA = parseAbi([
-  "function ultimoSnapshot() view returns (uint64)",
-  "function versaoAtual(uint64 snapshotId) view returns (uint32)",
-  "function valorDe(uint64 snapshotId, uint32 versao) view returns (string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)",
-  "function motivoDe(uint64 snapshotId, uint32 versao) view returns (string)",
-  "function publicar(uint64 snapshotId, string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6)",
-]);
+/**
+ * ABI do contrato ValorCota, de abis.ts (gerado dos contratos compilados e conferido contra eles).
+ * Daqui usamos ultimoSnapshot, versaoAtual, valorDe, motivoDe e publicar.
+ */
+export const ABI_VALOR_COTA_LEITURA = abiValorCota;
 
 async function consultar(leitor: LeitorDeSaldo, valorCota: Endereco, functionName: string, args: readonly unknown[], bloco?: bigint): Promise<unknown> {
   try {
