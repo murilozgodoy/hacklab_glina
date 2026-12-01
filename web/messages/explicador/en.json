@@ -1,1 +1,53 @@
-{}
+{
+  "explicador": {
+    "titulo": "What is my fund share, really?",
+    "subtitulo": "See, step by step, how your fund share is born, changes hands and is redeemed, and how to check it all yourself in the public record.",
+    "verExtrato": "See the statement of an account",
+    "verificar": "Check a certificate",
+    "ciclo": {
+      "titulo": "The life of a fund share, in five steps",
+      "intro": "Each step is written down in a public ledger, the blockchain, with the date and the amount. No one can erase or change what has already been written. The examples come from the sample accounts in this demo, which are fictitious.",
+      "lina": "Lina",
+      "noExtrato": "How it shows on the statement",
+      "noRegistro": "How it is written in the record",
+      "conta": "The record stores the smallest units: {unidades} ÷ 1,000,000 = {cotas} shares.",
+      "verNaCarteira": "See it in a sample account",
+      "verRegistro": "See the original record",
+      "semExemplo": "There is no movement of this kind in the published data yet.",
+      "passo": {
+        "nasce": {
+          "titulo": "The share is born",
+          "texto": "When you invest, the fund manager issues new shares and they appear in your account. In the record, this is written as shares leaving the zero address and arriving to you."
+        },
+        "muda": {
+          "titulo": "The share changes hands",
+          "texto": "When someone sends shares, the record notes from whom, to whom and how many. Only the account owner, or someone they authorize, can send them."
+        },
+        "bloqueio": {
+          "titulo": "The account can be frozen",
+          "texto": "The fund manager can freeze an account, for example because of a pending registration issue. While it lasts, no shares go out or come in. The reason is given by the fund manager."
+        },
+        "resgate": {
+          "titulo": "The share is redeemed",
+          "texto": "On redemption, the shares leave your account and no longer exist. The redemption payment happens outside the record: it does not show here."
+        },
+        "confere": {
+          "titulo": "You check it yourself",
+          "texto": "Every sentence on the statement has a “See the original record” link. It opens the movement on a public website that shows the record as it is. Anyone can open it and check, without asking anyone for anything."
+        }
+      }
+    },
+    "selos": {
+      "titulo": "How to read the statement labels",
+      "intro": "Each sentence on the statement comes with a label that says where the information came from.",
+      "COMPROVADO": "It is written in the record by the fund's own contract: balance and movements.",
+      "INFORMADO": "The fund manager published it, but the record cannot check whether it is right. For example, the share price.",
+      "NAO_CONFIRMADO": "Something does not match or is missing. The page says what could and could not be checked."
+    },
+    "comprovar": {
+      "titulo": "Need to show you have savings to rent or get a mortgage?",
+      "texto": "At the end of the statement, you show that you have at least a certain amount in fund shares without sending the whole statement. The person who receives it sees only the confirmation.",
+      "botao": "Start with the statement"
+    }
+  }
+}
