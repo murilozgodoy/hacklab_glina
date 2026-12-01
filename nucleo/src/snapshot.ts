@@ -1,0 +1,183 @@
+// Snapshot: monta a foto pública do dia (seção 6.3) a partir de "carteira -> cadeado e saldo".
+// Função pura sobre o foto.ts e a arvore.ts; a leitura da rede e a publicação da raiz ficam
+// em scripts/snapshot.ts. Roda no navegador, para qualquer pessoa refazer a foto e auditar.
+//
+// Regras (seção 5.2 e ADR 0023):
+// - só entra carteira com cadeado registrado E saldo maior que zero. Qualquer carteira pode
+//   registrar um cadeado, e a árvore só tem 256 posições: sem a regra do saldo, um
+//   desconhecido lotaria a foto com carteiras vazias;
+// - folhas em ordem crescente de impressão, como número inteiro;
+// - mais de 256 cadeados não cabe: o snapshot recusa e avisa;
+// - carteira bloqueada entra normalmente (o bloqueio impede mover, não tira a posse). Esta
+//   decisão ainda está aberta na seção 12.
+import { MAX_FOLHAS } from "./constantes";
+import { campoParaHex, hexParaCampo, raizDaFoto, validarFoto } from "./foto";
+import { normalizarEndereco } from "./movimentos";
+import type { Cache, Endereco, Foto } from "./tipos";
+
+const LIMITE_U64 = 2n ** 64n;
+
+export type MotivoForaDaFoto =
+  | "SEM_CADEADO"
+  | "SALDO_ZERO"
+  /** O contrato não deixa registrar, mas a foto se defende de novo: uma linha ruim não derruba as outras. */
+  | "IMPRESSAO_INVALIDA"
+  | "IMPRESSAO_REPETIDA"
+  | "SALDO_INVALIDO";
+
+export type EntradaDaFoto = {
+  snapshotId: number;
+  /** Bloco em que os saldos foram lidos. */
+  bloco: number;
+  /** Dia em Brasília do bloco da foto (ver `diaEmBrasilia`). */
+  dataISO: string;
+  /** Saldo em unidades mínimas e impressão do cadeado em hexadecimal (`null`: sem cadeado). */
+  carteiras: Readonly<Record<string, { saldo: bigint; impressao: string | null }>>;
+};
+
+export type FotoMontada = {
+  foto: Foto;
+  /** Raiz da árvore: é o número que vai para o contrato Cadeados. */
+  raiz: bigint;
+  raizHex: string;
+  /** Carteiras que ficaram fora e por quê, em ordem de endereço. */
+  fora: { carteira: Endereco; motivo: MotivoForaDaFoto }[];
+};
+
+export type CodigoErroSnapshot = "CADEADOS_DEMAIS" | "FOTO_VAZIA" | "SALDO_DIVERGENTE" | "BLOCO_DIFERENTE";
+
+export class ErroSnapshot extends Error {
+  readonly codigo: CodigoErroSnapshot;
+  constructor(codigo: CodigoErroSnapshot, detalhe: string) {
+    super(`${codigo}: ${detalhe}`);
+    this.name = "ErroSnapshot";
+    this.codigo = codigo;
+  }
+}
+
+/** Dia (AAAA-MM-DD) em Brasília de um instante em segundos. Brasília é UTC-3, sem horário de verão. */
+export function diaEmBrasilia(timestampSegundos: number): string {
+  return new Date((timestampSegundos - 3 * 3600) * 1000).toISOString().slice(0, 10);
+}
+
+export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
+  const fora: FotoMontada["fora"] = [];
+  const candidatas: { carteira: Endereco; impressao: bigint; saldo: bigint }[] = [];
+  const carteiras = Object.entries(entrada.carteiras)
+    .map(([carteira, c]) => [normalizarEndereco(carteira), c] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+  for (const [carteira, c] of carteiras) {
+    if (c.impressao === null) {
+      fora.push({ carteira, motivo: "SEM_CADEADO" });
+      continue;
+    }
+    const impressao = hexParaCampo(c.impressao.toLowerCase());
+    if (impressao === null || impressao === 0n) fora.push({ carteira, motivo: "IMPRESSAO_INVALIDA" });
+    else if (typeof c.saldo !== "bigint" || c.saldo < 0n || c.saldo >= LIMITE_U64) fora.push({ carteira, motivo: "SALDO_INVALIDO" });
+    else if (c.saldo === 0n) fora.push({ carteira, motivo: "SALDO_ZERO" });
+    else candidatas.push({ carteira, impressao, saldo: c.saldo });
+  }
+
+  // Duas carteiras com a mesma impressão: não dá para saber de quem é o cadeado. Saem as duas.
+  const vezes = new Map<bigint, number>();
+  for (const c of candidatas) vezes.set(c.impressao, (vezes.get(c.impressao) ?? 0) + 1);
+  const dentro = candidatas.filter((c) => {
+    if (vezes.get(c.impressao) === 1) return true;
+    fora.push({ carteira: c.carteira, motivo: "IMPRESSAO_REPETIDA" });
+    return false;
+  });
+  fora.sort((a, b) => (a.carteira < b.carteira ? -1 : a.carteira > b.carteira ? 1 : 0));
+
+  if (dentro.length > MAX_FOLHAS) {
+    throw new ErroSnapshot("CADEADOS_DEMAIS", `${dentro.length} cadeados com saldo, e a foto só tem ${MAX_FOLHAS} posições`);
+  }
+  if (dentro.length === 0) {
+    throw new ErroSnapshot("FOTO_VAZIA", "nenhuma carteira com cadeado e saldo maior que zero");
+  }
+
+  dentro.sort((a, b) => (a.impressao < b.impressao ? -1 : 1));
+  const foto = validarFoto({
+    snapshotId: entrada.snapshotId,
+    bloco: entrada.bloco,
+    dataISO: entrada.dataISO,
+    profundidade: 8,
+    folhas: dentro.map((c) => [campoParaHex(c.impressao), c.saldo.toString()]),
+  });
+  const raiz = await raizDaFoto(foto);
+  return { foto, raiz, raizHex: campoParaHex(raiz), fora };
+}
+
+/**
+ * Foto a partir do cache do indexador: saldo lido do contrato e cadeado de cada carteira, no
+ * `blocoFinal` do cache. Recusa se alguma carteira com cadeado tiver o saldo do contrato
+ * diferente do histórico: não se publica foto de dado que não bate.
+ */
+export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; dataISO: string }): Promise<FotoMontada> {
+  const carteiras: Record<string, { saldo: bigint; impressao: string | null }> = {};
+  for (const [carteira, c] of Object.entries(cache.carteiras)) {
+    if (c.impressao !== null && !c.consistente) {
+      throw new ErroSnapshot("SALDO_DIVERGENTE", `carteira ${carteira}: contrato ${c.saldoOnChain}, histórico ${c.saldoReconstruido}`);
+    }
+    carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao };
+  }
+  return montarFoto({ snapshotId: onde.snapshotId, bloco: cache.blocoFinal, dataISO: onde.dataISO, carteiras });
+}
+
+export type Auditoria = {
+  snapshotId: number;
+  bloco: number;
+  folhas: number;
+  /** Raiz recalculada a partir da foto, "0x" + 64 algarismos. */
+  raizCalculada: string;
+  /** Raiz que está no contrato. `null`: não há raiz publicada para esta foto. */
+  raizPublicada: string | null;
+  raizBate: boolean;
+  /**
+   * Só quando se informa o cache: a foto refeita a partir dos saldos e dos cadeados lidos da
+   * rede tem as mesmas linhas? `faltando`: linhas que deveriam estar na foto e não estão;
+   * `sobrando`: linhas que estão na foto e não saem dos dados.
+   */
+  refeita: { igual: boolean; faltando: [string, string][]; sobrando: [string, string][] } | null;
+  /** A raiz bate e, se a foto foi refeita, as linhas são as mesmas. */
+  aprovada: boolean;
+};
+
+/**
+ * Auditoria que qualquer pessoa consegue fazer com dados públicos (seção 5.2):
+ * 1. recalcula a raiz a partir da foto e compara com a raiz publicada no contrato;
+ * 2. se receber o cache do indexador NO MESMO BLOCO da foto, refaz a foto a partir dos saldos e
+ *    dos cadeados e compara linha a linha. Isso pega uma foto bem formada, com a raiz certa,
+ *    mas com o saldo de alguém trocado antes da publicação.
+ * Foto malformada lança ErroFoto.
+ */
+export async function auditarFoto(e: { foto: unknown; raizPublicada: bigint | null; cache?: Cache }): Promise<Auditoria> {
+  const foto = validarFoto(e.foto);
+  const raizCalculada = await raizDaFoto(foto);
+  const raizBate = e.raizPublicada !== null && e.raizPublicada === raizCalculada;
+
+  let refeita: Auditoria["refeita"] = null;
+  if (e.cache !== undefined) {
+    if (e.cache.blocoFinal !== foto.bloco) {
+      throw new ErroSnapshot("BLOCO_DIFERENTE", `a foto é do bloco ${foto.bloco} e o cache vai até o bloco ${e.cache.blocoFinal}`);
+    }
+    const esperada = (await fotoDoCache(e.cache, { snapshotId: foto.snapshotId, dataISO: foto.dataISO })).foto;
+    const linha = (f: [string, string]) => `${f[0]}:${f[1]}`;
+    const naFoto = new Set(foto.folhas.map(linha));
+    const nosDados = new Set(esperada.folhas.map(linha));
+    const faltando = esperada.folhas.filter((f) => !naFoto.has(linha(f)));
+    const sobrando = foto.folhas.filter((f) => !nosDados.has(linha(f)));
+    refeita = { igual: faltando.length === 0 && sobrando.length === 0, faltando, sobrando };
+  }
+
+  return {
+    snapshotId: foto.snapshotId,
+    bloco: foto.bloco,
+    folhas: foto.folhas.length,
+    raizCalculada: campoParaHex(raizCalculada),
+    raizPublicada: e.raizPublicada === null ? null : campoParaHex(e.raizPublicada),
+    raizBate,
+    refeita,
+    aprovada: raizBate && (refeita === null || refeita.igual),
+  };
+}
