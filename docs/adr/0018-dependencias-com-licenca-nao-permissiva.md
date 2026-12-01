@@ -1,6 +1,6 @@
 # ADR 0018: Dependências indiretas com licença não permissiva
 
-- **Situação:** Aplicada em 01/12/2026 pelo Murilo (C, dono do relatório de licenças), com o time dormindo. Conferida na Vercel em 01/12: o primeiro deploy (https://hacklab-glina.vercel.app) instalou e fez o build, e a demo funciona
+- **Situação:** Aplicada em 01/12/2026 pelo Murilo (C, dono do relatório de licenças). Conferida na Vercel em 01/12: o primeiro deploy (https://hacklab-glina.vercel.app) instalou e fez o build, e a demo funciona
 - **Data:** 30/11/2026
 - **Quem:** levantado pelo Nader
 - **No CLAUDE.md:** seções 2.7 e 5.3
