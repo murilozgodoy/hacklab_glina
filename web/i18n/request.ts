@@ -25,7 +25,12 @@ export default getRequestConfig(async ({ requestLocale }) => {
     (await import("../messages/cota/pt.json")).default as Mensagens,
   );
   const proprias =
-    locale === "pt" ? {} : ((await import(`../messages/${locale}.json`)).default as Mensagens);
+    locale === "pt"
+      ? {}
+      : mesclar(
+          (await import(`../messages/${locale}.json`)).default as Mensagens,
+          (await import(`../messages/cota/${locale}.json`)).default as Mensagens,
+        );
 
   return { locale, messages: mesclar(pt, proprias) };
 });

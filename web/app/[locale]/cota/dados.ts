@@ -1,6 +1,8 @@
 // Fonte de dados da tela /cota: a ÚNICA porta por onde os dados entram.
 //
-// Hoje: o cache de desenvolvimento do Murilo (web/public/dev/cache.json), FICTÍCIO.
+// Desenvolvimento: o cache do Murilo (web/public/dev/cache.json), FICTÍCIO.
+// Produção: o cache.json do indexador (web/public/cache.json). Enquanto ele não existe, o arquivo
+// é um marcador `{ "semDados": true }` e a tela diz "dados indisponíveis": nunca dado fictício.
 // Depois (ADR 0026): o cache.json do indexador como base do histórico, mais a leitura ao vivo
 // só dos blocos depois do `blocoFinal` dele. Quando isso chegar, muda esta fonte; a tela não muda.
 import type { Cache, Endereco } from "@hacklab/nucleo";
@@ -14,7 +16,7 @@ export type FonteDaCota = {
   exemplos: Exemplo[];
 };
 
-export type ErroDaFonte = "FONTE_INDISPONIVEL" | "REDE_ERRADA" | "DADOS_INVALIDOS";
+export type ErroDaFonte = "FONTE_INDISPONIVEL" | "REDE_ERRADA" | "DADOS_INVALIDOS" | "SEM_DADOS";
 
 export type Carga = { ok: true; dados: DadosDaCota; exemplos: Exemplo[] } | { ok: false; erro: ErroDaFonte };
 
@@ -60,6 +62,17 @@ export function exemplosDoSetup(arquivo: unknown): Exemplo[] {
     lista.push({ chave, carteira });
   }
   return lista;
+}
+
+/** Produção: o cache gravado pelo indexador. Exemplos só quando houver o exemplos.json do setup. */
+export const fonteDeProducao: FonteDaCota = {
+  lerCache: async () => (await import("../../../public/cache.json")).default,
+  exemplos: [],
+};
+
+/** O cache fictício só vale em desenvolvimento, ou com NEXT_PUBLIC_DADOS_DEV=1 (ex.: prévia de tela). */
+export function escolherFonte(env: { NODE_ENV?: string; NEXT_PUBLIC_DADOS_DEV?: string }): FonteDaCota {
+  return env.NODE_ENV === "development" || env.NEXT_PUBLIC_DADOS_DEV === "1" ? fonteDeDesenvolvimento : fonteDeProducao;
 }
 
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -114,6 +127,7 @@ export async function carregarDados(
   } catch {
     return { ok: false, erro: "FONTE_INDISPONIVEL" };
   }
+  if (objeto(bruto) && bruto["semDados"] === true) return { ok: false, erro: "SEM_DADOS" };
   if (!pareceCache(bruto)) return { ok: false, erro: "DADOS_INVALIDOS" };
   if (bruto.rede.chainId !== chainIdEsperado) return { ok: false, erro: "REDE_ERRADA" };
 
@@ -134,7 +148,7 @@ export async function carregarDados(
  * Só em desenvolvimento: `?simular=fonte-fora` ou `?simular=rede-errada` mostram as telas de erro
  * sem derrubar nada de verdade. Em produção a página nunca chama isto.
  */
-export function fonteSimulada(simular: string | null, base: FonteDaCota = fonteDeDesenvolvimento): FonteDaCota {
+export function fonteSimulada(simular: string | null, base: FonteDaCota): FonteDaCota {
   if (simular === "fonte-fora") {
     return { ...base, lerCache: () => Promise.reject(new Error("falha simulada")) };
   }

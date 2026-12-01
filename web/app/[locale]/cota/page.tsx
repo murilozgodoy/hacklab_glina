@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
-import { carregarDados, fonteSimulada, type Carga } from "./dados";
+import { carregarDados, escolherFonte, fonteSimulada, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
 import { Papeis } from "./Papeis";
 import { Resumo } from "./Resumo";
+import { Selo } from "./Selo";
 import s from "./cota.module.css";
 
 // Extrato da cota (seção 3.1): o produto principal do desafio D-5.
@@ -39,7 +40,10 @@ export default async function Cota({ params, searchParams }: Props) {
   const digitado = texto(busca["carteira"]);
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
   const simular = process.env.NODE_ENV === "development" ? texto(busca["simular"]) || null : null;
-  const fonte = fonteSimulada(simular);
+  const fonte = fonteSimulada(
+    simular,
+    escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV }),
+  );
   // O endereço é conferido antes dos dados: erro de digitação aparece mesmo com a fonte fora do ar.
   const validacao = validarEndereco(digitado);
   const enderecoErrado = validacao.tipo !== "OK" && validacao.tipo !== "VAZIO";
@@ -59,6 +63,9 @@ export default async function Cota({ params, searchParams }: Props) {
         carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} />
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
+          <p className={s.acaoAviso}>
+            <Selo selo="NAO_CONFIRMADO" />
+          </p>
           <p className={s.acaoAviso}>
             <a className="botao botao-secundario" href={deNovo}>
               {t("erro.tentarDeNovo")}

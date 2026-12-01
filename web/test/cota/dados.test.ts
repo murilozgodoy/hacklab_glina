@@ -61,9 +61,9 @@ describe("fonte de dados da tela /cota", () => {
 describe("simulação de falhas (só desenvolvimento)", () => {
   it("fonte fora e rede errada viram os erros certos; sem simulação, carrega normal", async () => {
     const { fonteSimulada } = await import("../../app/[locale]/cota/dados");
-    expect(await carregarDados(fonteSimulada("fonte-fora"), SEPOLIA)).toEqual({ ok: false, erro: "FONTE_INDISPONIVEL" });
-    expect(await carregarDados(fonteSimulada("rede-errada"), SEPOLIA)).toEqual({ ok: false, erro: "REDE_ERRADA" });
-    expect((await carregarDados(fonteSimulada(null), SEPOLIA)).ok).toBe(true);
+    expect(await carregarDados(fonteSimulada("fonte-fora", fonteDeDesenvolvimento), SEPOLIA)).toEqual({ ok: false, erro: "FONTE_INDISPONIVEL" });
+    expect(await carregarDados(fonteSimulada("rede-errada", fonteDeDesenvolvimento), SEPOLIA)).toEqual({ ok: false, erro: "REDE_ERRADA" });
+    expect((await carregarDados(fonteSimulada(null, fonteDeDesenvolvimento), SEPOLIA)).ok).toBe(true);
   });
 });
 
@@ -104,5 +104,35 @@ describe("carteiras de exemplo do script de setup (exemplos.json)", () => {
       ],
     });
     expect(lista).toEqual([{ chave: "atencao", carteira: c }]);
+  });
+});
+
+describe("produção nunca mostra dados fictícios", () => {
+  it("o cache de desenvolvimento só vale em desenvolvimento ou com NEXT_PUBLIC_DADOS_DEV=1", async () => {
+    const { escolherFonte, fonteDeDesenvolvimento, fonteDeProducao } = await import("../../app/[locale]/cota/dados");
+    expect(escolherFonte({ NODE_ENV: "development" })).toBe(fonteDeDesenvolvimento);
+    expect(escolherFonte({ NODE_ENV: "production", NEXT_PUBLIC_DADOS_DEV: "1" })).toBe(fonteDeDesenvolvimento);
+    expect(escolherFonte({ NODE_ENV: "production" })).toBe(fonteDeProducao);
+    expect(escolherFonte({ NODE_ENV: "production", NEXT_PUBLIC_DADOS_DEV: "0" })).toBe(fonteDeProducao);
+    expect(escolherFonte({ NODE_ENV: "test" })).toBe(fonteDeProducao);
+  });
+
+  it("sem o cache do indexador, a produção responde SEM_DADOS, sem extrato nem exemplos fictícios", async () => {
+    const { fonteDeProducao } = await import("../../app/[locale]/cota/dados");
+    expect(fonteDeProducao.exemplos).toEqual([]);
+    const marcador = { semDados: true, aviso: "o indexador ainda não rodou" };
+    expect(await carregarDados(fonte(async () => marcador), SEPOLIA)).toEqual({ ok: false, erro: "SEM_DADOS" });
+  });
+
+  it("o arquivo do site começa como marcador de 'sem dados', até o indexador gravar o cache real", async () => {
+    const { fonteDeProducao } = await import("../../app/[locale]/cota/dados");
+    const carga = await carregarDados(fonteDeProducao, SEPOLIA);
+    // Ou o marcador (antes do indexador), ou um cache real da Sepolia; nunca o de desenvolvimento.
+    if (carga.ok) expect(carga.dados.cache.contratos.cotaToken).not.toBe("0xc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0");
+    else expect(carga.erro).toBe("SEM_DADOS");
+  });
+
+  it("o cache de desenvolvimento se declara fictício e nunca é o do site", () => {
+    expect(cacheDev.aviso).toMatch(/FICTÍCIOS/);
   });
 });

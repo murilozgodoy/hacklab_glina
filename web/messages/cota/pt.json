@@ -72,6 +72,10 @@
       "ENDERECO_ZERO": {
         "titulo": "Este é o endereço zero",
         "texto": "O registro usa este endereço para criar cotas na emissão e para destruí-las no resgate. Ele não pertence a ninguém. Digite o endereço de uma carteira."
+      },
+      "SEM_DADOS": {
+        "titulo": "Os dados da rede de teste ainda não foram publicados",
+        "texto": "Esta página ainda não tem a cópia do registro público da rede de teste. Preferimos não mostrar nada a mostrar dados de mentira."
       }
     },
     "semEventos": {
