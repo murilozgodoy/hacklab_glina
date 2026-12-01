@@ -81,11 +81,24 @@ export type LeituraDeEventos = {
   blocoSeguro: number;
 };
 
+export type CodigoErroDeLeitura =
+  /** O RPC não respondeu (fora do ar, limite de chamadas, histórico podado). */
+  | "FONTE_INDISPONIVEL"
+  /** O RPC respondeu algo que o contrato nunca devolveria. */
+  | "RESPOSTA_INVALIDA"
+  /** O RPC está em outra rede (chainId diferente do esperado). */
+  | "REDE_ERRADA"
+  /** Não há contrato no endereço informado. Sem essa checagem, pareceria "sem eventos". */
+  | "SEM_CONTRATO";
+
 /** A consulta falhou. É diferente de "não há eventos", que devolve lista vazia. */
 export class ErroDeLeitura extends Error {
-  constructor(mensagem: string, opcoes?: { cause?: unknown }) {
-    super(mensagem, opcoes);
+  /** Para a tela escolher a mensagem no catálogo. Mesmos nomes do ErroDeFonte (fontes-rede.ts). */
+  readonly codigo: CodigoErroDeLeitura;
+  constructor(mensagem: string, opcoes: { cause?: unknown; codigo?: CodigoErroDeLeitura } = {}) {
+    super(mensagem, "cause" in opcoes ? { cause: opcoes.cause } : undefined);
     this.name = "ErroDeLeitura";
+    this.codigo = opcoes.codigo ?? "FONTE_INDISPONIVEL";
   }
 }
 
@@ -126,12 +139,12 @@ export function dividirEmFaixas(de: bigint, ate: bigint, tamanho: bigint): [bigi
 }
 
 function endereco(valor: unknown, campo: string): Endereco | null {
-  if (typeof valor !== "string") throw new ErroDeLeitura(`log sem o campo ${campo}`);
+  if (typeof valor !== "string") throw new ErroDeLeitura(`log sem o campo ${campo}`, { codigo: "RESPOSTA_INVALIDA" });
   return enderecoOuNull(valor);
 }
 
 function quantidade(valor: unknown, campo: string): string {
-  if (typeof valor !== "bigint") throw new ErroDeLeitura(`log sem o campo ${campo}`);
+  if (typeof valor !== "bigint") throw new ErroDeLeitura(`log sem o campo ${campo}`, { codigo: "RESPOSTA_INVALIDA" });
   return valor.toString();
 }
 
