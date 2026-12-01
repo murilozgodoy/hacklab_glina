@@ -8,12 +8,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { CodigoFalha, Contato, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
-import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
+import { AtalhosDoPedido, CampoDeCodigo, ConversaoDoPedido, NaoMostra } from "@/components/Comprovante";
+import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaIntl } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
+import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 
 type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
@@ -74,6 +76,7 @@ function levarAte(seletor: string) {
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
   const tc = useTranslations("comprovante");
+  const tm = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
 
@@ -90,6 +93,9 @@ export function Provador({ locale }: { locale: string }) {
   const [carteiraSemExemplo, setCarteiraSemExemplo] = useState(false);
   // Quantas carteiras tinham pelo menos o valor pedido: a pessoa vê antes de gerar.
   const [grupo, setGrupo] = useState<number | null>(null);
+  // Transação que gravou a foto do pedido, lida da foto pública já conferida (seção 6.3): o atalho
+  // "conferir a data no registro público" cai direto nela. Sem isso, cai na lista de eventos.
+  const [txDaFoto, setTxDaFoto] = useState<string | undefined>(undefined);
   // Pedidos feitos neste mesmo navegador (modo demonstração): poupam o colar.
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
@@ -131,6 +137,7 @@ export function Provador({ locale }: { locale: string }) {
     setGrupo(null);
     setVencidoEm(null);
     setExtrasDoPedido(null);
+    setTxDaFoto(undefined);
     const achado = extrairCodigo(texto);
     if (achado === null) {
       setFalha("PEDIDO_MALFORMADO");
@@ -185,6 +192,7 @@ export function Provador({ locale }: { locale: string }) {
         const fotoBaixada = await dados.foto(pedido.snapshotId);
         if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(pedido.snapshotId))) {
           setGrupo(nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), BigInt(pedido.minimo)));
+          setTxDaFoto(txDaFotoPublica(fotoBaixada));
         }
       } catch {
         setGrupo(null);
@@ -270,6 +278,7 @@ export function Provador({ locale }: { locale: string }) {
         setFalha("FOTO_NAO_CONFERE");
         return;
       }
+      setTxDaFoto(txDaFotoPublica(fotoBaixada));
       const segredo = nucleo.hexParaCampo(exemplo.segredo);
       if (segredo === null) {
         setFalha("ERRO_INESPERADO");
@@ -338,6 +347,9 @@ export function Provador({ locale }: { locale: string }) {
   const dicaDoPedido = semDados ? null : !pronto ? t("estadoPreparando") : colado.trim() === "" ? t("dica.colarVazio") : null;
   const dicaDoGerar = semDados ? null : !pronto ? t("estadoPreparando") : escolhido === null ? t("dica.semCarteira") : null;
 
+  // Cada dado do pedido leva à sua fonte no registro público (só com dados da rede).
+  const registro = linksDaTela(origem, aberto?.pedido.snapshotId, txDaFoto);
+  const dataDoPedido = aberto?.dados.dataISO ? formatarData(aberto.dados.dataISO, locale) : null;
   // r2 no link: só letras maiúsculas e algarismos, para o WhatsApp não quebrar o link com formatação.
   const linkDoComprovante = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/verificar#${feito.codigoLink}` : "";
   const contato = extrasDoPedido?.contato ?? null;
@@ -474,11 +486,38 @@ export function Provador({ locale }: { locale: string }) {
                 motivo: tc(`motivo.${aberto.dados.motivo}`),
               })}
             </p>
+            {aberto.dados.minimo !== null &&
+              aberto.dados.precoCotaUSD6 !== null &&
+              aberto.dados.cambioBRLporUSD6 !== null &&
+              aberto.dados.dataISO && (
+                <ConversaoDoPedido
+                  valorBRL6={aberto.dados.valorBRL6}
+                  minimo={aberto.dados.minimo}
+                  estrito={aberto.dados.estrito}
+                  precoCotaUSD6={aberto.dados.precoCotaUSD6}
+                  cambioBRLporUSD6={aberto.dados.cambioBRLporUSD6}
+                  dataISO={aberto.dados.dataISO}
+                  versao={aberto.dados.versaoValor}
+                  locale={locale}
+                  linkDoPreco={registro?.preco}
+                />
+              )}
+            <AtalhosDoPedido foto={registro?.foto} preco={registro?.preco} />
             {grupo !== null && (
               <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.suave}>
                 <span>
                   {t("grupo", { n: grupo })}
                   {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
+                  {/* A lista pública é um arquivo do próprio site, não do explorador: link comum. */}
+                  {registro && (
+                    <>
+                      {" "}
+                      <a href={registro.arquivoDaFoto} target="_blank" rel="noopener noreferrer" data-link="foto-do-grupo">
+                        {tc("noRegistro.listaPublica")}
+                        <span className={estilos.soLeitor}> {tm("noRegistro.novaAba")}</span>
+                      </a>
+                    </>
+                  )}
                 </span>
               </p>
             )}
@@ -562,6 +601,11 @@ export function Provador({ locale }: { locale: string }) {
             <div className={estilos.bloco}>
               <h2>{t("pronto")}</h2>
               <p>{t("prontoExplicacao")}</p>
+              {dataDoPedido && (
+                <p>
+                  <NoRegistro href={registro?.foto} rotulo={tc("noRegistro.dataUsada", { data: dataDoPedido })} className={estilos.registroLongo} />
+                </p>
+              )}
               {/* Volta para quem pediu, pelo canal que veio no link. <a> comuns: quem envia é a própria pessoa. */}
               <h3>{t("responder.titulo")}</h3>
               <p className={estilos.acao}>

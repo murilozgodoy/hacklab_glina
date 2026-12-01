@@ -1,7 +1,9 @@
-// "Confira você mesmo no registro público": os links que levam quem recebe o comprovante até a
-// fonte do resultado, no explorador da rede de teste. Sem isso, "conferido com o registro público"
-// seria só a palavra desta página. Função pura: a tela passa as variáveis públicas do build.
+// "Confira você mesmo no registro público": os links que levam cada dado mostrado até a sua
+// fonte, no explorador da rede de teste (pedido do Gabriel, 01/12: toda informação leva à sua
+// comprovação). Sem isso, "conferido com o registro público" seria só a palavra desta página.
+// Funções puras: as telas passam as variáveis públicas do build (ou o cache, na página inicial).
 // Dados de desenvolvimento são fictícios e não têm contrato de verdade: nenhum link.
+// Só https. Os links abrem o explorador; nenhum leva carteira, segredo ou cadeado (seção 5.2).
 
 const EXPLORADOR_DA_REDE: Record<string, string> = {
   "11155111": "https://sepolia.etherscan.io",
@@ -61,4 +63,60 @@ export function txDaFotoPublica(foto: unknown): string | undefined {
   if (typeof foto !== "object" || foto === null || Array.isArray(foto)) return undefined;
   const tx = (foto as { txRaiz?: unknown }).txRaiz;
   return typeof tx === "string" && HASH.test(tx) ? tx : undefined;
+}
+
+/** As variáveis públicas do build que montam os links (Next troca cada uma pelo valor no build). */
+export type AmbientePublico = {
+  NEXT_PUBLIC_CHAIN_ID?: string | undefined;
+  NEXT_PUBLIC_EXPLORADOR_URL?: string | undefined;
+  NEXT_PUBLIC_CADEADOS_ADDRESS?: string | undefined;
+  NEXT_PUBLIC_VALOR_COTA_ADDRESS?: string | undefined;
+};
+
+function ambienteDoBuild(): AmbientePublico {
+  return {
+    NEXT_PUBLIC_CHAIN_ID: process.env.NEXT_PUBLIC_CHAIN_ID,
+    NEXT_PUBLIC_EXPLORADOR_URL: process.env.NEXT_PUBLIC_EXPLORADOR_URL,
+    NEXT_PUBLIC_CADEADOS_ADDRESS: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
+    NEXT_PUBLIC_VALOR_COTA_ADDRESS: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
+  };
+}
+
+/** Os links das telas /provar e /verificar para uma foto, com as variáveis públicas do build. */
+export function linksDaTela(
+  origem: EntradaDoRegistro["origem"],
+  snapshotId: number | null | undefined,
+  txDaFoto: string | undefined,
+  ambiente: AmbientePublico = ambienteDoBuild(),
+): LinksDoRegistro | null {
+  return linksDoRegistro({
+    origem,
+    chainId: ambiente.NEXT_PUBLIC_CHAIN_ID,
+    explorador: ambiente.NEXT_PUBLIC_EXPLORADOR_URL,
+    cadeados: ambiente.NEXT_PUBLIC_CADEADOS_ADDRESS?.trim(),
+    valorCota: ambiente.NEXT_PUBLIC_VALOR_COTA_ADDRESS?.trim(),
+    snapshotId,
+    txDaFoto,
+  });
+}
+
+/**
+ * O código publicado e verificado de um contrato (página inicial: as regras do CotaToken).
+ * `explorador` e `chainId` vêm do cache; explorador vazio cai no da rede, quando ela é conhecida.
+ */
+export function linkDoCodigo(e: {
+  desenvolvimento: boolean;
+  explorador: string | undefined;
+  chainId: number | string | undefined;
+  contrato: string | undefined;
+}): string | null {
+  if (e.desenvolvimento || !e.contrato || !ENDERECO.test(e.contrato)) return null;
+  const raiz = base(e.explorador, e.chainId === undefined ? undefined : String(e.chainId));
+  return raiz ? `${raiz}/address/${e.contrato.toLowerCase()}#code` : null;
+}
+
+/** O link "ver registro original" de uma frase: só https, e nunca com dados de desenvolvimento. */
+export function linkDeProva(link: string | null | undefined, desenvolvimento: boolean): string | null {
+  if (desenvolvimento || !link || !/^https:\/\/[^\s"'<>]+$/i.test(link)) return null;
+  return link;
 }
