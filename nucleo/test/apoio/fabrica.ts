@@ -2,7 +2,7 @@
 // A lista tem UM ITEM POR LOG, como na rede:
 //   emissão = TRANSFERENCIA (de: null) no logIndex k + EMISSAO no k+1, na mesma transação;
 //   resgate = TRANSFERENCIA (para: null) no logIndex k + RESGATE no k+1 (ADR 0023).
-import type { Endereco, Evento, TentativaRecusada } from "../../src/tipos";
+import type { Endereco, Evento, EventoDeValor, TentativaRecusada } from "../../src/tipos";
 
 export const MARIA = `0x${"a1".repeat(20)}` as Endereco;
 export const JOAO = `0x${"b2".repeat(20)}` as Endereco;
@@ -115,4 +115,33 @@ export function embaralhar<T>(lista: readonly T[]): T[] {
   const copia = [...lista].reverse();
   const meio = Math.floor(copia.length / 2);
   return [...copia.slice(meio), ...copia.slice(0, meio)];
+}
+
+/**
+ * Publicação (versão 1) ou correção (versão 2 em diante) do valor da cota: EventoDeValor, seção 6.2.
+ * Vem de outro contrato (ValorCota), mas divide o bloco e a sequência de logIndex com os eventos
+ * do CotaToken. Padrão: cota a US$ 10,20 e dólar a R$ 5,00, ou seja, cada cota vale R$ 51,00.
+ */
+export function valorDaCota(b: {
+  tx: number;
+  bloco: number;
+  logIndex: number;
+  snapshotId?: number;
+  versao?: number;
+  dataISO?: string;
+  preco?: string;
+  cambio?: string;
+  motivo?: string | null;
+}): EventoDeValor {
+  const versao = b.versao ?? 1;
+  return {
+    ...base(b),
+    tipo: versao === 1 ? "PUBLICADO" : "CORRIGIDO",
+    snapshotId: b.snapshotId ?? 1,
+    versao,
+    dataISO: b.dataISO ?? "2026-12-01",
+    precoCotaUSD6: b.preco ?? "10200000",
+    cambioBRLporUSD6: b.cambio ?? "5000000",
+    motivo: versao === 1 ? null : b.motivo === undefined ? "preço digitado errado" : b.motivo,
+  };
 }
