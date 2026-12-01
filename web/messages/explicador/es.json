@@ -44,6 +44,48 @@
       "INFORMADO": "Lo publicó la gestora, pero el registro no tiene cómo revisar si es correcto. Por ejemplo, el precio de la cuota.",
       "NAO_CONFIRMADO": "Algo no coincide o quedó faltando. La página dice qué se pudo revisar y qué no."
     },
+    "comparativo": {
+      "titulo": "Cuota de siempre × cuota en el registro público",
+      "intro": "La cuota es la misma: una parte del fondo. Lo que cambia es dónde queda anotada y quién puede revisarla.",
+      "colunas": {
+        "sempre": "Cuota de siempre",
+        "registro": "Cuota en el registro público"
+      },
+      "linhas": {
+        "onde": {
+          "pergunta": "Dónde queda anotada",
+          "sempre": "En una planilla interna de la gestora o del administrador del fondo.",
+          "registro": "En un libro público, que cualquier persona puede leer."
+        },
+        "quem": {
+          "pergunta": "Quién puede revisarla",
+          "sempre": "Solo la gestora y a quien ella elija mostrar.",
+          "registro": "Cualquier persona, a cualquier hora, sin pedir permiso."
+        },
+        "como": {
+          "pergunta": "Cómo la revisas",
+          "sempre": "Pides un extracto y confías en lo que recibiste.",
+          "registro": "Abres el registro y revisas cada movimiento. Aquí, cada uno viene traducido en frases simples."
+        },
+        "mexer": {
+          "pergunta": "Quién puede modificarla",
+          "sempre": "La gestora, por dentro de su sistema. Desde afuera, nadie lo ve.",
+          "registro": "Solo quien tiene un rol en el contrato, como emitir o bloquear (en la práctica, la gestora). Cada cambio queda registrado."
+        }
+      },
+      "naoMuda": {
+        "titulo": "Lo que no cambia",
+        "explica": "El registro público muestra las cuotas y por dónde pasaron. No tiene cómo mostrar:",
+        "pagamento": "que hubo pago por las cuotas;",
+        "lastro": "que el fondo tiene los bienes detrás de las cuotas (el respaldo);",
+        "rendimento": "cuánto va a rendir el fondo.",
+        "direitos": "Tus derechos siguen en el documento del fondo, fuera del registro."
+      },
+      "fecho": {
+        "texto": "Tu cuota es una línea de un libro público. Aquí está.",
+        "link": "Ver la cuota de una cuenta de ejemplo (ficticia)"
+      }
+    },
     "comprovar": {
       "titulo": "¿Necesitas comprobar una reserva para alquilar o financiar?",
       "texto": "Al final del extracto, muestras que tienes al menos un valor en cuotas sin enviar el extracto completo. Quien lo recibe ve solo la confirmación.",
