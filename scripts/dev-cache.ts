@@ -86,8 +86,14 @@ emitir(DIA + 15, 0, A, cotas(600), ref(1005));
 transferir(DIA + 90, 0, A, B, cotas(100));
 transferir(DIA + 300, 3, C, SEM_CADASTRO, cotas(40));
 log(novaTx(), DIA + 500, 0, { tipo: "BLOQUEIO", de: null, para: B, quantidade: "0", extra: { motivo: "revisão cadastral" } });
+// Com a carteira bloqueada, B tenta enviar 20 cotas a A: a transação é recusada e não deixa evento.
 const tentativa: TentativaRecusada = {
   txHash: novaTx(),
+  bloco: BLOCO_0 + DIA + 800,
+  timestamp: HORA_0 + (DIA + 800) * 12,
+  de: B,
+  para: A,
+  quantidade: cotas(20),
   carteira: B,
   motivo: "CARTEIRA_BLOQUEADA",
   fonte: "script de setup (dados de desenvolvimento)",

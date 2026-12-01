@@ -14,8 +14,8 @@ import {
   cotas,
   embaralhar,
   emissao,
+  tentativa,
   transferencia,
-  tx,
 } from "./apoio/fabrica";
 
 const IMPRESSAO_MARIA = `0x${"0a".repeat(32)}`;
@@ -45,9 +45,7 @@ function entrada(mudancas: Partial<EntradaDoCache> = {}): EntradaDoCache {
     valores: {
       "1": { versao: 1, dataISO: "2026-12-02", precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
     },
-    tentativasRecusadas: [
-      { txHash: tx(9), carteira: JOAO, motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
-    ],
+    tentativasRecusadas: [tentativa({ tx: 9, bloco: 14, de: JOAO, para: MARIA, quantidade: cotas(1), bloqueada: JOAO })],
     ...mudancas,
   };
 }

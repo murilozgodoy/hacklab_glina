@@ -2,7 +2,7 @@
 // A lista tem UM ITEM POR LOG, como na rede:
 //   emissão = TRANSFERENCIA (de: null) no logIndex k + EMISSAO no k+1, na mesma transação;
 //   resgate = TRANSFERENCIA (para: null) no logIndex k + RESGATE no k+1 (ADR 0023).
-import type { Endereco, Evento } from "../../src/tipos";
+import type { Endereco, Evento, TentativaRecusada } from "../../src/tipos";
 
 export const MARIA = `0x${"a1".repeat(20)}` as Endereco;
 export const JOAO = `0x${"b2".repeat(20)}` as Endereco;
@@ -86,6 +86,28 @@ export function bloqueio(b: Base & { carteira: Endereco; motivo?: string }): Eve
 
 export function desbloqueio(b: Base & { carteira: Endereco }): Evento {
   return { ...base(b), tipo: "DESBLOQUEIO", de: null, para: b.carteira, quantidade: "0" };
+}
+
+/** Tentativa recusada por bloqueio (seção 6.2). `bloqueada` é a carteira que estava bloqueada. */
+export function tentativa(b: {
+  tx: number;
+  bloco: number;
+  de: Endereco | null;
+  para: Endereco | null;
+  quantidade: string;
+  bloqueada: Endereco;
+}): TentativaRecusada {
+  return {
+    txHash: tx(b.tx),
+    bloco: b.bloco,
+    timestamp: T0 + b.bloco * 12,
+    de: b.de,
+    para: b.para,
+    quantidade: b.quantidade,
+    carteira: b.bloqueada,
+    motivo: "CARTEIRA_BLOQUEADA",
+    fonte: "script de setup",
+  };
 }
 
 /** Embaralha de forma fixa (sem sorteio), para testar que a ordem de entrada não importa. */

@@ -12,6 +12,7 @@ import {
   embaralhar,
   emissao,
   logTransfer,
+  tentativa,
   transferencia,
   tx,
 } from "./apoio/fabrica";
@@ -172,9 +173,8 @@ describe("detectarAnomalias", () => {
   });
 
   it("tentativa recusada com carteira bloqueada", () => {
-    const tentativas: TentativaRecusada[] = [
-      { txHash: tx(9), carteira: MARIA, motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
-    ];
+    const recusada = tentativa({ tx: 9, bloco: 30, de: MARIA, para: JOAO, quantidade: cotas(7), bloqueada: MARIA });
+    const tentativas: TentativaRecusada[] = [recusada, { ...recusada }]; // repetida: conta uma vez
     expect(detectar(normal, { tentativas })).toEqual([
       {
         id: "A1",
@@ -222,9 +222,7 @@ describe("detectarAnomalias", () => {
     ];
     const extras = {
       saldos: { [JOAO]: { saldoOnChain: cotas(1), saldoReconstruido: cotas(50) } },
-      tentativas: [
-        { txHash: tx(9), carteira: MARIA, motivo: "CARTEIRA_BLOQUEADA", fonte: "script de setup" },
-      ] satisfies TentativaRecusada[],
+      tentativas: [tentativa({ tx: 9, bloco: 30, de: MARIA, para: JOAO, quantidade: cotas(7), bloqueada: MARIA })],
     };
     const anomalias = detectar(eventos, extras);
     expect(anomalias.map((a) => [a.id, a.tipo])).toEqual([
