@@ -11,6 +11,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const TOKEN = `0x${"70".repeat(20)}` as Endereco;
 const CADEADOS = `0x${"71".repeat(20)}` as Endereco;
 const IMPRESSAO_MARIA = `0x${"0a".repeat(32)}`;
+const VALOR_COTA = `0x${"72".repeat(20)}` as Endereco;
 const u = (n: number) => BigInt(n) * 1_000_000n;
 
 function log(tx_: number, bloco: number, logIndex: number, eventName: string, args: Record<string, unknown>): LogLido {
@@ -26,7 +27,15 @@ const LOGS = [
 
 /** Rede de mentira: o saldo de cada carteira num bloco é a soma dos Transfer até aquele bloco. */
 function rede(
-  opcoes: { blocoAtual: number; chainId?: number; semContrato?: boolean; saldoFalha?: string; saldoErrado?: string; cadeadoFalha?: boolean } = {
+  opcoes: {
+    blocoAtual: number;
+    chainId?: number;
+    semContrato?: boolean;
+    saldoFalha?: string;
+    saldoErrado?: string;
+    cadeadoFalha?: boolean;
+    valorFalha?: boolean;
+  } = {
     blocoAtual: 1000,
   },
 ) {
@@ -41,7 +50,16 @@ function rede(
     },
     getLogs: async ({ fromBlock, toBlock }) =>
       LOGS.filter((l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock),
-    readContract: async ({ address, args, blockNumber }) => {
+    readContract: async ({ address, args, blockNumber, functionName }) => {
+      if (address === VALOR_COTA) {
+        // ValorCota de mentira: foto 1 publicada no bloco 200; foto 2 no bloco 500, corrigida no 600.
+        if (opcoes.valorFalha) throw new Error("fetch failed");
+        const b = blockNumber!;
+        if (functionName === "ultimoSnapshot") return b >= 500n ? 2n : b >= 200n ? 1n : 0n;
+        if (functionName === "versaoAtual") return args?.[0] === 2n && b >= 600n ? 2 : 1;
+        if (args?.[0] === 1n) return ["2026-12-01", 10_200_000n, 5_000_000n];
+        return ["2026-12-02", args?.[1] === 2 ? 10_300_000n : 10_250_000n, 5_050_000n];
+      }
       const carteira = String(args?.[0]);
       if (address === CADEADOS) {
         // Cadeados de mentira: só a Maria tem cadeado, registrado no bloco 120.
@@ -66,7 +84,7 @@ function entrada(cliente: ClienteDoIndexador, mudancas: Partial<EntradaDoIndexad
   return {
     cliente,
     rede: { chainId: 11155111, nome: "Sepolia", explorador: EXPLORADOR },
-    contratos: { cotaToken: TOKEN, cadeados: CADEADOS, valorCota: TOKEN },
+    contratos: { cotaToken: TOKEN, cadeados: CADEADOS, valorCota: VALOR_COTA },
     blocoInicial: 90,
     geradoEm: "2026-12-02T18:00:00Z",
     // Nesta história o João só recebe por transferência; sem isto, cada envio a ele seria "destino sem cadastro".
@@ -98,7 +116,14 @@ describe("indexar", () => {
     expect(cache.carteiras[MARIA]).toMatchObject({ saldoOnChain: u(60).toString(), consistente: true, impressao: IMPRESSAO_MARIA });
     expect(cache.carteiras[JOAO]).toMatchObject({ saldoOnChain: u(40).toString(), consistente: true, impressao: null });
     expect(new Set(blocosDoSaldo)).toEqual(new Set([915n])); // o bloco finalizado, não a ponta
-    expect(cache.anomalias).toEqual([]);
+    // preço e câmbio de cada foto, na versão mais nova; a foto 2 foi corrigida
+    expect(cache.valores).toEqual({
+      "1": { versao: 1, dataISO: "2026-12-01", precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
+      "2": { versao: 2, dataISO: "2026-12-02", precoCotaUSD6: "10300000", cambioBRLporUSD6: "5050000", corrigido: true },
+    });
+    expect(cache.anomalias.map((a) => [a.tipo, a.detalhe])).toEqual([
+      ["VALOR_DESATUALIZADO", "situacao=CORRIGIDO;snapshotId=2;versao=2"],
+    ]);
   });
 
   it("evento ainda não finalizado fica fora, e o saldo é comparado no bloco em que a leitura parou", async () => {
@@ -106,6 +131,7 @@ describe("indexar", () => {
     const cache = await indexar(entrada(cliente));
     expect(cache.blocoFinal).toBe(365);
     expect(cache.eventos).toHaveLength(3);
+    expect(Object.keys(cache.valores)).toEqual(["1"]); // no bloco 365 só existia o valor da foto 1
     expect(cache.carteiras[MARIA]).toMatchObject({ saldoOnChain: u(70).toString(), consistente: true });
   });
 
@@ -121,7 +147,9 @@ describe("indexar", () => {
   it("saldo do contrato diferente do histórico vira anomalia", async () => {
     const cache = await indexar(entrada(rede({ blocoAtual: 1000, saldoErrado: JOAO }).cliente));
     expect(cache.carteiras[JOAO]?.consistente).toBe(false);
-    expect(cache.anomalias.map((a) => [a.tipo, a.carteira])).toEqual([["SALDO_DIVERGENTE", JOAO]]);
+    expect(cache.anomalias.filter((a) => a.tipo !== "VALOR_DESATUALIZADO").map((a) => [a.tipo, a.carteira])).toEqual([
+      ["SALDO_DIVERGENTE", JOAO],
+    ]);
   });
 
   it("erros distintos: rede errada, endereço sem contrato e saldo que não pôde ser lido", async () => {
@@ -142,15 +170,23 @@ describe("indexar", () => {
     expect(semCadeado).toBeInstanceOf(ErroDeLeitura);
     expect((semCadeado as ErroDeLeitura).message).toMatch(/cadeado/);
 
+    // Valor que não pôde ser lido não some do cache em silêncio.
+    const semValor = await erro({ blocoAtual: 1000, valorFalha: true });
+    expect(semValor).toBeInstanceOf(ErroDeLeitura);
+    expect((semValor as ErroDeLeitura).message).toMatch(/ValorCota/);
+
     const semSaldo = await erro({ blocoAtual: 1000, saldoFalha: MARIA });
     expect(semSaldo).toBeInstanceOf(ErroDeLeitura);
     expect((semSaldo as ErroDeLeitura).codigo).toBe("FONTE_INDISPONIVEL");
     expect((semSaldo as ErroDeLeitura).message).toMatch(/1 de 2 carteiras/);
   });
 
-  it("passar impressoes pula a leitura do contrato Cadeados", async () => {
-    const cache = await indexar(entrada(rede({ blocoAtual: 1000, cadeadoFalha: true }).cliente, { impressoes: {} }));
+  it("passar impressoes ou valores pula a leitura do contrato correspondente", async () => {
+    const cache = await indexar(
+      entrada(rede({ blocoAtual: 1000, cadeadoFalha: true, valorFalha: true }).cliente, { impressoes: {}, valores: {} }),
+    );
     expect(cache.carteiras[MARIA]?.impressao).toBeNull();
+    expect(cache.valores).toEqual({});
   });
 
   it("o cliente público do viem serve como ClienteDoIndexador (conferência de tipos)", () => {

@@ -18,7 +18,7 @@
 //
 // Se o arquivo já existe para a mesma rede e os mesmos contratos, a leitura continua de onde
 // parou e nada é duplicado. Se a leitura falhar, o arquivo antigo fica como estava.
-// Ainda não lê cadeados nem valores: entram quando os contratos Cadeados e ValorCota chegarem.
+// Cadeados e valores são lidos dos contratos a cada rodada, no mesmo bloco dos saldos.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, http } from "viem";
@@ -126,7 +126,7 @@ async function principal(): Promise<void> {
         contratos,
         blocoInicial,
         geradoEm: new Date().toISOString().slice(0, 19) + "Z",
-        ...(anterior ? { anterior, valores: anterior.valores } : {}),
+        ...(anterior ? { anterior } : {}),
         tentativasRecusadas,
         opcoesLeitura: { confirmacoes },
       });
