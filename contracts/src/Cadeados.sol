@@ -66,6 +66,11 @@ contract Cadeados is AccessControl {
 
     /// @notice A própria carteira pendura o seu cadeado. Uma vez só; para mudar, use `trocarCadeado`.
     /// @dev Recusa impressão zero, fora do campo do BN254 ou já usada por qualquer carteira.
+    ///      Corrida pela impressão (front-running): a impressão viaja à vista na transação pendente. Um estranho
+    ///      pode copiá-la e registrá-la antes, na carteira dele. Ele não ganha nada, porque não conhece o segredo
+    ///      e não consegue gerar comprovante com ela. Mas a transação da carteira é recusada com
+    ///      `ImpressaoJaUsada`, e ela precisa gerar um segredo novo e tentar de novo. O mesmo vale para
+    ///      `trocarCadeado`.
     function registrar(bytes32 impressao) external {
         address carteira = _msgSender();
         if (impressaoDe[carteira] != bytes32(0)) revert CadeadoJaRegistrado(carteira);
@@ -76,6 +81,9 @@ contract Cadeados is AccessControl {
 
     /// @notice Para quem perdeu o segredo. A impressão antiga sai das próximas fotos e nunca mais é aceita.
     /// @dev Mesmas recusas do `registrar`. A carteira precisa já ter um cadeado.
+    ///      Vale a mesma observação do `registrar` sobre a corrida pela impressão: se um estranho copiar a
+    ///      transação pendente e usar a impressão nova antes, ele não ganha nada, mas a carteira precisa gerar
+    ///      outro segredo e tentar de novo. Enquanto isso, o cadeado antigo continua valendo.
     function trocarCadeado(bytes32 nova) external {
         address carteira = _msgSender();
         bytes32 antiga = impressaoDe[carteira];
@@ -95,10 +103,16 @@ contract Cadeados is AccessControl {
     // ------------------------------------------------------------------ raízes das fotos
 
     /// @notice Publica a raiz da foto `snapshotId`, tirada no bloco `bloco`, com `nFolhas` cadeados.
+    ///         Uma foto publicada nunca é corrigida nem sobrescrita. Se saiu errada, ela continua no histórico e
+    ///         o conserto é publicar a foto seguinte (o próximo `snapshotId`, que pode ser do mesmo bloco) para
+    ///         substituí-la. O contrato não marca a foto errada: quem lê é que passa a usar a mais nova.
     /// @dev Só o ADMIN. As fotos são 1, 2, 3, ... sem lacuna e sem voltar atrás; uma raiz publicada nunca muda.
     ///      A raiz é um elemento do campo, diferente de zero (zero em `raizDe` quer dizer "não publicada").
     ///      O bloco da foto precisa já ter passado e, a partir da foto 2, ser maior ou igual ao da foto anterior
     ///      (duas fotos no mesmo bloco são aceitas).
+    ///      O contrato não tem como saber se um bloco já é definitivo (finalizado): só confere que ele passou.
+    ///      Quem monta a foto fora da blockchain (o script do snapshot) precisa usar um bloco finalizado; senão,
+    ///      uma reorganização da rede pode deixar publicada, para sempre, a raiz de saldos que deixaram de existir.
     function publicarRaiz(uint64 snapshotId, bytes32 raiz, uint64 bloco, uint32 nFolhas) external onlyRole(ADMIN) {
         if (_raizes[snapshotId].raiz != bytes32(0)) revert RaizJaPublicada(snapshotId);
         uint64 esperado = _ultimoSnapshot + 1;
