@@ -4,7 +4,7 @@
 
 **O cuidado que manda em tudo.** Uma foto publicada não se corrige. Só a foto seguinte a substitui, e a errada fica no histórico para sempre. Por isso o comando recusa muita coisa. Quando ele recusar, não force: leia a mensagem e procure a linha dela na seção 5.
 
-**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Os 3 e mais 6 foram corrigidos, com teste (`nucleo/test/comandos.anvil.test.ts`). Depois, o roteiro foi seguido do começo ao fim com o setup do Gabriel (branch `setup/anvil`), numa rede local que se apresentava como rede pública: 2 fotos publicadas, auditoria com 28 de 28 linhas iguais nas duas, preço corrigido lido pelo indexador. Na Sepolia, em 01/12, só o indexador rodou, num ensaio só de leitura com os contratos publicados pelo setup: os números bateram com a conferência do setup (35 de 35 carteiras consistentes; 18 e 9 cadeados nos grupos de R$ 60 mil e de mais de R$ 1 milhão). O snapshot e a auditoria ainda **não rodaram na Sepolia**.
+**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Os 3 e mais 6 foram corrigidos, com teste (`nucleo/test/comandos.anvil.test.ts`). Depois, o roteiro foi seguido do começo ao fim com o setup do Gabriel (branch `setup/anvil`), numa rede local que se apresentava como rede pública: 2 fotos publicadas, auditoria com 28 de 28 linhas iguais nas duas, preço corrigido lido pelo indexador. Na Sepolia, em 01/12, só o indexador rodou, num ensaio só de leitura com os contratos publicados pelo setup: os números bateram com a conferência do setup (35 de 35 carteiras consistentes; 18 e 9 cadeados nos grupos de R$ 60 mil e de mais de R$ 1 milhão). O snapshot e a auditoria ainda **não rodaram na Sepolia**, mas o roteiro inteiro foi ensaiado em 01/12 numa cópia local da Sepolia (um fork do Anvil, com os contratos e os dados de verdade; nada foi enviado à rede): foto 1 com 28 linhas, 18 e 9 cadeados nos grupos, auditoria com 28 de 28 linhas iguais, preço corrigido lido pelo indexador, uma segunda foto, a retomada depois de parar no meio e 5 de 5 comprovantes confirmados com os segredos das carteiras de exemplo. Gás medido: 354.520 na raiz e 579.033 no valor. Os 6 pontos que o ensaio mostrou já estão corrigidos neste texto.
 
 ---
 
@@ -17,8 +17,10 @@ Conferir, nesta ordem:
 3. **O `.env` da raiz tem os endereços desta publicação:** `COTA_TOKEN_ADDRESS`, `CADEADOS_ADDRESS`, `VALOR_COTA_ADDRESS` e `BLOCO_INICIAL`.
    - Os quatro valores estão em `scripts/saida/11155111/enderecos.json`, que o setup grava (`contratos` e `blocoInicial`).
    - `BLOCO_INICIAL` é o bloco em que o `CotaToken` foi publicado, tirado do recibo da publicação. Não é "o bloco de agora". Se ele ficar depois da primeira emissão, o indexador recusa.
+   - O `.env.example` já traz os quatro valores da publicação de 01/12: basta copiar as linhas.
+   - Também precisam estar no `.env`: `CHAIN_ID`, `SEPOLIA_RPC_URL`, `SEPOLIA_RPC_URL_RESERVA` e `EXPLORADOR_URL`, com os valores do `.env.example`. Com `COTA_TOKEN_ADDRESS` preenchido, o indexador exige `CHAIN_ID` e `EXPLORADOR_URL`; o snapshot e a auditoria exigem `CHAIN_ID` e `SEPOLIA_RPC_URL`.
 4. **A variável `CONFIRMACOES` não existe** no `.env` nem no terminal: `env | grep CONFIRMACOES` não pode mostrar nada. Ela só serve na rede local.
-5. **Não há cache de ensaio** em `web/public/cache.json`. Se houver um arquivo de outra rede, o indexador avisa e lê do início; apagar antes evita dúvida.
+5. **O `web/public/cache.json` do repositório é só um marcador** (`{"semDados": true, ...}`), para o site conseguir montar. Não apague: o site lê esse arquivo na hora do build. Na primeira rodada, o indexador diz `o cache existente é de outra rede ou de outros contratos; lendo do início`. É o esperado, não é erro.
 6. **A carteira que publica tem o papel `ADMIN` nos dois contratos** (`Cadeados` e `ValorCota`) e moeda de teste. O ensaio do passo 3 mostra isso numa linha.
 7. **Passaram uns 15 minutos desde a última transação do setup.** O indexador só lê até o bloco final da rede, que na Sepolia fica cerca de 15 minutos atrás. Antes disso, ele grava um cache certo para um bloco do meio do setup, com menos carteiras e sem os cadeados. No ensaio numa rede local, rodar cedo demais deu "20 carteiras" no lugar de 35 e, no snapshot, `FOTO_VAZIA`.
 
@@ -53,6 +55,8 @@ Grava `web/public/cache.json`. Confira na saída:
 - o número de tentativas recusadas é o do setup (5, no cenário de hoje), e `carteiras cadastradas informadas pelo setup` não é zero.
 
 Se ele disser **"NÃO gravou o cache"**, nada mudou no disco. A mensagem diz o motivo.
+
+**Rode os passos 2, 3 e 4 em seguida, em até uns 10 minutos.** O snapshot relê a rede no bloco do cache, e o publicnode só guarda o estado de blocos recentes. O cache já nasce uns 70 blocos atrás da ponta (o bloco final), e num ensaio de 01/12 o publicnode recusou algumas consultas de uns 150 blocos atrás. Se o passo 3 ou o 4 disser `NÃO publicou nada` com "não foi possível consultar", rode o indexador de novo e, logo em seguida, o snapshot.
 
 ### Passo 3. Ensaio da foto
 
@@ -102,7 +106,7 @@ Tem de terminar com `APROVADA`, com "a raiz BATE", "iguais aos do contrato" e "X
 ### Passo 6. Indexador de novo, 15 minutos depois
 
 ```
-npm run indexador -w scripts
+CADASTRADAS_ARQUIVO=saida/11155111/cadastradas.json npm run indexador -w scripts
 ```
 
 É para o cache trazer o preço da foto. O valor só entra no cache depois que o bloco dele vira final, por isso a espera. Confira no arquivo que `valores` tem a foto 1.
@@ -115,12 +119,13 @@ Commit de `web/public/cache.json`, `web/public/fotos/1.json` e `web/public/fotos
 
 ## 3. Se o `snapshot --publicar` parar no meio
 
-A última linha diz em qual destes três casos você está.
+A última linha diz em qual destes quatro casos você está.
 
 | O que apareceu | O que quer dizer | O que fazer |
 | --- | --- | --- |
 | `NÃO publicou nada.` | Nenhuma transação foi enviada | Resolver o motivo da mensagem e rodar de novo |
 | `PAROU NO MEIO.` com `a transação da RAIZ … foi enviada … e ainda não foi confirmada` | A transação pode entrar num bloco a qualquer momento | Esperar um minuto e rodar **o mesmo comando** de novo |
+| `PAROU NO MEIO.` com `o envio da transação da RAIZ … falhou, e não dá para saber se ela chegou à rede` (ou `O envio da transação do VALOR falhou`) | O envio deu erro, e a transação pode ter chegado | Esperar um minuto e rodar **o mesmo comando** de novo. Se ela não chegou, o comando publica; se chegou, ele reconhece e só termina o que faltou |
 | `PAROU NO MEIO.` com `a RAIZ da foto N ESTÁ PUBLICADA` | A foto está publicada; faltou o valor | Rodar **o mesmo comando** de novo, com o preço e o câmbio |
 
 Nos dois casos de "parou no meio":
@@ -128,16 +133,16 @@ Nos dois casos de "parou no meio":
 - **Não rode o indexador.** A foto é refeita a partir do cache daquele bloco. Se o cache andar, o comando não reconhece mais a foto publicada.
 - **Não apague nada** em `web/public/fotos/`.
 - Ao rodar de novo, o comando diz `a foto N JÁ ESTÁ PUBLICADA com esta mesma raiz. Retomando só o que faltou` e termina o que faltou. Rodar mais uma vez depois disso não publica nada de novo.
-- **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes: em 01/12 ele respondeu uma consulta de 200 blocos atrás (40 minutos) e recusou uma de 1.000 blocos atrás. Se passou mais tempo e aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando. Ele demora mais, porque limita as chamadas e o comando espera; a releitura de 35 carteiras levou cerca de 36 segundos em 01/12.
+- **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes. Em 01/12 a resposta variou: ele recusou algumas consultas de uns 150 blocos atrás (30 minutos) e respondeu outras de 256 blocos atrás; de 1.000 blocos atrás, recusou sempre. Se passaram mais de 20 minutos desde o indexador, ou se aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando. Ele demora mais, porque limita as chamadas e o comando espera; a releitura de 35 carteiras levou cerca de 36 segundos em 01/12.
 
 Para ver com os próprios olhos o que está na rede:
 
 ```
-cast call $CADEADOS_ADDRESS "ultimoSnapshot()(uint64)" --rpc-url $SEPOLIA_RPC_URL
-cast call $VALOR_COTA_ADDRESS "ultimoSnapshot()(uint64)" --rpc-url $SEPOLIA_RPC_URL
+cast call 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71 "ultimoSnapshot()(uint64)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
+cast call 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004 "ultimoSnapshot()(uint64)" --rpc-url https://ethereum-sepolia-rpc.publicnode.com
 ```
 
-Os dois números precisam ficar iguais.
+Os dois números precisam ficar iguais. (Os endereços são os da publicação de 01/12; numa publicação nova, troque pelos de `scripts/saida/11155111/enderecos.json`. As variáveis do `.env` não valem aqui: só os comandos `npm run` leem esse arquivo.)
 
 ---
 
@@ -148,10 +153,12 @@ Os dois números precisam ficar iguais.
 **Preço corrigido (a demo terá um).** O snapshot publica o preço; a correção é feita à mão, e exige um motivo:
 
 ```
-cast send $VALOR_COTA_ADDRESS "corrigir(uint64,uint256,uint256,string)" 1 10250000 5000000 "preço digitado errado" --rpc-url $SEPOLIA_RPC_URL --private-key <chave do ADMIN, só no terminal>
+cast send 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004 "corrigir(uint64,uint256,uint256,string)" 1 10250000 5000000 "preço digitado errado" --rpc-url https://ethereum-sepolia-rpc.publicnode.com --interactive
 ```
 
-Depois, esperar 15 minutos e rodar o indexador: o cache passa a trazer a versão 2, `corrigido: true` e o motivo. Um pedido de comprovante feito antes da correção continua valendo e mostra o aviso "preço corrigido depois".
+O `--interactive` pede a chave do ADMIN na hora, sem mostrá-la e sem deixá-la no histórico do terminal. Corrija o preço **para cima** (como aqui, de US$ 10,20 para US$ 10,25): assim os grupos de anonimato só crescem. No ensaio de 01/12, a correção gastou 368.211 de gás.
+
+Depois, esperar 15 minutos e rodar o indexador, com o `CADASTRADAS_ARQUIVO` do passo 2: o cache passa a trazer a versão 2, `corrigido: true` e o motivo. Um pedido de comprovante feito antes da correção continua valendo e mostra o aviso "preço corrigido depois".
 
 A **data** de um valor não se corrige. Por isso o valor de uma foto deve ser publicado pelo snapshot, que usa a data do bloco da foto, e não à mão.
 
