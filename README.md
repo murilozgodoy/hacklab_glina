@@ -1,6 +1,6 @@
 # Hacklab Glina 2026 · D-5
 
-Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
+Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS** .
 
 > **Demo: https://hacklab-glina.vercel.app** (rede de teste Sepolia, dados fictícios). Projeto em construção: o resultado do teste com pessoas entra até sexta, 04/12.
 
