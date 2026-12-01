@@ -138,6 +138,8 @@ Quantidades são gravadas em unidades mínimas. O contrato tem `decimals = 6`, e
 
 ## O comprovante: provar sem mostrar
 
+O mecanismo inteiro (cadeado, foto do dia, pedido, comprovante, conferência e auditoria) está descrito como padrão aberto em [`docs/padrao-do-comprovante.md`](docs/padrao-do-comprovante.md), com os formatos e os parâmetros fixos, para outra gestora adotar ou para alguém conferir um comprovante sem confiar neste site.
+
 No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas, sem mostrar a carteira, o saldo exato nem o histórico. Quem pediu vê uma frase só: "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30/11/2026. Motivo: aluguel."
 
 **Como funciona, sem a matemática**

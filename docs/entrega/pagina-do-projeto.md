@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 14h50: 15.075 caracteres com os 7 marcadores `[PENDENTE]`; 14.705 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 295 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 15h50: 15.167 caracteres com os 7 marcadores `[PENDENTE]`; 14.797 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 203 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -93,7 +93,7 @@ No fim do extrato há o botão "Comprovar meu patrimônio sem mostrar meu extrat
 É como mostrar a foto da turma e provar que você está nela, sem apontar qual rosto é o seu.
 O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e, em segundo plano, como reforço da autodeclaração de investidor qualificado (mais de R$ 1 milhão). O comprovante mostra patrimônio numa data. Não mostra renda.
 
-A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica.
+A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica. E descrevemos o mecanismo como padrão aberto, no repositório, para qualquer gestora adotar.
 
 COMO O COMPROVANTE FUNCIONA (na demo, fica atrás de "Como isso funciona?")
 - Cadeado. Os saldos são públicos: se bastasse a carteira, qualquer pessoa comprovaria o saldo de outra. Por isso cada investidor guarda um segredo no aparelho e registra no contrato a "impressão" dele, um número do qual ninguém volta ao segredo.
