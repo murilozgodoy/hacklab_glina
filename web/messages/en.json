@@ -127,7 +127,7 @@
         "NULLIFIER": "Repetition history checked (nullifier)"
       },
       "tempo": "Checked in {tempo}, on this device. The certificate was not sent to any server.",
-      "auditar": "Anyone can recalculate the snapshot root from public data: npm run auditar-raiz -w scripts -- {foto}",
+      "auditar": "No need to trust: audit the snapshot and try to cheat yourself",
       "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
       "passou": "checked",
       "falhou": "failed",
@@ -206,6 +206,68 @@
     "naoGuarda": "This browser does not allow saving the request (private window or blocked storage). Keep this tab open until the confirmation arrives.",
     "novoPedido": "Create another request",
     "depois": "When the person is done, they send a link back. Open that link on this device, where the request was saved, to see the confirmation."
+  },
+  "auditar": {
+    "titulo": "Audit it and try to cheat",
+    "explicacao": "You do not have to trust us. Redo the math of the daily snapshot and try to fool the certificate in four ways, right here, on your device.",
+    "carregando": "Fetching the daily snapshot…",
+    "semFoto": "There is no published snapshot to audit yet.",
+    "erroAoCarregar": "Could not fetch the snapshot right now. Reload the page to try again.",
+    "foto": {
+      "titulo": "1. Audit the daily snapshot",
+      "texto": "Every day the fund manager publishes the list of padlocks and balances and records only a summary of it in the contract. If a single line of the list changes, the summary changes. Tap to download the list and redo the math.",
+      "botao": "Audit the snapshot of {data}",
+      "rodando": "Downloading the list and redoing the math…",
+      "linhas": "{n, plural, one {# line} other {# lines}} (padlock and balance) in snapshot {foto}, of {data}.",
+      "calculada": "Summary recomputed now, on this device",
+      "publicada": "Summary recorded in the contract",
+      "iguais": "They match: the list this site uses is the one recorded in the public record.",
+      "diferentes": "They differ: the downloaded list is not the one the contract holds. Do not trust it.",
+      "semRaiz": "The contract has no published summary for this snapshot.",
+      "tempo": "Math redone in {tempo}.",
+      "arquivo": "See the list (public file)",
+      "noContrato": "See the summary recorded in the contract",
+      "erro": "Could not audit right now: the list or the contract did not respond. Try again."
+    },
+    "fraude": {
+      "titulo": "2. Try to cheat",
+      "texto": "First, the site creates a real certificate here, with a sample account: rent, at least R$ 60,000. Then try to break it.",
+      "preparar": "Create the real certificate",
+      "preparando": "Creating the certificate on this device…",
+      "honesto": "Real certificate confirmed: {comparacao} {valor} in fund shares, with all 5 checks. Now try to fool whoever checks it.",
+      "semCenario": "No sample account reaches R$ 60,000 in today's snapshot. The test cannot be set up.",
+      "erroAoPreparar": "Could not create the certificate right now. Try again.",
+      "tentar": "Try it",
+      "tentarTodas": "Try all four",
+      "tentando": "Trying…",
+      "barrada": "Blocked",
+      "passou": "WARNING: this attempt went through. That is a defect: tell the team.",
+      "erro": "Could not test right now. Try again.",
+      "placar": "{barradas} of {feitas} attempts blocked."
+    },
+    "tentativa": {
+      "SEM_O_SEGREDO": {
+        "titulo": "“I know someone else's account and balance.”",
+        "faz": "I try to create the certificate with everything that is public, their line in the list and the balance, but without the padlock's secret.",
+        "resultado": "The certificate is not even created: without the secret, the padlock does not open. Knowing the account and the balance is not enough."
+      },
+      "UMA_LETRA_TROCADA": {
+        "titulo": "“I change a tiny piece of the certificate.”",
+        "faz": "I change the smallest possible piece of the real certificate and send it to whoever asked.",
+        "resultado": "Whoever checks it rejects it: the tampered certificate does not add up."
+      },
+      "OUTRO_PEDIDO": {
+        "titulo": "“I reuse the certificate in another request.”",
+        "faz": "I take the certificate made for one request and present it in another request, for the same amount.",
+        "resultado": "Rejected: each certificate is tied to the code of the request it was made for."
+      },
+      "SALDO_TROCADO_NA_FOTO": {
+        "titulo": "“I raise a balance in the list.”",
+        "faz": "I add 1,000 fund shares to one line of the public list and recompute the summary.",
+        "resultado": "The summary of the tampered list is different from the one recorded in the contract. Anyone can spot the change.",
+        "adulterada": "Summary of the tampered list"
+      }
+    }
   },
   "diagnostico": {
     "titulo": "Certificate diagnostics",

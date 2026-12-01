@@ -127,7 +127,7 @@
         "NULLIFIER": "Historial de repeticiones consultado (nullifier)"
       },
       "tempo": "Revisado en {tempo}, en este dispositivo. El comprobante no se envió a ningún servidor.",
-      "auditar": "Cualquier persona puede recalcular la raíz de la instantánea con datos públicos: npm run auditar-raiz -w scripts -- {foto}",
+      "auditar": "No hace falta confiar: audita la instantánea e intenta hacer trampa tú mismo",
       "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
       "passou": "revisado",
       "falhou": "falló",
@@ -206,6 +206,68 @@
     "naoGuarda": "Este navegador no permite guardar la solicitud (ventana privada o bloqueo). Deja esta pestaña abierta hasta que llegue la confirmación.",
     "novoPedido": "Crear otra solicitud",
     "depois": "Cuando la persona termine, te enviará un enlace de vuelta. Ábrelo en este dispositivo, donde quedó guardada la solicitud, para ver la confirmación."
+  },
+  "auditar": {
+    "titulo": "Audítalo e intenta hacer trampa",
+    "explicacao": "No hace falta que confíes en nosotros. Rehaz la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras, aquí mismo, en tu dispositivo.",
+    "carregando": "Buscando la instantánea del día…",
+    "semFoto": "Todavía no hay una instantánea publicada para auditar.",
+    "erroAoCarregar": "No se pudo buscar la instantánea ahora. Recarga la página para intentarlo de nuevo.",
+    "foto": {
+      "titulo": "1. Audita la instantánea del día",
+      "texto": "La gestora publica cada día la lista de candados y saldos y guarda en el contrato solo un resumen de ella. Si cambia una sola línea de la lista, el resumen cambia. Toca para descargar la lista y rehacer la cuenta.",
+      "botao": "Auditar la instantánea del {data}",
+      "rodando": "Descargando la lista y rehaciendo la cuenta…",
+      "linhas": "{n, plural, one {# línea} other {# líneas}} (candado y saldo) en la instantánea {foto}, del {data}.",
+      "calculada": "Resumen rehecho ahora, en este dispositivo",
+      "publicada": "Resumen guardado en el contrato",
+      "iguais": "Iguales: la lista que usa este sitio es la que está guardada en el registro público.",
+      "diferentes": "Diferentes: la lista descargada no es la que guarda el contrato. No confíes en ella.",
+      "semRaiz": "El contrato no tiene un resumen publicado para esta instantánea.",
+      "tempo": "Cuenta rehecha en {tempo}.",
+      "arquivo": "Ver la lista (archivo público)",
+      "noContrato": "Ver el resumen guardado en el contrato",
+      "erro": "No se pudo auditar ahora: la lista o el contrato no respondieron. Inténtalo de nuevo."
+    },
+    "fraude": {
+      "titulo": "2. Intenta hacer trampa",
+      "texto": "Primero, el sitio genera aquí un comprobante de verdad, con una cuenta de ejemplo: alquiler, al menos R$ 60.000. Después, intenta romperlo.",
+      "preparar": "Generar el comprobante de verdad",
+      "preparando": "Generando el comprobante en este dispositivo…",
+      "honesto": "Comprobante de verdad confirmado: {comparacao} {valor} en cuotas, con las 5 verificaciones. Ahora intenta engañar a quien lo revisa.",
+      "semCenario": "Ninguna cuenta de ejemplo alcanza R$ 60.000 en la instantánea de hoy. No se puede montar la prueba.",
+      "erroAoPreparar": "No se pudo generar el comprobante ahora. Inténtalo de nuevo.",
+      "tentar": "Intentar",
+      "tentarTodas": "Intentar las cuatro",
+      "tentando": "Intentando…",
+      "barrada": "Bloqueada",
+      "passou": "ATENCIÓN: este intento pasó. Eso es un defecto: avisa al equipo.",
+      "erro": "No se pudo probar ahora. Inténtalo de nuevo.",
+      "placar": "{barradas} de {feitas} intentos bloqueados."
+    },
+    "tentativa": {
+      "SEM_O_SEGREDO": {
+        "titulo": "“Sé la cuenta y el saldo de otra persona.”",
+        "faz": "Intento generar el comprobante con todo lo que es público, su línea en la lista y el saldo, pero sin el secreto del candado.",
+        "resultado": "El comprobante ni siquiera llega a generarse: sin el secreto, el candado no se abre. Saber la cuenta y el saldo no basta."
+      },
+      "UMA_LETRA_TROCADA": {
+        "titulo": "“Cambio un pedacito del comprobante.”",
+        "faz": "Cambio el pedazo más pequeño posible del comprobante de verdad y se lo envío a quien lo pidió.",
+        "resultado": "Quien lo revisa lo rechaza: el comprobante alterado no cierra la cuenta."
+      },
+      "OUTRO_PEDIDO": {
+        "titulo": "“Reutilizo el comprobante en otra solicitud.”",
+        "faz": "Tomo el comprobante hecho para una solicitud y lo presento en otra solicitud, por el mismo valor.",
+        "resultado": "Rechazado: cada comprobante está atado al código de la solicitud para la que fue hecho."
+      },
+      "SALDO_TROCADO_NA_FOTO": {
+        "titulo": "“Aumento un saldo en la lista.”",
+        "faz": "Agrego 1.000 cuotas a una línea de la lista pública y rehago el resumen.",
+        "resultado": "El resumen de la lista alterada es diferente del guardado en el contrato. Cualquier persona nota el cambio.",
+        "adulterada": "Resumen de la lista alterada"
+      }
+    }
   },
   "diagnostico": {
     "titulo": "Diagnóstico del comprobante",

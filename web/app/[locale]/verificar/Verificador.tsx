@@ -742,6 +742,12 @@ export function Verificador({ locale }: { locale: string }) {
                     })}
                   </ul>
                   <p className={estilos.suave}>{t("comoFunciona.tempo", { tempo: formatarSegundos(conferido.ms, locale) })}</p>
+                  {/* <a href> comum: a página /auditar também é isolada (ADR 0011). */}
+                  <p>
+                    <a href={`/${locale}/auditar`} data-link="auditar">
+                      {t("comoFunciona.auditar")}
+                    </a>
+                  </p>
                   {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
                 </div>
               </details>
