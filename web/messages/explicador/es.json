@@ -1,12 +1,12 @@
 {
   "explicador": {
     "titulo": "¿Qué es mi cuota, al final?",
-    "subtitulo": "Mira, paso a paso, cómo nace tu cuota, cómo cambia de manos y cómo se rescata, y cómo revisar todo por tu cuenta en el registro público.",
-    "verExtrato": "Ver el extracto de una cuenta",
+    "subtitulo": "Mira cómo la cuota nace, cambia de manos y se rescata, y cómo revisarlo todo por tu cuenta.",
+    "verExtrato": "Ver el extracto de ejemplo de María",
     "verificar": "Revisar un comprobante",
     "ciclo": {
       "titulo": "La vida de una cuota, en cinco pasos",
-      "intro": "Cada paso queda anotado en un libro público, la blockchain, con fecha y cantidad. Nadie puede borrar ni cambiar lo que ya se escribió. Los ejemplos vienen de las cuentas de ejemplo de esta demostración, que son ficticias.",
+      "intro": "Todo queda anotado en un libro público, la blockchain, que nadie puede borrar. Los ejemplos son ficticios.",
       "lina": "Lina",
       "noExtrato": "Cómo aparece en el extracto",
       "noRegistro": "Cómo está escrito en el registro",
@@ -35,7 +35,8 @@
           "titulo": "Lo revisas por tu cuenta",
           "texto": "Cada frase del extracto tiene el enlace “Ver registro original”. Abre el movimiento en un sitio público que muestra el registro tal como es. Cualquier persona puede abrirlo y revisarlo, sin pedirle nada a nadie."
         }
-      }
+      },
+      "verExemplo": "Ver cómo aparece en el extracto"
     },
     "selos": {
       "titulo": "Cómo leer los sellos del extracto",

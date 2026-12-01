@@ -70,9 +70,8 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
                   </p>
                 ))}
-                {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
-                {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
                 <div className={s.movPe}>
+                  {/* A evidência original fica a um clique (enunciado do D-5). */}
                   {f.linkProva && (
                     <a href={f.linkProva} target="_blank" rel="noopener noreferrer">
                       {te("linha.verRegistro")}
@@ -85,8 +84,11 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                     </a>
                   ))}
                 </div>
-                <details className={s.bruto}>
-                  <summary>{te("bruto.abrir")}</summary>
+                {/* O resto (explicações e o registro bruto) abre no toque. */}
+                <details className={s.detalhesMov}>
+                  <summary>{te("verDetalhes")}</summary>
+                  {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
+                  {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
                   <p className={s.movNota}>{te("bruto.explica")}</p>
                   <TabelaBruta frase={f} />
                 </details>

@@ -349,7 +349,10 @@
   margin-top: var(--e1);
 }
 .bruto summary,
-.glossario summary {
+.glossario summary,
+.entenda summary,
+.detalhesMov > summary,
+.recolhido > summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -622,4 +625,51 @@
   .atalhoComprovar :global(.botao) {
     width: auto;
   }
+}
+
+/* Protótipo "menos texto à vista" (Nader, 01/12): explicações abrem no toque. */
+.entenda {
+  margin-top: var(--e1);
+}
+.entenda .nota {
+  margin-top: 0;
+}
+.pessoa {
+  margin: 0 0 var(--e4);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+.pessoa p {
+  margin: 0;
+}
+.pessoaNome {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pessoaSituacao {
+  color: var(--suave);
+}
+.pessoaAviso {
+  margin-top: var(--e1) !important;
+  font-size: var(--t-apoio);
+  color: var(--suave);
+}
+.dicaComprovar {
+  margin: var(--e2) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.detalhesMov {
+  margin-top: var(--e1);
+}
+.recolhido {
+  margin: var(--e5) 0;
+  border-top: var(--linha);
+  padding-top: var(--e2);
+}
+.recolhido > summary {
+  font-size: 1rem;
+  font-weight: 650;
 }

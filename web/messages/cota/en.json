@@ -49,12 +49,12 @@
       "escolhaExemplo": "Choose a sample account (fictitious)",
       "ouDigite": "Or type an account address",
       "exemplo": {
-        "aportes": "With investments",
-        "bloqueio": "That was frozen",
-        "atencao": "With points of attention",
-        "zerada": "That redeemed everything",
-        "sem-movimentacao": "With no movements at all",
-        "acima-de-1-milhao": "With more than R$ 1 million"
+        "aportes": "Maria: invests every month",
+        "bloqueio": "João: frozen account",
+        "atencao": "Ana: points of attention",
+        "zerada": "Carlos: redeemed everything",
+        "sem-movimentacao": "Lúcia: no transactions",
+        "acima-de-1-milhao": "Roberto: over R$ 1 million"
       }
     },
     "erro": {
@@ -134,7 +134,7 @@
     },
     "linha": {
       "titulo": "Movements",
-      "intro": "From oldest to newest. The label on each line says who stands behind the information.",
+      "intro": "From oldest to newest.",
       "saldoDepois": "Balance: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}",
       "aguardando": "Waiting for confirmation",
       "aguardandoExplica": "This movement is very recent. In a few minutes the network confirms that it will not be undone.",
@@ -228,7 +228,8 @@
       "semSaldo": "This account has no shares right now, so there are no assets to prove.",
       "naoConfere": "The balance of this account was not confirmed. Until this is resolved, the certificate is not offered.",
       "semCadeado": "This account has not been set up to issue certificates yet. The setup is done once, by the account itself.",
-      "bloqueada": "This account is frozen. While the freeze lasts, the certificate is not offered."
+      "bloqueada": "This account is frozen. While the freeze lasts, the certificate is not offered.",
+      "dica": "The recipient sees only the confirmation. Your statement stays with you."
     },
     "aoVivo": {
       "conferindo": "Checking the network now…",
@@ -246,6 +247,37 @@
       "copiaSemSaldo": "The copy did not have this account's balance. Now, read from the contract: {n, plural, =0 {{quantidade} shares} one {{quantidade} share} other {{quantidade} shares}}.",
       "discordamBloqueio": "The two network sources disagree about whether this account is frozen. We cannot confirm right now: the statement below is the copy.",
       "aguardandoSaldo": "Waiting for network confirmation"
-    }
+    },
+    "exemplo": {
+      "conta": "{nome}'s account",
+      "aviso": "Sample with fictitious data",
+      "aportes": {
+        "nome": "Maria",
+        "situacao": "Invests every month. Can prove her assets."
+      },
+      "bloqueio": {
+        "nome": "João",
+        "situacao": "Had his account frozen by the fund manager."
+      },
+      "atencao": {
+        "nome": "Ana",
+        "situacao": "Has transactions that need attention."
+      },
+      "zerada": {
+        "nome": "Carlos",
+        "situacao": "Redeemed all his shares."
+      },
+      "sem-movimentacao": {
+        "nome": "Lúcia",
+        "situacao": "Has no transactions yet."
+      },
+      "acima-de-1-milhao": {
+        "nome": "Roberto",
+        "situacao": "Has more than R$ 1 million in shares."
+      }
+    },
+    "entenda": "What this number means",
+    "verDetalhes": "See details",
+    "sobre": "About this data"
   }
 }

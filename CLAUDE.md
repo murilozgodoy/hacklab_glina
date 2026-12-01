@@ -1161,6 +1161,14 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 5. O atalho "Preparar o pedido de exemplo" (`/verificar`) e o "Usar um pedido de exemplo" (`/provar`) só aparecem quando o navegador deixa guardar o pedido (`podeGuardarNesteNavegador()` em `lib/dados.ts`).
 Roteiros contra o build: `ciclo-comprovante.mjs` 36 de 36, `jornada-do-extrato.mjs` 6 de 6, caminho da Maria em 5 toques. Site: 145 passam e 11 pulados.
 
+**Do Nader (B) para o Gabriel (A) e o Murilo (C), 01/12, 11h24. Protótipo "menos texto à vista" na `/cota` e na home (branch `web/prototipo-simples`), mexendo em telas do Gabriel: revisem antes do merge.** Ao usar o site como a Maria, o Nader achou difícil: "Ver o extrato" abria números de outra pessoa sem dizer de quem, e cada número vinha com um parágrafo. Medido a 390 px no build da Sepolia: `/cota` de 831 para 509 palavras visíveis (6.468 para 5.050 px); home de cerca de 830 para 384. Nada foi apagado, só recolhido:
+- **Conta de exemplo com nome:** "Conta de Maria · Investe todo mês · Exemplo com dados fictícios" no topo da `/cota`; botões de exemplo viram "Maria: investe todo mês", "João: conta bloqueada" etc.; na home, "Ver o extrato de exemplo da Maria". Nomes em `extrato.exemplo.<chave>` (pt, en, es).
+- **Saldo e valor:** a explicação abre em "Entenda este número"; saldo divergente e preço atrasado continuam à vista.
+- **Botão principal logo abaixo do saldo:** "Comprovar meu patrimônio sem mostrar meu extrato", com a dica "Quem recebe vê só a confirmação". O do fim do extrato continua.
+- **Movimentações:** data, frase, valor, selo, complementos e "Ver registro original" à vista (a um clique, como pede o enunciado); notas e registro bruto em "Ver detalhes".
+- **Recolhidos:** "Sobre estes dados" (endereço, origem, quem pode mexer) e "O que o registro confirma e o que não tem como confirmar", na `/cota` e na home; na home, o exemplo de cada passo em "Ver como aparece no extrato".
+- Site 147 passam e 11 pulados, tipos e build ok. Os roteiros de navegador não foram rodados de novo. A chave `explicador.ciclo.noExtrato` ficou sem uso. Validar com o teste das 5 pessoas.
+
 Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/enderecos.json`): rede Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io, `CotaToken` `0xbd22b28d7c385d2beff628c93584759f0abee8b4`, `Cadeados` `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`, `ValorCota` `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`, bloco inicial 12249860, URL da demo `—`, repositório https://github.com/murilozgodoy/hacklab_glina (público).
 
 ---

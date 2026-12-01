@@ -1,12 +1,12 @@
 {
   "explicador": {
     "titulo": "O que é a minha cota, afinal?",
-    "subtitulo": "Veja, passo a passo, como a sua cota nasce, muda de mão e é resgatada, e como conferir tudo sozinho no registro público.",
-    "verExtrato": "Ver o extrato de uma carteira",
+    "subtitulo": "Veja como a cota nasce, muda de mão e é resgatada, e como conferir tudo sozinho.",
+    "verExtrato": "Ver o extrato de exemplo da Maria",
     "verificar": "Conferir um comprovante",
     "ciclo": {
       "titulo": "A vida de uma cota, em cinco passos",
-      "intro": "Cada passo fica anotado num livro público, a blockchain, com data e quantidade. Ninguém consegue apagar nem mudar o que já foi escrito. Os exemplos vêm das carteiras de exemplo desta demonstração, que são fictícias.",
+      "intro": "Tudo fica anotado num livro público, a blockchain, que ninguém consegue apagar. Os exemplos são fictícios.",
       "lina": "Lina",
       "noExtrato": "Como aparece no extrato",
       "noRegistro": "Como está escrito no registro",
@@ -35,7 +35,8 @@
           "titulo": "Você confere sozinho",
           "texto": "Cada frase do extrato tem o link “Ver registro original”. Ele abre a movimentação num site público que mostra o registro como ele é. Qualquer pessoa pode abrir e conferir, sem pedir nada a ninguém."
         }
-      }
+      },
+      "verExemplo": "Ver como aparece no extrato"
     },
     "selos": {
       "titulo": "Como ler os selos do extrato",
