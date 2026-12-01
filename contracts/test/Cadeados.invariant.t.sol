@@ -142,7 +142,12 @@ contract OperadorCadeados is Test {
         else id = uint64(sementeId / 3);
 
         bytes32 raiz = sementeRaiz % 5 == 0 ? _escolher(sementeRaiz / 5) : bytes32(sementeRaiz % MODULO);
-        uint64 bloco = uint64(sementeBloco % (block.number + 2)); // às vezes o bloco atual ou o seguinte
+        // Um quarto das vezes, o bloco atual ou o seguinte (que precisam ser recusados); no resto, um bloco passado.
+        uint64 bloco;
+        uint256 modoBloco = sementeBloco % 8;
+        if (modoBloco == 0) bloco = uint64(block.number);
+        else if (modoBloco == 1) bloco = uint64(block.number + 1);
+        else bloco = uint64((sementeBloco / 8) % block.number);
         nFolhas = uint32(bound(nFolhas, 0, 260));
 
         bool deveAceitar =
