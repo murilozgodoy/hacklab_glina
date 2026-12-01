@@ -19,7 +19,7 @@
 // nada. Rode o MESMO comando de novo, SEM rodar o indexador: ele vê o que já está publicado e
 // termina só o que faltou (grava a foto que faltou, publica o valor que faltou).
 //
-// Variáveis (.env): CHAIN_ID, SEPOLIA_RPC_URL, CADEADOS_ADDRESS e, para publicar,
+// Variáveis (.env): CHAIN_ID, SEPOLIA_RPC_URL (e SEPOLIA_RPC_URL_RESERVA, só para ler), CADEADOS_ADDRESS e, para publicar,
 //   ADMIN_PRIVATE_KEY (ou DEPLOYER_PRIVATE_KEY, se quem publicou os contratos é o ADMIN).
 //   A chave nunca é impressa nem gravada.
 // Opcionais: CACHE_ARQUIVO (padrão web/public/cache.json), FOTOS_PASTA (padrão web/public/fotos),
@@ -40,6 +40,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, formatEther, type Hex } from "viem";
 import { nomeDaRecusa, transporteDosComandos } from "./rpc";
+import { transporteTolerante } from "./rpc-tolerante";
 import { limiteComMargem } from "./setup/orcamento";
 import { privateKeyToAccount } from "viem/accounts";
 import {
@@ -109,8 +110,11 @@ async function principal(): Promise<void> {
   const esperaSegundos = Number(process.env["ESPERA_RECIBO_SEGUNDOS"]?.trim() || "600");
   if (!Number.isFinite(esperaSegundos) || esperaSegundos <= 0) throw new Error("ESPERA_RECIBO_SEGUNDOS precisa ser um número maior que zero");
 
+  // Enviar: um RPC só, com a espera no 429 (scripts/rpc.ts). Ler: principal e reserva, com novas tentativas
+  // também para os erros passageiros que não são 429 (scripts/rpc-tolerante.ts). Falha em tudo continua erro.
   const transporte = transporteDosComandos(variavel("SEPOLIA_RPC_URL"));
-  const publico = createPublicClient({ transport: transporte, cacheTime: 0 });
+  const leitura = transporteTolerante([variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim() ?? ""]);
+  const publico = createPublicClient({ transport: leitura, cacheTime: 0 });
   if ((await publico.getChainId()) !== chainId) throw new Error(`o RPC não está na rede ${chainId}`);
 
   // O contrato exige que o bloco da foto já tenha passado.
