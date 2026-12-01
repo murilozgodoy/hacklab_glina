@@ -93,6 +93,11 @@
       "titulo": "Need to show you have savings to rent or get a mortgage?",
       "texto": "At the end of the statement, you show that you have at least a certain amount in fund shares without sending the whole statement. The person who receives it sees only the confirmation.",
       "botao": "Start with the statement"
+    },
+    "auditar": {
+      "titulo": "You do not have to trust us",
+      "texto": "Redo the math of the daily snapshot yourself and try to fool the certificate in four ways. Everything happens on your device.",
+      "botao": "Audit it and try to cheat"
     }
   }
 }

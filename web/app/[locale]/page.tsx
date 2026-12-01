@@ -197,6 +197,15 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
           {t("comprovar.botao")}
         </a>
       </section>
+
+      {/* <a> comum: /auditar é uma página isolada e precisa de carregamento completo (ADR 0011). */}
+      <section className={c.comprovar} aria-labelledby="titulo-auditar">
+        <h2 id="titulo-auditar">{t("auditar.titulo")}</h2>
+        <p>{t("auditar.texto")}</p>
+        <a className="botao botao-secundario" href={`/${locale}/auditar`} data-link="auditar">
+          {t("auditar.botao")}
+        </a>
+      </section>
     </main>
   );
 }

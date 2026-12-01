@@ -87,6 +87,7 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 
 - **Cena 4 com o pedido por WhatsApp** (PR 41, na main). Em vez de "Gerar pedido" e "Fazer as duas partes nesta tela", mostrar o caminho real: a imobiliária abre `/pt/pedir`, toca em "Enviar por WhatsApp", e a mensagem chega à Maria. Ela abre o link, toca em "Gerar comprovante" e devolve pelo WhatsApp; a imobiliária vê o "✓ Confirmado". É o que torna a cena crível para quem aluga ou empresta. Conferido na demo: `pedido-de-comprovacao.mjs` 15 de 15. O link de volta tem cerca de 23,7 mil caracteres: testar no WhatsApp de verdade antes de gravar.
 - **Uma frase para a Glina, no fecho:** "Quem guarda patrimônio fora do país quer discrição. Aqui, ele prova o que tem sem entregar o extrato, e qualquer um confere no registro público." O cliente da Glina busca proteção patrimonial e sucessão (seção 2.6 do `CLAUDE.md`).
+- **Cena 5 na página `/pt/auditar`** (na main desde 01/12, 16 de 16 na demo): "Auditar a foto" mostra a raiz refeita ao lado da do contrato, e "Tentar as quatro" mostra as quatro fraudes barradas, inclusive "sei a carteira e o saldo de outra pessoa". É a frase da fala acontecendo na tela.
 - **Auditoria em uma tomada, na cena 5:** `npm run auditar-raiz -w scripts -- 1` terminando em `APROVADA`, 28 de 28 (README, "Audite a foto você mesmo").
 
 ## Rascunho de quarta × versão final de quinta

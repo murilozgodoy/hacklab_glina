@@ -129,7 +129,9 @@ Três respostas possíveis, nunca misturadas: **confirmado**, **não confirmado*
 
 ## 8. Auditoria por qualquer pessoa
 
-Só com dados públicos, sem chave:
+**No navegador, sem instalar nada:** a página `/auditar` da demo (https://hacklab-glina.vercel.app/pt/auditar) baixa a lista, refaz a raiz no aparelho e mostra ao lado a que o contrato guarda. Ela também deixa tentar quatro fraudes contra um comprovante de verdade.
+
+**No terminal**, só com dados públicos, sem chave:
 
 ```bash
 git clone https://github.com/murilozgodoy/hacklab_glina.git && cd hacklab_glina

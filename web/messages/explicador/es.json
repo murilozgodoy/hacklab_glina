@@ -93,6 +93,11 @@
       "titulo": "¿Necesitas comprobar una reserva para alquilar o financiar?",
       "texto": "Al final del extracto, muestras que tienes al menos un valor en cuotas sin enviar el extracto completo. Quien lo recibe ve solo la confirmación.",
       "botao": "Empezar por el extracto"
+    },
+    "auditar": {
+      "titulo": "No hace falta que confíes en nosotros",
+      "texto": "Rehaz tú mismo la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras. Todo ocurre en tu dispositivo.",
+      "botao": "Auditar e intentar hacer trampa"
     }
   }
 }

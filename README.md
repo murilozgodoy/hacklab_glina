@@ -234,17 +234,17 @@ Sem contratos publicados, dá para ver o formato dos dados com os arquivos de de
 
 ## Testes e resultados
 
-Conferidos em 01/12/2026, por volta das 16h39, no Linux (WSL), com Anvil e Foundry instalados, depois da revisão adversarial do circuito (`docs/revisoes/circuito-01-12.md`). O `main.nr` não mudou desde 30/11; o `testes.nr` ganhou o teste da árvore cheia.
+Conferidos em 01/12/2026, por volta das 17h26, no Linux (WSL), com Anvil e Foundry instalados, depois da revisão adversarial do circuito (`docs/revisoes/circuito-01-12.md`). O `main.nr` não mudou desde 30/11; o `testes.nr` ganhou o teste da árvore cheia.
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 724 de 724 no Linux. Num Mac sem Anvil, os que pedem um Anvil ficam pulados |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 732 de 732 no Linux. Num Mac sem Anvil, os que pedem um Anvil ficam pulados |
 | Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 268 de 268 no Linux (WSL). No macOS, 3 testes da trava do setup falham porque leem `/proc`, que só existe no Linux |
 | Site (TypeScript) | `npm test -w web` | 232 passam e 11 pulados. Os 5 da conferência ao vivo rodam só com uma rede local preparada (5 de 5 em 01/12); os 6 de paridade dos catálogos ligam quando o `pt.json` congelar, na quinta |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
 | Circuito (Noir) | `cd circuits && nargo test` | 40 de 40 |
 
-Dos 724 testes do núcleo, 208 são do motor de dados:
+Dos 732 testes do núcleo, 208 são do motor de dados:
 
 | Arquivo | O que confere | Resultado |
 | --- | --- | --- |
