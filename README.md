@@ -195,7 +195,9 @@ Dos 559 testes do núcleo, 161 são do motor de dados:
 
 Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
 
-**O que ainda não foi testado:** nada rodou na Sepolia, porque os contratos não foram publicados lá. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
+**Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta).
+
+**O que ainda não foi testado:** os contratos deste projeto ainda não foram publicados na Sepolia, então o extrato e o comprovante não rodaram lá. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
 ## Limitações do extrato e da foto
 
