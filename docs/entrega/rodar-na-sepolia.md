@@ -162,6 +162,30 @@ Depois, esperar 15 minutos e rodar o indexador, com o `CADASTRADAS_ARQUIVO` do p
 
 A **data** de um valor não se corrige. Por isso o valor de uma foto deve ser publicado pelo snapshot, que usa a data do bloco da foto, e não à mão.
 
+**O que já foi feito na Sepolia (01/12):** a foto 1 tem a raiz publicada e o valor com uma correção: versão 1 a US$ 10,02, versão 2 a US$ 10,20, com o motivo "Erro de digitação no preço da cota (dado fictício)". A correção foi feita pela fase `valor` do setup (`--preco-errado 10020000`), depois de publicar só a raiz com `--sem-valor`.
+
+### A foto do dia: o valor diário (02, 03 e 04/12)
+
+O nível difícil do desafio pede "o valor **diário**, com histórico e correção auditável, refletido na linha do tempo". Por isso, uma foto com o valor por dia, até a entrega. A ordem é sempre a mesma, na máquina do Gabriel (a chave do ADMIN fica no `.env` dele):
+
+1. `CADASTRADAS_ARQUIVO=saida/11155111/cadastradas.json npm run indexador -w scripts`
+2. **Logo em seguida** (o publicnode só guarda o estado de uns 40 minutos): `PRECO_COTA_USD6=<preço> CAMBIO_BRL_POR_USD6=<câmbio> npm run snapshot -w scripts`. É o ensaio; conferir os grupos (sem "AVISO: menos de 5").
+3. O mesmo comando com `-- --publicar`.
+4. `npm run auditar-raiz -w scripts -- <foto>`: tem de dar APROVADA.
+5. Uns 15 minutos depois, o indexador de novo, para o cache trazer o valor e o histórico.
+6. Commit de `web/public/cache.json`, `web/public/fotos/<foto>.json` e `web/public/fotos/<foto>.cache.json`, e deploy novo na Vercel.
+
+Preços fictícios combinados, perto dos de 01/12 para não mudar os grupos de forma brusca (os de cima de R$ 60 mil e de R$ 1 milhão):
+
+| Dia | Foto | Preço da cota (`PRECO_COTA_USD6`) | Câmbio (`CAMBIO_BRL_POR_USD6`) |
+| --- | --- | --- | --- |
+| 01/12 | 1 | US$ 10,20 (`10200000`), já publicado e corrigido | R$ 5,00 (`5000000`) |
+| 02/12 | 2 | US$ 10,23 (`10230000`) | R$ 5,02 (`5020000`) |
+| 03/12 | 3 | US$ 10,18 (`10180000`) | R$ 4,98 (`4980000`) |
+| 04/12 | 4 | US$ 10,25 (`10250000`) | R$ 5,01 (`5010000`) |
+
+A foto do dia precisa sair **antes** de gravar o vídeo final e antes de alguém gerar um pedido para a demonstração. Um pedido guarda a foto e a versão do preço; uma foto nova não o invalida. Em 04/12, fazer a foto do dia de manhã e congelar o deploy às 20h, como manda o cronograma. Entre 05 e 07/12 não se publica nada.
+
 ---
 
 ## 5. Quando o comando recusa
