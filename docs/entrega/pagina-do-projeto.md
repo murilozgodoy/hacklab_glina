@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 14h22: 14.956 caracteres com os 7 marcadores `[PENDENTE]`; 14.586 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 414 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 14h50: 15.075 caracteres com os 7 marcadores `[PENDENTE]`; 14.705 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 295 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -137,6 +137,7 @@ Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: med
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
 - Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade. São recusados: raiz não publicada, foto de outra data, foto adulterada pelo investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite.
 - Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
+- Acessibilidade (axe-core, WCAG 2.1 AA), na demo, em largura de celular: 0 problemas em 6 páginas e 5 estados de uso.
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 136 ms e conferir, de 19 a 28 ms; ele tem 14.656 bytes. Gerar e conferir não fazem requisição a nenhum domínio além do site e da rede de teste.
 - [PENDENTE P7: nada foi medido em celular.]
 - [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
