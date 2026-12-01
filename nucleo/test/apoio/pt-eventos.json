@@ -2,7 +2,7 @@
   "evento": {
     "emissao": {
       "recebida": "Você recebeu {n, plural, one {{quantidade} cota emitida} other {{quantidade} cotas emitidas}} neste contrato.",
-      "semReferencia": "Você recebeu {n, plural, one {{quantidade} cota emitida} other {{quantidade} cotas emitidas}} neste contrato. A emissão veio sem referência de pagamento.",
+      "semReferencia": "Você recebeu {n, plural, one {{quantidade} cota emitida} other {{quantidade} cotas emitidas}} neste contrato.",
       "semMovimentacao": "Existe um registro de emissão de {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a entrada dessas cotas não aparece no histórico."
     },
     "transferencia": {
@@ -11,8 +11,8 @@
       "paraSiMesma": "Você enviou {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para a sua própria carteira. O saldo não mudou."
     },
     "bloqueio": {
-      "comMotivo": "Sua carteira foi bloqueada. Motivo informado pela gestora: {motivo}.",
-      "semMotivo": "Sua carteira foi bloqueada. O motivo não foi informado."
+      "comMotivo": "Sua carteira foi bloqueada.",
+      "semMotivo": "Sua carteira foi bloqueada."
     },
     "desbloqueio": {
       "feito": "Sua carteira foi desbloqueada."
@@ -28,6 +28,12 @@
       "origemBloqueada": "A carteira {contraparte} tentou enviar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas ela estava bloqueada. Nada foi movido.",
       "emissaoRecusada": "Houve uma tentativa de emitir {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a sua carteira estava bloqueada. Nada foi emitido.",
       "resgateRecusado": "Você tentou resgatar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a sua carteira estava bloqueada. Nada foi resgatado."
+    },
+    "complemento": {
+      "referenciaInformada": "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",
+      "referenciaAusente": "A emissão veio sem referência de pagamento.",
+      "motivoDoBloqueio": "Motivo informado pela gestora: {motivo}.",
+      "motivoAusente": "O motivo não foi informado."
     }
   }
 }
