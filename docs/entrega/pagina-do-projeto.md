@@ -38,7 +38,7 @@ O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda 
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 597 de 597 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 701 de 701 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -47,7 +47,7 @@ Notas para o time:
 - A primeira frase é o problema nas palavras do Edital (Anexo I), como está na seção 3.1 do `CLAUDE.md`. Conferir a redação no PDF antes de publicar (P16).
 - "De 69 a 136 ms" junta as duas medidas do Chrome: de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma.
 - O resumo não usa palavra técnica. Os outros casos de uso (garantia de empréstimo e investidor qualificado) ficaram nos detalhes, por falta de espaço.
-- Os números de testes são os da `main` no commit `a6783bf`, de 01/12, 09h20 (P14). Medir de novo na versão final.
+- Os números de testes são os da `main` de 01/12, 13h55, depois da integração do PR 41 (P14). Medir de novo na versão final.
 - O marcador `[PENDENTE P3]` do segundo parágrafo saiu em 01/12: a demo publicada lê a rede de teste.
 
 ---
@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 13h07: 15.239 caracteres com os 8 marcadores `[PENDENTE]`; 14.815 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 185 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 13h55: 15.240 caracteres com os 8 marcadores `[PENDENTE]`; 14.816 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 184 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -132,7 +132,7 @@ TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
 - Regras do comprovante (circuito): 39 de 39 testes passam. Eles testam as regras: comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, todos recusados. O teste principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. Outros conferem que o circuito e o TypeScript calculam os mesmos números.
-- Contratos: 192 de 192. Núcleo: 597 de 597. Scripts: 249 de 249. Site: 132 passam, e 17 dependem de rede local ou das traduções.
+- Contratos: 192 de 192. Núcleo: 701 de 701. Scripts: 259 de 259. Site: 179 passam, e 11 dependem de rede local ou do texto final.
 - Extrato: 199 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Com os três contratos numa rede local: o saldo refeito é igual ao lido do contrato (2 de 2 carteiras); a auditoria aprova a foto publicada e reprova uma cópia adulterada.
 - O comprovante clicado num navegador, em largura de celular: 36 de 36 conferências com dados de desenvolvimento e 13 de 13 lendo os contratos numa rede local. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
