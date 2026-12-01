@@ -58,13 +58,13 @@ Notas para o time:
 | --- | --- | --- |
 | Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
 | Repositório público | PENDENTE (P10) | O remoto atual é `https://github.com/murilozgodoy/hacklab_glina`. Falta confirmar que é este o link e que ele abre em aba anônima; criar o arquivo `LICENSE` na raiz; completar o README (seção 15); fechar a pendência do ADR 0018; conferir que não há chave nem `.env` no histórico. |
-| Demo | PENDENTE (P6) | Ligar o repositório na Vercel com `web/` como raiz. Depende dos contratos publicados (P2), do extrato (P3) e das telas do comprovante (P4). Depois: abrir `/pt/diagnostico` na demo publicada e conferir "Página isolada: sim" e "Parâmetros de criptografia: servidos pelo site"; testar em aba anônima e no celular; congelar o deploy na sexta às 20h. |
+| Demo | https://hacklab-glina.vercel.app | No ar desde 01/12 (Vercel, raiz `web/`, lendo a Sepolia). Conferido em 01/12: todas as páginas abrem sem login; isolamento só em `/provar`, `/verificar` e `/diagnostico`; ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade. Falta: celular, link no WhatsApp, e congelar o deploy na sexta às 20h. |
 
 ---
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 12h05: 15.584 caracteres com os 15 marcadores `[PENDENTE]`; 14.700 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 300 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 12h41: 15.467 caracteres com os 11 marcadores `[PENDENTE]`; 14.781 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 219 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -111,12 +111,11 @@ POR QUE NÃO UMA CARTA ASSINADA PELA GESTORA?
 
 COMO TESTAR EM 1 MINUTO
 
-[PENDENTE P6: este roteiro só vale com a demo no ar. Os nomes dos botões foram conferidos na `main` em 01/12; conferir de novo na demo.]
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador.
-1. Abra [PENDENTE P6: endereço da demo].
-2. Toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+1. Abra https://hacklab-glina.vercel.app
+2. Toque em "Ver o extrato de uma carteira": abre o extrato de uma carteira de exemplo. Leia a linha do tempo e os selos.
 3. Em qualquer frase, toque em "Ver registro original". A transação abre no explorador da rede de teste.
-4. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com anomalia. Digite um endereço inválido para ver a mensagem de erro.
+4. Em "Consultar outra carteira", troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
 5. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a carteira, toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 6. Repita com a carteira de exemplo que tem menos que isso. A página explica que nada foi gerado. Ou comece pelo fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
 7. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
@@ -128,7 +127,7 @@ TECNOLOGIAS
 - Rede de teste Sepolia, chainId 11155111, explorador sepolia.etherscan.io. CotaToken 0xbd22b28d7c385d2beff628c93584759f0abee8b4; Cadeados 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71; ValorCota 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004; bloco inicial 12249860.
 - Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador. O hash é o Poseidon2.
 - Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts e no site e é testada uma vez só.
-- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel [PENDENTE P6], em português, inglês e espanhol [PENDENTE P12].
+- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel, em português, inglês e espanhol.
 
 TESTES FEITOS
 
@@ -223,7 +222,7 @@ PARA QUE USAMOS
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Pedimos os testes antes da implementação.
 - Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. [PENDENTE P17: a revisão independente do circuito ainda está por fazer]
 - Rascunhar os textos desta página e do README.
-- Traduzir o site para inglês e espanhol, num lote só, a partir do texto final em português, com revisão de uma pessoa do time. [PENDENTE P12: ainda não feito]
+- Traduzir o site para inglês e espanhol, num lote só, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas). [PENDENTE P12: revisão de uma pessoa do time]
 
 O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
 - As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o nome de quem decidiu, o contexto e as alternativas descartadas. São 26 registros até 30/11/2026. A IA ajuda a redigir o registro; a decisão é de quem assina.
@@ -237,6 +236,11 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 ---
 
 ## 6. O que ainda falta para este texto ficar verdadeiro
+
+### Atualização de 01/12/2026, 12h41 (Murilo)
+
+- **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
+- **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
 
 ### Atualização de 01/12/2026, 12h05 (Murilo)
 

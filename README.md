@@ -2,15 +2,15 @@
 
 Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS**.
 
-> Projeto em construção. Os contratos estão publicados na rede de teste desde 01/12 (endereços abaixo). O link da demo e o resultado do teste com pessoas entram até sexta, 04/12.
+> **Demo: https://hacklab-glina.vercel.app** (rede de teste Sepolia, dados fictícios). Projeto em construção: o resultado do teste com pessoas entra até sexta, 04/12.
 
 ## Como testar em 1 minuto
 
-Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. O endereço da demo entra aqui quando ela estiver no ar.
+Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. Demo: https://hacklab-glina.vercel.app
 
-1. Na página inicial, toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
+1. Na página inicial, toque em "Ver o extrato de uma carteira": abre o extrato de uma carteira de exemplo. Leia a linha do tempo e os selos.
 2. Em qualquer frase, toque em "Ver registro original": a transação abre no explorador da rede de teste.
-3. Troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
+3. Em "Consultar outra carteira", troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
 4. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a "Carteira com aportes", toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 5. Repita com a "Carteira com pontos de atenção", que tem menos que isso: a página explica que nada foi gerado. O mesmo caminho começa no fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
 6. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
@@ -246,6 +246,8 @@ Dos 645 testes do núcleo, 208 são do motor de dados:
 | `jornada-do-extrato.mjs` | do botão do extrato ao "confirmado", sem colar nada | 6 de 6 |
 | `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
 
+**Na demo publicada.** Com `DADOS=rede`, os dois primeiros roteiros rodam contra o site lendo os contratos (`web/testes-navegador/dados-do-site.mjs` acha as carteiras de exemplo e a data da foto mais recente). Em 01/12, contra https://hacklab-glina.vercel.app, lendo a Sepolia: `ciclo-comprovante.mjs` 36 de 36 e `jornada-do-extrato.mjs` 6 de 6. O comprovante (19.692 caracteres) foi gerado em 1,8 segundo, com grupo de anonimato de 18 cadeados. Dos 697 pedidos de rede, nenhum levou carteira ou segredo, nem no endereço nem no corpo das chamadas ao RPC, e nenhum saiu do site além dos dois RPCs públicos.
+
 Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
 
 **Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta). No mesmo dia, uma consulta de estado em bloco antigo (`totalSupply` de um contrato público) foi respondida pelo publicnode no bloco final e em 200 blocos atrás, e recusada em 1.000 blocos atrás; o thirdweb respondeu até 100.000 blocos atrás. O indexador e o snapshot leem o estado no bloco final, que os dois RPCs respondem.
@@ -254,7 +256,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 **A foto 1 na Sepolia (01/12).** O Gabriel publicou a foto 1 na máquina dele, pelo roteiro `docs/entrega/rodar-na-sepolia.md`: bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados (ficaram fora 1 zerada, 5 sem cadeado e 1 bloqueada), 18 deles com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. O preço da foto foi publicado com um erro de propósito (US$ 10,02) e corrigido para US$ 10,20, com o motivo, para a demo mostrar uma correção; o cache traz as duas versões em `historicoValor`. A auditoria, refeita só lendo a rede em outra máquina, aprovou: a raiz recalculada é a publicada e 28 de 28 linhas são iguais às refeitas a partir dos saldos e dos cadeados.
 
-**O que ainda não foi testado:** a demo ainda não está no ar. As telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
+**O que ainda não foi testado:** as telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
 
 ## Limitações do extrato e da foto
 
