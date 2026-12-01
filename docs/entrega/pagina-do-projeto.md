@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 09h28: 15.674 caracteres com os 18 marcadores `[PENDENTE]`; 14.628 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 372 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 09h29: 15.649 caracteres com os 17 marcadores `[PENDENTE]`; 14.628 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 372 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -179,7 +179,7 @@ Tudo é fictício e roda só em rede de teste.
 - As carteiras de exemplo e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada: 36 carteiras e 120 transações, 5 delas recusadas de propósito.
 - O preço da cota, o câmbio, os motivos de bloqueio e as referências de pagamento são inventados e publicados por nós, no papel de gestora.
 - A Maria é uma personagem. As pessoas do teste aparecem como P01 a P05, sem identificação. [PENDENTE P8]
-- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório. [PENDENTE P10: conferir]
+- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório.
 - Os exemplos não descrevem produtos, taxas ou políticas reais da Glina.
 
 COMPONENTES DE TERCEIROS E LICENÇAS
@@ -247,6 +247,7 @@ Os blocos de texto acima já foram reescritos com o que mudou. Conferido na `mai
 - **P3 (extrato): falta o site ler a Sepolia.** O indexador rodou na Sepolia, só lendo, e bateu com o setup: 35 de 35 carteiras com o saldo do contrato. Falta o Gabriel rodar a cadeia na máquina dele, o `cache.json` entrar no repositório e o site ser publicado.
 - **P5 (foto e auditoria):** falta a primeira foto na Sepolia, que o Gabriel publica pelo `docs/entrega/rodar-na-sepolia.md`. Os 11 defeitos da revisão independente estão corrigidos, inclusive os 2 que tinham ficado em parte.
 - **P14 (números dos testes):** núcleo 597 de 597, scripts 249 de 249, site 132 passam e 17 pulados, contratos 192 de 192, circuito 39 de 39 (01/12, 09h20). Os blocos de texto já usam estes números.
+- **P10 (repositório), parte das chaves: conferida.** Nenhum `.env` entrou no histórico, só o `.env.example`. A única chave privada que aparece em qualquer commit é a de desenvolvimento do Anvil, que é pública. Nas saídas do setup na Sepolia, a semente dos segredos aparece só como resumo (hash), e há segredo só nas 6 carteiras de exemplo (5 delas com segredo). Continuam pendentes o arquivo `LICENSE` e a abertura em aba anônima.
 - **As outras:** sem mudança desde a atualização das 02h, logo abaixo.
 
 ### Atualização de 01/12/2026, 02h (Murilo)
