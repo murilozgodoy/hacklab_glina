@@ -292,6 +292,24 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       contratos: { cotaToken, cadeados, valorCota },
     }).catch((e: unknown) => e);
     expect((redeErrada as ErroDeLeitura).codigo).toBe("REDE_ERRADA");
+
+    // Endereços trocados no .env: há contrato no endereço, mas não é o esperado. O erro vem do
+    // contrato de verdade (função que não existe), e não pode virar "cache vazio".
+    for (const trocados of [
+      { cotaToken: cadeados, cadeados, valorCota },
+      { cotaToken, cadeados: valorCota, valorCota },
+      { cotaToken, cadeados, valorCota: cadeados },
+    ]) {
+      const trocado = await indexar({ ...base, contratos: trocados }).catch((e: unknown) => e);
+      expect(trocado, JSON.stringify(trocados)).toBeInstanceOf(ErroDeLeitura);
+      expect((trocado as ErroDeLeitura).codigo, JSON.stringify(trocados)).toBe("CONTRATO_ERRADO");
+    }
+
+    // Bloco inicial depois das emissões: o histórico fica sem elas, e a soma não fecha com o totalSupply.
+    const tarde = await indexar({ ...base, contratos: { cotaToken, cadeados, valorCota }, blocoInicial: leitura.blocoAtual - 1 }).catch(
+      (e: unknown) => e,
+    );
+    expect((tarde as ErroDeLeitura).codigo).toBe("HISTORICO_INCOMPLETO");
   });
 
   it("snapshot de ponta a ponta: indexa, monta a foto, publica a raiz no Cadeados e a auditoria aprova", async () => {
