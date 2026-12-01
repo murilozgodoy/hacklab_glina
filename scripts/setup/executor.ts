@@ -197,7 +197,8 @@ export class Executor {
     if (novos.length > 0) {
       const taxas = await this.taxas();
       const proximoNonce = new Map<Endereco, number>();
-      const assinadas: { pedido: Pedido; bruta: Hex }[] = [];
+      const preparadas: { pedido: Pedido; conta: LocalAccount; nonce: number; gas: bigint }[] = [];
+      const custoMaximo = new Map<Endereco, bigint>();
       for (const p of novos) {
         const conta = this.o.contas.get(p.de);
         if (conta === undefined) throw new ErroDePasso(p.id, `não tenho a chave da carteira ${p.de}`);
@@ -221,6 +222,22 @@ export class Executor {
           })) *
             125n) /
             100n;
+        preparadas.push({ pedido: p, conta, nonce, gas });
+        custoMaximo.set(p.de, (custoMaximo.get(p.de) ?? 0n) + gas * taxas.maxFeePerGas + (p.valor ?? 0n));
+      }
+      // Quem assina tem moeda de teste para o pior caso? Conferido antes de assinar, para não deixar
+      // no estado uma transação que a rede nunca vai aceitar.
+      for (const [de, custo] of custoMaximo) {
+        const saldo = await this.ler(`consultar o saldo de ${de}`, () => rede.publico.getBalance({ address: de }));
+        if (saldo < custo) {
+          throw new Error(
+            `a carteira ${de} tem ${saldo} wei e pode precisar de ${custo} wei para os passos ${novos.filter((p) => p.de === de).map((p) => p.id).join(", ")} ` +
+              `(gás a até ${taxas.maxFeePerGas} wei). Nada foi enviado. Mande mais moeda de teste para ela ou espere o gás baixar.`,
+          );
+        }
+      }
+      const assinadas: { pedido: Pedido; bruta: Hex }[] = [];
+      for (const { pedido: p, conta, nonce, gas } of preparadas) {
         const bruta = await conta.signTransaction({
           chainId: rede.chainId,
           type: "eip1559",

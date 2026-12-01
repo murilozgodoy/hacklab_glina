@@ -790,7 +790,8 @@ export async function executarSetup(o: OpcoesDoSetup): Promise<Relatorio> {
       const antes = executor.enviadas;
       log(`fase ${fase}:`);
       await IMPLEMENTACAO[fase](c);
-      log(`  ${executor.enviadas - antes} transações enviadas nesta fase`);
+      const n = executor.enviadas - antes;
+      log(`  ${n} ${n === 1 ? "transação enviada" : "transações enviadas"} nesta fase`);
     }
     if (cenarioCompleto(c)) {
       conferencia = await conferirNaRede(c);

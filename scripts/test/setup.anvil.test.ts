@@ -755,6 +755,10 @@ describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId
     await expect(executarSetup({ ...opcoes, sementeDosSegredos: "curta" })).rejects.toThrow(/16 caracteres/);
     await expect(executarSetup({ ...opcoes, recomecar: true })).rejects.toThrow(/só vale no Anvil/);
     await expect(executarSetup({ ...opcoes, tetoDoGasWei: 1n })).rejects.toThrow(/gás está caro demais/);
+    // carteira de quem publica sem moeda de teste para o pior caso: para antes de assinar qualquer coisa
+    const pobre = generatePrivateKey();
+    await expect(executarSetup({ ...opcoes, chaveDoAdmin: pobre, pastaDeSaida: join(pasta, "sem-fundos") })).rejects.toThrow(/tem 0 wei e pode precisar de/);
+    expect(JSON.parse(readFileSync(join(pasta, "sem-fundos", "setup.json"), "utf8")).transacoes).toEqual({});
     expect(await publico.getTransactionCount({ address: conta })).toBe(0);
     expect(readdirSync(pasta).filter((n) => n === "estado.json")).toEqual([]);
   });

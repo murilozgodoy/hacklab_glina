@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "setup": "tsx --env-file=../.env setup.ts",
+    "//setup:anvil": "A chave e a frase abaixo são as PÚBLICAS de desenvolvimento do Anvil (Foundry): todo mundo as conhece, não guardam nada de valor e só servem na rede local (chainId 31337).",
+    "setup:anvil": "CHAIN_ID=31337 SETUP_RPC_URL=${SETUP_RPC_URL:-http://127.0.0.1:8545} DEPLOYER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 SETUP_MNEMONIC='test test test test test test test test test test test junk' SETUP_SEGREDO_SEMENTE=semente-publica-do-anvil tsx setup.ts",
     "indexador": "tsx --env-file=../.env indexador.ts",
     "snapshot": "tsx --env-file=../.env snapshot.ts",
     "auditar-raiz": "tsx --env-file=../.env auditar-raiz.ts",
