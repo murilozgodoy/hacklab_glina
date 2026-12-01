@@ -28,6 +28,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0018](0018-dependencias-com-licenca-nao-permissiva.md) | `sharp`/libvips (LGPL) e `lightningcss` (MPL) | **Aberta** |
 | [0019](0019-reforcos-propostos.md) | Reforços da seção 4.8 | Parte proposta, parte aberta |
 | [0020](0020-divisao-igual-dos-papeis.md) | Divisão igual dos papéis: A = Gabriel, B = Nader, C = Murilo | Aceita |
+| [0021](0021-etherscan-so-no-desenvolvimento.md) | Etherscan só no desenvolvimento (MCP sem chave e verificação), nunca na demo | Proposta |
 
 ## Ainda sem decisão (sem ADR)
 

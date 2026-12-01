@@ -945,6 +945,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
 | 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
 | 30/11 | Papéis: A = Gabriel, B = Nader, C = Murilo (ADR 0020) | Fechada |
+| 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
 | — | Carteira bloqueada entra na foto? | Aberta |
