@@ -167,11 +167,13 @@
       "renda": "Não mostra renda. Mostra só o patrimônio em cotas numa data.",
       "foraDoFundo": "Não mostra o patrimônio fora deste fundo.",
       "pessoa": "Não mostra quem é a pessoa. Mostra que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou.",
-      "preco": "O preço da cota e o câmbio são os publicados pela gestora para aquela data. Nesta demonstração, são fictícios."
+      "preco": "O preço da cota e o câmbio são os publicados pela gestora para aquela data. Nesta demonstração, são fictícios.",
+      "variosPedidos": "Cada comprovante mostra só que o patrimônio passa do valor pedido. Quem faz vários pedidos com valores diferentes, e recebe resposta para cada um, fica sabendo mais."
     },
     "falha": {
       "PEDIDO_MALFORMADO": "O pedido está ilegível ou incompleto. Peça para enviarem de novo.",
       "RESPOSTA_MALFORMADA": "O comprovante está ilegível ou incompleto. Peça para enviarem de novo, copiando o comprovante inteiro.",
+      "COMPROVANTE_INCOMPLETO": "Comprovante incompleto: ele chegou cortado, provavelmente na mensagem. Peça para enviarem de novo, copiando o comprovante inteiro.",
       "ERRO_INESPERADO": "Algo deu errado. Tente de novo.",
       "PROVA_INVALIDA": "O comprovante não é válido. Se ele veio cortado na mensagem, peça o comprovante inteiro.",
       "PROVA_NAO_CONFERIDA": "Não foi possível conferir o comprovante neste aparelho. Tente de novo.",

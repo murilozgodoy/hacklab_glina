@@ -11,7 +11,7 @@ import {
   type RegistroDeNullifiers,
   type ResultadoConferencia,
 } from "../src/conferencia";
-import { criarPedido, montarResposta } from "../src/pedido";
+import { criarPedido, montarResposta, TAMANHO_PROVA } from "../src/pedido";
 import { campoParaHex, raizDaFoto } from "../src/foto";
 import type { Foto, Motivo, Pedido, Resposta, ValorPublicado } from "../src/tipos";
 
@@ -49,7 +49,7 @@ async function pedidoDe(motivo: Motivo = "ALUGUEL", valorBRL6 = SESSENTA_MIL, va
 function respostaDe(pedido: Pedido, troca: Partial<Record<"raiz" | "minimo" | "desafio" | "nullifier", bigint>> = {}) {
   return montarResposta(
     {
-      prova: Uint8Array.from({ length: 64 }, (_, i) => i),
+      prova: Uint8Array.from({ length: TAMANHO_PROVA }, (_, i) => i & 0xff),
       publicos: {
         raiz: RAIZ,
         minimo: BigInt(pedido.minimo),

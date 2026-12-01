@@ -56,8 +56,14 @@ git clone --recurse-submodules <repo>
 cp .env.example .env        # preencher
 npm install
 npm run dev                 # site em http://localhost:3000
-npm test                    # núcleo, contratos e circuito
+npm test                    # contratos, núcleo e circuito, nesta ordem
 ```
+
+**O `forge build` vem antes dos testes do núcleo.** O `nucleo/test/abis.test.ts` compara as ABIs de
+`nucleo/src/abis.ts` com os contratos compilados em `contracts/out/`, que só existem depois do
+`forge build`. Numa máquina recém-clonada, `npm test -w nucleo` sozinho falha nesses 3 testes. Por isso
+o `npm test` da raiz roda os contratos primeiro (o `forge test` também compila), e o `npm run test:nucleo`
+faz o `forge build` antes. Rodando à mão: `cd contracts && forge build`, depois `npm test -w nucleo`.
 
 ## Versões fixadas
 
@@ -199,15 +205,15 @@ Sem contratos publicados, dá para ver o formato dos dados com os arquivos de de
 
 ## Testes e resultados
 
-Tudo conferido em 01/12/2026, por volta das 09h20. Os contratos e o circuito não mudaram desde a medição de 30/11 (commit `53f665a`).
+Conferidos em 01/12/2026, depois da revisão adversarial do circuito (`docs/revisoes/circuito-01-12.md`). O `main.nr` não mudou desde 30/11; o `testes.nr` ganhou o teste da árvore cheia.
 
 | Onde | Comando | Resultado |
 | --- | --- | --- |
-| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 597 de 597 |
-| Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 249 de 249 |
+| Núcleo (TypeScript) | `cd contracts && forge build`, depois `npm test -w nucleo` | 635 testes: no Mac sem Anvil, 612 passam e os 23 que pedem um Anvil ficam pulados |
+| Scripts: setup, indexador e transporte de RPC (TypeScript) | `npm test -w scripts` | 249 de 249 no Linux (WSL). No macOS, 3 testes da trava do setup falham porque leem `/proc`, que só existe no Linux |
 | Site (TypeScript) | `npm test -w web` | 132 passam e 17 pulados. Os 17 rodam só com uma rede local preparada (5, que passaram 5 de 5 em 01/12) ou depois dos textos em inglês e espanhol (12) |
 | Contratos (Solidity) | `cd contracts && forge test` | 192 de 192 |
-| Circuito (Noir) | `cd circuits && nargo test` | 39 de 39 |
+| Circuito (Noir) | `cd circuits && nargo test` | 40 de 40 |
 
 Dos 597 testes do núcleo, 199 são do motor de dados:
 
