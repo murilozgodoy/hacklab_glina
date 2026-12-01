@@ -127,7 +127,7 @@
         "NULLIFIER": "Historial de repeticiones consultado (nullifier)"
       },
       "tempo": "Revisado en {tempo}, en este dispositivo. El comprobante no se envió a ningún servidor.",
-      "auditar": "No hace falta confiar: audita la instantánea e intenta hacer trampa tú mismo",
+      "auditar": "No hace falta confiar solo en nuestra palabra: audita la instantánea e intenta hacer trampa tú mismo",
       "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
       "passou": "revisado",
       "falhou": "falló",
