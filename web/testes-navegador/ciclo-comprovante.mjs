@@ -168,6 +168,7 @@ await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/verificar/);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const fraseIQ = await pagina.locator("[data-campo=resultado] p").first().innerText();
+const linkIQ = pagina.url();
 ok("investidor qualificado: 'mais de R$ 1.000.000'", new RegExp(`^✓ Confirmado: tem mais de R\\$ 1\\.000\\.000 em cotas em ${DATA_RE}\\. Motivo: investidor qualificado\\.$`).test(fraseIQ), fraseIQ);
 
 // 8. Comprovante de um pedido apresentado a quem não fez esse pedido (outro navegador)
@@ -223,6 +224,18 @@ await pagina.locator("[data-campo=resultado], [data-campo=sem-dados]").first().w
 const semFonte = await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado").catch(() => null);
 ok("fonte fora do ar: a tela não diz 'não confirmado'", semFonte !== "nao" && semFonte !== "sim", `estado: ${semFonte}`);
 await pagina.unroute(dados.eFonte);
+// 9h. Outro link na mesma aba (só o "#" muda): a tela troca de resultado, sem ficar com o velho
+await pagina.goto("about:blank");
+await pagina.goto(linkDoComprovante);
+await pagina.locator("[data-campo=resultado] p", { hasText: "pelo menos R$ 60.000" }).first().waitFor({ timeout: 120000 });
+await pagina.goto(linkIQ); // mesmo documento: o navegador só troca o "#"
+await pagina.locator("[data-campo=resultado] p", { hasText: "mais de R$ 1.000.000" }).first().waitFor({ timeout: 120000 }).catch(() => {});
+ok("outro link na mesma aba: a tela mostra o resultado novo", /mais de R\$ 1\.000\.000/.test(await pagina.locator("[data-campo=resultado] p").first().innerText()));
+// O atalho de pular para o conteúdo também muda o "#", e não pode recarregar a página
+const antesDoAtalho = await pagina.evaluate(() => performance.getEntriesByType("navigation").length && performance.timeOrigin);
+await pagina.evaluate(() => { location.hash = "conteudo"; });
+await pagina.waitForTimeout(1500);
+ok("o atalho #conteudo não recarrega a página", (await pagina.evaluate(() => performance.timeOrigin)) === antesDoAtalho);
 // As duas falhas de rede acima foram provocadas pelo próprio teste: não contam como erro da página.
 for (let i = errosDaPagina.length - 1; i >= 0; i--) if (/ERR_FAILED|Failed to load resource/.test(errosDaPagina[i])) errosDaPagina.splice(i, 1);
 
