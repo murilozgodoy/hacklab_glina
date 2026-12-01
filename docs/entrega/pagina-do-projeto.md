@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 15h46: 15.167 caracteres com os 7 marcadores `[PENDENTE]`; 14.797 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 203 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 16h39: 15.244 caracteres com os 7 marcadores `[PENDENTE]`; 14.874 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 126 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -135,7 +135,7 @@ Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: med
 - Contratos: 192 de 192. Núcleo: 724 de 724. Scripts: 268 de 268. Site: 232 passam, e 11 dependem de rede local ou do texto final.
 - Extrato: 208 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
-- Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade. São recusados: raiz não publicada, foto de outra data, foto adulterada pelo investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite.
+- Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade e recusam raiz não publicada, foto de outra data ou adulterada, comprovante de outro pedido, mínimo menor que o recalculado, preço ausente e prova alterada em 1 caractere. A conversão é testada no limite.
 - Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
 - Acessibilidade (axe-core, WCAG 2.1 AA), na demo, em largura de celular: 0 problemas em 6 páginas e 5 estados de uso.
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 136 ms e conferir, de 19 a 28 ms; ele tem 14.656 bytes. Gerar e conferir não fazem requisição a nenhum domínio além do site e da rede de teste.
@@ -161,6 +161,7 @@ Outras limitações:
 - O comprovante não é ligado à pessoa. Quem tem o segredo pode, por vontade própria, gerar um comprovante para um pedido feito a outra pessoa. Num produto real, quem pede ligaria o pedido a uma sessão identificada.
 - O código contra reuso só percebe repetição dentro do mesmo pedido. Não é um sistema de identidade.
 - Quem pediu confere no mesmo navegador em que fez o pedido, que fica guardado ali por 24 horas.
+- O extrato é montado no servidor: o endereço consultado em /cota fica nos registros da hospedagem, que poderiam ligá-lo pelo IP ao uso de /provar.
 - A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora.
 - Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Os cadeados foram cadastrados por script: não há tela de cadastro com carteira real.
 - A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento. As que aparecem vêm de uma lista publicada pelo nosso script de preparação.
