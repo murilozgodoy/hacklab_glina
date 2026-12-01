@@ -127,6 +127,21 @@ contract OperadorCadeados is Test {
         }
     }
 
+    /// O bloco da foto. De cada oito vezes: uma o bloco atual e uma o seguinte (recusados, ainda não passaram);
+    /// uma o mesmo bloco da última foto (aceito); uma o bloco logo antes do da última foto (recusado, volta
+    /// atrás); duas um bloco do da última foto em diante; e duas um bloco passado qualquer, antes ou depois.
+    function _escolherBloco(uint256 semente) internal view returns (uint64) {
+        uint256 modo = semente % 8;
+        uint256 resto = semente / 8;
+        uint256 daUltima = blocoVisto[ultimo]; // zero enquanto não há foto
+        if (modo == 0) return uint64(block.number);
+        if (modo == 1) return uint64(block.number + 1);
+        if (modo == 2) return uint64(daUltima);
+        if (modo == 3) return uint64(daUltima > 0 ? daUltima - 1 : 0);
+        if (modo <= 5 && daUltima < block.number) return uint64(daUltima + resto % (block.number - daUltima));
+        return uint64(resto % block.number);
+    }
+
     function publicarRaiz(uint256 quem, uint256 sementeId, uint256 sementeRaiz, uint256 sementeBloco, uint32 nFolhas)
         external
     {
@@ -142,16 +157,13 @@ contract OperadorCadeados is Test {
         else id = uint64(sementeId / 3);
 
         bytes32 raiz = sementeRaiz % 5 == 0 ? _escolher(sementeRaiz / 5) : bytes32(sementeRaiz % MODULO);
-        // Um quarto das vezes, o bloco atual ou o seguinte (que precisam ser recusados); no resto, um bloco passado.
-        uint64 bloco;
-        uint256 modoBloco = sementeBloco % 8;
-        if (modoBloco == 0) bloco = uint64(block.number);
-        else if (modoBloco == 1) bloco = uint64(block.number + 1);
-        else bloco = uint64((sementeBloco / 8) % block.number);
+        uint64 bloco = _escolherBloco(sementeBloco);
         nFolhas = uint32(bound(nFolhas, 0, 260));
 
-        bool deveAceitar =
-            ehAdmin && id == ultimo + 1 && _valida(raiz) && nFolhas >= 1 && nFolhas <= 256 && bloco < block.number;
+        // O bloco da foto não volta atrás: a partir da foto 2, é maior ou igual ao da foto anterior.
+        bool blocoNaoVolta = ultimo == 0 || bloco >= blocoVisto[ultimo];
+        bool deveAceitar = ehAdmin && id == ultimo + 1 && _valida(raiz) && nFolhas >= 1 && nFolhas <= 256
+            && bloco < block.number && blocoNaoVolta;
 
         vm.prank(chamador);
         try cadeados.publicarRaiz(id, raiz, bloco, nFolhas) {
@@ -263,5 +275,18 @@ contract CadeadosInvariantTest is Test {
         assertEq(depois, bytes32(0));
         (bytes32 zero,,) = cadeados.raizDe(0);
         assertEq(zero, bytes32(0));
+    }
+
+    /// O bloco de cada foto é maior ou igual ao da foto anterior (duas fotos no mesmo bloco são permitidas) e
+    /// já passou. Lido só do contrato, sem depender da memória do operador.
+    function invariant_blocos_das_fotos_nunca_voltam_atras() public view {
+        uint64 ultimo = cadeados.ultimoSnapshot();
+        uint64 anterior = 0;
+        for (uint64 id = 1; id <= ultimo; id++) {
+            (, uint64 bloco,) = cadeados.raizDe(id);
+            assertGe(bloco, anterior, "o bloco da foto voltou atras");
+            assertLt(bloco, block.number, "o bloco da foto ainda nao passou");
+            anterior = bloco;
+        }
     }
 }

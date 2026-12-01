@@ -635,7 +635,145 @@ contract CadeadosTest is Test {
         assertFalse(cadeados.impressaoUsada(RAIZ_1));
     }
 
+    // ------------------------------------------------------------------ o bloco das fotos não volta atrás
+
+    /// O script do snapshot reconhece a recusa pelo seletor: nome e tipos ficam fixos.
+    function test_assinatura_do_erro_de_bloco_anterior() public pure {
+        assertEq(
+            Cadeados.BlocoAnteriorAoDaUltimaFoto.selector,
+            bytes4(keccak256("BlocoAnteriorAoDaUltimaFoto(uint64,uint64)"))
+        );
+    }
+
+    function test_publicar_recusa_bloco_anterior_ao_da_ultima_foto() public {
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, AGORA - 5, 3);
+
+        // Um bloco antes da foto 1, e bem antes: recusados, com os dois valores no erro.
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, AGORA - 6, AGORA - 5));
+        cadeados.publicarRaiz(2, RAIZ_2, AGORA - 6, 4);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, uint64(0), AGORA - 5));
+        cadeados.publicarRaiz(2, RAIZ_2, 0, 4);
+        vm.stopPrank();
+
+        // A recusa não deixa rastro: a foto 2 continua livre.
+        assertEq(cadeados.ultimoSnapshot(), 1);
+        (bytes32 raiz, uint64 bloco, uint32 nFolhas) = cadeados.raizDe(2);
+        assertEq(raiz, bytes32(0));
+        assertEq(bloco, 0);
+        assertEq(nFolhas, 0);
+
+        // E a publicação correta, num bloco depois do da foto 1, é aceita.
+        vm.prank(admin);
+        cadeados.publicarRaiz(2, RAIZ_2, AGORA - 4, 4);
+        assertEq(cadeados.ultimoSnapshot(), 2);
+        (raiz, bloco, nFolhas) = cadeados.raizDe(2);
+        assertEq(raiz, RAIZ_2);
+        assertEq(bloco, AGORA - 4);
+        assertEq(nFolhas, 4);
+    }
+
+    function test_duas_fotos_no_mesmo_bloco_sao_aceitas() public {
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, AGORA - 5, 3);
+        vm.expectEmit(true, false, false, true, address(cadeados));
+        emit Cadeados.RaizPublicada(2, RAIZ_2, AGORA - 5, 4);
+        cadeados.publicarRaiz(2, RAIZ_2, AGORA - 5, 4);
+        vm.stopPrank();
+
+        (, uint64 b1,) = cadeados.raizDe(1);
+        (, uint64 b2,) = cadeados.raizDe(2);
+        assertEq(b1, AGORA - 5);
+        assertEq(b2, AGORA - 5);
+        assertEq(cadeados.ultimoSnapshot(), 2);
+    }
+
+    /// A foto 1 não tem anterior: vale só a regra do bloco já passado, do bloco zero ao imediatamente anterior.
+    function test_primeira_foto_nao_tem_anterior_para_comparar() public {
+        Cadeados outro = new Cadeados(admin);
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, 0, 1);
+        outro.publicarRaiz(1, RAIZ_1, AGORA - 1, 1);
+        vm.stopPrank();
+
+        (, uint64 b1,) = cadeados.raizDe(1);
+        (, uint64 b2,) = outro.raizDe(1);
+        assertEq(b1, 0);
+        assertEq(b2, AGORA - 1);
+    }
+
+    /// A comparação é sempre com a foto imediatamente anterior, e o tempo passar não muda nada.
+    function test_bloco_e_comparado_com_o_da_ultima_foto_publicada() public {
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, 10, 1);
+        cadeados.publicarRaiz(2, RAIZ_2, 20, 1);
+
+        vm.roll(AGORA + 5000);
+        // 15 é depois da foto 1, mas antes da foto 2.
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, uint64(15), uint64(20)));
+        cadeados.publicarRaiz(3, RAIZ_1, 15, 1);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, uint64(19), uint64(20)));
+        cadeados.publicarRaiz(3, RAIZ_1, 19, 1);
+
+        cadeados.publicarRaiz(3, RAIZ_1, 20, 1);
+        cadeados.publicarRaiz(4, RAIZ_2, AGORA + 4999, 1);
+        vm.stopPrank();
+        assertEq(cadeados.ultimoSnapshot(), 4);
+    }
+
+    /// A regra nova é a última conferência: quando a chamada tem outro problema, o erro continua sendo o antigo.
+    function test_bloco_anterior_e_a_ultima_conferencia() public {
+        bytes32 papelAdmin = cadeados.ADMIN();
+        uint64 antes = AGORA - 6;
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, AGORA - 5, 1);
+
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.RaizJaPublicada.selector, uint64(1)));
+        cadeados.publicarRaiz(1, RAIZ_2, antes, 1);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.SnapshotForaDeOrdem.selector, uint64(3), uint64(2)));
+        cadeados.publicarRaiz(3, RAIZ_2, antes, 1);
+        vm.expectRevert(Cadeados.RaizZero.selector);
+        cadeados.publicarRaiz(2, bytes32(0), antes, 1);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.RaizForaDoCampo.selector, bytes32(MODULO)));
+        cadeados.publicarRaiz(2, bytes32(MODULO), antes, 1);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.NumeroDeFolhasInvalido.selector, uint32(0)));
+        cadeados.publicarRaiz(2, RAIZ_2, antes, 0);
+        vm.stopPrank();
+
+        vm.prank(maria);
+        vm.expectRevert(
+            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, maria, papelAdmin)
+        );
+        cadeados.publicarRaiz(2, RAIZ_2, antes, 1);
+
+        // Sem nenhum outro problema, aí sim aparece o erro novo.
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, antes, AGORA - 5));
+        cadeados.publicarRaiz(2, RAIZ_2, antes, 1);
+        assertEq(cadeados.ultimoSnapshot(), 1);
+    }
+
     // ------------------------------------------------------------------ fuzz
+
+    /// A foto 2 é aceita se, e só se, o seu bloco não for anterior ao da foto 1.
+    function testFuzz_segunda_foto_so_e_aceita_se_o_bloco_nao_volta(uint64 b1, uint64 b2) public {
+        b1 = uint64(bound(b1, 0, AGORA - 1));
+        b2 = uint64(bound(b2, 0, AGORA - 1));
+
+        vm.startPrank(admin);
+        cadeados.publicarRaiz(1, RAIZ_1, b1, 1);
+        if (b2 >= b1) {
+            cadeados.publicarRaiz(2, RAIZ_2, b2, 1);
+            assertEq(cadeados.ultimoSnapshot(), 2);
+            (, uint64 bloco,) = cadeados.raizDe(2);
+            assertEq(bloco, b2);
+        } else {
+            vm.expectRevert(abi.encodeWithSelector(Cadeados.BlocoAnteriorAoDaUltimaFoto.selector, b2, b1));
+            cadeados.publicarRaiz(2, RAIZ_2, b2, 1);
+            assertEq(cadeados.ultimoSnapshot(), 1);
+        }
+        vm.stopPrank();
+    }
 
     function testFuzz_registrar_aceita_todo_elemento_do_campo(uint256 x, address quem) public {
         vm.assume(quem != address(0));
