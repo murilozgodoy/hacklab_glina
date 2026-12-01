@@ -134,6 +134,7 @@ Nos dois casos de "parou no meio":
 - **Não rode o indexador.** A foto é refeita a partir do cache daquele bloco. Se o cache andar, o comando não reconhece mais a foto publicada.
 - **Não apague nada** em `web/public/fotos/`.
 - Ao rodar de novo, o comando diz `a foto N JÁ ESTÁ PUBLICADA com esta mesma raiz. Retomando só o que faltou` e termina o que faltou. Rodar mais uma vez depois disso não publica nada de novo.
+- Se a rodada que publicou a raiz caiu antes de gravar o hash da transação na foto (`txRaiz`), a retomada procura a transação pelo evento `RaizPublicada` e acrescenta o campo (`txRaiz acrescentado à foto N`). Se não achar, avisa e segue sem ele; um `txRaiz` que já está na foto nunca é trocado.
 - **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes. Em 01/12 a resposta variou: ele recusou algumas consultas de uns 150 blocos atrás (30 minutos) e respondeu outras de 256 blocos atrás; de 1.000 blocos atrás, recusou sempre. Se passaram mais de 20 minutos desde o indexador, ou se aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando. Ele demora mais, porque limita as chamadas e o comando espera; a releitura de 35 carteiras levou cerca de 36 segundos em 01/12.
 
 Para ver com os próprios olhos o que está na rede:
@@ -185,6 +186,8 @@ Preços fictícios combinados, perto dos de 01/12 e conferidos para manter os gr
 | 03/12 | 3 | US$ 10,18 (`10180000`) | R$ 4,99 (`4990000`) |
 | 04/12 | 4 | US$ 10,25 (`10250000`) | R$ 5,01 (`5010000`) |
 
+**Uma foto por dia.** O snapshot recusa uma segunda foto no mesmo dia (em Brasília) da anterior, porque ela deslocaria esta tabela: a foto 3 deixaria de ser a de 03/12. Se a foto do dia ficou para depois da meia-noite, ela é do dia seguinte, e a tabela anda junto. Só com a opção `--mesmo-dia` (no fim do comando, depois do `--`) o snapshot aceita uma segunda foto no mesmo dia; usar só depois de conversar, e corrigir a tabela.
+
 A foto do dia precisa sair **antes** de gravar o vídeo final e antes de alguém gerar um pedido para a demonstração. Um pedido guarda a foto e a versão do preço; uma foto nova não o invalida. Em 04/12, fazer a foto do dia de manhã e congelar o deploy às 20h, como manda o cronograma. Entre 05 e 07/12 não se publica nada.
 
 ---
@@ -204,6 +207,9 @@ A foto do dia precisa sair **antes** de gravar o vídeo final e antes de alguém
 | `a carteira 0x… não tem o papel ADMIN no …` | A chave do `.env` não é a do ADMIN daquele contrato | Usar a chave certa em `ADMIN_PRIVATE_KEY` |
 | `sem preço e câmbio, a foto ficaria sem valor em reais` | Faltaram as duas variáveis | Informar as duas. `--sem-valor` só se for mesmo para publicar o valor depois |
 | `o ValorCota só tem valor até a foto K … falta o valor da foto K+1` | Uma foto anterior ficou sem valor | Publicar o valor que falta antes: rodar o snapshot de novo com o cache daquela foto (`CACHE_ARQUIVO=web/public/fotos/<K+1>.cache.json`), com o preço e com o RPC de reserva (`SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com`), que guarda o estado de blocos antigos |
+| `a foto N já é do dia AAAA-MM-DD …, o mesmo desta` | A foto de hoje já foi publicada (ou o indexador rodou de novo no mesmo dia) | Nada a fazer: a foto do dia já existe. Só com `--mesmo-dia`, depois de conversar, sai uma segunda foto hoje |
+| `RPC … descartado: está na rede X, e a esperada é a 11155111` | Um dos RPCs (`SEPOLIA_RPC_URL` ou `SEPOLIA_RPC_URL_RESERVA`) é de outra rede | O snapshot segue pelo outro, se ele estiver certo. Corrigir a URL no `.env`. Se o errado é o principal, `--publicar` é recusado, porque a transação iria por ele |
+| `AVISO: não achei a transação da raiz da foto N … segue sem o txRaiz` | Retomada: a foto ficou sem o `txRaiz` e o RPC não achou o evento `RaizPublicada` | A raiz está publicada; o comando não falha. Rodar o mesmo comando de novo mais tarde (ou com `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com`) acrescenta o campo |
 | `o ValorCota já tem o valor da foto N com a data …` | Alguém publicou o valor à mão com outra data | Parar e conversar. A data errada fica para sempre; `--aceitar-data-do-valor` publica a raiz mesmo assim |
 | `não foi possível ler o saldo …` ou `não foi possível consultar …` | O RPC não respondeu, ou não guarda mais o estado daquele bloco | Foto nova: rodar o indexador de novo e, logo em seguida, o snapshot. Retomada: rodar o mesmo comando com `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente |
 

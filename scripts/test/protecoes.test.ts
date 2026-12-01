@@ -7,9 +7,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { gravarAtomico, travarPasta } from "../setup/arquivos";
-import { conferirRedePermitida, erroSemUrls, exploradorDaRede, nomeDaRede, ocultarUrls, REDES_PERMITIDAS } from "../setup/rede";
+import { conferirRedePermitida, ehRedePublica, erroSemUrls, exploradorDaRede, nomeDaRede, ocultarUrls, REDES_PERMITIDAS } from "../setup/rede";
 import { conferirSemente, gerarSemente, impressaoDaSemente } from "../setup/segredos";
 import { conferirContasNaoPublicas } from "../setup/contas";
+import { toHex } from "viem";
+import { mnemonicToAccount } from "viem/accounts";
 
 describe("redes em que o setup aceita rodar", () => {
   it("aceita só o Anvil (31337), a rede local 1337, a Sepolia e a Base Sepolia", () => {
@@ -323,8 +325,42 @@ describe("frase e chave públicas do Anvil fora da rede local", () => {
   const CHAVE_ANVIL_0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
   const CHAVE_ANVIL_1 = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d";
   const FRASE_VETOR = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
-  const FRASE_PRIVADA = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+  // Frase gerada uma vez (viem, generateMnemonic) só para estes testes: não é de nenhuma ferramenta.
+  const FRASE_PRIVADA = "popular universe soon scheme skull lens truck time enroll lounge hill else";
   const CHAVE_PRIVADA = "0x1111111111111111111111111111111111111111111111111111111111111111";
+  // Frases de teste conhecidas de outras ferramentas e dos vetores do BIP39 (revisão de 01/12).
+  const FRASES_CONHECIDAS = [
+    FRASE_ANVIL,
+    "candy maple cake sugar pudding cream honey rich smooth crumble sweet treat", // Ganache
+    "myth like bonus scare over problem client lizard pioneer submit female collect", // Hardhat e Truffle
+    "legal winner thank year wave sausage worth useful legal winner thank yellow", // vetor do BIP39
+    "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong", // vetor do BIP39
+    FRASE_VETOR,
+  ];
+  const chaveDa = (frase: string, indice: number) => toHex(mnemonicToAccount(frase, { addressIndex: indice }).getHdKey().privateKey!);
+
+  it("em rede pública recusa cada frase de teste conhecida (Anvil, Ganache, Hardhat, Truffle, vetores do BIP39)", () => {
+    for (const frase of FRASES_CONHECIDAS) {
+      expect(() => conferirContasNaoPublicas(frase, CHAVE_PRIVADA, true), frase.split(" ")[0]).toThrow(/SETUP_MNEMONIC.*pública.*Nada foi enviado/s);
+    }
+  });
+
+  it("em rede pública recusa como DEPLOYER_PRIVATE_KEY as 20 primeiras contas de cada frase (o Hardhat cria 20), e não a 21ª", () => {
+    for (const frase of FRASES_CONHECIDAS) {
+      for (const indice of [0, 9, 10, 19]) {
+        expect(() => conferirContasNaoPublicas(FRASE_PRIVADA, chaveDa(frase, indice), true), `${frase.split(" ")[0]} ${indice}`).toThrow(/DEPLOYER_PRIVATE_KEY.*pública.*Nada foi enviado/s);
+      }
+      expect(() => conferirContasNaoPublicas(FRASE_PRIVADA, chaveDa(frase, 20), true), `${frase.split(" ")[0]} 20`).not.toThrow();
+    }
+  });
+
+  it("na rede local (31337 e 1337) nada disso é barrado: o setup:anvil usa a frase e a chave do Anvil", () => {
+    for (const chainId of [31337, 1337]) {
+      expect(ehRedePublica(chainId)).toBe(false);
+      for (const frase of FRASES_CONHECIDAS) expect(() => conferirContasNaoPublicas(frase, chaveDa(frase, 19), ehRedePublica(chainId))).not.toThrow();
+    }
+    expect(ehRedePublica(11155111)).toBe(true);
+  });
 
   it("em rede pública recusa a frase do Anvil e a dos vetores do BIP39, mesmo com espaços diferentes", () => {
     for (const frase of [FRASE_ANVIL, `  ${FRASE_ANVIL.replaceAll(" ", "   ")} `, FRASE_VETOR]) {

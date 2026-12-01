@@ -34,6 +34,9 @@
 //
 // Outras opções:
 //   --mesmo-bloco             permite uma segunda foto do mesmo bloco da anterior (em geral é engano)
+//   --mesmo-dia               permite uma segunda foto no mesmo dia (em Brasília) da anterior. Sem ela,
+//                             é recusada: a tabela dia → foto do roteiro (uma foto por dia) se deslocaria.
+//                             Uma foto do mesmo bloco é do mesmo dia: precisa das duas opções
 //   --aceitar-data-do-valor   o valor desta foto já foi publicado à mão no ValorCota com outra data
 //                             (a data do valor não se corrige): publica a raiz mesmo assim
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -82,6 +85,7 @@ async function principal(): Promise<void> {
   const publicar = process.argv.includes("--publicar");
   const semValor = process.argv.includes("--sem-valor");
   const mesmoBloco = process.argv.includes("--mesmo-bloco");
+  const mesmoDia = process.argv.includes("--mesmo-dia");
   const aceitarData = process.argv.includes("--aceitar-data-do-valor");
   const arquivoDoCache = process.env["CACHE_ARQUIVO"]?.trim() || fileURLToPath(new URL("../web/public/cache.json", import.meta.url));
   const pastaDasFotos = process.env["FOTOS_PASTA"]?.trim() || fileURLToPath(new URL("../web/public/fotos", import.meta.url));
@@ -113,7 +117,11 @@ async function principal(): Promise<void> {
   // Enviar: um RPC só, com a espera no 429 (scripts/rpc.ts). Ler: principal e reserva, com novas tentativas
   // também para os erros passageiros que não são 429 (scripts/rpc-tolerante.ts). Falha em tudo continua erro.
   const transporte = transporteDosComandos(variavel("SEPOLIA_RPC_URL"));
-  const leitura = transporteTolerante([variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim() ?? ""]);
+  // O transporte de leitura confere o chainId de cada RPC antes de usá-lo e descarta o de outra rede
+  // (revisão de 01/12: um getBlock vindo de uma reserva de outra rede daria a data errada no ValorCota).
+  const leitura = transporteTolerante([variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim() ?? ""], chainId, {
+    avisar: (texto) => console.log(`snapshot: AVISO: ${texto}`),
+  });
   const publico = createPublicClient({ transport: leitura, cacheTime: 0 });
   if ((await publico.getChainId()) !== chainId) throw new Error(`o RPC não está na rede ${chainId}`);
 
@@ -179,6 +187,22 @@ async function principal(): Promise<void> {
       } else if (!mesmoBloco) {
         throw new Error(`a foto ${snapshotId - 1n} já é do bloco ${blocoDaFoto}: rode o indexador para avançar (ou use --mesmo-bloco)`);
       }
+    }
+  }
+
+  // Uma foto por dia: a foto anterior é do mesmo dia em Brasília? Uma segunda foto no mesmo dia
+  // deslocaria a tabela dia → foto do roteiro (revisão de 01/12). Na retomada, a "anterior" é esta mesma.
+  if (snapshotId > 1n && !retomada) {
+    const [, blocoAnterior] = (await publico.readContract({ address: cadeados, abi: ABI_CADEADOS, functionName: "raizDe", args: [snapshotId - 1n] })) as readonly [Hex, bigint, number];
+    const diaAnterior = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: blocoAnterior })).timestamp));
+    if (diaAnterior === dataISO) {
+      if (!mesmoDia) {
+        throw new Error(
+          `a foto ${snapshotId - 1n} já é do dia ${dataISO} (dia em Brasília do bloco ${blocoAnterior}), o mesmo desta: uma segunda foto no mesmo dia ` +
+            "desloca a tabela dia → foto do roteiro. Espere o dia seguinte; se for mesmo uma segunda foto hoje, use --mesmo-dia",
+        );
+      }
+      console.log(`  AVISO: --mesmo-dia: a foto ${snapshotId - 1n} também é do dia ${dataISO}`);
     }
   }
 
@@ -259,7 +283,10 @@ async function principal(): Promise<void> {
 
   if (!publicar) {
     if (retomada) {
-      console.log(`  falta: ${[!fotoNoDisco && "gravar a foto", valorAPublicar && "publicar o valor", faltaValor && "informar e publicar o valor"].filter(Boolean).join("; ") || "nada"}`);
+      const semTx = fotoNoDisco && !temTxRaiz(arquivoDaFoto);
+      console.log(
+        `  falta: ${[!fotoNoDisco && "gravar a foto", semTx && "acrescentar o txRaiz à foto", valorAPublicar && "publicar o valor", faltaValor && "informar e publicar o valor"].filter(Boolean).join("; ") || "nada"}`,
+      );
     }
     console.log("snapshot: ENSAIO. Nada foi gravado nem publicado. Para publicar: npm run snapshot -w scripts -- --publicar");
     return;
@@ -268,6 +295,11 @@ async function principal(): Promise<void> {
     throw new Error("sem preço e câmbio, a foto ficaria sem valor em reais: informe PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6, ou use --sem-valor para publicar só a raiz");
   }
   if (!conta) throw new Error("falta a variável ADMIN_PRIVATE_KEY (ou DEPLOYER_PRIVATE_KEY) no .env");
+  // As transações vão SÓ pelo principal: a leitura pode ter descartado o principal e seguido pela reserva.
+  const redeDoEnvio = await createPublicClient({ transport: transporte }).getChainId();
+  if (redeDoEnvio !== chainId) {
+    throw new Error(`o RPC de envio (SEPOLIA_RPC_URL) está na rede ${redeDoEnvio}, e a esperada é a ${chainId}: confira CHAIN_ID e SEPOLIA_RPC_URL`);
+  }
   const carteira = createWalletClient({ account: conta, transport: transporte });
   const esperar = (hash: Hex) => publico.waitForTransactionReceipt({ hash, timeout: esperaSegundos * 1000 });
 
@@ -349,6 +381,9 @@ async function principal(): Promise<void> {
     throw new Error("o que o contrato guarda para esta foto (raiz, bloco ou quantidade de linhas) é diferente do que foi gravado no arquivo");
   }
   console.log(`snapshot: foto gravada em ${arquivoDaFoto} (cache usado: ${copiaDoCache})`);
+  // Retomada, ou raiz publicada por uma transação de rodada anterior: a foto pode ter ficado sem o
+  // txRaiz (o processo caiu entre o recibo e a gravação). Procura a transação pelo evento e acrescenta.
+  await acrescentarTxRaiz(publico, cadeados, arquivoDaFoto, snapshotId, raiz, blocoDaFoto);
 
   if (!pedidoDoValor) {
     if (faltaValor) {
@@ -385,6 +420,68 @@ async function principal(): Promise<void> {
     console.log(`snapshot: valor da foto ${snapshotId} publicado na transação ${hashDoValor}`);
   }
   situacao = null;
+}
+
+/** Blocos por consulta de eventos na busca do txRaiz (o thirdweb aceita até 1.000) e quantas consultas, no máximo. */
+const FAIXA_DA_BUSCA = 1000n;
+const CONSULTAS_DA_BUSCA = 100;
+
+/** A foto no disco já tem um txRaiz? Arquivo ilegível conta como "não". */
+function temTxRaiz(arquivo: string): boolean {
+  try {
+    const t = (JSON.parse(readFileSync(arquivo, "utf8")) as { txRaiz?: unknown }).txRaiz;
+    return typeof t === "string" && t !== "";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Acrescenta o txRaiz (seção 6.3) à foto do disco que não o tem: busca o evento RaizPublicada daquela
+ * foto (snapshotId é indexado) em faixas, a partir do bloco da foto (a raiz só pode ser publicada
+ * depois dele). Nunca apaga nem troca um txRaiz que já existe. Não achou: avisa e segue, sem falhar.
+ */
+async function acrescentarTxRaiz(
+  publico: ReturnType<typeof createPublicClient>,
+  cadeados: Endereco,
+  arquivo: string,
+  snapshotId: bigint,
+  raiz: Hex,
+  blocoDaFoto: bigint,
+): Promise<void> {
+  if (temTxRaiz(arquivo)) return;
+  let achado: Hex | null = null;
+  let porque = "";
+  let ultimoLido = blocoDaFoto - 1n;
+  try {
+    const ponta = await publico.getBlockNumber();
+    for (let de = blocoDaFoto, consulta = 0; de <= ponta && consulta < CONSULTAS_DA_BUSCA && achado === null; de += FAIXA_DA_BUSCA, consulta++) {
+      const ate = de + FAIXA_DA_BUSCA - 1n < ponta ? de + FAIXA_DA_BUSCA - 1n : ponta;
+      const logs = await publico.getContractEvents({ address: cadeados, abi: ABI_CADEADOS, eventName: "RaizPublicada", args: { snapshotId }, fromBlock: de, toBlock: ate, strict: true });
+      for (const log of logs) {
+        if (!log.removed && log.args.snapshotId === snapshotId && log.args.raiz.toLowerCase() === raiz.toLowerCase() && log.args.bloco === blocoDaFoto) {
+          achado = log.transactionHash;
+          break;
+        }
+      }
+      ultimoLido = ate;
+    }
+    if (achado === null) porque = ` nos blocos ${blocoDaFoto} a ${ultimoLido}`;
+  } catch (erro) {
+    const curto = (erro as { shortMessage?: unknown }).shortMessage;
+    porque = `: a busca de eventos falhou (${typeof curto === "string" ? curto : erro instanceof Error ? (erro.message.split("\n")[0] ?? "") : String(erro)})`;
+  }
+  if (achado === null) {
+    console.log(
+      `snapshot: AVISO: não achei a transação da raiz da foto ${snapshotId} (evento RaizPublicada)${porque}. A foto segue sem o txRaiz; ` +
+        "a raiz está publicada, e rodar este comando de novo mais tarde tenta outra vez",
+    );
+    return;
+  }
+  // Relê o arquivo agora e só acrescenta o campo: o resto da foto fica como está.
+  const naFoto = JSON.parse(readFileSync(arquivo, "utf8")) as Record<string, unknown>;
+  writeFileSync(arquivo, JSON.stringify({ ...naFoto, txRaiz: achado }, null, 2) + "\n");
+  console.log(`snapshot: txRaiz acrescentado à foto ${snapshotId}: ${achado} (achado pelo evento RaizPublicada)`);
 }
 
 /** O arquivo da foto já existe com a mesma raiz e os mesmos dados de cabeçalho? Arquivo ilegível conta como "não". */

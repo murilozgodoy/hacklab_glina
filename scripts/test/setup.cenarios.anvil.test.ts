@@ -19,7 +19,9 @@ import { HARDFORK_PADRAO, subirAnvil, subirIntermediario, temFoundry, type Anvil
 
 // Frase e chave que não são públicas, para os casos que simulam a Sepolia passarem da trava
 // contra as contas do Anvil e chegarem à conferência que testam. Nada é enviado com elas.
-const CONTAS_NAO_PUBLICAS = { mnemonico: "legal winner thank year wave sausage worth useful legal winner thank yellow", chaveDoAdmin: `0x${"11".repeat(32)}` as const };
+// A frase foi gerada uma vez (viem, generateMnemonic) só para os testes: não é de nenhuma ferramenta
+// (a "legal winner …" dos vetores do BIP39 passou a ser barrada pela trava, revisão de 01/12).
+const CONTAS_NAO_PUBLICAS = { mnemonico: "popular universe soon scheme skull lens truck time enroll lounge hill else", chaveDoAdmin: `0x${"11".repeat(32)}` as const };
 
 const CHAVE_ANVIL = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 const FRASE = "test test test test test test test test test test test junk";
