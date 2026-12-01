@@ -1,3 +1,4 @@
+import { RecarregarAoTrocarLink } from "@/components/RecarregarAoTrocarLink";
 import { setRequestLocale } from "next-intl/server";
 import { Provador } from "./Provador";
 
@@ -10,6 +11,7 @@ export default async function Provar({ params }: { params: Promise<{ locale: str
   return (
     <main id="conteudo">
       <Provador locale={locale} />
+      <RecarregarAoTrocarLink />
     </main>
   );
 }
