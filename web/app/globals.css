@@ -185,7 +185,9 @@ button {
   font-weight: 600;
   transition: background-color var(--rapido) var(--curva), transform var(--rapido) var(--curva);
 }
-button:hover:not(:disabled) {
+/* :not(.botao): um <button class="botao botao-primario"> mantém a cor de .botao-primario:hover;
+   sem isso, este seletor ganhava e o texto branco ficava sobre fundo claro. */
+button:not(.botao):hover:not(:disabled) {
   background: var(--superficie-2);
 }
 button:active:not(:disabled) {

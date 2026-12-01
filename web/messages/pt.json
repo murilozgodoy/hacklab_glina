@@ -82,11 +82,79 @@
   },
   "provar": {
     "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
-    "emBreve": "A geração do comprovante aparece aqui."
+    "explicacao": "Você comprova que tem pelo menos um valor em cotas. Quem pediu não vê sua carteira, seu saldo exato nem seu histórico. Tudo é calculado neste aparelho.",
+    "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
+    "colarPedido": "Link ou código do pedido",
+    "abrirPedido": "Abrir pedido",
+    "criarPedido": "Não tem um pedido? Crie um para testar.",
+    "pediram": "Pediram para você comprovar: {comparacao} {valor} em cotas em {data}. Motivo: {motivo}.",
+    "pelomenos": "pelo menos",
+    "maisDe": "mais de",
+    "escolha": "Escolha a carteira de exemplo",
+    "escolhaExplicacao": "Nesta demonstração, as carteiras de exemplo já trazem o segredo do cadeado. Numa versão real, ele ficaria guardado só no seu aparelho.",
+    "exemplo": {
+      "passa-60-mil": "Carteira de exemplo A",
+      "nao-passa": "Carteira de exemplo B",
+      "passa-1-milhao": "Carteira de exemplo C",
+      "outra": "Carteira de exemplo"
+    },
+    "gerar": "Gerar comprovante",
+    "gerando": "Gerando o comprovante neste aparelho…",
+    "situacao": {
+      "FOTO_DE_OUTRA_DATA": "O registro público baixado é de outra data. Nada foi gerado.",
+      "CADEADO_FORA_DA_FOTO": "Esta carteira não tem cadeado registrado na data pedida. Nada foi gerado.",
+      "SALDO_INSUFICIENTE": "O saldo desta carteira naquela data não chega ao valor pedido. Nada foi gerado, e quem pediu não fica sabendo de nada."
+    },
+    "pronto": "Comprovante pronto",
+    "prontoExplicacao": "Devolva este link para quem pediu. Ele mostra só \"confirmado\" ou \"não confirmado\".",
+    "linkDoComprovante": "Link do comprovante",
+    "seCortar": "Se o link for cortado no aplicativo de mensagens, copie o comprovante inteiro abaixo e peça para colarem na tela de conferência.",
+    "comprovante": "Comprovante (texto completo)",
+    "duasPartes": "Abrir como quem pediu, nesta tela",
+    "tempo": "Gerado em {ms} ms, neste aparelho.",
+    "semExemplos": "Não há carteiras de exemplo disponíveis."
   },
   "verificar": {
     "titulo": "Conferir um comprovante",
-    "emBreve": "A conferência do comprovante aparece aqui."
+    "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você não vê a carteira, o saldo nem o histórico dela.",
+    "passo1": "1. Faça o pedido",
+    "motivo": "Para que é o comprovante?",
+    "valor": "Valor mínimo, em reais",
+    "sugestoes": "Sugestões:",
+    "gerarPedido": "Gerar pedido",
+    "gerando": "Gerando o pedido…",
+    "pedidoPronto": "Pedido pronto",
+    "resumoPedido": "Você está pedindo: {comparacao} {valor} em cotas em {data}. Motivo: {motivo}.",
+    "pelomenos": "pelo menos",
+    "maisDe": "mais de",
+    "enviar": "Envie este link para a pessoa. Ela abre, gera o comprovante no aparelho dela e devolve outro link.",
+    "linkDoPedido": "Link do pedido",
+    "naoGuardou": "Este navegador não deixou guardar o pedido. Mantenha esta aba aberta até conferir o comprovante.",
+    "duasPartes": "Fazer as duas partes nesta tela",
+    "duasPartesExplicacao": "Para testar: abre a tela de quem comprova, neste mesmo navegador.",
+    "passo2": "2. Confira o comprovante",
+    "colar": "Cole aqui o link ou o comprovante que você recebeu",
+    "conferir": "Conferir",
+    "conferindo": "Conferindo…",
+    "confirmado": "✓ Confirmado: tem {comparacao} {valor} em cotas em {data}. Motivo: {motivo}.",
+    "naoConfirmado": "✗ Não confirmado.",
+    "comoFunciona": {
+      "titulo": "Como isso funciona?",
+      "frase": "Quem gerou este comprovante conhece o segredo de um cadeado registrado que tinha {comparacao} {cotas} cotas na foto de {data}. Não revelou qual cadeado é.",
+      "conversao": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}).",
+      "grupo": "{n, plural, one {# cadeado tinha} other {# cadeados tinham}} esse mínimo naquela foto. Quanto mais, mais difícil saber de quem é o comprovante.",
+      "grupoPequeno": "Atenção: são menos de 5. A privacidade deste comprovante é fraca.",
+      "checagens": "O que foi conferido neste aparelho",
+      "item": {
+        "PROVA": "A prova matemática é válida",
+        "RAIZ": "A raiz da foto é a publicada no contrato",
+        "DESAFIO": "O comprovante foi feito para este pedido",
+        "MINIMO": "O mínimo em cotas é o recalculado aqui",
+        "NULLIFIER": "Marca de repetição lida (nullifier)"
+      },
+      "tempo": "Conferido em {ms} ms, sem enviar nada a um servidor.",
+      "auditar": "Qualquer pessoa pode recalcular a raiz da foto com dados públicos: npm run auditar-raiz -w scripts -- {foto}"
+    }
   },
   "diagnostico": {
     "titulo": "Diagnóstico do comprovante",
@@ -126,5 +194,61 @@
     },
     "abrirSemIsolamento": "Abrir esta página sem isolamento, para medir o pior caso",
     "abrirComIsolamento": "Abrir esta página com isolamento"
+  },
+  "comprovante": {
+    "motivo": {
+      "ALUGUEL": "aluguel",
+      "FINANCIAMENTO": "financiamento",
+      "EMPRESTIMO": "garantia de empréstimo",
+      "INVESTIDOR_QUALIFICADO": "investidor qualificado"
+    },
+    "dadosDeDesenvolvimento": "Dados de desenvolvimento, fictícios. Esta tela ainda não está lendo a rede de teste.",
+    "semIsolamento": "Este navegador abriu a página no modo mais lento. Tudo funciona, mas pode demorar mais.",
+    "preparando": "Preparando a página…",
+    "etapa": {
+      "carregando": "Carregando o que é preciso neste aparelho…",
+      "calculando": "Calculando…",
+      "pronto": "Pronto."
+    },
+    "copiar": "Copiar",
+    "copiado": "Copiado",
+    "naoCopiou": "Não deu para copiar. Selecione o texto e copie.",
+    "naoMostra": {
+      "titulo": "O que este comprovante não mostra",
+      "lastro": "Não mostra que os ativos por trás da cota existem ou foram auditados.",
+      "pagamento": "Não mostra que houve pagamento pelas cotas.",
+      "renda": "Não mostra renda. Mostra só o patrimônio em cotas numa data.",
+      "foraDoFundo": "Não mostra o patrimônio fora deste fundo.",
+      "pessoa": "Não mostra quem é a pessoa. Mostra que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou.",
+      "preco": "O preço da cota e o câmbio são os publicados pela gestora para aquela data. Nesta demonstração, são fictícios."
+    },
+    "falha": {
+      "PEDIDO_MALFORMADO": "O pedido está ilegível ou incompleto. Peça para enviarem de novo.",
+      "RESPOSTA_MALFORMADA": "O comprovante está ilegível ou incompleto. Peça para enviarem de novo, copiando o comprovante inteiro.",
+      "ERRO_INESPERADO": "Algo deu errado. Tente de novo.",
+      "PROVA_INVALIDA": "O comprovante não é válido.",
+      "PROVA_NAO_CONFERIDA": "Não foi possível conferir o comprovante neste aparelho. Tente de novo.",
+      "SNAPSHOT_DIFERENTE": "O comprovante é de outra data, diferente da que foi pedida.",
+      "RAIZ_NAO_PUBLICADA": "Não existe registro público para a data deste comprovante.",
+      "RAIZ_DIFERENTE": "O comprovante não bate com o registro público daquela data.",
+      "PEDIDO_ADULTERADO": "O pedido foi alterado depois de criado. Faça um pedido novo.",
+      "DESAFIO_DIFERENTE": "Este comprovante foi feito para outro pedido.",
+      "VALOR_AUSENTE": "O preço da cota daquela data não foi publicado.",
+      "VALOR_INVALIDO": "O preço da cota publicado para aquela data não é válido.",
+      "MINIMO_DO_PEDIDO_DIFERENTE": "O valor do pedido não bate com o preço da cota publicado.",
+      "MINIMO_DIFERENTE": "O comprovante foi feito para um valor diferente do pedido.",
+      "FONTE_INDISPONIVEL": "Não foi possível consultar o registro público agora. Isso não quer dizer que o comprovante é falso. Tente de novo em instantes.",
+      "SEM_PEDIDO": "Este comprovante não responde a um pedido feito neste navegador. Abra-o no mesmo navegador em que o pedido foi criado.",
+      "SEM_FOTO": "Ainda não há uma data com registro público para comprovar.",
+      "FOTO_NAO_CONFERE": "O registro público baixado não bate com o que está publicado. Nada foi gerado.",
+      "VALOR_DO_PEDIDO_INVALIDO": "Digite o valor em reais, só com números, maior que zero."
+    },
+    "aviso": {
+      "VALOR_CORRIGIDO_DEPOIS": "A gestora corrigiu o preço da cota depois que o pedido foi feito. A conferência usou o preço que valia no pedido.",
+      "NULLIFIER_REPETIDO": "Este comprovante já foi conferido aqui antes, para este mesmo pedido.",
+      "VERSAO_ATUAL_INDISPONIVEL": "Não foi possível saber se o preço da cota foi corrigido depois do pedido.",
+      "REGISTRO_INDISPONIVEL": "Este navegador não deixou guardar o histórico. Não dá para saber se este comprovante já foi apresentado antes."
+    },
+    "semDados": "Os dados desta demonstração ainda não foram publicados na rede de teste. Assim que forem, esta tela passa a funcionar."
   }
 }

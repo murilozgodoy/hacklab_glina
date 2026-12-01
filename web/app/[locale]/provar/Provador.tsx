@@ -1,0 +1,272 @@
+"use client";
+
+// Tela de quem comprova (seções 4.4 a 4.7 do CLAUDE.md, ADR 0025). Dono: C (Murilo), sobre o
+// núcleo (conferirPedido, prepararEntrada) e o motor do navegador (lib/motor.ts).
+// Tudo acontece no aparelho: a foto pública é baixada inteira e a linha da pessoa é achada aqui.
+// Nenhum pedido ao servidor leva carteira, impressão ou saldo (seção 5.2).
+// Tela principal sem palavra técnica (seção 4.2).
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import type { CodigoFalha, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
+import { CampoDeCodigo, NaoMostra } from "@/components/Comprovante";
+import estilos from "@/components/comprovante.module.css";
+import { ehSemDados, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
+import { extrairCodigo, formatarData, formatarReais } from "@/lib/formatos";
+import { useIsolamento } from "@/lib/isolamento";
+import { obterMotor, type EtapaMotor } from "@/lib/motor";
+
+type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE";
+type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
+type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
+const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao"];
+
+export function Provador({ locale }: { locale: string }) {
+  const t = useTranslations("provar");
+  const tc = useTranslations("comprovante");
+  const isolamento = useIsolamento();
+  const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
+
+  const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
+  // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
+  const [semDados, setSemDados] = useState(false);
+  useEffect(() => {
+    if (!pronto) return;
+    obterDados().then(
+      (dados) => setOrigem(dados.origem),
+      (erro) => setSemDados(ehSemDados(erro)),
+    );
+  }, [pronto]);
+  const [colado, setColado] = useState("");
+  const [abrindo, setAbrindo] = useState(false);
+  const [aberto, setAberto] = useState<PedidoAberto | null>(null);
+  const [falha, setFalha] = useState<FalhaDaTela | null>(null);
+  const [exemplos, setExemplos] = useState<Exemplo[] | null>(null);
+  const [escolhido, setEscolhido] = useState<string | null>(null);
+
+  const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
+  const [gerando, setGerando] = useState(false);
+  const [situacao, setSituacao] = useState<Situacao | null>(null);
+  const [feito, setFeito] = useState<{ codigo: string; ms: number } | null>(null);
+  const jaAbriuOLink = useRef(false);
+
+  const comparacao = (estrito: boolean) => (estrito ? t("maisDe") : t("pelomenos"));
+
+  async function abrirPedido(texto: string) {
+    setFalha(null);
+    setAberto(null);
+    setFeito(null);
+    setSituacao(null);
+    setAbrindo(true);
+    try {
+      const nucleo = await import("@hacklab/nucleo");
+      const dados = await obterDados();
+      setOrigem(dados.origem);
+      let pedido: Pedido;
+      try {
+        pedido = nucleo.decodificarPedido(extrairCodigo(texto));
+      } catch {
+        setFalha("PEDIDO_MALFORMADO");
+        return;
+      }
+      // Antes de gerar: o pedido é coerente? Sem isso ele poderia mostrar um valor e levar outro.
+      const conferencia = await nucleo.conferirPedido({ pedido, fontes: dados.fontes });
+      if (!conferencia.ok || conferencia.dados === null) {
+        setFalha(conferencia.falha ?? "ERRO_INESPERADO");
+        return;
+      }
+      setAberto({ pedido, dados: conferencia.dados });
+      const lista = await dados.exemplos();
+      setExemplos(lista);
+      setEscolhido(lista[0]?.rotulo ?? null);
+    } catch {
+      setFalha("FONTE_INDISPONIVEL");
+    } finally {
+      setAbrindo(false);
+    }
+  }
+
+  async function gerar() {
+    const exemplo = exemplos?.find((e) => e.rotulo === escolhido);
+    if (!aberto || !exemplo) return;
+    setFalha(null);
+    setSituacao(null);
+    setFeito(null);
+    setGerando(true);
+    try {
+      const nucleo = await import("@hacklab/nucleo");
+      const dados = await obterDados();
+      const { pedido } = aberto;
+
+      // A foto baixada só vale se a raiz recalculada aqui for a publicada no contrato.
+      const fotoBaixada = await dados.foto(pedido.snapshotId);
+      const raizPublicada = await dados.fontes.raizPublicada(pedido.snapshotId);
+      if (!(await nucleo.conferirFoto(fotoBaixada, raizPublicada))) {
+        setFalha("FOTO_NAO_CONFERE");
+        return;
+      }
+      const segredo = nucleo.hexParaCampo(exemplo.segredo);
+      if (segredo === null) {
+        setFalha("ERRO_INESPERADO");
+        return;
+      }
+      const preparo = await nucleo.prepararEntrada({ segredo, foto: nucleo.validarFoto(fotoBaixada), pedido });
+      if (preparo.situacao !== "PRONTO") {
+        setSituacao(preparo.situacao);
+        return;
+      }
+
+      const inicio = performance.now();
+      const motor = await obterMotor({ aoProgredir: setEtapa });
+      const comprovante = await motor.gerarComprovante(preparo.entrada);
+      const codigo = nucleo.codificarResposta(nucleo.montarResposta(comprovante, pedido.snapshotId));
+      setFeito({ codigo, ms: Math.round(performance.now() - inicio) });
+    } catch {
+      setFalha("ERRO_INESPERADO");
+    } finally {
+      setGerando(false);
+      setEtapa(null);
+    }
+  }
+
+  // O link do pedido traz o código depois do "#": abre sozinho.
+  useEffect(() => {
+    if (!pronto || jaAbriuOLink.current) return;
+    jaAbriuOLink.current = true;
+    const doLink = extrairCodigo(window.location.hash);
+    if (doLink !== "") {
+      setColado(doLink);
+      void abrirPedido(doLink);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pronto]);
+
+  const linkDoComprovante = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/verificar#${feito.codigo}` : "";
+
+  return (
+    <div className={estilos.bloco}>
+      <h1>{t("titulo")}</h1>
+      <p>{t("explicacao")}</p>
+      {origem === "desenvolvimento" && <p className={estilos.aviso}>{tc("dadosDeDesenvolvimento")}</p>}
+      {isolamento === "sem-isolamento" && <p className={estilos.aviso}>{tc("semIsolamento")}</p>}
+      {!pronto && <p role="status">{tc("preparando")}</p>}
+      {semDados && (
+        <p role="alert" className={estilos.aviso} data-campo="sem-dados">
+          {tc("semDados")}
+        </p>
+      )}
+
+      {!aberto && (
+        <section className="cartao">
+          <div className={estilos.bloco}>
+            <p>{t("semPedido")}</p>
+            <div className={estilos.campo}>
+              <label htmlFor="pedido">{t("colarPedido")}</label>
+              <textarea
+                id="pedido"
+                className={`${estilos.texto} ${estilos.codigo}`}
+                value={colado}
+                onChange={(evento) => setColado(evento.target.value)}
+              />
+            </div>
+            <p>
+              <button
+                type="button"
+                className="botao botao-primario"
+                disabled={!pronto || semDados || abrindo || colado.trim() === ""}
+                onClick={() => abrirPedido(colado)}
+              >
+                {t("abrirPedido")}
+              </button>
+            </p>
+            {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
+            <p>
+              <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {falha && (
+        <p role="alert" className={estilos.aviso} data-campo="falha" data-codigo={falha}>
+          {tc(`falha.${falha}`)}
+        </p>
+      )}
+
+      {aberto && (
+        <section className="cartao" data-campo="pedido">
+          <div className={estilos.bloco}>
+            <p className={estilos.resultado}>
+              {t("pediram", {
+                comparacao: comparacao(aberto.dados.estrito),
+                valor: formatarReais(aberto.dados.valorBRL6, locale),
+                data: aberto.dados.dataISO ? formatarData(aberto.dados.dataISO, locale) : "",
+                motivo: tc(`motivo.${aberto.dados.motivo}`),
+              })}
+            </p>
+
+            {exemplos !== null && exemplos.length === 0 && <p className={estilos.aviso}>{t("semExemplos")}</p>}
+            {exemplos !== null && exemplos.length > 0 && (
+              <>
+                <fieldset className={estilos.opcoes}>
+                  <legend>{t("escolha")}</legend>
+                  {exemplos.map((e) => (
+                    <label key={e.rotulo} className={estilos.opcao}>
+                      <input
+                        type="radio"
+                        name="exemplo"
+                        value={e.rotulo}
+                        checked={escolhido === e.rotulo}
+                        onChange={() => {
+                          setEscolhido(e.rotulo);
+                          setSituacao(null);
+                          setFeito(null);
+                        }}
+                      />
+                      {t(`exemplo.${ROTULOS_CONHECIDOS.includes(e.rotulo) ? e.rotulo : "outra"}`)}
+                    </label>
+                  ))}
+                </fieldset>
+                <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
+                <p>
+                  <button type="button" className="botao botao-primario" disabled={!pronto || semDados || gerando || escolhido === null} onClick={gerar}>
+                    {gerando ? t("gerando") : t("gerar")}
+                  </button>
+                </p>
+              </>
+            )}
+            {etapa && gerando && (
+              <p role="status">
+                {tc(`etapa.${etapa}`)} <progress aria-label={tc(`etapa.${etapa}`)} />
+              </p>
+            )}
+            {situacao && (
+              <p role="alert" className={estilos.aviso} data-campo="situacao" data-codigo={situacao}>
+                {t(`situacao.${situacao}`)}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {feito && (
+        <section className="cartao" data-campo="comprovante">
+          <div className={estilos.bloco}>
+            <h2>{t("pronto")}</h2>
+            <p>{t("prontoExplicacao")}</p>
+            <CampoDeCodigo id="link-do-comprovante" rotulo={t("linkDoComprovante")} valor={linkDoComprovante} />
+            <p className={estilos.suave}>{t("seCortar")}</p>
+            <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
+            <p>
+              <a className="botao botao-secundario" href={linkDoComprovante} data-campo="duas-partes">
+                {t("duasPartes")}
+              </a>
+            </p>
+            <p className={estilos.suave}>{t("tempo", { ms: feito.ms })}</p>
+          </div>
+        </section>
+      )}
+
+      {feito && <NaoMostra />}
+    </div>
+  );
+}
