@@ -6,3 +6,5 @@ authors = ["Hacklab Glina 2026, D-5"]
 compiler_version = "=1.0.0"
 
 [dependencies]
+# Poseidon2: no Noir 1.0 saiu da biblioteca padrão. Apache-2.0. Conferido igual ao bb.js 6.0.0.
+poseidon = { tag = "v0.4.0", git = "https://github.com/noir-lang/poseidon" }

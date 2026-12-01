@@ -29,6 +29,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0019](0019-reforcos-propostos.md) | Reforços da seção 4.8 | Parte proposta, parte aberta |
 | [0020](0020-divisao-igual-dos-papeis.md) | Divisão igual dos papéis: A = Gabriel, B = Nader, C = Murilo | Aceita |
 | [0021](0021-etherscan-so-no-desenvolvimento.md) | Etherscan só no desenvolvimento (MCP sem chave e verificação), nunca na demo | Proposta |
+| [0022](0022-poseidon2-e-constantes-de-dominio.md) | Poseidon2 do `noir-lang/poseidon` v0.4.0 e do `bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste | Aceita |
 
 ## Ainda sem decisão (sem ADR)
 

@@ -11,3 +11,5 @@
 
 export * from "./tipos";
 export * from "./constantes";
+export * from "./poseidon";
+export * from "./comprovante";

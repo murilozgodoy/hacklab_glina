@@ -12,4 +12,11 @@ export const CODIGO_MOTIVO = {
   INVESTIDOR_QUALIFICADO: 4n,
 } as const;
 
-// DOM_IMPRESSAO e DOM_NULLIFIER: gerados por script para TS e Noir (seção 5.2). A definir.
+/** Módulo do campo BN254: todo valor que entra no Poseidon2 ou no circuito precisa ser menor. */
+export const MODULO_BN254 =
+  21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+
+// Constantes de domínio (ADR 0022). Os mesmos valores estão em circuits/src/constantes.nr;
+// test/constantes.test.ts falha se os dois lados divergirem. Não mudar depois da primeira foto publicada.
+export const DOM_IMPRESSAO = 1n;
+export const DOM_NULLIFIER = 2n;

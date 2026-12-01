@@ -38,3 +38,6 @@ next-env.d.ts
 # Saídas do Foundry e do Noir
 contracts/out/
 circuits/Prover.toml
+
+# Cache do vitest
+.vitest/

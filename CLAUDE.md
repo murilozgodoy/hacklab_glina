@@ -498,7 +498,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - Profundidade fixa 8, ou seja, 256 posições. Folha real = `Poseidon2(impressao, saldo)`. Posição vazia = `0`, o zero do campo. As folhas reais, ordenadas por `impressao` como inteiro, ocupam as posições 0 a n−1. O resto é zero.
 - Nó interno = `Poseidon2(esquerda, direita)`. São sempre 255 hashes, com qualquer número de cadeados. **Não usar `@zk-kit/lean-imt`**: ela não completa a árvore com zeros e sobe o nó sozinho quando falta o irmão, enquanto o circuito espera um `caminho[8]` completo. As raízes não bateriam.
 - `indice` é a posição da folha (0 a 255). No nível k, o bit k do `indice` diz se o nó atual está à direita (1) ou à esquerda (0).
-- A mesma função dos dois lados. No TypeScript, `poseidon2Hash` do `@aztec/bb.js`, na versão que acompanha o `bb` usado para compilar. No Noir, o Poseidon2 na versão travada no `Nargo.toml`. As constantes `DOM_IMPRESSAO` e `DOM_NULLIFIER` ficam num arquivo único, gerado por script para os dois lados.
+- A mesma função dos dois lados. No TypeScript, `poseidon2Hash` do `@aztec-foundation/bb.js` 6.0.0, a versão que acompanha o `bb` usado para compilar. No Noir, `poseidon::poseidon2::Poseidon2` do pacote `noir-lang/poseidon` v0.4.0, travado no `Nargo.toml`. As constantes são `DOM_IMPRESSAO = 1` e `DOM_NULLIFIER = 2`, em `circuits/src/constantes.nr` e `nucleo/src/constantes.ts`. Um teste (`nucleo/test/constantes.test.ts`) falha se os dois lados divergirem (ADR 0022). Não mudar depois da primeira foto publicada.
 - **Teste de vetor cruzado. Primeiro teste do ZK, no dia 1:** o `circuits/vetores.json` traz casos fixos: `Poseidon2(1, 2)`, a impressão de um segredo fixo, uma folha, a raiz de uma árvore com 3 folhas conhecidas e o caminho da folha 2. O teste do `nucleo/` (TypeScript) e o `nargo test` (com os mesmos valores como constantes) conferem os mesmos números. Se alguém atualizar o `bb.js` ou o `nargo`, o teste quebra antes da demo.
 - Mais de 256 cadeados não cabe. O snapshot recusa e avisa.
 
@@ -532,7 +532,6 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
 | `noir-lang/poseidon` v0.4.0 (Poseidon2 do circuito; no Noir 1.0 ele saiu da biblioteca padrão) | Apache-2.0 | Permitido. Conferido em 30/11: `Poseidon2(1, 2)` = `0x038682aa…ed7383` igual no Noir e no `@aztec-foundation/bb.js` 6.0.0 |
-| `noir-lang/poseidon` (só se o Poseidon2 não estiver na biblioteca padrão do Noir 1.0.0) | Apache-2.0 (GitHub, 30/11) | Permitido |
 | `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
 | `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
@@ -686,6 +685,19 @@ Circuito (Noir):
   2. `folha = Poseidon2(impressao, saldo)`, e a folha com `caminho` e `indice` chega na `raiz`
   3. `saldo >= minimo`, comparado como inteiro
   4. `nullifier = Poseidon2(DOM_NULLIFIER, segredo, desafio)`
+
+Motor do comprovante no `nucleo/` (B). As telas só chamam isto:
+
+```ts
+const motor = await criarMotor(circuitoCompilado, { threads });   // circuits/compilado/comprovante.json
+const c = await motor.gerarComprovante({ segredo, saldo, indice, caminho, raiz, minimo, desafio }); // tudo bigint, menos indice
+// c = { prova: Uint8Array, publicos: { raiz, minimo, desafio, nullifier } }
+const ok = await motor.verificarComprovante(c);                    // false para prova ou públicos adulterados
+await motor.destruir();
+```
+
+`poseidon2`, `impressao` e `nullifier` em TypeScript ficam em `nucleo/src/poseidon.ts`, iguais aos do circuito. Constantes de domínio: `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2` (ADR 0022).
+
 
 O que o `/verificar` confere:
 1. a prova é válida;
@@ -950,6 +962,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
+| 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
@@ -958,7 +971,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 21h40, por Gabriel (ambiente conferido, ADR 0021, versões). Antes: 21h30, Nader (papéis definidos, ADR 0020).
+Última atualização: 30/11, 21h50, por Nader (circuito pronto e motor do comprovante provando e verificando no Node).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -975,8 +988,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | Em andamento | Terminar e avisar B e C |
 | Árvore em TypeScript | C | A fazer | Terça, usando os vetores de A |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
-| Circuito ZK | B | A fazer | Teste de hash compatível |
-| Motor do comprovante, conversão e telas de `/provar` e `/verificar` | B | A fazer | Quarta |
+| Circuito ZK | B | **Pronto** (30/11): 4 restrições, 4.357 portas, 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
+| Motor do comprovante (`criarMotor` → `gerarComprovante`, `verificarComprovante`) | B | **Funciona no Node** (30/11): 6 de 6 testes com prova real (válido aceito; mínimo acima do saldo e segredo errado recusados ao gerar; prova com 1 byte trocado, outro mínimo e outro código de pedido recusados ao verificar). 94 ms para gerar no Mac (backend nativo), 14.656 bytes | Medir no navegador e no iPhone; CRS servido pelo próprio site |
+| Conversão reais → cotas e telas de `/provar` e `/verificar` | B | A fazer | Quarta |
 | `/cota`, selos, valor em reais | A | A fazer | Linha do tempo com dados falsos no formato 6.2 |
 | Catálogos `en` e `es` | A | A fazer | Quinta |
 | Teste com 5 pessoas acima de 50 anos | A, B e C (2, 2 e 1) | A fazer | Quarta à noite |

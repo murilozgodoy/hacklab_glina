@@ -14,8 +14,9 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "viem": "2.58.8",
-    "@aztec-foundation/bb.js": "6.0.0"
+    "@aztec-foundation/bb.js": "6.0.0",
+    "@noir-lang/noir_js": "1.0.0",
+    "viem": "2.58.8"
   },
   "devDependencies": {
     "vitest": "5.1.2"
