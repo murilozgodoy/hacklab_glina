@@ -20,6 +20,14 @@
     "resgate": {
       "feito": "Você resgatou {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}.",
       "semMovimentacao": "Existe um registro de resgate de {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a saída dessas cotas não aparece no histórico."
+    },
+    "tentativa": {
+      "suaCarteiraBloqueada": "Você tentou enviar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para a carteira {contraparte}, mas a sua carteira estava bloqueada. Nada foi movido.",
+      "destinoBloqueado": "Você tentou enviar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para a carteira {contraparte}, mas ela estava bloqueada. Nada foi movido.",
+      "recebimentoRecusado": "A carteira {contraparte} tentou enviar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a sua carteira estava bloqueada. Nada foi movido.",
+      "origemBloqueada": "A carteira {contraparte} tentou enviar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas ela estava bloqueada. Nada foi movido.",
+      "emissaoRecusada": "Houve uma tentativa de emitir {n, plural, one {{quantidade} cota} other {{quantidade} cotas}} para você, mas a sua carteira estava bloqueada. Nada foi emitido.",
+      "resgateRecusado": "Você tentou resgatar {n, plural, one {{quantidade} cota} other {{quantidade} cotas}}, mas a sua carteira estava bloqueada. Nada foi resgatado."
     }
   }
 }

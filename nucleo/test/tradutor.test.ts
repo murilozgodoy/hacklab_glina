@@ -19,6 +19,7 @@ import {
   logResgate,
   logTransfer,
   resgate,
+  tentativa,
   transferencia,
   tx,
 } from "./apoio/fabrica";
@@ -291,6 +292,81 @@ describe("traduzir: ordem, repetição e carteira", () => {
     const maiuscula = `0x${MARIA.slice(2).toUpperCase()}` as Endereco;
     const frases = traduzir(historia, { carteira: maiuscula, explorador: `${EXPLORADOR}/` });
     expect(frases).toEqual(traduzir(historia, daMaria));
+  });
+});
+
+describe("traduzir: tentativas recusadas por bloqueio", () => {
+  // Maria recebe 100, é bloqueada no bloco 20 e desbloqueada no bloco 40.
+  const historia = [
+    ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+    bloqueio({ tx: 2, bloco: 20, logIndex: 0, carteira: MARIA, motivo: "revisão cadastral" }),
+    desbloqueio({ tx: 5, bloco: 40, logIndex: 0, carteira: MARIA }),
+    transferencia({ tx: 6, bloco: 50, logIndex: 0, de: MARIA, para: JOAO, quantidade: cotas(10) }),
+  ];
+  const enviouBloqueada = tentativa({ tx: 3, bloco: 30, de: MARIA, para: JOAO, quantidade: cotas(7), bloqueada: MARIA });
+  const comTentativas = (tentativas: ReturnType<typeof tentativa>[], carteira = MARIA) =>
+    traduzir(historia, { carteira, explorador: EXPLORADOR, tentativasRecusadas: tentativas });
+
+  it("entra no lugar certo da linha do tempo, com o selo de informado e sem mexer no saldo", () => {
+    const frases = comTentativas([enviouBloqueada]);
+    expect(frases.map((f) => f.chave)).toEqual([
+      "evento.emissao.recebida",
+      "evento.bloqueio.comMotivo",
+      "evento.tentativa.suaCarteiraBloqueada",
+      "evento.desbloqueio.feito",
+      "evento.transferencia.enviada",
+    ]);
+    const frase = frases[2]!;
+    expect(frase.selo).toBe("INFORMADO");
+    expect(frase.eventoId).toBe(tx(3));
+    expect(frase.linkProva).toBe(`${EXPLORADOR}/tx/${tx(3)}`);
+    expect(frase.params).toMatchObject({ quantidade: "7", contraparte: JOAO, saldoDepois: "100", data: "2026-12-01" });
+    expect(frasePt(frase)).toBe(
+      `Você tentou enviar 7 cotas para a carteira ${JOAO}, mas a sua carteira estava bloqueada. Nada foi movido.`,
+    );
+    expect(campo(frase, "tentativa.quantidade")).toEqual({ campo: "tentativa.quantidade", valor: cotas(7), trecho: "quantidade" });
+    expect(campo(frase, "tentativa.motivo")?.valor).toBe("CARTEIRA_BLOQUEADA");
+    expect(campo(frase, "tentativa.fonte")?.valor).toBe("script de setup");
+    expect(frases[4]!.params["saldoDepois"]).toBe("90"); // a tentativa não tirou nada
+  });
+
+  it("a mesma tentativa, vista por quem receberia", () => {
+    const frase = comTentativas([enviouBloqueada], JOAO).find((f) => f.chave.startsWith("evento.tentativa"))!;
+    expect(frase.chave).toBe("evento.tentativa.origemBloqueada");
+    expect(frasePt(frase)).toBe(`A carteira ${MARIA} tentou enviar 7 cotas para você, mas ela estava bloqueada. Nada foi movido.`);
+  });
+
+  it("o bloqueio vale nos dois sentidos: destino bloqueado, visto pelos dois lados", () => {
+    const paraBloqueada = tentativa({ tx: 4, bloco: 31, de: JOAO, para: MARIA, quantidade: cotas(3), bloqueada: MARIA });
+    const daMariaBloqueada = comTentativas([paraBloqueada]).find((f) => f.chave.startsWith("evento.tentativa"))!;
+    expect(daMariaBloqueada.chave).toBe("evento.tentativa.recebimentoRecusado");
+    expect(frasePt(daMariaBloqueada)).toBe(
+      `A carteira ${JOAO} tentou enviar 3 cotas para você, mas a sua carteira estava bloqueada. Nada foi movido.`,
+    );
+    const doJoaoQueEnviou = comTentativas([paraBloqueada], JOAO).find((f) => f.chave.startsWith("evento.tentativa"))!;
+    expect(doJoaoQueEnviou.chave).toBe("evento.tentativa.destinoBloqueado");
+    expect(frasePt(doJoaoQueEnviou)).toBe(`Você tentou enviar 3 cotas para a carteira ${MARIA}, mas ela estava bloqueada. Nada foi movido.`);
+  });
+
+  it("emissão e resgate recusados com a carteira bloqueada", () => {
+    const emissaoRecusada = tentativa({ tx: 7, bloco: 32, de: null, para: MARIA, quantidade: cotas(50), bloqueada: MARIA });
+    const resgateRecusado = tentativa({ tx: 8, bloco: 33, de: MARIA, para: null, quantidade: cotas(1), bloqueada: MARIA });
+    const frases = comTentativas([resgateRecusado, emissaoRecusada]).filter((f) => f.chave.startsWith("evento.tentativa"));
+    expect(frases.map((f) => frasePt(f))).toEqual([
+      "Houve uma tentativa de emitir 50 cotas para você, mas a sua carteira estava bloqueada. Nada foi emitido.",
+      "Você tentou resgatar 1 cota, mas a sua carteira estava bloqueada. Nada foi resgatado.",
+    ]);
+  });
+
+  it("tentativa repetida aparece uma vez; a de outras carteiras e a sem bloco não entram", () => {
+    const deOutros = tentativa({ tx: 9, bloco: 30, de: JOAO, para: ANA, quantidade: cotas(1), bloqueada: ANA });
+    const semBloco = { ...enviouBloqueada, txHash: tx(10), bloco: undefined as unknown as number };
+    const frases = comTentativas([enviouBloqueada, { ...enviouBloqueada }, deOutros, semBloco]);
+    expect(frases.filter((f) => f.chave.startsWith("evento.tentativa"))).toHaveLength(1);
+  });
+
+  it("sem a lista de tentativas, a linha do tempo é a de antes", () => {
+    expect(comTentativas([])).toEqual(traduzir(historia, daMaria));
   });
 });
 

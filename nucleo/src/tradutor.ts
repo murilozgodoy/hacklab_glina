@@ -10,7 +10,7 @@ import {
   temReferencia,
   type Movimento,
 } from "./movimentos";
-import type { Endereco, Evento, FraseTraduzida, Selo } from "./tipos";
+import type { Endereco, Evento, FraseTraduzida, Selo, TentativaRecusada } from "./tipos";
 
 /** Todas as chaves que o tradutor pode devolver. Cada uma precisa existir nos catálogos. */
 export const CHAVES = {
@@ -25,6 +25,13 @@ export const CHAVES = {
   DESBLOQUEIO: "evento.desbloqueio.feito",
   RESGATE: "evento.resgate.feito",
   RESGATE_SEM_MOVIMENTACAO: "evento.resgate.semMovimentacao",
+  // Tentativas recusadas por bloqueio (não deixam evento; vêm da lista do script de setup)
+  TENTATIVA_SUA_CARTEIRA_BLOQUEADA: "evento.tentativa.suaCarteiraBloqueada",
+  TENTATIVA_DESTINO_BLOQUEADO: "evento.tentativa.destinoBloqueado",
+  TENTATIVA_RECEBIMENTO_RECUSADO: "evento.tentativa.recebimentoRecusado",
+  TENTATIVA_ORIGEM_BLOQUEADA: "evento.tentativa.origemBloqueada",
+  TENTATIVA_EMISSAO_RECUSADA: "evento.tentativa.emissaoRecusada",
+  TENTATIVA_RESGATE_RECUSADO: "evento.tentativa.resgateRecusado",
 } as const;
 
 export type ContextoTraducao = {
@@ -34,6 +41,12 @@ export type ContextoTraducao = {
   explorador: string;
   /** Casas decimais da cota. Padrão: 6. */
   decimals?: number;
+  /**
+   * Tentativas recusadas por bloqueio (`cache.tentativasRecusadas`). Entram na linha do tempo
+   * pelo bloco, com o selo INFORMADO: a página não as descobre sozinha, quem informa é a lista
+   * publicada pelo script de setup, e o link leva à transação recusada no explorador.
+   */
+  tentativasRecusadas?: readonly TentativaRecusada[];
 };
 
 /**
@@ -163,11 +176,73 @@ function escolher(m: Movimento, voce: Endereco): { chave: string; selo: Selo; pa
   }
 }
 
+function datas(timestamp: number): { data: string; dataHora: string } {
+  // Evento sem hora válida não derruba a linha do tempo: a data fica vazia.
+  const instante = new Date(timestamp * 1000);
+  const dataHora = Number.isNaN(instante.getTime()) ? "" : instante.toISOString().slice(0, 19) + "Z";
+  return { data: dataHora.slice(0, 10), dataHora };
+}
+
+/** Frase de uma tentativa recusada, vista pela carteira `voce`. `null` se ela não participa. */
+function fraseDaTentativa(
+  t: TentativaRecusada,
+  voce: Endereco,
+  saldo: bigint,
+  explorador: string,
+  decimals: number,
+): FraseTraduzida | null {
+  const de = enderecoOuNull(t.de);
+  const para = enderecoOuNull(t.para);
+  const bloqueada = enderecoOuNull(t.carteira);
+  if (de !== voce && para !== voce) return null;
+  if (typeof t.quantidade !== "string" || !/^\d+$/.test(t.quantidade)) return null;
+
+  let chave: string;
+  let contraparte: Endereco | null;
+  if (de === voce) {
+    contraparte = para;
+    if (para === null) chave = CHAVES.TENTATIVA_RESGATE_RECUSADO;
+    else chave = bloqueada === voce ? CHAVES.TENTATIVA_SUA_CARTEIRA_BLOQUEADA : CHAVES.TENTATIVA_DESTINO_BLOQUEADO;
+  } else {
+    contraparte = de;
+    if (de === null) chave = CHAVES.TENTATIVA_EMISSAO_RECUSADA;
+    else chave = bloqueada === voce ? CHAVES.TENTATIVA_RECEBIMENTO_RECUSADO : CHAVES.TENTATIVA_ORIGEM_BLOQUEADA;
+  }
+
+  const params: Record<string, string> = {
+    ...datas(t.timestamp),
+    quantidade: unidadesParaCotas(BigInt(t.quantidade), decimals),
+    saldoDepois: unidadesParaCotas(saldo, decimals),
+    ...(contraparte === null ? {} : { contraparte }),
+  };
+  const parte = (endereco: Endereco | null) =>
+    endereco === null ? "" : endereco === voce ? "voce" : "contraparte" in params ? "contraparte" : "";
+  return {
+    eventoId: t.txHash,
+    chave,
+    params,
+    selo: "INFORMADO",
+    linkProva: `${explorador}/tx/${t.txHash}`,
+    bruto: [
+      { campo: "tentativa.de", valor: de ?? ENDERECO_ZERO, trecho: parte(de) },
+      { campo: "tentativa.para", valor: para ?? ENDERECO_ZERO, trecho: parte(para) },
+      { campo: "tentativa.quantidade", valor: t.quantidade, trecho: "quantidade" },
+      { campo: "tentativa.motivo", valor: t.motivo, trecho: "" },
+      { campo: "tentativa.fonte", valor: t.fonte, trecho: "" },
+      { campo: "timestamp", valor: String(t.timestamp), trecho: "data" },
+      { campo: "bloco", valor: String(t.bloco), trecho: "" },
+      { campo: "txHash", valor: t.txHash, trecho: "" },
+    ],
+  };
+}
+
 /**
  * Monta a linha do tempo da carteira, do evento mais antigo para o mais novo.
  *
  * - Emissão e resgate viram UMA frase, mesmo sendo dois logs. `eventoId` é o id do evento próprio.
  * - Evento repetido aparece uma vez. Transfer de valor zero não aparece.
+ * - Com `contexto.tentativasRecusadas`, cada tentativa recusada da carteira entra depois dos
+ *   eventos do bloco dela, sem mexer no saldo. Tentativa sem bloco não entra (fica só nas anomalias).
  * - `params`: `data` (AAAA-MM-DD, UTC), `dataHora` (ISO, UTC), `quantidade` e `saldoDepois`
  *   (cotas, em texto exato) e, conforme a frase, `contraparte`, `motivo` e `refPagamento`.
  *   Para mostrar a data no fuso de quem lê, formatar `dataHora` com Intl (a `data` é UTC).
@@ -180,9 +255,27 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
   const explorador = contexto.explorador.replace(/\/+$/, "");
   const decimals = contexto.decimals ?? DECIMALS;
 
+  // Tentativas recusadas: uma por transação, em ordem de bloco.
+  const tentativas = [
+    ...new Map(
+      (contexto.tentativasRecusadas ?? [])
+        .filter((t) => Number.isSafeInteger(t.bloco))
+        .map((t) => [t.txHash.toLowerCase(), t] as const),
+    ).values(),
+  ].sort((a, b) => a.bloco - b.bloco || (a.txHash < b.txHash ? -1 : 1));
+  let proxima = 0;
+
   const frases: FraseTraduzida[] = [];
   let saldo = 0n;
+  const tentativasAte = (bloco: number) => {
+    for (; proxima < tentativas.length && tentativas[proxima]!.bloco <= bloco; proxima++) {
+      const frase = fraseDaTentativa(tentativas[proxima]!, voce, saldo, explorador, decimals);
+      if (frase !== null) frases.push(frase);
+    }
+  };
+
   for (const m of montarMovimentos(eventos)) {
+    tentativasAte(m.bloco - 1);
     if (m.de !== voce && m.para !== voce) continue;
     if (m.transfer !== null) {
       if (m.quantidade === 0n) continue;
@@ -191,10 +284,7 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
     }
 
     const { chave, selo, params: proprios } = escolher(m, voce);
-    // Evento sem hora válida não derruba a linha do tempo: a data fica vazia.
-    const instante = new Date(m.timestamp * 1000);
-    const dataHora = Number.isNaN(instante.getTime()) ? "" : instante.toISOString().slice(0, 19) + "Z";
-    const params: Record<string, string> = { data: dataHora.slice(0, 10), dataHora, ...proprios };
+    const params: Record<string, string> = { ...datas(m.timestamp), ...proprios };
     if (m.tipo !== "BLOQUEIO" && m.tipo !== "DESBLOQUEIO") {
       params["quantidade"] = unidadesParaCotas(m.quantidade, decimals);
       params["saldoDepois"] = unidadesParaCotas(saldo, decimals);
@@ -215,5 +305,6 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
       ],
     });
   }
+  tentativasAte(Number.MAX_SAFE_INTEGER);
   return frases;
 }
