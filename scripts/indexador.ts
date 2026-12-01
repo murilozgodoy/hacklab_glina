@@ -14,8 +14,9 @@
 // Tentativas recusadas: lidas de web/public/tentativas-recusadas.json (lista no formato da
 //   seção 6.2, gravada pelo setup) e conferidas campo a campo. O arquivo é a lista inteira: o que
 //   sai dele sai do cache. Sem o arquivo, ficam as do cache anterior.
-// Carteiras cadastradas: lidas de web/public/cadastradas.json, se existir (o setup grava a lista
-//   das carteiras da estrutura). Sem ela, vale só a regra "já recebeu emissão direta", que acusa
+// Carteiras cadastradas: lidas de web/public/cadastradas.json, se existir (o setup grava
+//   { chainId, cadastradas: [...] } com as carteiras da estrutura; só essa lista conta, e arquivo de
+//   outra rede é recusado). Sem ela, vale só a regra "já recebeu emissão direta", que acusa
 //   "destino sem cadastro" numa transferência entre duas carteiras da estrutura.
 // Opcionais: TAMANHO_FAIXA (blocos por consulta; padrão 2000. Com o thirdweb, que aceita 1.000 e
 //   limita as chamadas seguidas, use 1000 para não gastar chamada com faixa recusada);
@@ -31,8 +32,10 @@
 // Cadeados e valores são lidos dos contratos a cada rodada, no mesmo bloco dos saldos.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, http } from "viem";
-import { ErroDeLeitura, indexar, lerTentativasRecusadas, type Cache, type Endereco, type TentativaRecusada } from "@hacklab/nucleo";
+import { createPublicClient } from "viem";
+import { cadastradasDoArquivo, comoParou } from "./indexador-apoio";
+import { transporteDosComandos } from "./rpc";
+import { ErroDeLeitura, indexar, lerTentativasRecusadas, type Cache, type Endereco, type SobreALeitura, type TentativaRecusada } from "@hacklab/nucleo";
 
 function variavel(nome: string): string {
   const valor = process.env[nome]?.trim();
@@ -103,29 +106,20 @@ function lerTentativas(anteriores: readonly TentativaRecusada[]): TentativaRecus
   }
 }
 
-/** Todo endereço que aparece no arquivo de cadastradas, em qualquer formato (lista, objeto, com rótulos). */
-function lerCadastradas(): string[] {
+/** As carteiras da estrutura, da lista que o setup grava (só a lista `cadastradas`, da mesma rede). */
+function lerCadastradas(chainId: number): string[] {
   const arquivo = process.env["CADASTRADAS_ARQUIVO"]?.trim() || publico("cadastradas.json");
   if (!existsSync(arquivo)) return [];
-  const achados = new Set<string>();
-  const visitar = (no: unknown): void => {
-    if (typeof no === "string") {
-      if (/^0x[0-9a-fA-F]{40}$/.test(no)) achados.add(no.toLowerCase());
-    } else if (Array.isArray(no)) no.forEach(visitar);
-    else if (typeof no === "object" && no !== null) {
-      for (const [chave, valor] of Object.entries(no)) {
-        visitar(chave);
-        visitar(valor);
-      }
-    }
-  };
-  visitar(JSON.parse(readFileSync(arquivo, "utf8")));
-  return [...achados].sort();
+  try {
+    return cadastradasDoArquivo(JSON.parse(readFileSync(arquivo, "utf8")), chainId);
+  } catch (erro) {
+    throw new Error(`arquivo ${arquivo}: ${erro instanceof Error ? erro.message : String(erro)}`);
+  }
 }
 
 async function principal(): Promise<void> {
   const { rede, contratos, blocoInicial } = lerImplantacao();
-  const cadastradas = lerCadastradas();
+  const cadastradas = lerCadastradas(rede.chainId);
   const urls = [variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim()].filter((u): u is string => !!u);
   const confirmacoes = process.env["CONFIRMACOES"]?.trim() ? inteiro("CONFIRMACOES") : ("finalizado" as const);
   const saida = process.env["CACHE_SAIDA"]?.trim() || publico("cache.json");
@@ -152,7 +146,8 @@ async function principal(): Promise<void> {
   for (const [i, url] of urls.entries()) {
     try {
       // cacheTime 0: o viem guarda o número do bloco por 4 s, e o indexador pode rodar logo depois do setup.
-      const cliente = createPublicClient({ transport: http(url, { timeout: 30_000 }), cacheTime: 0 });
+      const cliente = createPublicClient({ transport: transporteDosComandos(url), cacheTime: 0 });
+      let sobre: SobreALeitura | undefined;
       const ler = (partida: Cache | undefined) =>
         indexar({
           cliente,
@@ -164,6 +159,7 @@ async function principal(): Promise<void> {
           tentativasRecusadas,
           opcoesLeitura: { confirmacoes, ...(tamanhoFaixa === undefined ? {} : { tamanhoFaixa }) },
           opcoesAnomalias: { cadastradas },
+          aoLer: (lido) => (sobre = lido),
         });
       const naoFecha = (c: Cache) => Object.values(c.carteiras).some((carteira) => !carteira.consistente);
       let cache: Cache;
@@ -179,6 +175,7 @@ async function principal(): Promise<void> {
       writeFileSync(saida, JSON.stringify(cache, null, 2) + "\n");
       const divergentes = Object.values(cache.carteiras).filter((c) => !c.consistente).length;
       console.log(`indexador: blocos ${cache.blocoInicial} a ${cache.blocoFinal}, ${cache.eventos.length} eventos, ${Object.keys(cache.carteiras).length} carteiras`);
+      if (sobre) console.log(`indexador: ${comoParou(sobre, confirmacoes)}`);
       console.log(`indexador: ${divergentes} carteiras com saldo divergente, ${cache.anomalias.length} anomalias, ${cache.tentativasRecusadas.length} tentativas recusadas`);
       console.log(`indexador: ${cadastradas.length} carteiras cadastradas informadas pelo setup`);
       console.log(`indexador: arquivo em ${saida}`);

@@ -4,7 +4,7 @@
 
 **O cuidado que manda em tudo.** Uma foto publicada não se corrige. Só a foto seguinte a substitui, e a errada fica no histórico para sempre. Por isso o comando recusa muita coisa. Quando ele recusar, não force: leia a mensagem e procure a linha dela na seção 5.
 
-**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Os 3 e mais 6 foram corrigidos, com teste (`nucleo/test/comandos.anvil.test.ts`). Depois, o roteiro foi seguido do começo ao fim com o setup do Gabriel (branch `setup/anvil`), numa rede local que se apresentava como rede pública: 2 fotos publicadas, auditoria com 28 de 28 linhas iguais nas duas, preço corrigido lido pelo indexador. Estes comandos ainda **não rodaram na Sepolia**.
+**De onde veio este roteiro.** Em 01/12 uma sessão independente do Claude tentou quebrar estes comandos numa rede local e achou 11 defeitos, 3 deles capazes de publicar uma foto errada. Os 3 e mais 6 foram corrigidos, com teste (`nucleo/test/comandos.anvil.test.ts`). Depois, o roteiro foi seguido do começo ao fim com o setup do Gabriel (branch `setup/anvil`), numa rede local que se apresentava como rede pública: 2 fotos publicadas, auditoria com 28 de 28 linhas iguais nas duas, preço corrigido lido pelo indexador. Na Sepolia, em 01/12, só o indexador rodou, num ensaio só de leitura com os contratos publicados pelo setup: os números bateram com a conferência do setup (35 de 35 carteiras consistentes; 18 e 9 cadeados nos grupos de R$ 60 mil e de mais de R$ 1 milhão). O snapshot e a auditoria ainda **não rodaram na Sepolia**.
 
 ---
 
@@ -34,7 +34,9 @@ Todos rodam na raiz do repositório.
 npm run conferir-leitura -w scripts
 ```
 
-Só leitura, sem chave. Tem de mostrar os dois RPCs na rede 11155111 e "as duas fontes CONCORDAM". Se o de reserva (thirdweb) reclamar de limite, rode o indexador com `TAMANHO_FAIXA=1000`.
+Só leitura, sem chave. Tem de mostrar os dois RPCs na rede 11155111 e "as duas fontes CONCORDAM".
+
+O RPC de reserva (thirdweb) limita as chamadas: em 01/12 ele recusou (HTTP 429) depois de umas 36 chamadas em 3,5 segundos e voltou a responder 1,2 segundo depois. O indexador, o snapshot e a auditoria esperam e repetem sozinhos quando isso acontece, então ele serve de reserva, só que mais devagar: o indexador só com ele levou de 37 a 42 segundos, contra 8 no publicnode. Com ele, `TAMANHO_FAIXA=1000` poupa uma chamada, porque ele recusa consulta de mais de 1.000 blocos e o indexador teria de dividir a faixa.
 
 ### Passo 2. Indexador
 
@@ -126,7 +128,7 @@ Nos dois casos de "parou no meio":
 - **Não rode o indexador.** A foto é refeita a partir do cache daquele bloco. Se o cache andar, o comando não reconhece mais a foto publicada.
 - **Não apague nada** em `web/public/fotos/`.
 - Ao rodar de novo, o comando diz `a foto N JÁ ESTÁ PUBLICADA com esta mesma raiz. Retomando só o que faltou` e termina o que faltou. Rodar mais uma vez depois disso não publica nada de novo.
-- **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes: em 01/12 ele respondeu uma consulta de 200 blocos atrás (40 minutos) e recusou uma de 1.000 blocos atrás. Se passou mais tempo e aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando.
+- **Retome logo.** A retomada relê o estado do bloco da foto, e o RPC principal (publicnode) só guarda o estado de blocos recentes: em 01/12 ele respondeu uma consulta de 200 blocos atrás (40 minutos) e recusou uma de 1.000 blocos atrás. Se passou mais tempo e aparecer "não foi possível consultar", rode o comando com o RPC de reserva (thirdweb), que respondeu até 100.000 blocos atrás: `SEPOLIA_RPC_URL=https://11155111.rpc.thirdweb.com` na frente do comando. Ele demora mais, porque limita as chamadas e o comando espera; a releitura de 35 carteiras levou cerca de 36 segundos em 01/12.
 
 Para ver com os próprios olhos o que está na rede:
 

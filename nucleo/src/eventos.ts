@@ -89,7 +89,15 @@ export type LeituraDeEventos = {
    * margem. Evento em bloco acima deste ainda está "aguardando confirmação". -1: nenhum ainda.
    */
   blocoSeguro: number;
+  /** De onde veio o `blocoSeguro`: o bloco final informado pela rede ou a margem fixa. */
+  origemDoBlocoSeguro: OrigemDoBlocoSeguro;
 };
+
+/**
+ * `FINALIZADO`: o RPC informou o bloco final da rede (etiqueta `finalized`).
+ * `MARGEM`: o RPC não informou (ou falhou nisso), e o bloco seguro é a ponta menos a margem fixa.
+ */
+export type OrigemDoBlocoSeguro = "FINALIZADO" | "MARGEM";
 
 export type CodigoErroDeLeitura =
   /** O RPC não respondeu (fora do ar, limite de chamadas, histórico podado). */
@@ -266,11 +274,15 @@ export async function lerEventos(
   }
   // Bloco finalizado. RPC que não aceita a etiqueta (ou falha nela) cai na margem fixa.
   let blocoSeguro = blocoAtual - margem;
+  let origemDoBlocoSeguro: OrigemDoBlocoSeguro = "MARGEM";
   try {
     const finalizado = (await cliente.getBlock({ blockTag: "finalized" })).number;
-    if (finalizado !== null) blocoSeguro = finalizado;
+    if (finalizado !== null) {
+      blocoSeguro = finalizado;
+      origemDoBlocoSeguro = "FINALIZADO";
+    }
   } catch {
-    // fica com a margem fixa
+    // fica com a margem fixa, e quem chamou fica sabendo por `origemDoBlocoSeguro`
   }
   if (blocoSeguro < -1n) blocoSeguro = -1n;
 
@@ -352,5 +364,6 @@ export async function lerEventos(
     ateBloco: Number(fim < deBloco ? deBloco - 1n : fim),
     blocoAtual: Number(blocoAtual),
     blocoSeguro: Number(blocoSeguro),
+    origemDoBlocoSeguro,
   };
 }

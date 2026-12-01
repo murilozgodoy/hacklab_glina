@@ -49,7 +49,8 @@ for (const url of urls) {
     const leitura = await lerEventos(cliente, { cotaToken: endereco as Endereco }, ponta > quantos ? ponta - quantos : 0n);
     const ms = Math.round(performance.now() - inicio);
     console.log(`${url}`);
-    console.log(`  rede ${chainId}, ponta no bloco ${ponta}; bloco finalizado ${leitura.blocoSeguro} (${Number(ponta) - leitura.blocoSeguro} blocos atrás)`);
+    const limite = leitura.origemDoBlocoSeguro === "FINALIZADO" ? "bloco final informado pela rede" : "o RPC NÃO informou o bloco final; vale a margem fixa";
+    console.log(`  rede ${chainId}, ponta no bloco ${ponta}; ${limite}: ${leitura.blocoSeguro} (${Number(ponta) - leitura.blocoSeguro} blocos atrás)`);
     console.log(`  ${leitura.eventos.length} eventos e ${leitura.eventosDePapel.length} mudanças de papel lidos até o bloco ${leitura.ateBloco}, em ${ms} ms`);
     resumos.push({ url, ids: leitura.eventos.filter((e) => e.bloco <= leitura.ateBloco).map((e) => e.id).join(",") + `|${leitura.ateBloco}` });
   } catch (erro) {

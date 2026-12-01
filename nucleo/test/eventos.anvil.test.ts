@@ -410,7 +410,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     expect(await fontes.valor(1, 1)).toMatchObject({ precoCotaUSD6: "10200000" });
     await expect(
       prepararSnapshot({ leitor: publico, cadeados, cache: { ...cache, blocoFinal: cache.blocoFinal - 1 }, dataISO: "2026-12-01" }),
-    ).rejects.toMatchObject({ name: "ErroSnapshot" });
+    ).rejects.toMatchObject({ name: "ErroSnapshot", codigo: "BLOCO_DIFERENTE", message: expect.stringContaining("rode o indexador antes") });
   });
 
   it("quem pode mexer nas cotas: os papéis do contrato de verdade, concedidos e revogados", async () => {

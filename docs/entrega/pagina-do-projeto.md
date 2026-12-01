@@ -34,11 +34,11 @@ Recomendação desta sessão: "Selo e Cadeado". Antes de fechar, conferir na gal
 ```text
 O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda de mão e é resgatada, nem como conferir isso sozinho em uma rede pública. O registro é público, mas está escrito em código.
 
-[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate. [PENDENTE P2]
+[PENDENTE P1: nome] é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate. [PENDENTE P3]
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 596 de 596 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 597 de 597 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -47,8 +47,8 @@ Notas para o time:
 - A primeira frase é o problema nas palavras do Edital (Anexo I), como está na seção 3.1 do `CLAUDE.md`. Conferir a redação no PDF antes de publicar (P16).
 - "De 69 a 136 ms" junta as duas medidas do Chrome: de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma.
 - O resumo não usa palavra técnica. Os outros casos de uso (garantia de empréstimo e investidor qualificado) ficaram nos detalhes, por falta de espaço.
-- Os números de testes são os da `main` no commit `9f347ca`, de 01/12 (P14). Medir de novo na versão final.
-- O marcador `[PENDENTE P2]` do segundo parágrafo sai quando os contratos estiverem na rede de teste: até lá, a demo publicada mostra "dados ainda não publicados".
+- Os números de testes são os da `main` no commit `a6783bf`, de 01/12, 09h20 (P14). Medir de novo na versão final.
+- O marcador `[PENDENTE P3]` do segundo parágrafo sai quando a demo publicada ler a rede de teste. Os contratos já estão lá desde 01/12; falta o site ler o cache do indexador.
 
 ---
 
@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12: 15.279 caracteres com os 20 marcadores `[PENDENTE]`; 14.133 sem eles.** O limite informado na live é 15.000. Sem os marcadores sobram 867 caracteres para os endereços dos contratos e o resultado do teste com pessoas. Contar de novo antes de colar.
+**Total em 01/12, 09h29: 15.649 caracteres com os 17 marcadores `[PENDENTE]`; 14.628 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 372 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -74,7 +74,7 @@ O problema. O investidor não sabe o que a cota tokenizada representa, como ela 
 O projeto tem duas partes. A primeira é o produto. A segunda é a continuação dela.
 
 1. O EXTRATO: a página "verifique sua cota"
-[PENDENTE P2: a tela e a leitura estão prontas e testadas com os contratos de verdade numa rede local. Falta publicar na rede de teste.]
+[PENDENTE P3: os contratos estão na rede de teste e o indexador já leu os dados deles (35 de 35 carteiras com o saldo igual ao do contrato). Falta o site publicado ler esse cache.]
 - A pessoa toca numa carteira de exemplo ou digita um endereço.
 - A página lê o saldo e os eventos do contrato na rede de teste e monta uma linha do tempo em português simples: emissão, transferência, bloqueio, desbloqueio e resgate, em ordem, com data, quantidade e contraparte.
 - Cada frase tem o link "ver registro original", que abre a transação no explorador da rede.
@@ -97,7 +97,7 @@ O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e
 A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O que fizemos foi levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica.
 
 COMO O COMPROVANTE FUNCIONA (na demo, fica atrás de "Como isso funciona?")
-[PENDENTE P2, P5: tudo pronto e testado numa rede local. Faltam os contratos e a primeira foto na rede de teste.]
+[PENDENTE P5: contratos e cadeados já estão na rede de teste. Falta a primeira foto.]
 - Cadeado. Os saldos são públicos: se bastasse a carteira, qualquer pessoa comprovaria o saldo de outra. Por isso cada investidor guarda um segredo no aparelho e registra no contrato a "impressão" dele, um número do qual ninguém volta ao segredo.
 - Foto do dia. A gestora publica a lista "cadeado e saldo" de uma data, e só o resumo dela, a raiz, vai para o contrato. O navegador baixa a lista inteira, refaz a conta e só segue se der o mesmo resultado. Como ele acha sozinho a linha do investidor, nenhum servidor fica sabendo quem está comprovando.
 - O comprovante é uma prova de conhecimento zero. Mostra quatro coisas sem revelar o segredo, o saldo nem a posição na lista: quem gerou conhece o segredo de um cadeado; esse cadeado está na foto com aquele saldo; o saldo é maior ou igual ao mínimo; e o comprovante foi feito para aquele pedido.
@@ -112,7 +112,7 @@ POR QUE NÃO UMA CARTA ASSINADA PELA GESTORA?
 
 COMO TESTAR EM 1 MINUTO
 
-[PENDENTE P2, P6: este roteiro só vale com a demo no ar e os contratos publicados. Os nomes dos botões foram conferidos na `main` em 01/12; conferir de novo na demo.]
+[PENDENTE P6: este roteiro só vale com a demo no ar. Os nomes dos botões foram conferidos na `main` em 01/12; conferir de novo na demo.]
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador.
 1. Abra [PENDENTE P6: endereço da demo].
 2. Toque em "Ver o extrato de uma carteira" e escolha uma carteira de exemplo. Leia a linha do tempo e os selos.
@@ -125,8 +125,8 @@ Para trocar o idioma, use o seletor no topo. Para repetir os testes automatizado
 
 TECNOLOGIAS
 
-- Contratos em Solidity, com OpenZeppelin Contracts 5.7.0 e Foundry 1.10.1. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN, e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço da cota e câmbio por data, com correções numeradas que nunca apagam o histórico. [PENDENTE P2: contratos ainda não publicados]
-- Rede de teste Sepolia, chainId 11155111. [PENDENTE P2: endereços, bloco inicial e links do explorador]
+- Contratos em Solidity, com OpenZeppelin Contracts 5.7.0 e Foundry 1.10.1. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN, e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço da cota e câmbio por data, com correções numeradas que nunca apagam o histórico. Os três foram publicados na rede de teste em 01/12. [PENDENTE P2: confirmar pelos links que o código aparece verificado no Etherscan]
+- Rede de teste Sepolia, chainId 11155111, explorador sepolia.etherscan.io. CotaToken 0xbd22b28d7c385d2beff628c93584759f0abee8b4; Cadeados 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71; ValorCota 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004; bloco inicial 12249860.
 - Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador. O hash é o Poseidon2.
 - Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts e no site e é testada uma vez só.
 - Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel [PENDENTE P6], em português, inglês e espanhol [PENDENTE P12].
@@ -135,8 +135,8 @@ TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
 - Regras do comprovante (circuito): 39 de 39 testes passam. Eles testam as regras: comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, todos recusados. O teste principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. Outros conferem que o circuito e o TypeScript calculam os mesmos números.
-- Contratos: 192 de 192 testes passam. Núcleo: 596 de 596. Site: 98 de 98.
-- Extrato: 198 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
+- Contratos: 192 de 192. Núcleo: 597 de 597. Scripts: 249 de 249. Site: 132 passam, e 17 dependem de rede local ou das traduções.
+- Extrato: 199 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Com os três contratos numa rede local: o saldo refeito é igual ao lido do contrato (2 de 2 carteiras); a auditoria aprova a foto publicada e reprova uma cópia adulterada.
 - O comprovante clicado num navegador, em largura de celular: 36 de 36 conferências com dados de desenvolvimento e 13 de 13 lendo os contratos numa rede local. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
 - Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade, do pedido à conferência. Neles são recusados: raiz não publicada, foto de outra data, foto adulterada pelo próprio investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite: o mínimo confirma, uma unidade abaixo não confirma.
@@ -144,7 +144,7 @@ Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: med
 - Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
 - [PENDENTE P7: nada foi medido em celular.]
 - [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
-- [PENDENTE P2, P5: repetir a conferência de saldos e a auditoria da raiz na rede de teste.]
+- Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras. [PENDENTE P5: auditoria da raiz na rede de teste.]
 
 LIMITAÇÕES
 
@@ -156,7 +156,7 @@ O que este comprovante não mostra:
 - não prova quem é a pessoa: prova que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou;
 - preço e câmbio são os publicados pela gestora para aquela data, e são fictícios nesta demo.
 
-Outras limitações: [PENDENTE P2, P6: conferir cada item contra a demo final]
+Outras limitações: [PENDENTE P6: conferir cada item contra a demo final]
 - Rede de teste e dados fictícios. Nada aqui é investimento real, recomendação nem promessa de retorno.
 - O cadastro do cadeado é público. O comprovante não revela qual cadeado foi usado, mas qualquer um vê quais carteiras têm cadeado.
 - A privacidade depende do tamanho do grupo. Se poucas pessoas têm aquele valor, o comprovante aponta para poucas. A tela avisa quando são menos de 5.
@@ -176,10 +176,10 @@ Outras limitações: [PENDENTE P2, P6: conferir cada item contra a demo final]
 DADOS FICTÍCIOS
 
 Tudo é fictício e roda só em rede de teste.
-- As carteiras de exemplo e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada. [PENDENTE P2]
+- As carteiras de exemplo e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada: 36 carteiras e 120 transações, 5 delas recusadas de propósito.
 - O preço da cota, o câmbio, os motivos de bloqueio e as referências de pagamento são inventados e publicados por nós, no papel de gestora.
 - A Maria é uma personagem. As pessoas do teste aparecem como P01 a P05, sem identificação. [PENDENTE P8]
-- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório. [PENDENTE P10: conferir]
+- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório.
 - Os exemplos não descrevem produtos, taxas ou políticas reais da Glina.
 
 COMPONENTES DE TERCEIROS E LICENÇAS
@@ -238,6 +238,17 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 ---
 
 ## 6. O que ainda falta para este texto ficar verdadeiro
+
+### Atualização de 01/12/2026, 09h28 (Murilo)
+
+Os blocos de texto acima já foram reescritos com o que mudou. Conferido na `main` no commit `a6783bf`:
+
+- **P2 (contratos): resolvida, falta só uma conferência.** Os três contratos foram publicados na Sepolia pelo setup do Gabriel em 01/12: 36 carteiras, 120 transações (5 recusadas de propósito), 30 cadeados, e 18 carteiras com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. Endereços e bloco inicial já estão nos detalhes e no README. Falta confirmar, abrindo os links, que o código aparece verificado no Etherscan (o commit do setup diz que sim; daqui a página não abre para leitura automática).
+- **P3 (extrato): falta o site ler a Sepolia.** O indexador rodou na Sepolia, só lendo, e bateu com o setup: 35 de 35 carteiras com o saldo do contrato. Falta o Gabriel rodar a cadeia na máquina dele, o `cache.json` entrar no repositório e o site ser publicado.
+- **P5 (foto e auditoria):** falta a primeira foto na Sepolia, que o Gabriel publica pelo `docs/entrega/rodar-na-sepolia.md`. Os 11 defeitos da revisão independente estão corrigidos, inclusive os 2 que tinham ficado em parte.
+- **P14 (números dos testes):** núcleo 597 de 597, scripts 249 de 249, site 132 passam e 17 pulados, contratos 192 de 192, circuito 39 de 39 (01/12, 09h20). Os blocos de texto já usam estes números.
+- **P10 (repositório), parte das chaves: conferida.** Nenhum `.env` entrou no histórico, só o `.env.example`. A única chave privada que aparece em qualquer commit é a de desenvolvimento do Anvil, que é pública. Nas saídas do setup na Sepolia, a semente dos segredos aparece só como resumo (hash), e há segredo só nas 6 carteiras de exemplo (5 delas com segredo). Continuam pendentes o arquivo `LICENSE` e a abertura em aba anônima.
+- **As outras:** sem mudança desde a atualização das 02h, logo abaixo.
 
 ### Atualização de 01/12/2026, 02h (Murilo)
 

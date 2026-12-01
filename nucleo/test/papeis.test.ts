@@ -1,7 +1,6 @@
 // Quem pode mexer nas cotas: papéis ADMIN, EMISSOR e COMPLIANCE do CotaToken, reconstruídos
 // pelos eventos RoleGranted e RoleRevoked do OpenZeppelin (ADR 0023).
 import { describe, expect, it } from "vitest";
-import { keccak256, toBytes } from "viem";
 import { PAPEL, aplicarPapeis, nomeDoPapel, type EventoDePapel } from "../src/papeis";
 import { ANA, JOAO, MARIA, embaralhar, tx } from "./apoio/fabrica";
 
@@ -12,8 +11,10 @@ function evento(n: number, bloco: number, tipo: EventoDePapel["tipo"], papel: st
 describe("papéis do CotaToken", () => {
   it("os identificadores são os do contrato: ADMIN é zero, os outros são o keccak256 do nome", () => {
     expect(PAPEL.ADMIN).toBe(`0x${"00".repeat(32)}`);
-    expect(PAPEL.EMISSOR).toBe(keccak256(toBytes("EMISSOR")));
-    expect(PAPEL.COMPLIANCE).toBe(keccak256(toBytes("COMPLIANCE")));
+    // Valores fixos, tirados de fora do código (`cast keccak EMISSOR` e `cast keccak COMPLIANCE`, do
+    // Foundry), e não da mesma conta que o papeis.ts faz: um nome digitado errado lá não passa aqui.
+    expect(PAPEL.EMISSOR).toBe("0x338fcb7ee1ed07890c54f584c0fbff4af8bdbca0b7122870b0b370283d88e064");
+    expect(PAPEL.COMPLIANCE).toBe("0xa67a057d728d16e162a15912cbf6e8d4fcd69e5b7b0d1f849a0a10ca6e14741c");
     expect(nomeDoPapel(PAPEL.EMISSOR.toUpperCase().replace("0X", "0x"))).toBe("EMISSOR");
     expect(nomeDoPapel(`0x${"12".repeat(32)}`)).toBeNull();
   });
