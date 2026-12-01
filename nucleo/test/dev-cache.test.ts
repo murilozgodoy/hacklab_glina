@@ -58,7 +58,11 @@ describe("cache de desenvolvimento (web/public/dev/cache.json)", () => {
     ]);
     const chaves = new Set(
       Object.keys(arquivo.carteiras).flatMap((carteira) =>
-        traduzir(arquivo.eventos, { carteira, explorador: arquivo.rede.explorador }).map((f) => f.chave),
+        traduzir(arquivo.eventos, {
+          carteira,
+          explorador: arquivo.rede.explorador,
+          tentativasRecusadas: arquivo.tentativasRecusadas,
+        }).map((f) => f.chave),
       ),
     );
     expect([...chaves].sort()).toEqual([
@@ -67,6 +71,8 @@ describe("cache de desenvolvimento (web/public/dev/cache.json)", () => {
       "evento.emissao.recebida",
       "evento.emissao.semReferencia",
       "evento.resgate.feito",
+      "evento.tentativa.origemBloqueada",
+      "evento.tentativa.suaCarteiraBloqueada",
       "evento.transferencia.enviada",
       "evento.transferencia.recebida",
     ]);

@@ -292,6 +292,11 @@
   "tentativasRecusadas": [
     {
       "txHash": "0xd500000000000000000000000000000000000000000000000000000000000009",
+      "bloco": 9508000,
+      "timestamp": 1795876800,
+      "de": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "para": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "quantidade": "20000000",
       "carteira": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
       "motivo": "CARTEIRA_BLOQUEADA",
       "fonte": "script de setup (dados de desenvolvimento)"
