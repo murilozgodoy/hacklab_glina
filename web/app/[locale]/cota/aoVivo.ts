@@ -23,29 +23,32 @@ export type LeitorDaRede = {
 export type Copia = { saldo: string | null; bloqueada: boolean; blocoFinal: number };
 
 export type Conferencia<N> =
-  /** Saldo e bloqueio iguais aos da cópia. */
-  | { tipo: "IGUAL"; fontes: 1 | 2; bloco: number }
+  /** Saldo e bloqueio iguais aos da cópia. `fontes` responderam, de `de` consultadas. */
+  | { tipo: "IGUAL"; fontes: 1 | 2; de: 1 | 2; bloco: number }
   /** Algo mudou depois da cópia. `novidades`: as movimentações novas, se deu para ler. */
   | {
       tipo: "MUDOU";
       fontes: 1 | 2;
+      de: 1 | 2;
       bloco: number;
       saldo: string;
       bloqueada: boolean;
       novidades: { ok: true; valor: N } | { ok: false };
     }
+  /** A cópia não tinha o saldo desta carteira: não dá para dizer se mudou, só o que é agora. */
+  | { tipo: "COPIA_SEM_SALDO"; fontes: 1 | 2; de: 1 | 2; bloco: number; saldo: string; bloqueada: boolean }
   /** Os dois RPCs responderam coisas diferentes: a tela não escolhe um lado. */
-  | { tipo: "FONTES_DISCORDAM"; bloco: number; saldos: [string, string] }
+  | { tipo: "FONTES_DISCORDAM"; bloco: number; saldos: [string, string]; bloqueios: [boolean, boolean] }
   | { tipo: "REDE_ERRADA" }
   | { tipo: "INDISPONIVEL" };
 
-type Pronto = { leitor: LeitorDaRede; bloco: bigint };
+type Pronto = { indice: number; leitor: LeitorDaRede; bloco: bigint };
 
 /** chainId e bloco atual de um RPC; `"REDE_ERRADA"` ou `null` (falhou) quando não serve. */
-async function preparar(leitor: LeitorDaRede, chainIdEsperado: number): Promise<Pronto | "REDE_ERRADA" | null> {
+async function preparar(indice: number, leitor: LeitorDaRede, chainIdEsperado: number): Promise<Pronto | "REDE_ERRADA" | null> {
   try {
     if ((await leitor.chainId()) !== chainIdEsperado) return "REDE_ERRADA";
-    return { leitor, bloco: await leitor.blocoAtual() };
+    return { indice, leitor, bloco: await leitor.blocoAtual() };
   } catch {
     return null;
   }
@@ -57,13 +60,20 @@ export async function conferirAoVivo<N>(e: {
   chainIdEsperado: number;
   carteira: Endereco;
   copia: Copia;
-  /** Lê e traduz as movimentações a partir de `deBloco`. Só é chamada se algo mudou. */
-  lerNovidades?: (deBloco: number) => Promise<N>;
+  /**
+   * Lê e traduz as movimentações de `deBloco` até `ateBloco` (o mesmo bloco do saldo), na fonte
+   * `fonte` (0 principal, 1 reserva), que é uma das que responderam. Só é chamada se algo mudou.
+   */
+  lerNovidades?: (q: { deBloco: number; ateBloco: number; fonte: number }) => Promise<N>;
 }): Promise<Conferencia<N>> {
-  const preparados = await Promise.all(
-    [e.principal, e.reserva].filter((l): l is LeitorDaRede => l !== undefined).map((l) => preparar(l, e.chainIdEsperado)),
+  const leitores = [e.principal, e.reserva].filter((l): l is LeitorDaRede => l !== undefined);
+  const de = leitores.length as 1 | 2;
+  const preparados = await Promise.all(leitores.map((l, i) => preparar(i, l, e.chainIdEsperado)));
+  // Fonte cuja ponta ainda não chegou ao fim da cópia está atrasada: lê-la mostraria um saldo de
+  // antes da cópia como se fosse de agora.
+  const validos = preparados.filter(
+    (p): p is Pronto => p !== null && p !== "REDE_ERRADA" && p.bloco >= BigInt(e.copia.blocoFinal),
   );
-  const validos = preparados.filter((p): p is Pronto => p !== null && p !== "REDE_ERRADA");
   if (validos.length === 0) {
     return preparados.includes("REDE_ERRADA") ? { tipo: "REDE_ERRADA" } : { tipo: "INDISPONIVEL" };
   }
@@ -71,28 +81,42 @@ export async function conferirAoVivo<N>(e: {
   // O mesmo bloco nas duas fontes: o menor dos dois, que ambas já conhecem.
   const bloco = validos.reduce((menor, p) => (p.bloco < menor ? p.bloco : menor), validos[0]!.bloco);
   const respostas = await Promise.allSettled(validos.map((p) => p.leitor.lerCarteira(e.carteira, bloco)));
-  const lidas = respostas.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const lidas = validos.flatMap((p, i) => {
+    const r = respostas[i]!;
+    return r.status === "fulfilled" ? [{ indice: p.indice, ...r.value }] : [];
+  });
   if (lidas.length === 0) return { tipo: "INDISPONIVEL" };
 
   const [a, b] = lidas;
   if (b !== undefined && (a!.saldo !== b.saldo || a!.bloqueada !== b.bloqueada)) {
-    return { tipo: "FONTES_DISCORDAM", bloco: Number(bloco), saldos: [a!.saldo.toString(), b.saldo.toString()] };
+    return {
+      tipo: "FONTES_DISCORDAM",
+      bloco: Number(bloco),
+      saldos: [a!.saldo.toString(), b.saldo.toString()],
+      bloqueios: [a!.bloqueada, b.bloqueada],
+    };
   }
 
   const fontes = lidas.length as 1 | 2;
   const agora = a!;
-  const igual = e.copia.saldo !== null && BigInt(e.copia.saldo) === agora.saldo && e.copia.bloqueada === agora.bloqueada;
-  if (igual) return { tipo: "IGUAL", fontes, bloco: Number(bloco) };
+  const lido = { fontes, de, bloco: Number(bloco), saldo: agora.saldo.toString(), bloqueada: agora.bloqueada };
+  if (e.copia.saldo === null) return { tipo: "COPIA_SEM_SALDO", ...lido };
+  if (BigInt(e.copia.saldo) === agora.saldo && e.copia.bloqueada === agora.bloqueada) {
+    return { tipo: "IGUAL", fontes, de, bloco: Number(bloco) };
+  }
 
   let novidades: { ok: true; valor: N } | { ok: false } = { ok: false };
   if (e.lerNovidades) {
     try {
-      novidades = { ok: true, valor: await e.lerNovidades(e.copia.blocoFinal + 1) };
+      novidades = {
+        ok: true,
+        valor: await e.lerNovidades({ deBloco: e.copia.blocoFinal + 1, ateBloco: Number(bloco), fonte: agora.indice }),
+      };
     } catch {
       novidades = { ok: false };
     }
   }
-  return { tipo: "MUDOU", fontes, bloco: Number(bloco), saldo: agora.saldo.toString(), bloqueada: agora.bloqueada, novidades };
+  return { tipo: "MUDOU", ...lido, novidades };
 }
 
 /** Os eventos da cópia que envolvem a carteira: bastam para o tradutor continuar o saldo. */

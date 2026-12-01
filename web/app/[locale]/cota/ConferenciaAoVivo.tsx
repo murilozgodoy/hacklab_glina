@@ -49,8 +49,15 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
     case "IGUAL":
       return (
         <p className={`${s.aoVivo} ${s.aoVivoOk}`} role="status">
-          {t("igual", { fontes: r.fontes })}
+          {t("igual", { fontes: r.fontes, de: r.de })}
         </p>
+      );
+    case "COPIA_SEM_SALDO":
+      return (
+        <div className={s.aviso} role="status">
+          <p>{t("copiaSemSaldo", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
+          <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
+        </div>
       );
     case "INDISPONIVEL":
     case "REDE_ERRADA":
@@ -62,17 +69,21 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
     case "FONTES_DISCORDAM":
       return (
         <p className={`${s.aoVivo} ${s.alerta}`} role="status">
-          {t("discordam", { a: cotas(r.saldos[0]), b: cotas(r.saldos[1]) })}
+          {r.saldos[0] === r.saldos[1]
+            ? t("discordamBloqueio")
+            : t("discordam", { a: cotas(r.saldos[0]), b: cotas(r.saldos[1]) })}
         </p>
       );
-    case "MUDOU":
+    case "MUDOU": {
+      // O saldo de agora só leva o selo verde quando todas as mudanças estão em blocos confirmados.
+      const confirmado = r.novidades.ok && r.novidades.valor.length > 0 && r.novidades.valor.every((f) => f.confirmada);
       return (
         <section className={s.aviso} aria-labelledby="titulo-ao-vivo" role="status">
           <h2 id="titulo-ao-vivo">{t("mudouTitulo")}</h2>
           <p>{t("saldoAgora", paramsParaTela({ quantidade: unidadesParaCotas(BigInt(r.saldo), p.decimals) }, p.idioma))}</p>
           <p>{t(r.bloqueada ? "bloqueadaAgora" : "liberadaAgora")}</p>
           <p className={s.acaoAviso}>
-            <SeloCliente selo="COMPROVADO" />
+            {confirmado ? <SeloCliente selo="COMPROVADO" /> : <span className={s.pendente}>{t("aguardandoSaldo")}</span>}
           </p>
           <h3 className={s.rotulo}>{t("novasTitulo")}</h3>
           {!r.novidades.ok ? (
@@ -103,5 +114,6 @@ export function ConferenciaAoVivo(p: PedidoDeConferencia & { idioma: string }) {
           )}
         </section>
       );
+    }
   }
 }

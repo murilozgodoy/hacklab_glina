@@ -221,7 +221,7 @@
     },
     "aoVivo": {
       "conferindo": "Conferindo agora na rede…",
-      "igual": "Conferido agora na rede{fontes, plural, =2 {, em duas fontes que concordam} other {}}: o saldo e o bloqueio continuam iguais aos da cópia.",
+      "igual": "Conferido agora na rede{fontes, plural, =2 {, em duas fontes que concordam} other {}}: o saldo e o bloqueio continuam iguais aos da cópia.{de, plural, =2 {{fontes, plural, =1 { Uma das duas fontes não respondeu.} other {}}} other {}}",
       "mudouTitulo": "Mudou depois da cópia",
       "saldoAgora": "Agora, lido do contrato: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}.",
       "bloqueadaAgora": "A carteira está bloqueada agora.",
@@ -231,7 +231,10 @@
       "nenhumaNova": "Nenhuma movimentação nova desta carteira apareceu na leitura.",
       "discordam": "As duas fontes da rede responderam saldos diferentes ({a} e {b} cotas). Não dá para confirmar agora: o extrato abaixo é a cópia.",
       "redeErrada": "A conferência respondeu de outra rede. O extrato abaixo é a cópia.",
-      "indisponivel": "Não foi possível conferir na rede agora. O extrato abaixo é a cópia."
+      "indisponivel": "Não foi possível conferir na rede agora. O extrato abaixo é a cópia.",
+      "copiaSemSaldo": "A cópia não tinha o saldo desta carteira. Agora, lido do contrato: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}.",
+      "discordamBloqueio": "As duas fontes da rede discordam sobre o bloqueio desta carteira. Não dá para confirmar agora: o extrato abaixo é a cópia.",
+      "aguardandoSaldo": "Aguardando confirmação da rede"
     }
   }
 }

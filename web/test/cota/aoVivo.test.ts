@@ -30,14 +30,14 @@ describe("conferência ao vivo", () => {
     const a = rede({ bloco: 9530005n });
     const b = rede({ bloco: 9530003n });
     const r = await conferirAoVivo({ ...base, principal: a.leitor, reserva: b.leitor });
-    expect(r).toEqual({ tipo: "IGUAL", fontes: 2, bloco: 9530003 });
+    expect(r).toEqual({ tipo: "IGUAL", fontes: 2, de: 2, bloco: 9530003 });
     expect(a.pedidos).toEqual([9530003n]);
     expect(b.pedidos).toEqual([9530003n]);
   });
 
   it("principal fora do ar: a reserva confere sozinha", async () => {
     const r = await conferirAoVivo({ ...base, principal: rede({ falha: "tudo" }).leitor, reserva: rede().leitor });
-    expect(r).toMatchObject({ tipo: "IGUAL", fontes: 1 });
+    expect(r).toMatchObject({ tipo: "IGUAL", fontes: 1, de: 2 });
   });
 
   it("as duas fontes fora: INDISPONIVEL, nunca saldo zero", async () => {
@@ -53,28 +53,35 @@ describe("conferência ao vivo", () => {
 
   it("fontes que discordam não escolhem um lado", async () => {
     const r = await conferirAoVivo({ ...base, principal: rede().leitor, reserva: rede({ saldo: 1400000000n }).leitor });
-    expect(r).toEqual({ tipo: "FONTES_DISCORDAM", bloco: 9530000, saldos: ["1500000000", "1400000000"] });
+    expect(r).toEqual({
+      tipo: "FONTES_DISCORDAM",
+      bloco: 9530000,
+      saldos: ["1500000000", "1400000000"],
+      bloqueios: [false, false],
+    });
   });
 
   it("saldo mudou: MUDOU com o saldo lido agora e as movimentações depois da cópia", async () => {
-    const pedidos: number[] = [];
+    const pedidos: { deBloco: number; ateBloco: number; fonte: number }[] = [];
     const r = await conferirAoVivo({
       ...base,
       principal: rede({ saldo: 1600000000n }).leitor,
-      lerNovidades: async (deBloco) => {
-        pedidos.push(deBloco);
+      lerNovidades: async (q) => {
+        pedidos.push(q);
         return ["nova"];
       },
     });
     expect(r).toEqual({
       tipo: "MUDOU",
       fontes: 1,
+      de: 1,
       bloco: 9530000,
       saldo: "1600000000",
       bloqueada: false,
       novidades: { ok: true, valor: ["nova"] },
     });
-    expect(pedidos).toEqual([9521601]);
+    // até o MESMO bloco do saldo, na fonte que respondeu
+    expect(pedidos).toEqual([{ deBloco: 9521601, ateBloco: 9530000, fonte: 0 }]);
   });
 
   it("bloqueio mudou também conta como mudança", async () => {
@@ -93,9 +100,57 @@ describe("conferência ao vivo", () => {
     expect(r).toMatchObject({ tipo: "MUDOU", saldo: "1600000000", novidades: { ok: false } });
   });
 
-  it("cópia sem saldo lido: o saldo de agora é novidade, não igualdade", async () => {
+  it("cópia sem saldo lido: resposta própria, sem dizer que mudou", async () => {
     const r = await conferirAoVivo({ ...base, copia: { ...COPIA, saldo: null }, principal: rede().leitor });
-    expect(r).toMatchObject({ tipo: "MUDOU", saldo: "1500000000" });
+    expect(r).toEqual({ tipo: "COPIA_SEM_SALDO", fontes: 1, de: 1, bloco: 9530000, saldo: "1500000000", bloqueada: false });
+  });
+});
+
+describe("revisão de 01/12", () => {
+  it("as movimentações novas são lidas na fonte que respondeu, não no principal descartado", async () => {
+    const fontes: number[] = [];
+    const r = await conferirAoVivo({
+      ...base,
+      principal: rede({ chainId: 1 }).leitor,
+      reserva: rede({ saldo: 1550000000n }).leitor,
+      lerNovidades: async (q) => {
+        fontes.push(q.fonte);
+        return [];
+      },
+    });
+    expect(r).toMatchObject({ tipo: "MUDOU", fontes: 1, de: 2 });
+    expect(fontes).toEqual([1]);
+  });
+
+  it("principal fora do ar: as novidades também vêm da reserva", async () => {
+    const fontes: number[] = [];
+    await conferirAoVivo({
+      ...base,
+      principal: rede({ falha: "tudo" }).leitor,
+      reserva: rede({ saldo: 1550000000n }).leitor,
+      lerNovidades: async (q) => {
+        fontes.push(q.fonte);
+        return [];
+      },
+    });
+    expect(fontes).toEqual([1]);
+  });
+
+  it("fonte atrasada (ponta antes do fim da cópia) é descartada: nunca mostra saldo de antes da cópia", async () => {
+    expect(await conferirAoVivo({ ...base, principal: rede({ bloco: 9521000n, saldo: 1400000000n }).leitor })).toEqual({
+      tipo: "INDISPONIVEL",
+    });
+    const r = await conferirAoVivo({
+      ...base,
+      principal: rede({ bloco: 9521000n, saldo: 1400000000n }).leitor,
+      reserva: rede({ bloco: 9530000n }).leitor,
+    });
+    expect(r).toEqual({ tipo: "IGUAL", fontes: 1, de: 2, bloco: 9530000 });
+  });
+
+  it("fontes que discordam só no bloqueio dizem isso", async () => {
+    const r = await conferirAoVivo({ ...base, principal: rede().leitor, reserva: rede({ bloqueada: true }).leitor });
+    expect(r).toMatchObject({ tipo: "FONTES_DISCORDAM", saldos: ["1500000000", "1500000000"], bloqueios: [false, true] });
   });
 });
 

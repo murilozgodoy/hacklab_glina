@@ -40,8 +40,11 @@ export function conferirNaRede(p: PedidoDeConferencia): Promise<Conferencia<Fras
     chainIdEsperado: p.chainIdEsperado,
     carteira: p.carteira,
     copia: p.copia,
-    lerNovidades: async (deBloco) => {
-      const leitura = await lerEventos(clientes[0]!, { cotaToken: p.cotaToken }, BigInt(deBloco), undefined, { confirmacoes: 0 });
+    // Na fonte que respondeu e até o mesmo bloco do saldo: as frases batem com o saldo mostrado.
+    lerNovidades: async ({ deBloco, ateBloco, fonte }) => {
+      const leitura = await lerEventos(clientes[fonte]!, { cotaToken: p.cotaToken }, BigInt(deBloco), BigInt(ateBloco), {
+        confirmacoes: 0,
+      });
       return frasesDepoisDaCopia({
         daCopia: p.daCopia,
         novos: leitura.eventos,

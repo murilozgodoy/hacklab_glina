@@ -29,8 +29,9 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 }
 
 /** RPCs da conferência ao vivo, os mesmos do /provar (.env.example). Vazio: sem conferência. */
+// Só https (numa página https o navegador bloqueia http), salvo a rede local do Anvil.
 const RPCS = [process.env.NEXT_PUBLIC_RPC_URL, process.env.NEXT_PUBLIC_RPC_URL_RESERVA].filter(
-  (u): u is string => typeof u === "string" && /^https?:\/\//.test(u),
+  (u): u is string => typeof u === "string" && /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(u),
 );
 
 function texto(v: string | string[] | undefined): string {
@@ -130,6 +131,20 @@ async function Resultado({
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
           <p>{t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}</p>
           <p className={s.nota}>{t("semEventos.naoEErro")}</p>
+          {conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" && (
+            // A carteira pode ter recebido cotas depois da cópia.
+            <ConferenciaAoVivo
+              rpcs={RPCS}
+              chainIdEsperado={CHAIN_ID_ESPERADO}
+              carteira={consulta.carteira}
+              cotaToken={cache.contratos.cotaToken}
+              explorador={explorador}
+              decimals={cache.decimals}
+              copia={{ saldo: "0", bloqueada: false, blocoFinal: cache.blocoFinal }}
+              daCopia={[]}
+              idioma={idioma}
+            />
+          )}
           <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
             {t("semEventos.link")}
             <span aria-hidden="true">&nbsp;↗</span>

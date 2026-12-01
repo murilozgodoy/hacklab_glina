@@ -72,6 +72,12 @@ describe.skipIf(!RPC || !CAMINHO)("conferência ao vivo no Anvil", () => {
       ["evento.transferencia.enviada", "5", "COMPROVADO"],
     ]);
     expect(r.novidades.valor[0]!.params["saldoDepois"]).toBe(((antes - 5_000_000n) / 1_000_000n).toString());
+
+    // Principal fora do ar: a mudança e as frases novas vêm da reserva (achado 1 da revisão de 01/12).
+    const soReserva = await conferirNaRede(pedido(APORTES, [MORTO, RPC!]));
+    expect(soReserva).toMatchObject({ tipo: "MUDOU", fontes: 1, de: 2, novidades: { ok: true } });
+    if (soReserva.tipo !== "MUDOU" || !soReserva.novidades.ok) throw new Error(JSON.stringify(soReserva));
+    expect(soReserva.novidades.valor.map((f) => f.chave)).toEqual(["evento.transferencia.enviada"]);
   });
 
   it("(d) carteira bloqueada depois da cópia: MUDOU, bloqueada, com a frase do bloqueio", async () => {
