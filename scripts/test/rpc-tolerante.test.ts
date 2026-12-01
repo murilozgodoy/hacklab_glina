@@ -81,3 +81,18 @@ describe("transporteTolerante: leitura que aguenta RPC público instável", () =
     expect(() => transporteTolerante(["ftp://x"])).toThrow(/http/);
   });
 });
+
+describe("a recusa do contrato chega ao viem com os dados, para sair com nome", () => {
+  it("o erro que sobe guarda o campo data da resposta (antes só o texto, e a recusa virava '0x6bc26213')", async () => {
+    // RaizJaPublicada(1): seletor 0x6bc26213 e o argumento 1.
+    const dados = "0x6bc26213" + "0".repeat(63) + "1";
+    const { url } = await rpcFalso(() => ({ erro: { code: 3, message: "execution reverted", data: dados } as { code: number; message: string } }));
+    const erro = await pedir([url]).catch((e: unknown) => e);
+    let achado: unknown;
+    for (let atual: unknown = erro; atual && typeof atual === "object" && achado === undefined; atual = (atual as { cause?: unknown }).cause) {
+      achado = (atual as { data?: unknown }).data;
+    }
+    expect(achado).toBe(dados);
+    expect(String((erro as Error).message)).not.toContain(url);
+  });
+});
