@@ -10,8 +10,8 @@
     "valorCota": "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004"
   },
   "blocoInicial": 12249860,
-  "blocoFinal": 12249980,
-  "geradoEm": "2026-12-01T11:52:23Z",
+  "blocoFinal": 12250400,
+  "geradoEm": "2026-12-01T13:21:44Z",
   "decimals": 6,
   "eventos": [
     {
@@ -1330,7 +1330,16 @@
       "impressao": "0x242b0404de4c9ff6103546516b91ea8c1ce6b2a01d19529615171e93b0b9a515"
     }
   },
-  "valores": {},
+  "valores": {
+    "1": {
+      "versao": 2,
+      "dataISO": "2026-12-01",
+      "precoCotaUSD6": "10200000",
+      "cambioBRLporUSD6": "5000000",
+      "corrigido": true,
+      "motivo": "Erro de digitação no preço da cota (dado fictício)"
+    }
+  },
   "tentativasRecusadas": [
     {
       "txHash": "0x5cc065274d27e86fc461023fe083736f053628300d7fc0b56b25797e2386e633",
@@ -1446,6 +1455,11 @@
       "tipo": "TENTATIVA_COM_BLOQUEIO",
       "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
       "detalhe": "txHash=0x7765c3b879264a9dcfe1e3f2cc34b2f0c648b40616374f83ced7a076ea28a206;fonte=script de setup"
+    },
+    {
+      "id": "A10",
+      "tipo": "VALOR_DESATUALIZADO",
+      "detalhe": "situacao=CORRIGIDO;snapshotId=1;versao=2"
     }
   ],
   "papeis": {
