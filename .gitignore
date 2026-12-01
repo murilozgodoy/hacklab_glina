@@ -41,3 +41,6 @@ circuits/Prover.toml
 
 # Cache do vitest
 .vitest/
+
+# Gerado pelo "next dev" (instruções do Next para agentes de IA; não sobe)
+web/AGENTS.md

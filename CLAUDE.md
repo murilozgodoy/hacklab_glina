@@ -299,7 +299,7 @@ Todos os valores com 6 casas decimais. Exemplo ilustrativo: R$ 1.000.000, cota a
 - Arredondar para cima é o lado seguro: nunca confirma quem ficou abaixo.
 - **Quem verifica recalcula o mínimo sozinho** e só aceita se o `minimo` do comprovante for igual. O investidor não consegue escolher um mínimo menor.
 - **O pedido guarda a versão do preço.** Se a gestora corrigir o preço depois que o pedido foi feito, o mínimo recalculado mudaria e um comprovante honesto seria recusado. Por isso o pedido leva o número `versaoValor`, que entra no código de pedido. O verificador recalcula com essa versão e avisa se houve correção depois.
-- Para investidor qualificado, a regra é "superior a": somar uma unidade ao mínimo e escrever "mais de".
+- Para investidor qualificado, a regra é "superior a": o mínimo é `piso(...) + 1`, o menor saldo cujo valor é estritamente maior que o pedido, e o texto é "mais de" (ADR 0025).
 - Preço e câmbio são **fictícios** e declarados assim.
 - A linha do tempo também mostra o valor da posição em reais, com a data do preço e o selo 🟡.
 
@@ -976,7 +976,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Indexador só grava eventos confirmados (algumas confirmações ou bloco finalizado), contra reorgs; a tela mostra "aguardando confirmação" nos recentes | Proposta |
 | 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado | Proposta |
 | 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
-| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Proposta |
+| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Fechada (implementado e testado, ADR 0025) |
 | 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
 | 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
 | 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
@@ -988,6 +988,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; emitir ou resgatar zero recusado; bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
 | 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
+| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Decidida pelo Nader, falta o ok do time |
+| 30/11 | Licença dos arquivos do CRS (sem licença escrita): manter e declarar, ou voltar à CDN (ADR 0024) | Aberta |
+| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Decidida pelo Nader, falta o ok do time |
 | — | Carteira bloqueada entra na foto? | Aberta |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
@@ -996,7 +999,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 30/11, 22h07, por Gabriel (`ultimoSnapshot` e fotos sequenciais combinados com o Nader; branch do vetor cruzado sem tocar em arquivo reservado). Antes: 22h00, Gabriel (ADR 0023); 21h58, Nader (circuito com 3.790 portas).
+Última atualização: 30/11, 22h25, por Nader (núcleo do comprovante pronto, motor rodando no navegador com CRS próprio; telas em andamento). Antes: Gabriel, 22h10 (ADR 0023, contratos em branches).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1015,7 +1018,9 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | **Pronto** (30/11): 4 restrições, **3.790 portas** (eram 4.357; a revisão do Gabriel achou que o `if/else` fazia dois hashes por nível, e agora é um só, o que deixa o circuito abaixo de 4.096), 15 de 15 testes no `nargo test` (válidos, limite exato, segredo errado, "sabe tudo menos o segredo", raiz, caminho e índice adulterados, nullifier). Compilado versionado em `circuits/compilado/` (`npm run circuito`) | Revisão por sessão nova do Claude tentando quebrar (seção 7.2) |
 | Motor do comprovante (`criarMotor` → `gerarComprovante`, `verificarComprovante`) | B | **Funciona no Node** (30/11): 6 de 6 testes com prova real (válido aceito; mínimo acima do saldo e segredo errado recusados ao gerar; prova com 1 byte trocado, outro mínimo e outro código de pedido recusados ao verificar). 94 ms para gerar no Mac (backend nativo), 14.656 bytes | Medir no navegador e no iPhone; CRS servido pelo próprio site |
-| Conversão, pedido, conferência e telas de `/provar` e `/verificar` | B | **Em andamento** (30/11, 21h55, ainda fora da main). Uma sessão com agentes está escrevendo: `nucleo/src/conversao.ts`, `pedido.ts`, `foto.ts`, `conferencia.ts` e testes; `web/lib/motor.ts` e `isolamento.ts` (motor em WASM no navegador, CRS servido pelo site); página `/diagnostico` para medir no celular; telas `/provar` e `/verificar`; dados de desenvolvimento em `web/public/dev/` (`scripts/dev-foto.ts`). Em paralelo, a revisão do circuito por sessão nova (seção 7.2) e uma auditoria final. **Quem não é B: não mexer nesses arquivos nem em `web/next.config.ts` e `nucleo/src/index.ts` até o commit do Nader** | Commit quando testes, build e o ciclo no Chrome passarem |
+| Conversão, pedido, foto e conferência no `nucleo/` | B | **Pronto** (30/11): `conversao.ts`, `pedido.ts`, `foto.ts`, `conferencia.ts`; 128 de 128 testes no núcleo, 12 com prova real; código quebrado de propósito em 6 pontos e a suíte acusou os 6 (ADR 0025) | Trocar o miolo da árvore de `foto.ts` pela `arvore.ts` do Gabriel; `Fontes` com viem quando os contratos tiverem endereço |
+| Motor no navegador, CRS e `/diagnostico` | B | **Funciona no Chrome** (30/11), em dev e produção local: comprovante válido em 69 a 77 ms com 8 threads e 120 a 136 ms com uma; verificar em 19 a 28 ms; nenhuma requisição a outro domínio (ADR 0024) | Medir no Safari do iPhone e num Android em `/pt/diagnostico`; conferir na Vercel; decidir a licença do CRS |
+| Telas de `/provar` e `/verificar` | B | **Em andamento** (sessão de agentes). Não mexer em `web/app/[locale]/provar`, `verificar`, `web/lib`, `web/components` e `web/messages/pt.json` até o commit do Nader | Ciclo completo no Chrome, depois commit |
 | `/cota`, selos, valor em reais | A | A fazer | Linha do tempo com dados falsos no formato 6.2 |
 | Catálogos `en` e `es` | A | A fazer | Quinta |
 | Teste com 5 pessoas acima de 50 anos | A, B e C (2, 2 e 1) | A fazer | Quarta à noite |

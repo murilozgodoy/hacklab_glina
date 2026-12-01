@@ -20,5 +20,44 @@
   "verificar": {
     "titulo": "Conferir um comprovante",
     "emBreve": "A conferência do comprovante aparece aqui."
+  },
+  "diagnostico": {
+    "titulo": "Diagnóstico do comprovante",
+    "explicacao": "Ferramenta do time. Mede, neste aparelho, quanto tempo leva gerar e conferir um comprovante com um cenário fixo de teste. A primeira medida inclui carregar o motor; repita para ver o tempo com tudo já carregado.",
+    "isolamento": "Página isolada (crossOriginIsolated)",
+    "nucleos": "Núcleos do aparelho",
+    "threadsMotor": "Threads que o motor usa",
+    "sim": "sim",
+    "nao": "não",
+    "verificando": "conferindo…",
+    "recarregando": "recarregando a página uma vez…",
+    "avisoSemIsolamento": "Esta página não está isolada. O motor usa uma thread só e o comprovante demora mais.",
+    "gerar": "Gerar e verificar um comprovante",
+    "gerarUmaThread": "Repetir com uma thread só",
+    "etapa": {
+      "carregando": "Carregando o motor…",
+      "calculando": "Calculando…",
+      "pronto": "Pronto."
+    },
+    "erro": "Falhou: {mensagem}",
+    "medidas": "Medidas",
+    "nenhuma": "Nenhuma medida ainda.",
+    "coluna": {
+      "threads": "Threads",
+      "carregar": "Carregar o motor e montar o cenário",
+      "gerar": "Gerar",
+      "verificar": "Verificar",
+      "tamanho": "Tamanho do comprovante",
+      "valido": "Válido",
+      "crs": "Parâmetros de criptografia"
+    },
+    "ms": "{valor, number} ms",
+    "bytes": "{valor, number} bytes",
+    "crs": {
+      "site": "servidos pelo site",
+      "rede": "baixados de outro domínio"
+    },
+    "abrirSemIsolamento": "Abrir esta página sem isolamento, para medir o pior caso",
+    "abrirComIsolamento": "Abrir esta página com isolamento"
   }
 }

@@ -1,0 +1,24 @@
+{
+  "aviso": "DADOS DE DESENVOLVIMENTO, FICTÍCIOS",
+  "snapshotId": 1,
+  "exemplos": [
+    {
+      "rotulo": "passa-60-mil",
+      "carteira": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "segredo": "0x0497dac00f1faa26994d03a282c04079bd30f85778530b81d91494d729596aed",
+      "saldo": "1500000000"
+    },
+    {
+      "rotulo": "nao-passa",
+      "carteira": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "segredo": "0x10183f38063d3e2aadd635c2bbc3156054813d9a06e25d544b1560f8cd47fb0c",
+      "saldo": "150000000"
+    },
+    {
+      "rotulo": "passa-1-milhao",
+      "carteira": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "segredo": "0x1a30350c0da9cd58cad8809b15205a60872177c15d38d65e0d55a1d4a76507f7",
+      "saldo": "25000000000"
+    }
+  ]
+}
