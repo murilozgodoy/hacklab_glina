@@ -2,8 +2,23 @@
    hierarquia pela tipografia, cores só pelos tokens do globals.css. */
 
 .abertura {
+  display: flow-root;
   padding-bottom: var(--e6);
   border-bottom: 2px solid var(--texto);
+}
+/* Lina acenando: ao lado do título, sem empurrar o texto no celular */
+.linaAbertura {
+  float: right;
+  width: 104px;
+  height: auto;
+  margin: 0 0 var(--e2) var(--e3);
+  shape-outside: margin-box;
+}
+@media (min-width: 640px) {
+  .linaAbertura {
+    width: 180px;
+    margin-left: var(--e5);
+  }
 }
 .titulo {
   font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
@@ -87,9 +102,14 @@
 }
 .lina {
   grid-row: 1 / span 2;
-  width: 56px;
+  width: 64px;
   height: auto;
   align-self: start;
+}
+@media (min-width: 640px) {
+  .lina {
+    width: 80px;
+  }
 }
 .fala:not(:has(.lina)) {
   grid-template-columns: minmax(0, 1fr);

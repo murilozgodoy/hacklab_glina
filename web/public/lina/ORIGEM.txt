@@ -1,0 +1,12 @@
+Lina, a mascote da Glina.
+Origem: kit oficial para os participantes do Hacklab Glina 2026
+(https://www.hacklabglina.com/assets/img/lina/Lina_kit_Hacklab_Glina.zip),
+sha256 do zip: f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005.
+
+Termos do LEIA-ME do kit: usar a Lina no projeto do Hacklab (telas, boas-vindas, mensagens de
+ajuda, vídeo pitch e apresentação), mantendo as proporções e as cores da personagem.
+
+O que fizemos: 6 das 10 poses, reduzidas para WebP (360 px a abertura, 160 px os passos), sem
+cortar nem mudar proporções ou cores. Só o fundo quase invisível (transparência menor que 8 de 255)
+foi zerado, porque numa pose ele aparecia como uma caixa clara.
+A Lina não é do time e não está sob a licença MIT do repositório.

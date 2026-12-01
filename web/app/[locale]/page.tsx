@@ -12,8 +12,17 @@ import s from "./_explicador/explicador.module.css";
 // pergunta do card do D-5: como a cota nasce, muda de mão, é resgatada, e como conferir sozinho.
 // Cada passo mostra uma movimentação real dos dados, com a mesma frase da /cota.
 
-/** Imagem da Lina (kit oficial), quando o kit for conferido e copiado para web/public/lina. */
-const LINA: { src: string; largura: number; altura: number } | null = null;
+/**
+ * Poses da Lina (kit oficial do Hacklab, web/public/lina/ORIGEM.txt). Reduzidas sem cortar nem
+ * mudar proporções ou cores. Tamanho na tela: metade do arquivo, para ficar nítida em tela de alta densidade.
+ */
+const POSE: Record<Passo, string> = {
+  nasce: "cofrinho",
+  muda: "comparando",
+  bloqueio: "alerta",
+  resgate: "explicando",
+  confere: "prancheta",
+};
 
 export default async function Inicio({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -31,6 +40,8 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
   return (
     <main id="conteudo" className={c.pagina}>
       <section className={s.abertura} aria-labelledby="titulo">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena (25 KB) */}
+        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={180} height={270} alt="" />
         <p className={c.rotulo}>{t("rotulo")}</p>
         <h1 id="titulo" className={s.titulo}>
           {t("titulo")}
@@ -152,10 +163,8 @@ async function PassoDoCiclo({
         <h3 className={s.passoTitulo}>{t(`passo.${passo}.titulo`)}</h3>
 
         <figure className={s.fala}>
-          {LINA && (
-            // eslint-disable-next-line @next/next/no-img-element -- imagem local pequena, sem otimização
-            <img className={s.lina} src={LINA.src} width={LINA.largura} height={LINA.altura} alt="" />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena (10 KB) */}
+          <img className={s.lina} src={`/lina/lina-${POSE[passo]}.webp`} width={80} height={120} alt="" loading="lazy" />
           <blockquote>
             <p>{t(`passo.${passo}.texto`)}</p>
           </blockquote>
