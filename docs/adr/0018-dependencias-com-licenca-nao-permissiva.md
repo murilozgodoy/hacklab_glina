@@ -1,6 +1,6 @@
 # ADR 0018: Dependências indiretas com licença não permissiva
 
-- **Situação:** Aplicada em 01/12/2026 pelo Murilo (C, dono do relatório de licenças), com o time dormindo. Falta conferir na Vercel; o time confirma ou desfaz
+- **Situação:** Aplicada em 01/12/2026 pelo Murilo (C, dono do relatório de licenças), com o time dormindo. Conferida na Vercel em 01/12: o primeiro deploy (https://hacklab-glina.vercel.app) instalou e fez o build, e a demo funciona
 - **Data:** 30/11/2026
 - **Quem:** levantado pelo Nader
 - **No CLAUDE.md:** seções 2.7 e 5.3
@@ -35,8 +35,9 @@ O Edital proíbe licença de reciprocidade obrigatória (itens 9.5 e 13.5). O ti
 - `next build` e `next start`: página inicial, `/cota`, `/provar` e `/verificar` respondem; nenhum erro sobre `sharp` no registro do servidor.
 - Ciclo do comprovante num navegador sem janela: 36 de 36.
 
+- **Na Vercel (01/12):** o primeiro deploy, com a pasta raiz `web/`, instalou e fez o build, e a demo publicada passou no ciclo do comprovante (36 de 36). A mesma instalação, refeita num clone limpo do GitHub com `npm install` dentro de `web/` (o que a Vercel faz), pôs `node_modules/sharp` e `node_modules/lightningcss` apontando para os pacotes vazios de `vendor/`, sem nenhum `@img/sharp-libvips`. O log de instalação de dentro da Vercel não foi lido.
+
 ### Não conferido
-- **A instalação e o build na Vercel.** É o primeiro deploy depois desta mudança que confirma.
 - macOS e Windows.
 
 ### Como desfazer
