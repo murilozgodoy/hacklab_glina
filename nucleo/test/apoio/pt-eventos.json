@@ -1,0 +1,25 @@
+{
+  "evento": {
+    "emissao": {
+      "recebida": "Você recebeu {quantidade, plural, one {# cota emitida} other {# cotas emitidas}} neste contrato.",
+      "semReferencia": "Você recebeu {quantidade, plural, one {# cota emitida} other {# cotas emitidas}} neste contrato. A emissão veio sem referência de pagamento.",
+      "semMovimentacao": "Existe um registro de emissão de {quantidade, plural, one {# cota} other {# cotas}} para você, mas a entrada dessas cotas não aparece no histórico."
+    },
+    "transferencia": {
+      "enviada": "Você enviou {quantidade, plural, one {# cota} other {# cotas}} para a carteira {contraparte}.",
+      "recebida": "Você recebeu {quantidade, plural, one {# cota} other {# cotas}} da carteira {contraparte}.",
+      "paraSiMesma": "Você enviou {quantidade, plural, one {# cota} other {# cotas}} para a sua própria carteira. O saldo não mudou."
+    },
+    "bloqueio": {
+      "comMotivo": "Sua carteira foi bloqueada. Motivo informado pela gestora: {motivo}.",
+      "semMotivo": "Sua carteira foi bloqueada. O motivo não foi informado."
+    },
+    "desbloqueio": {
+      "feito": "Sua carteira foi desbloqueada."
+    },
+    "resgate": {
+      "feito": "Você resgatou {quantidade, plural, one {# cota} other {# cotas}}.",
+      "semMovimentacao": "Existe um registro de resgate de {quantidade, plural, one {# cota} other {# cotas}}, mas a saída dessas cotas não aparece no histórico."
+    }
+  }
+}

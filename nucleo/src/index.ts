@@ -2,10 +2,11 @@
 // Roda no Node (scripts) e no navegador (site). Sem React.
 //
 // Módulos previstos, um arquivo cada, com testes primeiro:
-//   eventos.ts      lerEventos(rpc, contratos, deBloco, ateBloco)
+//   eventos.ts      lerEventos(cliente, contratos, deBloco, ateBloco, opcoes)
+//   movimentos.ts   montarMovimentos(eventos): junta Transfer + Emissao/Resgate, sem repetir
 //   saldos.ts       reconstruirSaldos(eventos), compararComBalanceOf(...)
-//   anomalias.ts    detectarAnomalias(eventos, saldos, valores, tentativasRecusadas)
-//   tradutor.ts     traduzir(evento) -> FraseTraduzida
+//   anomalias.ts    detectarAnomalias(eventos, saldos, valores, tentativasRecusadas, opcoes)
+//   tradutor.ts     traduzir(eventos, { carteira, explorador }) -> FraseTraduzida[]
 //   arvore.ts       folha, montarArvore, caminho, raiz (Poseidon2 do bb.js)
 //   conversao.ts    converterBRLparaCotas(...)
 
@@ -17,3 +18,8 @@ export * from "./conversao";
 export * from "./foto";
 export * from "./pedido";
 export * from "./conferencia";
+export * from "./movimentos";
+export * from "./saldos";
+export * from "./tradutor";
+export * from "./anomalias";
+export * from "./eventos";
