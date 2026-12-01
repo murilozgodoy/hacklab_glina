@@ -62,7 +62,8 @@ type SemId = Omit<Anomalia, "id">;
  *   até aquele momento nunca tinha recebido emissão direta e não está em `opcoes.cadastradas`.
  *   A anomalia fica na carteira do outro lado (quem enviou ou quem recebeu).
  * - EVENTO_DUPLICADO: o mesmo id apareceu mais de uma vez na lista.
- * - TENTATIVA_COM_BLOQUEIO: uma por item de `tentativasRecusadas` (lista do script de setup).
+ * - TENTATIVA_COM_BLOQUEIO: uma por transação de `tentativasRecusadas` (lista do script de setup),
+ *   na carteira que estava bloqueada.
  * - SALDO_DIVERGENTE: o saldo lido do contrato difere do reconstruído pelos eventos.
  * - VALOR_DESATUALIZADO: valor da cota corrigido, atrasado ou ausente (ver `situacao` no detalhe).
  *
@@ -150,7 +151,11 @@ export function detectarAnomalias(
   const achadas: SemId[] = porEvento.map((p) => p.anomalia);
 
   // 2. Tentativas recusadas (a página não as descobre sozinha: vêm do script de setup).
+  const tentativasVistas = new Set<string>();
   for (const t of tentativasRecusadas) {
+    const hash = t.txHash.toLowerCase();
+    if (tentativasVistas.has(hash)) continue; // a mesma transação listada duas vezes conta uma vez
+    tentativasVistas.add(hash);
     achadas.push({
       tipo: "TENTATIVA_COM_BLOQUEIO",
       carteira: normalizarEndereco(t.carteira),

@@ -49,8 +49,21 @@ export type ValorPublicado = {
   corrigido: boolean;
 };
 
+/**
+ * Transação recusada por bloqueio: fica no bloco com status 0 e sem nenhum evento, então a
+ * leitura de logs não a encontra. Quem grava é o script de setup, na hora do envio (seção 6.2).
+ */
 export type TentativaRecusada = {
   txHash: Endereco;
+  /** Bloco e hora em que a transação recusada entrou: põem a tentativa no lugar certo da linha do tempo. */
+  bloco: number;
+  timestamp: number;
+  /** Quem tentou enviar e quem receberia. `null` ou o endereço zero: emissão ou resgate. */
+  de: Endereco | null;
+  para: Endereco | null;
+  /** Unidades mínimas, em texto. */
+  quantidade: string;
+  /** Sempre a carteira BLOQUEADA: pode ser `de` ou `para`, porque o bloqueio vale nos dois sentidos. */
   carteira: Endereco;
   motivo: "CARTEIRA_BLOQUEADA";
   fonte: string;
