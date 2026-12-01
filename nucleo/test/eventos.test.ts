@@ -238,6 +238,22 @@ describe("lerEventos", () => {
     expect(leitura.eventos).toHaveLength(2);
   });
 
+  it("traz também os papéis concedidos e revogados, fora da lista do extrato", async () => {
+    const EMISSOR = `0x${"e1".repeat(32)}`;
+    const comPapeis = [
+      log({ tx: 9, bloco: 90, logIndex: 0 }, "RoleGranted", { role: EMISSOR.toUpperCase().replace("0X", "0x"), account: MARIA_CHECKSUM, sender: JOAO }),
+      ...logs,
+      log({ tx: 10, bloco: 1600, logIndex: 2 }, "RoleRevoked", { role: EMISSOR, account: MARIA, sender: JOAO }),
+    ];
+    const { cliente } = clienteFalso(comPapeis, 5000);
+    const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
+    expect(leitura.eventos).toHaveLength(4); // os papéis não entram no extrato
+    expect(leitura.eventosDePapel).toEqual([
+      { id: `${tx(9)}:0`, tipo: "CONCEDIDO", papel: EMISSOR, conta: MARIA, bloco: 90, logIndex: 0, txHash: tx(9) },
+      { id: `${tx(10)}:2`, tipo: "REVOGADO", papel: EMISSOR, conta: MARIA, bloco: 1600, logIndex: 2, txHash: tx(10) },
+    ]);
+  });
+
   it("zero não é erro: faixa sem eventos devolve lista vazia", async () => {
     const { cliente } = clienteFalso([], 3000);
     const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
@@ -324,6 +340,8 @@ describe("lerEventos", () => {
       "Bloqueio",
       "Desbloqueio",
       "Resgate",
+      "RoleGranted",
+      "RoleRevoked",
     ]);
   });
 });

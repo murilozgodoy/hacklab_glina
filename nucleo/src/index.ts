@@ -30,3 +30,4 @@ export * from "./indexar";
 export * from "./snapshot";
 export * from "./cadeados-rede";
 export * from "./valores-rede";
+export * from "./papeis";

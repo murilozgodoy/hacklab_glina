@@ -5,7 +5,7 @@ import { detectarAnomalias, type OpcoesAnomalias } from "./anomalias";
 import { DECIMALS } from "./constantes";
 import { normalizarEndereco, organizarEventos } from "./movimentos";
 import { compararComBalanceOf, reconstruirBloqueios, reconstruirSaldos } from "./saldos";
-import type { Cache, Endereco, EstadoCarteira, Evento, TentativaRecusada } from "./tipos";
+import type { Cache, Endereco, EstadoCarteira, Evento, Papeis, TentativaRecusada } from "./tipos";
 
 export type EntradaDoCache = {
   rede: Cache["rede"];
@@ -23,6 +23,8 @@ export type EntradaDoCache = {
   impressoes?: Readonly<Record<string, string | null>>;
   valores?: Cache["valores"];
   tentativasRecusadas?: readonly TentativaRecusada[];
+  /** Quem pode mexer nas cotas (papeis.ts). Sem este campo, o cache sai sem `papeis`. */
+  papeis?: Papeis;
   opcoesAnomalias?: OpcoesAnomalias;
 };
 
@@ -83,5 +85,6 @@ export function montarCache(entrada: EntradaDoCache): Cache {
     valores,
     tentativasRecusadas,
     anomalias: detectarAnomalias(entrada.eventos, comparados, valores, tentativasRecusadas, entrada.opcoesAnomalias),
+    ...(entrada.papeis ? { papeis: entrada.papeis } : {}),
   };
 }

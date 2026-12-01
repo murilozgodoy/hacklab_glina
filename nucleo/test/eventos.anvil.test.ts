@@ -14,6 +14,7 @@ import { montarCache } from "../src/cache";
 import { ABI_CADEADOS, prepararSnapshot } from "../src/cadeados-rede";
 import { criarFontesDaRede } from "../src/fontes-rede";
 import { campoParaHex } from "../src/foto";
+import { PAPEL } from "../src/papeis";
 import { impressao } from "../src/poseidon";
 import { auditarFoto, diaEmBrasilia } from "../src/snapshot";
 import { ABI_VALOR_COTA_LEITURA, lerValores } from "../src/valores-rede";
@@ -354,6 +355,36 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     await expect(
       prepararSnapshot({ leitor: publico, cadeados, cache: { ...cache, blocoFinal: cache.blocoFinal - 1 }, dataISO: "2026-12-01" }),
     ).rejects.toMatchObject({ name: "ErroSnapshot" });
+  });
+
+  it("quem pode mexer nas cotas: os papéis do contrato de verdade, concedidos e revogados", async () => {
+    const indexarAgora = () =>
+      indexar({
+        cliente: publico,
+        rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+        contratos: { cotaToken, cadeados, valorCota },
+        blocoInicial: 0,
+        geradoEm: "2026-12-01T00:00:00Z",
+        opcoesLeitura: { confirmacoes: 0 },
+      });
+    const adminMinusculo = admin.toLowerCase();
+    // Na publicação, o mesmo endereço recebeu os três papéis.
+    const antes = await indexarAgora();
+    expect(antes.papeis).toEqual({ ADMIN: [adminMinusculo], EMISSOR: [adminMinusculo], COMPLIANCE: [adminMinusculo] });
+
+    // O ADMIN dá o papel de EMISSOR à Maria e tira o próprio.
+    const ehEmissor = (conta: Endereco) =>
+      publico.readContract({ address: cotaToken, abi, functionName: "hasRole", args: [PAPEL.EMISSOR, conta] });
+    await enviar(admin, "grantRole", [PAPEL.EMISSOR, maria]);
+    await enviar(admin, "revokeRole", [PAPEL.EMISSOR, admin]);
+    const depois = await indexar({
+      cliente: publico, rede: antes.rede, contratos: antes.contratos, blocoInicial: 0, geradoEm: antes.geradoEm, anterior: antes, opcoesLeitura: { confirmacoes: 0 } });
+    expect(depois.papeis).toEqual({ ADMIN: [adminMinusculo], EMISSOR: [maria], COMPLIANCE: [adminMinusculo] });
+    // confere com o próprio contrato
+    expect(await ehEmissor(maria)).toBe(true);
+    expect(await ehEmissor(admin)).toBe(false);
+    // e lendo tudo de novo, do início, dá o mesmo
+    expect((await indexarAgora()).papeis).toEqual(depois.papeis);
   });
 
   it("o cache montado com os saldos do contrato sai consistente, com as anomalias esperadas", async () => {
