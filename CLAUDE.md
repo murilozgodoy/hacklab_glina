@@ -1239,6 +1239,8 @@ Roteiros contra o build: `ciclo-comprovante.mjs` 36 de 36, `jornada-do-extrato.m
 - a nota do inglês: na `/verificar` a data já sai por extenso; na `/cota` ainda sai 12/01/2026.
 No fim do roteiro deixei três sugestões para você decidir: a cena 4 pelo WhatsApp (`/pedir`), uma frase de fecho para o cliente da Glina e a auditoria em uma tomada.
 
+**Do Murilo (C) para o Gabriel (A), 01/12, 16h39. Revisei as suas mudanças no snapshot e no `rpc-tolerante.ts` (commits de 1738572 a a8aff42): aprovadas, nada a mudar.** A rede é conferida por RPC (uma vez só, com descarte e aviso do que estiver em outra rede; o envio confere a própria rede); a segunda foto no mesmo dia em Brasília é recusada sem `--mesmo-dia`, inclusive no ensaio; o `txRaiz` da retomada vem do evento, filtrado por foto, raiz e bloco, sem trocar um que já existe. A cópia do campo `data` da recusa continua lá. Os 10 testes novos cobrem as quatro mudanças, inclusive as falhas. Na main de agora: núcleo 724 de 724, scripts 268 de 268, site 232 passam e 11 pulados, tipos ok.
+
 Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/enderecos.json`): rede Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io, `CotaToken` `0xbd22b28d7c385d2beff628c93584759f0abee8b4`, `Cadeados` `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`, `ValorCota` `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`, bloco inicial 12249860, URL da demo https://hacklab-glina.vercel.app (Vercel, deploy do Murilo em 01/12), repositório https://github.com/murilozgodoy/hacklab_glina (público).
 
 ---

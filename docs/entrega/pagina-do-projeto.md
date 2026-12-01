@@ -38,7 +38,7 @@ O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda 
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 714 de 714 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
+Evidência: [PENDENTE P8: x de 5 pessoas com mais de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas]. Testes automatizados: 724 de 724 na lógica, 192 de 192 nos contratos, 39 de 39 nas regras do comprovante. Gerar o comprovante leva de 69 a 136 ms no Chrome de um notebook [PENDENTE P7: celular].
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -132,7 +132,7 @@ TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
 - Regras do comprovante (circuito): 40 de 40 testes. Comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, recusados. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. O circuito e o TypeScript calculam os mesmos números.
-- Contratos: 192 de 192. Núcleo: 714 de 714. Scripts: 259 de 259. Site: 209 passam, e 11 dependem de rede local ou do texto final.
+- Contratos: 192 de 192. Núcleo: 724 de 724. Scripts: 268 de 268. Site: 232 passam, e 11 dependem de rede local ou do texto final.
 - Extrato: 208 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
 - Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade. São recusados: raiz não publicada, foto de outra data, foto adulterada pelo investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite.
