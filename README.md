@@ -190,7 +190,8 @@ Dos 559 testes do núcleo, 161 são do motor de dados:
 
 | Roteiro | O que faz | Resultado |
 | --- | --- | --- |
-| `ciclo-comprovante.mjs` | pedido, comprovante e conferência com os dados de desenvolvimento; comprovante com um caractere trocado; comprovante colado em vez de link; saldo abaixo do pedido; "mais de R$ 1.000.000"; outro navegador sem o pedido; pedido com o valor trocado; nenhum pedido de rede com carteira ou segredo | 24 de 24 |
+| `ciclo-comprovante.mjs` | pedido, comprovante e conferência com os dados de desenvolvimento; comprovante com um caractere trocado; comprovante colado no meio de uma mensagem; saldo abaixo do pedido; "mais de R$ 1.000.000"; outro navegador sem o pedido; pedido com o valor trocado; valor digitado com centavos; fonte fora do ar; recarregar e trocar o idioma; nenhum pedido de rede com carteira ou segredo | 36 de 36 |
+| `jornada-do-extrato.mjs` | do botão do extrato ao "confirmado", sem colar nada | 6 de 6 |
 | `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
 
 Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
@@ -256,5 +257,5 @@ Não há GPL nem AGPL.
 
 O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na demo: as frases vêm de modelos fixos e testados.
 
-- **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela.
+- **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
