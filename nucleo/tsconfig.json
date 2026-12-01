@@ -1,5 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["src", "test"]
+  "compilerOptions": {
+    // src/ roda também no navegador: sem os tipos do Node, Buffer e process não compilam aqui.
+    "types": []
+  },
+  "include": ["src"]
 }

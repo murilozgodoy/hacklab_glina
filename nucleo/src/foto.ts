@@ -1,7 +1,8 @@
 // Foto pública do dia: lista "cadeado -> saldo" e a árvore que sai dela
 // (seções 5.2 Snapshot e Árvore, e 6.3 do CLAUDE.md). Dono: B (Nader).
 // O navegador baixa a foto inteira, recalcula a raiz e acha sozinho a posição do investidor.
-import { poseidon2, paraBytes32 } from "./poseidon";
+import { paraBytes32 } from "./poseidon";
+import { caminho as caminhoDaArvore, montarArvore, raiz as raizDaArvore } from "./arvore";
 import { MAX_FOLHAS, MODULO_BN254, PROFUNDIDADE_ARVORE } from "./constantes";
 import type { Foto } from "./tipos";
 
@@ -108,31 +109,16 @@ export function validarFoto(json: unknown): Foto {
   return lerFoto(json).foto;
 }
 
-// Árvore de profundidade fixa 8, completada com zeros (seção 5.2, Árvore; ADR 0010).
-// niveis[0] são as 256 posições; niveis[8] tem só a raiz. Sempre 255 hashes.
-// TODO: o miolo passa a chamar nucleo/src/arvore.ts (montarArvore, caminho, raiz) quando ele
-// entrar na main. Enquanto isso fica aqui, pequeno e interno; o teste de integração com prova
-// real garante que o resultado é o que o circuito espera.
-async function niveisDaArvore(impressoes: bigint[], saldos: bigint[]): Promise<bigint[][]> {
-  let nivel: bigint[] = new Array<bigint>(MAX_FOLHAS).fill(0n);
-  for (let i = 0; i < impressoes.length; i++) {
-    nivel[i] = await poseidon2([impressoes[i]!, saldos[i]!]); // folha = Poseidon2(impressao, saldo)
-  }
-  const niveis = [nivel];
-  for (let k = 0; k < PROFUNDIDADE_ARVORE; k++) {
-    const acima: bigint[] = [];
-    for (let i = 0; i < nivel.length; i += 2) acima.push(await poseidon2([nivel[i]!, nivel[i + 1]!]));
-    niveis.push(acima);
-    nivel = acima;
-  }
-  return niveis;
+// A árvore é a de nucleo/src/arvore.ts (profundidade 8, completada com zeros; seção 5.2 e ADR 0010).
+// A foto já chega validada e ordenada por lerFoto, então montarArvore não reordena nada.
+function entradasDaFoto(impressoes: bigint[], saldos: bigint[]) {
+  return impressoes.map((impressao, i) => ({ impressao, saldo: saldos[i]! }));
 }
 
 /** Raiz da árvore da foto. É o número que precisa ser igual à raiz publicada on-chain. Lança ErroFoto se a foto é malformada. */
 export async function raizDaFoto(foto: Foto): Promise<bigint> {
   const { impressoes, saldos } = lerFoto(foto);
-  const niveis = await niveisDaArvore(impressoes, saldos);
-  return niveis[PROFUNDIDADE_ARVORE]![0]!;
+  return raizDaArvore(await montarArvore(entradasDaFoto(impressoes, saldos)));
 }
 
 /**
@@ -144,11 +130,8 @@ export async function localizarNaFoto(foto: Foto, impressao: bigint): Promise<Po
   const indice = impressoes.indexOf(impressao);
   if (indice < 0) return null;
 
-  const niveis = await niveisDaArvore(impressoes, saldos);
-  const caminho: bigint[] = [];
-  // No nível k, a irmã é a posição vizinha: troca o último bit.
-  for (let k = 0, pos = indice; k < PROFUNDIDADE_ARVORE; k++, pos >>= 1) caminho.push(niveis[k]![pos ^ 1]!);
-  return { indice, saldo: saldos[indice]!, caminho, raiz: niveis[PROFUNDIDADE_ARVORE]![0]! };
+  const arvore = await montarArvore(entradasDaFoto(impressoes, saldos));
+  return { indice, saldo: saldos[indice]!, caminho: caminhoDaArvore(arvore, indice), raiz: raizDaArvore(arvore) };
 }
 
 /**

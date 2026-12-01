@@ -5,8 +5,6 @@
 //   exemplos.json   carteiras de exemplo com o segredo de demonstração
 // TUDO FICTÍCIO. Não há carteira, chave privada nem transação real aqui. A demo final lê a rede de teste.
 // Uso: npm run dev-foto -w scripts
-// A linha abaixo traz os tipos do Node só para este arquivo: scripts/tsconfig.json não declara "types": ["node"].
-/// <reference types="node" />
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
