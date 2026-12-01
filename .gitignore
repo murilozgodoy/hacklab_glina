@@ -39,6 +39,11 @@ next-env.d.ts
 contracts/out/
 # Publicações no Anvil local (chainId 31337) não sobem; as da Sepolia documentam endereços e transações
 contracts/broadcast/*/31337/
+# Saídas do setup no Anvil local (chainId 31337) não sobem
+scripts/saida/31337/
+# Trava e temporários do setup (scripts/setup/arquivos.ts)
+scripts/saida/*/.lock
+scripts/saida/*/.*.tmp
 circuits/Prover.toml
 
 # Cache do vitest
