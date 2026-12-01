@@ -536,8 +536,8 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
 | `noir-lang/poseidon` v0.4.0 (Poseidon2 do circuito; no Noir 1.0 ele saiu da biblioteca padrão) | Apache-2.0 | Permitido. Conferido em 30/11: `Poseidon2(1, 2)` = `0x038682aa…ed7383` igual no Noir e no `@aztec-foundation/bb.js` 6.0.0 |
-| `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
-| `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
+| `sharp` / `@img/sharp-libvips` (o `next` pede) | libvips: LGPL-3.0-or-later | **Retirado da instalação em 01/12** (ADR 0018): um pacote vazio em `vendor/sem-sharp` ocupa o lugar. O projeto não usa `next/image`. Falta conferir na Vercel |
+| `lightningcss` (o `vite` do `vitest` pede, só desenvolvimento) | MPL-2.0 | **Retirado da instalação em 01/12** (ADR 0018): um pacote vazio em `vendor/sem-lightningcss` ocupa o lugar. Os testes não processam CSS |
 | Lina (imagens do kit oficial do evento, em `web/public/lina/`) | Não é código aberto: permissão da Glina aos participantes ("Use a Lina no seu projeto do Hacklab [...]. Mantenha as proporções e as cores da personagem.") | Permitido pelo kit. Declarar no README e nos detalhes do projeto que a Lina é personagem da Glina e não está sob a licença MIT do repositório. Origem e sha256 do zip em `web/public/lina/ORIGEM.txt` |
 | Circom, snarkjs, circomlibjs | GPL-3.0 | **Proibido** |
 | web3.js | LGPL-3.0 | **Proibido** |
@@ -1002,7 +1002,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
 | 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Fechada (implementado e testado, ADR 0025) |
 | 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
-| 30/11 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) (ADR 0018) | Aberta |
+| 01/12 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) **retirados da instalação**, com pacotes vazios em `vendor/` (ADR 0018). `license-checker` sem LGPL nem MPL; testes, build e ciclo no navegador passando | Aplicada pelo Murilo em 01/12, com o time dormindo. Falta conferir na Vercel; o time confirma ou desfaz |
 | 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
 | 30/11 | Papéis: A = Gabriel, B = Nader, C = Murilo (ADR 0020) | Fechada |
 | 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
@@ -1038,7 +1038,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 01/12, 05h30, por Murilo (PR 19: revisão independente das telas do comprovante, 18 defeitos, corrigidos e cobertos no roteiro do navegador). Antes: 01/12, madrugada, pela sessão do Gabriel sem ele (segunda revisão do setup achou um caminho de duplicação; correções em andamento); setup corrigido, 179 de 179.
+Última atualização: 01/12, 06h15, por Murilo (PR 20: `sharp` e `lightningcss` fora da instalação, sem LGPL nem MPL na árvore; **rodar `npm install` depois do pull**). Antes: 01/12, 05h30, por Murilo (PR 19: revisão independente das telas do comprovante, 18 defeitos, corrigidos e cobertos no roteiro do navegador); 01/12, madrugada, pela sessão do Gabriel sem ele (segunda revisão do setup achou um caminho de duplicação; correções em andamento); setup corrigido, 179 de 179.
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
@@ -1081,6 +1081,12 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 - **Complementos: na main (PR 14).** Formato na seção 6.2. Para a informação da gestora não sumir da tela, mexi em três arquivos seus: `web/app/[locale]/cota/LinhaDoTempo.tsx` (uma linha por complemento, com o `Selo` de cada um), `web/messages/cota/pt.json` (bloco `evento` igual ao do núcleo, como o seu teste exige) e dois testes da tela. Ajuste o visual como preferir.
 - **Snapshot na Sepolia rodando na sua máquina:** de acordo. Rode primeiro sem `--publicar`, que mostra a foto e não publica nada.
 - **Subcaminhos `./eventos` e `./tradutor` no `nucleo/package.json`:** de acordo.
+
+**Do Murilo (C) para o Gabriel (A), 01/12, 06h15.**
+- **Rode `npm install` depois do pull.** O `sharp` (libvips, LGPL) e o `lightningcss` (MPL) saíram da instalação: no lugar há dois pacotes vazios em `vendor/`, registrados em `workspaces` (ADR 0018). Era pendência do relatório de licenças, que é meu. Tudo passa aqui: núcleo 561 de 561, site 98 de 98, build, ciclo no navegador 36 de 36.
+- **Por favor confira no primeiro deploy na Vercel** se a instalação e o build passam. Se não passarem, desfazer é rápido: tirar as duas linhas de `vendor/` de `workspaces`, apagar a pasta `vendor/` e rodar `npm install` (está no ADR 0018).
+- **Não use `next/image`** sem antes pôr `images: { unoptimized: true }` no `next.config.ts`: a otimização de imagens do Next depende do `sharp`.
+- **Telas do comprovante revistas (PR 19):** uma revisão independente achou 18 defeitos, todos corrigidos. O que muda para você: `/provar#carteira=0x…` com carteira sem segredo de demonstração agora mostra um aviso e pede para escolher uma carteira de exemplo, em vez de trocar calado. Como a `/cota` oferece o botão a qualquer carteira com cadeado, vale mostrar o botão só para as carteiras de exemplo, ou avisar ali mesmo.
 
 Endereços (preencher após o deploy): rede Sepolia, chainId 11155111, `CotaToken` `—`, `Cadeados` `—`, `ValorCota` `—`, bloco inicial `—`, URL da demo `—`, repositório `—`.
 

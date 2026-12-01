@@ -1,0 +1,8 @@
+{
+  "name": "lightningcss",
+  "version": "1.33.0",
+  "description": "Substituto vazio do lightningcss (MPL-2.0), que o vite pede e os testes deste projeto não usam. Ver docs/adr/0018.",
+  "license": "MIT",
+  "main": "index.js",
+  "private": true
+}

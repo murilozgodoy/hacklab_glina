@@ -6,7 +6,9 @@
   "workspaces": [
     "nucleo",
     "scripts",
-    "web"
+    "web",
+    "vendor/sem-sharp",
+    "vendor/sem-lightningcss"
   ],
   "engines": {
     "node": ">=22"
