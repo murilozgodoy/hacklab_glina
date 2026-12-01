@@ -1013,7 +1013,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Fechada: aceita pelo Murilo (snapshot e `auditar-raiz`) e apoiada pelo Nader |
 | 30/11 | `tentativasRecusadas` ganha `de`, `para`, `quantidade`, `bloco` e `timestamp`; `carteira` é sempre a bloqueada (seção 6.2; pedido do Murilo, aceito pelo Gabriel) | Fechada |
 | 30/11 | Campo `papeis` no `cache.json` (`ADMIN`, `EMISSOR`, `COMPLIANCE` com as carteiras de cada um, a partir de `RoleGranted` e `RoleRevoked`), para a tela `/cota` mostrar quem pode mexer nas cotas (proposta da sessão do site) | Proposta, decide C (Murilo) |
-| 30/11 | O link de `/cota` para `/provar` leva a carteira no fragmento (`/pt/provar#carteira=0x…`, minúsculas, sem Referer), e não na query: assim o pedido de `/provar` não mostra o endereço ao servidor (seção 5.2 e teste 8 da seção 8). O `/provar` lê `location.hash` (achado da revisão da tela `/cota`) | Proposta do A, falta o ok de quem faz o `/provar` |
+| 30/11 | O link de `/cota` para `/provar` leva a carteira no fragmento (`/pt/provar#carteira=0x…`, minúsculas, sem Referer), e não na query: assim o pedido de `/provar` não mostra o endereço ao servidor (seção 5.2 e teste 8 da seção 8). O `/provar` lê `location.hash` (achado da revisão da tela `/cota`) | Fechada: aceita e implementada pelo Murilo (PR 13) |
 | 30/11 | Em produção, sem o cache real do indexador, a tela `/cota` mostra "dados indisponíveis" ⚠️ e nunca o cache de desenvolvimento, que é fictício (item 18.1 do Edital) (Gabriel) | Fechada |
 | 30/11 | `complementos` na `FraseTraduzida`: cada parte da frase com o próprio selo, para o motivo de um bloqueio sair 🟡 e o fato sair ✅ (ADR 0014; proposta do Murilo, aceita pelo Gabriel) | Falta o ok do Nader |
 | 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
@@ -1028,7 +1028,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 01/12, 00h45, por Murilo (PR 13: `/provar` aceita `#carteira=`; motivo da correção no cache; pedidos da tela `/cota`). Antes: 01/12, 00h20, por Murilo (PR 12: telas `/provar` e `/verificar` funcionando, ciclo testado num navegador sem janela, 24 de 24; PR 11: memória local de quem verifica); 30/11, 23h55, por Gabriel (tela `/cota` na main, `bd94f3e`); 23h45, Gabriel (ABIs na main, `25413da`).
+Última atualização: 30/11, 23h50 (relógio do Gabriel), por Gabriel (link do comprovante com `#` fechado com o Murilo; tela `/cota` na main). Antes: Murilo (PR 13: `/provar` aceita `#carteira=`; motivo da correção no cache).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
