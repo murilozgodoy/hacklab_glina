@@ -2,20 +2,18 @@
 // As telas /provar e /verificar leem a raiz por fontes-rede.ts; aqui fica o que o indexador e
 // o snapshot precisam: o cadeado de cada carteira e os dados para publicar a próxima foto.
 // Roda no navegador: nada de APIs do Node aqui.
-import { parseAbi } from "viem";
+import { abiCadeados } from "./abis";
 import { ErroDeLeitura } from "./eventos";
 import type { LeitorDeSaldo } from "./indexar";
 import { normalizarEndereco } from "./movimentos";
 import { ErroSnapshot, fotoDoCache, type FotoMontada } from "./snapshot";
 import type { Cache, Endereco } from "./tipos";
 
-/** O que usamos do contrato Cadeados. Passa a vir de ./abis.ts quando esse arquivo chegar. */
-export const ABI_CADEADOS = parseAbi([
-  "function impressaoDe(address carteira) view returns (bytes32)",
-  "function ultimoSnapshot() view returns (uint64)",
-  "function raizDe(uint64 snapshotId) view returns (bytes32 raiz, uint64 bloco, uint32 nFolhas)",
-  "function publicarRaiz(uint64 snapshotId, bytes32 raiz, uint64 bloco, uint32 nFolhas)",
-]);
+/**
+ * ABI do contrato Cadeados, de abis.ts (gerado dos contratos compilados e conferido contra eles).
+ * Daqui usamos impressaoDe, ultimoSnapshot, raizDe e publicarRaiz.
+ */
+export const ABI_CADEADOS = abiCadeados;
 
 const HEX_32_BYTES = /^0x[0-9a-fA-F]{64}$/;
 

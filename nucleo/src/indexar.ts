@@ -5,7 +5,7 @@
 // Lê o CotaToken (eventos e saldos), o Cadeados (o cadeado de cada carteira) e o ValorCota (preço
 // e câmbio de cada foto), tudo no mesmo bloco. As tentativas recusadas entram por parâmetro:
 // não deixam evento, e quem as grava é o script de setup.
-import { parseAbi } from "viem";
+import { abiCotaToken } from "./abis";
 import type { OpcoesAnomalias } from "./anomalias";
 import { montarCache } from "./cache";
 import { lerImpressoes } from "./cadeados-rede";
@@ -16,7 +16,7 @@ import { reconstruirSaldos } from "./saldos";
 import { lerValores } from "./valores-rede";
 import type { Cache, Endereco, TentativaRecusada } from "./tipos";
 
-const ABI_SALDO = parseAbi(["function balanceOf(address carteira) view returns (uint256)"]);
+const ABI_SALDO = abiCotaToken; // de abis.ts: gerado dos contratos compilados e conferido contra eles
 
 /** O pedaço do cliente público do viem que a leitura de saldos usa. */
 export type LeitorDeSaldo = {

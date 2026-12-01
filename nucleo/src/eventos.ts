@@ -9,7 +9,8 @@
 // 2.000 blocos cortadas ao meio quando o RPC recusa, e erro nunca vira lista vazia.
 //
 // Este arquivo roda no navegador: nada de APIs do Node aqui.
-import { parseAbi } from "viem";
+import type { AbiEvent } from "viem";
+import { abiCotaToken } from "./abis";
 import { enderecoOuNull, normalizarEndereco, organizarEventos } from "./movimentos";
 import type { EventoDePapel } from "./papeis";
 import type { Endereco, Evento } from "./tipos";
@@ -18,20 +19,21 @@ import type { Endereco, Evento } from "./tipos";
  * Eventos do CotaToken que a leitura pede (seção 6.1): os cinco do extrato e os dois de papéis
  * do OpenZeppelin, para "quem pode mexer nas cotas". O Approval fica de fora.
  */
-export const ABI_EVENTOS_COTA_TOKEN = parseAbi([
-  "event Transfer(address indexed from, address indexed to, uint256 value)",
-  "event Emissao(address indexed para, uint256 qtd, bytes32 refPagamento)",
-  "event Bloqueio(address indexed carteira, string motivo)",
-  "event Desbloqueio(address indexed carteira)",
-  "event Resgate(address indexed carteira, uint256 qtd)",
-  "event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)",
-  "event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)",
-]);
+const NOMES_DOS_EVENTOS = ["Transfer", "Emissao", "Bloqueio", "Desbloqueio", "Resgate", "RoleGranted", "RoleRevoked"] as const;
+
+// As assinaturas vêm de abis.ts, gerado a partir dos contratos compilados (scripts/gerar-abis.ts)
+// e conferido contra eles em test/abis.test.ts: não há uma segunda cópia para ficar diferente.
+export const ABI_EVENTOS_COTA_TOKEN: readonly AbiEvent[] = NOMES_DOS_EVENTOS.map((nome) => {
+  const evento = (abiCotaToken as readonly { type: string; name?: string }[]).find((item) => item.type === "event" && item.name === nome);
+  if (evento === undefined) throw new Error(`o evento ${nome} não está na ABI do CotaToken (rode npm run gerar-abis -w scripts)`);
+  return evento as AbiEvent;
+});
 
 /** O que usamos de um log já decodificado pelo viem. */
 export type LogLido = {
   eventName: string;
-  args: Readonly<Record<string, unknown>>;
+  /** Argumentos com nome, como o viem devolve para evento com parâmetros nomeados. */
+  args: Readonly<Record<string, unknown>> | readonly unknown[];
   blockNumber: bigint | null;
   logIndex: number | null;
   transactionHash: Endereco | null;
@@ -46,7 +48,7 @@ export type ClienteLeitura = {
   getBlockNumber: () => Promise<bigint>;
   getLogs: (pedido: {
     address: Endereco;
-    events: typeof ABI_EVENTOS_COTA_TOKEN;
+    events: readonly AbiEvent[];
     fromBlock: bigint;
     toBlock: bigint;
     strict: true;
@@ -98,6 +100,11 @@ export type CodigoErroDeLeitura =
   | "REDE_ERRADA"
   /** Não há contrato no endereço informado. Sem essa checagem, pareceria "sem eventos". */
   | "SEM_CONTRATO";
+
+/** Argumentos do log pelo nome. Lista sem nomes não serve: os campos ficam ausentes e a leitura acusa. */
+function nomeados(args: LogLido["args"]): Readonly<Record<string, unknown>> {
+  return Array.isArray(args) ? {} : (args as Readonly<Record<string, unknown>>);
+}
 
 /** A consulta falhou. É diferente de "não há eventos", que devolve lista vazia. */
 export class ErroDeLeitura extends Error {
@@ -171,7 +178,7 @@ export function logParaEvento(log: LogLido, timestamp: number): Evento | null {
     timestamp,
     txHash,
   };
-  const a = log.args;
+  const a = nomeados(log.args);
   switch (log.eventName) {
     case "Transfer":
       return {
@@ -304,8 +311,8 @@ export async function lerEventos(
       if (log.removed === true || log.blockNumber === null) continue;
       if (log.blockNumber < de || log.blockNumber > ate) continue; // RPC devolveu fora do pedido
       if (log.eventName === "RoleGranted" || log.eventName === "RoleRevoked") {
-        const papel = log.args["role"];
-        const conta = log.args["account"];
+        const papel = nomeados(log.args)["role"];
+        const conta = nomeados(log.args)["account"];
         if (typeof papel !== "string" || typeof conta !== "string" || log.logIndex === null || log.transactionHash === null) {
           throw new ErroDeLeitura(`log de papel malformado no bloco ${log.blockNumber}`, { codigo: "RESPOSTA_INVALIDA" });
         }
