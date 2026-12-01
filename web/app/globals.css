@@ -70,7 +70,8 @@
   --lateral-dir: max(var(--e4), env(safe-area-inset-right));
 
   --rapido: 180ms;
-  --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint */
+  --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint: respostas ao toque */
+  --curva-expo: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out-expo: entradas */
 }
 
 /* ---------- base ---------- */
@@ -143,6 +144,11 @@ a {
   color: var(--destaque);
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  transition: text-decoration-color var(--rapido) var(--curva), color var(--rapido) var(--curva);
+}
+a:hover {
+  text-decoration-color: currentColor;
 }
 a:hover {
   text-decoration-thickness: 2px;
@@ -152,6 +158,17 @@ a:hover {
   outline: 3px solid var(--foco);
   outline-offset: 3px;
   border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible {
+    animation: foco-chega 220ms var(--curva) both;
+  }
+}
+@keyframes foco-chega {
+  from {
+    outline-offset: 7px;
+    outline-color: transparent;
+  }
 }
 
 button,
@@ -188,6 +205,7 @@ button:not(.botao):hover:not(:disabled) {
 }
 button:active:not(:disabled) {
   transform: scale(0.98);
+  transition-duration: 80ms;
 }
 button:disabled {
   opacity: 0.45;
@@ -204,6 +222,18 @@ textarea {
   border-radius: var(--raio-p);
   background: var(--superficie);
   font-size: max(16px, 1em); /* abaixo de 16px o iPhone dá zoom ao tocar */
+  transition: border-color var(--rapido) var(--curva), box-shadow var(--rapido) var(--curva);
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--borda-forte);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 4px var(--destaque-fundo);
 }
 
 progress {
@@ -380,7 +410,8 @@ ul {
 }
 @media (prefers-reduced-motion: no-preference) {
   .ficticio[open] .ficticio-painel {
-    animation: surgir 200ms var(--curva) both;
+    animation: painel-abre 260ms var(--curva-expo) both;
+    transform-origin: 50% 0;
   }
 }
 
@@ -408,6 +439,7 @@ ul {
   white-space: nowrap;
   overflow-wrap: normal;
   color: var(--suave);
+  transition: background-color var(--rapido) var(--curva), color var(--rapido) var(--curva);
 }
 @media (max-width: 360px) {
   .idiomas a,
@@ -514,10 +546,19 @@ main {
   overflow-wrap: normal;
   cursor: pointer;
   transition: background-color var(--rapido) var(--curva), border-color var(--rapido) var(--curva),
-    transform var(--rapido) var(--curva);
+    box-shadow var(--rapido) var(--curva), transform var(--rapido) var(--curva);
+}
+/* o botão sobe um pouco sob o mouse e afunda no toque: resposta, não enfeite */
+@media (hover: hover) {
+  .botao:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--sombra);
+  }
 }
 .botao:active {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  transition-duration: 80ms;
 }
 .botao svg {
   flex: none;
@@ -700,13 +741,16 @@ main {
 
 /* ---------- movimento ---------- */
 
-@keyframes surgir {
+@keyframes painel-abre {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(-50%) translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
