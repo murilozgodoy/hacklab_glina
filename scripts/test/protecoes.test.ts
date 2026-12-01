@@ -1,8 +1,10 @@
 // Proteções do setup que não dependem de rede: redes permitidas, URL de RPC escondida nas
 // mensagens, qualidade da semente, trava da pasta de saída e gravação atômica.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { gravarAtomico, travarPasta } from "../setup/arquivos";
 import { conferirRedePermitida, erroSemUrls, exploradorDaRede, nomeDaRede, ocultarUrls, REDES_PERMITIDAS } from "../setup/rede";
@@ -84,6 +86,22 @@ describe("semente dos segredos dos cadeados", () => {
     expect(a).not.toBe(b);
     expect(() => conferirSemente(a, true)).not.toThrow();
   });
+
+  it("--gerar-semente imprime uma semente nova e a instrução de colar no .env, sem gravar nada e sem precisar de .env", () => {
+    const pasta = fileURLToPath(new URL("../", import.meta.url));
+    const antes = readdirSync(pasta).sort();
+    const ambiente = { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "" };
+    const r = spawnSync(process.execPath, ["--import", "tsx", "setup.ts", "--gerar-semente"], { cwd: pasta, env: ambiente, encoding: "utf8", timeout: 60_000 });
+    expect(r.status, r.stderr).toBe(0);
+    const linhas = r.stdout.trim().split("\n");
+    expect(linhas).toHaveLength(2);
+    expect(linhas[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(() => conferirSemente(linhas[0]!, true)).not.toThrow();
+    expect(linhas[1]).toMatch(/\.env.*SETUP_SEGREDO_SEMENTE=/);
+    expect(readdirSync(pasta).sort()).toEqual(antes);
+    const outra = spawnSync(process.execPath, ["--import", "tsx", "setup.ts", "--gerar-semente"], { cwd: pasta, env: ambiente, encoding: "utf8", timeout: 60_000 });
+    expect(outra.stdout.split("\n")[0]).not.toBe(linhas[0]);
+  }, 60_000);
 
   it("a impressão da semente é um hash com domínio próprio: muda com a semente e não a contém", () => {
     const s = gerarSemente();

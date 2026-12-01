@@ -18,12 +18,24 @@
 // conhece; não guardam nada de valor e só servem na rede local).
 //
 // USO EM REDE PÚBLICA (só com o ok do time, seção 11.1): lê o .env da raiz.
+//   npm run setup -w scripts -- --gerar-semente           (uma vez: imprime uma semente nova para o .env)
 //   npm run setup -w scripts -- --confirmo-rede 11155111
-// Sem --confirmo-rede com o número da rede, o setup se recusa a sair do Anvil.
+// Sem --confirmo-rede com o número da rede, o setup se recusa a sair do Anvil. Só roda nas redes
+// 31337 (Anvil), 1337 (local), 11155111 (Sepolia) e 84532 (Base Sepolia); a rede principal (1) e
+// qualquer outra são recusadas sempre. Em rede pública a semente precisa de 32 algarismos
+// hexadecimais ou mais (use --gerar-semente).
+//
+// ANTES DE ENVIAR QUALQUER COISA, o setup: trava a pasta de saída (uma execução por vez); confere
+// que cada carteira tem na rede exatamente as transações que o estado.json registra (cópia velha
+// do estado, ou outra execução, é recusada); e faz o orçamento: gás dos passos que faltam x preço
+// máximo (3x a taxa-base, no mínimo 1 gwei, no máximo 50 gwei), e quanto a carteira que publica
+// precisa ter. Faltando, para sem enviar nada.
 //
 // PODE RODAR DE NOVO À VONTADE. Cada passo minerado fica em scripts/saida/<chainId>/estado.json
-// com o hash e o bloco; rodar de novo continua de onde parou e não repete nada. Não apague o
-// estado.json de uma rede pública: sem ele, o setup publicaria tudo outra vez.
+// com o hash e o bloco; rodar de novo continua de onde parou e não repete nada. Transação presa
+// porque a taxa-base subiu é reassinada com a mesma vez (nonce) e preço maior; passo que sumiu da
+// rede (bloco descartado) é reenviado com a mesma vez. Não apague o estado.json de uma rede
+// pública (faça commit dele logo depois de cada execução): sem ele, o setup se recusa a continuar.
 //
 // FASES, nesta ordem (--fase a,b roda só as escolhidas):
 //   contratos     publica CotaToken, Cadeados e ValorCota (o ADMIN é quem publica)
@@ -50,6 +62,10 @@
 //                           motivo. É o que faz a página mostrar "valor corrigido"
 //   --confirmo-rede <id>    obrigatório fora do Anvil: repita o chainId
 //   --teto-gas-wei <wei>    não envia nada se o preço máximo do gás passar disto (padrão: 50 gwei)
+//   --preco-maximo-wei <wei> preço máximo do gás desta execução, em wei: vai nas transações e no
+//                           orçamento de cada carteira (padrão: 3x a taxa-base, entre 1 gwei e o teto)
+//   --gerar-semente         só imprime uma semente nova (32 bytes aleatórios) para SETUP_SEGREDO_SEMENTE
+//                           e sai. Não grava nada em disco
 //   --confirmacoes <n>      blocos de espera depois de cada recibo (padrão: 0 no Anvil, 1 fora)
 //   --recomecar             só no Anvil: guarda o estado antigo (estado.anterior.json) e começa
 //                           do zero. Use depois de reiniciar o Anvil
@@ -60,9 +76,10 @@
 //   SEPOLIA_RPC_URL_RESERVA  opcional
 //   DEPLOYER_PRIVATE_KEY     publica os contratos, vira o ADMIN e distribui moeda de teste
 //   SETUP_MNEMONIC           frase das carteiras de teste (EMISSOR, COMPLIANCE e investidores)
-//   SETUP_SEGREDO_SEMENTE    semente dos segredos dos cadeados
-//   Opcionais: SETUP_N_CARTEIRAS (30 a 50, padrão 36), SETUP_WEI_POR_CARTEIRA,
-//   SETUP_WEI_POR_PAPEL, PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 (os mesmos do snapshot; padrão
+//   SETUP_SEGREDO_SEMENTE    semente dos segredos dos cadeados (em rede pública: --gerar-semente)
+//   Opcionais: SETUP_N_CARTEIRAS (30 a 50, padrão 36), SETUP_WEI_POR_CARTEIRA e
+//   SETUP_WEI_POR_PAPEL (mínimos; sem eles, cada carteira recebe o orçamento dos próprios passos),
+//   PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 (os mesmos do snapshot; padrão
 //   10200000 e 5000000), EXPLORADOR_URL e REDE_NOME (vão para o enderecos.json).
 //   ADMIN_ADDRESS, EMISSOR_ADDRESS e COMPLIANCE_ADDRESS são dos scripts do forge: o setup não os usa.
 //
@@ -83,7 +100,10 @@
 import { fileURLToPath } from "node:url";
 import type { Hex } from "viem";
 import { executarSetup, type OpcoesDoSetup } from "./setup/executar";
+import { emEth } from "./setup/orcamento";
 import { FASES, type Fase } from "./setup/plano";
+import { ocultarUrls } from "./setup/rede";
+import { gerarSemente } from "./setup/segredos";
 
 function variavel(nome: string): string {
   const valor = process.env[nome]?.trim();
@@ -97,9 +117,9 @@ function inteiro(texto: string, nome: string): number {
   return Number(texto);
 }
 
-const COM_VALOR = ["--fase", "--snapshot", "--data", "--preco-errado", "--confirmo-rede", "--teto-gas-wei", "--confirmacoes"];
+const COM_VALOR = ["--fase", "--snapshot", "--data", "--preco-errado", "--confirmo-rede", "--teto-gas-wei", "--preco-maximo-wei", "--confirmacoes"];
 
-const SEM_VALOR = ["--recomecar"];
+const SEM_VALOR = ["--recomecar", "--gerar-semente"];
 
 function lerArgumentos(lista: readonly string[]): Map<string, string> {
   const argumentos = new Map<string, string>();
@@ -119,6 +139,12 @@ function lerArgumentos(lista: readonly string[]): Map<string, string> {
 
 async function principal(): Promise<void> {
   const args = lerArgumentos(process.argv.slice(2));
+  if (args.has("--gerar-semente")) {
+    // Só imprime. Nada vai para o disco: quem roda copia para o .env.
+    console.log(gerarSemente());
+    console.log("Copie a linha acima para o .env da raiz como SETUP_SEGREDO_SEMENTE=<semente> e guarde-a: quem a conhece refaz os segredos dos cadeados.");
+    return;
+  }
   const chainId = inteiro(variavel("CHAIN_ID"), "CHAIN_ID");
   const chave = variavel("DEPLOYER_PRIVATE_KEY");
   if (!/^0x[0-9a-fA-F]{64}$/.test(chave)) throw new Error("DEPLOYER_PRIVATE_KEY precisa ser 0x seguido de 64 algarismos hexadecimais");
@@ -133,6 +159,8 @@ async function principal(): Promise<void> {
   const confirmada = args.get("--confirmo-rede");
   const teto = args.get("--teto-gas-wei");
   if (teto !== undefined && !/^[1-9]\d*$/.test(teto)) throw new Error(`--teto-gas-wei precisa ser um inteiro positivo em wei: ${teto}`);
+  const precoMaximo = args.get("--preco-maximo-wei");
+  if (precoMaximo !== undefined && !/^[1-9]\d*$/.test(precoMaximo)) throw new Error(`--preco-maximo-wei precisa ser um inteiro positivo em wei: ${precoMaximo}`);
 
   const opcoes: OpcoesDoSetup = {
     url: opcional("SETUP_RPC_URL") ?? variavel("SEPOLIA_RPC_URL"),
@@ -157,25 +185,28 @@ async function principal(): Promise<void> {
     nomeDaRede: opcional("REDE_NOME"),
     explorador: opcional("EXPLORADOR_URL"),
     tetoDoGasWei: teto === undefined ? undefined : BigInt(teto),
+    precoMaximoWei: precoMaximo === undefined ? undefined : BigInt(precoMaximo),
     confirmacoes: confirmacoes === undefined ? undefined : inteiro(confirmacoes, "--confirmacoes"),
     recomecar: args.has("--recomecar"),
   };
 
   const r = await executarSetup(opcoes);
-  const eth = (wei: bigint) => `${wei / 10n ** 18n},${(wei % 10n ** 18n).toString().padStart(18, "0")} ETH`;
   const gas = BigInt(r.gasTotal);
   console.log(`setup: pronto em ${(r.duracaoMs / 1000).toFixed(1)} s.`);
-  console.log(`  gás de todas as transações mineradas: ${gas} (pago até aqui: ${eth(BigInt(r.custoWei))})`);
-  console.log(`  o mesmo gás custaria ${eth(gas * 1_000_000_000n)} a 1 gwei e ${eth(gas * 20_000_000_000n)} a 20 gwei`);
+  console.log(`  gás de todas as transações mineradas: ${gas} (pago até aqui: ${emEth(BigInt(r.custoWei))})`);
+  console.log(`  o mesmo gás custaria ${emEth(gas * 8n)} a 8 wei, ${emEth(gas * 1_000_000_000n)} a 1 gwei e ${emEth(gas * 10_000_000_000n)} a 10 gwei`);
   if (!r.conferido) console.log("  ATENÇÃO: o cenário não está completo; rode as fases que faltam.");
 }
 
 principal().catch((erro: unknown) => {
-  // Nunca imprime variáveis de ambiente: a mensagem do erro não carrega chave, frase nem semente.
-  console.error(`setup: PAROU. ${erro instanceof Error ? erro.message : String(erro)}`);
+  // Nunca imprime variáveis de ambiente: a mensagem do erro não carrega chave, frase nem semente,
+  // e as URLs dos RPCs (que podem ter chave de API) saem escondidas.
+  const urls = [process.env["SETUP_RPC_URL"], process.env["SEPOLIA_RPC_URL"], process.env["SEPOLIA_RPC_URL_RESERVA"]];
+  const limpo = (t: string) => ocultarUrls(t, urls);
+  console.error(`setup: PAROU. ${limpo(erro instanceof Error ? erro.message : String(erro))}`);
   let causa = erro instanceof Error ? erro.cause : undefined;
   for (let i = 0; causa instanceof Error && i < 3; i++, causa = causa.cause) {
-    console.error(`  causa: ${causa.message.split("\n")[0]}`);
+    console.error(`  causa: ${limpo(causa.message.split("\n")[0] ?? "")}`);
   }
   process.exitCode = 1;
 });
