@@ -109,6 +109,17 @@ export type Cache = {
   papeis?: Papeis;
 };
 
+/**
+ * Parte da frase com selo próprio (ADR 0014). O fato que o contrato garante fica na frase
+ * principal; o que a gestora informou (motivo de um bloqueio, referência de pagamento) ou o que
+ * ficou faltando vem aqui, cada parte com a sua chave de catálogo, os seus parâmetros e o seu selo.
+ */
+export type ComplementoDaFrase = {
+  chave: string;
+  params: Record<string, string>;
+  selo: Selo;
+};
+
 export type FraseTraduzida = {
   eventoId: string;
   /** Chave do catálogo de mensagens, ex.: "evento.emissao.recebida" */
@@ -117,6 +128,8 @@ export type FraseTraduzida = {
   selo: Selo;
   linkProva: string;
   bruto: { campo: string; valor: string; trecho: string }[];
+  /** Opcional: só existe quando a frase tem alguma parte com selo diferente do fato principal. */
+  complementos?: ComplementoDaFrase[];
 };
 
 export type Foto = {

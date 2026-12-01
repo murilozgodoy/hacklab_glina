@@ -159,7 +159,7 @@ describe("linha do tempo", () => {
   it("carteira com bloqueio: a história inteira, com os selos certos", () => {
     const e = extratoDe(COM_BLOQUEIO);
     expect(e.frases.map((f) => [f.chave, f.selo])).toEqual([
-      ["evento.emissao.semReferencia", "NAO_CONFIRMADO"],
+      ["evento.emissao.semReferencia", "COMPROVADO"], // o fato é comprovado; a falta da referência vem em complementos
       ["evento.transferencia.recebida", "COMPROVADO"],
       ["evento.bloqueio.comMotivo", "COMPROVADO"],
       ["evento.tentativa.suaCarteiraBloqueada", "INFORMADO"],

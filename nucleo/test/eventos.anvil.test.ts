@@ -219,13 +219,21 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
 
     const doJoao = traduzir(leitura.eventos, { carteira: joao, explorador });
     expect(doJoao.map((f) => frasePt(f))).toEqual([
-      "Você recebeu 50 cotas emitidas neste contrato. A emissão veio sem referência de pagamento.",
+      "Você recebeu 50 cotas emitidas neste contrato.",
       `Você recebeu 30 cotas da carteira ${maria}.`,
-      "Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral.",
+      "Sua carteira foi bloqueada.",
       "Sua carteira foi desbloqueada.",
       "Você resgatou 20 cotas.",
     ]);
     expect(doJoao[4]!.params["saldoDepois"]).toBe("60");
+    // Com o contrato de verdade: o fato sai comprovado e a informação da gestora sai à parte, com o próprio selo.
+    expect(doJoao.map((f) => [f.selo, ...(f.complementos ?? []).map((c) => `${c.selo}:${frasePt(c)}`)])).toEqual([
+      ["COMPROVADO", "NAO_CONFIRMADO:A emissão veio sem referência de pagamento."],
+      ["COMPROVADO"],
+      ["COMPROVADO", "INFORMADO:Motivo informado pela gestora: revisão cadastral."],
+      ["COMPROVADO"],
+      ["COMPROVADO"],
+    ]);
   });
 
   it("ler de novo não duplica, e ler em faixas pequenas dá o mesmo resultado", async () => {

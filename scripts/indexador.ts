@@ -13,8 +13,11 @@
 //        "contratos": { "cotaToken", "cadeados", "valorCota" }, "blocoInicial" }
 // Tentativas recusadas: lidas de web/public/tentativas-recusadas.json (lista no formato da
 //   seção 6.2, gravada pelo setup), somadas às do cache anterior, sem repetir transação.
+// Carteiras cadastradas: lidas de web/public/cadastradas.json, se existir (o setup grava a lista
+//   das carteiras da estrutura). Sem ela, vale só a regra "já recebeu emissão direta", que acusa
+//   "destino sem cadastro" numa transferência entre duas carteiras da estrutura.
 // Opcionais: CONFIRMACOES (número; sem ela, lê só até o bloco finalizado; no Anvil use 0);
-//   CACHE_SAIDA, ENDERECOS_ARQUIVO e TENTATIVAS_ARQUIVO (outros caminhos para os arquivos).
+//   CACHE_SAIDA, ENDERECOS_ARQUIVO, TENTATIVAS_ARQUIVO e CADASTRADAS_ARQUIVO (outros caminhos).
 //
 // Se o arquivo já existe para a mesma rede e os mesmos contratos, a leitura continua de onde
 // parou e nada é duplicado. Se a leitura falhar, o arquivo antigo fica como estava.
@@ -95,8 +98,29 @@ function lerTentativas(anteriores: readonly TentativaRecusada[]): TentativaRecus
   return [...porTransacao.values()].sort((a, b) => (a.bloco ?? 0) - (b.bloco ?? 0) || (a.txHash < b.txHash ? -1 : 1));
 }
 
+/** Todo endereço que aparece no arquivo de cadastradas, em qualquer formato (lista, objeto, com rótulos). */
+function lerCadastradas(): string[] {
+  const arquivo = process.env["CADASTRADAS_ARQUIVO"]?.trim() || publico("cadastradas.json");
+  if (!existsSync(arquivo)) return [];
+  const achados = new Set<string>();
+  const visitar = (no: unknown): void => {
+    if (typeof no === "string") {
+      if (/^0x[0-9a-fA-F]{40}$/.test(no)) achados.add(no.toLowerCase());
+    } else if (Array.isArray(no)) no.forEach(visitar);
+    else if (typeof no === "object" && no !== null) {
+      for (const [chave, valor] of Object.entries(no)) {
+        visitar(chave);
+        visitar(valor);
+      }
+    }
+  };
+  visitar(JSON.parse(readFileSync(arquivo, "utf8")));
+  return [...achados].sort();
+}
+
 async function principal(): Promise<void> {
   const { rede, contratos, blocoInicial } = lerImplantacao();
+  const cadastradas = lerCadastradas();
   const urls = [variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim()].filter((u): u is string => !!u);
   const confirmacoes = process.env["CONFIRMACOES"]?.trim() ? inteiro("CONFIRMACOES") : ("finalizado" as const);
   const saida = process.env["CACHE_SAIDA"]?.trim() || publico("cache.json");
@@ -129,11 +153,13 @@ async function principal(): Promise<void> {
         ...(anterior ? { anterior } : {}),
         tentativasRecusadas,
         opcoesLeitura: { confirmacoes },
+        opcoesAnomalias: { cadastradas },
       });
       writeFileSync(saida, JSON.stringify(cache, null, 2) + "\n");
       const divergentes = Object.values(cache.carteiras).filter((c) => !c.consistente).length;
       console.log(`indexador: blocos ${cache.blocoInicial} a ${cache.blocoFinal}, ${cache.eventos.length} eventos, ${Object.keys(cache.carteiras).length} carteiras`);
       console.log(`indexador: ${divergentes} carteiras com saldo divergente, ${cache.anomalias.length} anomalias, ${cache.tentativasRecusadas.length} tentativas recusadas`);
+      console.log(`indexador: ${cadastradas.length} carteiras cadastradas informadas pelo setup`);
       console.log(`indexador: arquivo em ${saida}`);
       return;
     } catch (erro) {

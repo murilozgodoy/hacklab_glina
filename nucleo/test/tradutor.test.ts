@@ -2,7 +2,7 @@
 // A frase em português sai do catálogo de apoio (test/apoio/pt-eventos.json), que é a
 // proposta de bloco "evento" para o web/messages/pt.json.
 import { describe, expect, it } from "vitest";
-import { CHAVES, formatarCotas, paramsParaTela, traduzir } from "../src/tradutor";
+import { CHAVES, CHAVES_DE_COMPLEMENTO, formatarCotas, paramsParaTela, traduzir } from "../src/tradutor";
 import type { Endereco, FraseTraduzida } from "../src/tipos";
 import {
   ANA,
@@ -54,6 +54,14 @@ describe("traduzir: emissão", () => {
       dataHora: "2026-12-01T00:02:00Z",
     });
     expect(frasePt(frase)).toBe("Você recebeu 100 cotas emitidas neste contrato.");
+    // A referência é informação da gestora: complemento com o selo amarelo, e o aviso de que
+    // o registro não comprova pagamento (seção 3.3).
+    expect(frase.complementos).toEqual([
+      { chave: "evento.complemento.referenciaInformada", params: { refPagamento: REF }, selo: "INFORMADO" },
+    ]);
+    expect(frasePt(frase.complementos![0]!)).toBe(
+      "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",
+    );
   });
 
   it("leitura em duas camadas: cada campo bruto aponta o trecho da frase", () => {
@@ -88,23 +96,24 @@ describe("traduzir: emissão", () => {
     }
   });
 
-  it("sem referência de pagamento: frase própria e selo de não confirmado", () => {
+  it("sem referência de pagamento: o recebimento é comprovado, e o que falta vira complemento", () => {
     const eventos = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100) });
     const frase = unica(traduzir(eventos, daMaria));
 
     expect(frase.chave).toBe("evento.emissao.semReferencia");
-    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frase.selo).toBe("COMPROVADO"); // as cotas chegaram: isso o contrato garante
     expect(frase.params["refPagamento"]).toBeUndefined();
-    expect(frasePt(frase)).toBe(
-      "Você recebeu 100 cotas emitidas neste contrato. A emissão veio sem referência de pagamento.",
-    );
+    expect(frasePt(frase)).toBe("Você recebeu 100 cotas emitidas neste contrato.");
+    expect(frase.complementos).toEqual([{ chave: "evento.complemento.referenciaAusente", params: {}, selo: "NAO_CONFIRMADO" }]);
+    expect(frasePt(frase.complementos![0]!)).toBe("A emissão veio sem referência de pagamento.");
   });
 
   it("cotas criadas sem o registro de emissão contam como emissão sem referência", () => {
     const eventos = [logTransfer({ tx: 1, bloco: 10, logIndex: 0, de: null, para: MARIA, quantidade: cotas(7) })];
     const frase = unica(traduzir(eventos, daMaria));
     expect(frase.chave).toBe("evento.emissao.semReferencia");
-    expect(frase.selo).toBe("NAO_CONFIRMADO");
+    expect(frase.selo).toBe("COMPROVADO");
+    expect(frase.complementos?.map((c) => [c.chave, c.selo])).toEqual([["evento.complemento.referenciaAusente", "NAO_CONFIRMADO"]]);
     expect(frase.params["saldoDepois"]).toBe("7");
   });
 
@@ -201,7 +210,12 @@ describe("traduzir: bloqueio, desbloqueio e resgate", () => {
     expect(frase.chave).toBe("evento.bloqueio.comMotivo");
     expect(frase.selo).toBe("COMPROVADO");
     expect(frase.params["motivo"]).toBe("revisão cadastral");
-    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral.");
+    // O bloqueio o contrato garante (✅); o motivo é o que a gestora escreveu (🟡). ADR 0014.
+    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada.");
+    expect(frase.complementos).toEqual([
+      { chave: "evento.complemento.motivoDoBloqueio", params: { motivo: "revisão cadastral" }, selo: "INFORMADO" },
+    ]);
+    expect(frasePt(frase.complementos![0]!)).toBe("Motivo informado pela gestora: revisão cadastral.");
     expect(campo(frase, "Bloqueio.motivo")?.trecho).toBe("motivo");
     expect(campo(frase, "Bloqueio.carteira")?.trecho).toBe("voce");
   });
@@ -209,8 +223,21 @@ describe("traduzir: bloqueio, desbloqueio e resgate", () => {
   it("bloqueio sem motivo (metadado ausente)", () => {
     const frase = unica(traduzir([bloqueio({ tx: 1, bloco: 10, logIndex: 0, carteira: MARIA })], daMaria));
     expect(frase.chave).toBe("evento.bloqueio.semMotivo");
-    expect(frase.selo).toBe("NAO_CONFIRMADO");
-    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada. O motivo não foi informado.");
+    expect(frase.selo).toBe("COMPROVADO"); // o bloqueio em si está comprovado; só o motivo falta
+    expect(frasePt(frase)).toBe("Sua carteira foi bloqueada.");
+    expect(frase.complementos).toEqual([{ chave: "evento.complemento.motivoAusente", params: {}, selo: "NAO_CONFIRMADO" }]);
+    expect(frasePt(frase.complementos![0]!)).toBe("O motivo não foi informado.");
+  });
+
+  it("frase sem informação da gestora não tem complementos", () => {
+    const eventos = [
+      ...emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100), ref: REF }),
+      transferencia({ tx: 2, bloco: 11, logIndex: 0, de: MARIA, para: JOAO, quantidade: cotas(30) }),
+      desbloqueio({ tx: 3, bloco: 12, logIndex: 0, carteira: MARIA }),
+      ...resgate({ tx: 4, bloco: 13, logIndex: 0, de: MARIA, quantidade: cotas(5) }),
+    ];
+    const frases = traduzir(eventos, daMaria);
+    expect(frases.slice(1).map((f) => f.complementos)).toEqual([undefined, undefined, undefined]);
   });
 
   it("desbloqueio", () => {
@@ -420,7 +447,7 @@ describe("formatarCotas e paramsParaTela", () => {
 
 describe("catálogo em português", () => {
   it("toda chave que o tradutor usa tem texto, e o catálogo não tem chave sobrando", () => {
-    const usadas = Object.values(CHAVES).sort();
+    const usadas = [...Object.values(CHAVES), ...Object.values(CHAVES_DE_COMPLEMENTO)].sort();
     expect(todasAsChaves().sort()).toEqual(usadas);
     for (const chave of usadas) expect(textoDaChave(chave)).not.toBe("");
   });

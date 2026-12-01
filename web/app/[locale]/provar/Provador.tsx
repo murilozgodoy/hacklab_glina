@@ -18,7 +18,9 @@ import { obterMotor, type EtapaMotor } from "@/lib/motor";
 type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
 type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
-const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao"];
+// Rótulos do dev-foto e do script de setup. Rótulo desconhecido vira "carteira de exemplo".
+const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao", "aportes", "bloqueio", "atencao", "zerada", "acima-de-1-milhao"];
+const encurtar = (endereco: string) => `${endereco.slice(0, 6)}…${endereco.slice(-4)}`;
 
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
@@ -229,7 +231,8 @@ export function Provador({ locale }: { locale: string }) {
                           setFeito(null);
                         }}
                       />
-                      {t(`exemplo.${ROTULOS_CONHECIDOS.includes(e.rotulo) ? e.rotulo : "outra"}`)}
+                      {t(`exemplo.${ROTULOS_CONHECIDOS.includes(e.rotulo) ? e.rotulo : "outra"}`)}{" "}
+                      <span className={estilos.suave}>{encurtar(e.carteira)}</span>
                     </label>
                   ))}
                 </fieldset>

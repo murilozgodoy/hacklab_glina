@@ -10,7 +10,7 @@ import {
   temReferencia,
   type Movimento,
 } from "./movimentos";
-import type { Endereco, Evento, FraseTraduzida, Selo, TentativaRecusada } from "./tipos";
+import type { ComplementoDaFrase, Endereco, Evento, FraseTraduzida, Selo, TentativaRecusada } from "./tipos";
 
 /** Todas as chaves que o tradutor pode devolver. Cada uma precisa existir nos catálogos. */
 export const CHAVES = {
@@ -32,6 +32,18 @@ export const CHAVES = {
   TENTATIVA_ORIGEM_BLOQUEADA: "evento.tentativa.origemBloqueada",
   TENTATIVA_EMISSAO_RECUSADA: "evento.tentativa.emissaoRecusada",
   TENTATIVA_RESGATE_RECUSADO: "evento.tentativa.resgateRecusado",
+} as const;
+
+/**
+ * Chaves dos complementos: partes da frase com selo próprio (ADR 0014).
+ * A frase principal diz o fato que o contrato garante; o complemento diz o que a gestora
+ * informou (🟡) ou o que ficou faltando (⚠️).
+ */
+export const CHAVES_DE_COMPLEMENTO = {
+  REFERENCIA_INFORMADA: "evento.complemento.referenciaInformada",
+  REFERENCIA_AUSENTE: "evento.complemento.referenciaAusente",
+  MOTIVO_DO_BLOQUEIO: "evento.complemento.motivoDoBloqueio",
+  MOTIVO_AUSENTE: "evento.complemento.motivoAusente",
 } as const;
 
 export type ContextoTraducao = {
@@ -145,15 +157,29 @@ function brutoDoLog(log: Evento, voce: Endereco, params: Record<string, string>)
   }
 }
 
-function escolher(m: Movimento, voce: Endereco): { chave: string; selo: Selo; params: Record<string, string> } {
+type Escolha = { chave: string; selo: Selo; params: Record<string, string>; complementos?: ComplementoDaFrase[] };
+
+function escolher(m: Movimento, voce: Endereco): Escolha {
   switch (m.tipo) {
     case "EMISSAO": {
       if (m.transfer === null) return { chave: CHAVES.EMISSAO_SEM_MOVIMENTACAO, selo: "NAO_CONFIRMADO", params: {} };
       const ref = m.proprio?.extra?.["refPagamento"];
+      // As cotas chegaram: isso o contrato garante (✅). A referência de pagamento é o que a
+      // gestora escreveu (🟡), e o registro não comprova que houve pagamento (seção 3.3).
       if (temReferencia(ref)) {
-        return { chave: CHAVES.EMISSAO_RECEBIDA, selo: "COMPROVADO", params: { refPagamento: ref! } };
+        return {
+          chave: CHAVES.EMISSAO_RECEBIDA,
+          selo: "COMPROVADO",
+          params: { refPagamento: ref! },
+          complementos: [{ chave: CHAVES_DE_COMPLEMENTO.REFERENCIA_INFORMADA, params: { refPagamento: ref! }, selo: "INFORMADO" }],
+        };
       }
-      return { chave: CHAVES.EMISSAO_SEM_REFERENCIA, selo: "NAO_CONFIRMADO", params: {} };
+      return {
+        chave: CHAVES.EMISSAO_SEM_REFERENCIA,
+        selo: "COMPROVADO",
+        params: {},
+        complementos: [{ chave: CHAVES_DE_COMPLEMENTO.REFERENCIA_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }],
+      };
     }
     case "RESGATE":
       return m.transfer === null
@@ -168,9 +194,20 @@ function escolher(m: Movimento, voce: Endereco): { chave: string; selo: Selo; pa
         : { chave: CHAVES.TRANSFERENCIA_RECEBIDA, selo: "COMPROVADO", params: { contraparte: m.de ?? ENDERECO_ZERO } };
     case "BLOQUEIO": {
       const motivo = m.extra["motivo"]?.trim() ?? "";
+      // O bloqueio o contrato garante (✅). O motivo é o que a gestora escreveu (🟡), ou falta (⚠️).
       return motivo === ""
-        ? { chave: CHAVES.BLOQUEIO_SEM_MOTIVO, selo: "NAO_CONFIRMADO", params: {} }
-        : { chave: CHAVES.BLOQUEIO_COM_MOTIVO, selo: "COMPROVADO", params: { motivo } };
+        ? {
+            chave: CHAVES.BLOQUEIO_SEM_MOTIVO,
+            selo: "COMPROVADO",
+            params: {},
+            complementos: [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_AUSENTE, params: {}, selo: "NAO_CONFIRMADO" }],
+          }
+        : {
+            chave: CHAVES.BLOQUEIO_COM_MOTIVO,
+            selo: "COMPROVADO",
+            params: { motivo },
+            complementos: [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_DO_BLOQUEIO, params: { motivo }, selo: "INFORMADO" }],
+          };
     }
     case "DESBLOQUEIO":
       return { chave: CHAVES.DESBLOQUEIO, selo: "COMPROVADO", params: {} };
@@ -248,6 +285,8 @@ function fraseDaTentativa(
  *   (cotas, em texto exato) e, conforme a frase, `contraparte`, `motivo` e `refPagamento`.
  *   Para mostrar a data no fuso de quem lê, formatar `dataHora` com Intl (a `data` é UTC).
  *   Antes de entregar ao catálogo, passar por `paramsParaTela`.
+ * - `selo` é o do fato principal. O que a gestora informou ou o que faltou vem em
+ *   `complementos`, cada parte com a própria chave, os próprios parâmetros e o próprio selo.
  * - `bruto[].trecho`: nome do parâmetro que aquele campo explica, "voce" para a própria
  *   carteira, ou "" quando o campo não aparece na frase.
  */
@@ -284,7 +323,7 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
       if (m.para === voce) saldo += m.quantidade;
     }
 
-    const { chave, selo, params: proprios } = escolher(m, voce);
+    const { chave, selo, params: proprios, complementos } = escolher(m, voce);
     const params: Record<string, string> = { ...datas(m.timestamp), ...proprios };
     if (m.tipo !== "BLOQUEIO" && m.tipo !== "DESBLOQUEIO") {
       params["quantidade"] = unidadesParaCotas(m.quantidade, decimals);
@@ -304,6 +343,7 @@ export function traduzir(eventos: readonly Evento[], contexto: ContextoTraducao)
         { campo: "bloco", valor: String(m.bloco), trecho: "" },
         { campo: "txHash", valor: m.txHash, trecho: "" },
       ],
+      ...(complementos ? { complementos } : {}),
     });
   }
   tentativasAte(Number.MAX_SAFE_INTEGER);

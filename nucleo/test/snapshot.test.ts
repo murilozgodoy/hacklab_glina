@@ -135,6 +135,15 @@ describe("fotoDoCache", () => {
     expect(fora.map((f) => f.motivo).sort()).toEqual(["SEM_CADEADO", "SEM_CADEADO"]);
   });
 
+  it("carteira bloqueada fica fora da foto, como a tela /cota, que não oferece o comprovante a ela", async () => {
+    const [carteira, estado] = Object.entries(cache.carteiras).find(([, c]) => c.impressao !== null)!;
+    const comBloqueio: Cache = { ...cache, carteiras: { ...cache.carteiras, [carteira]: { ...estado, bloqueada: true } } };
+    const { foto, fora } = await fotoDoCache(comBloqueio, { snapshotId: 1, dataISO: "2026-11-30" });
+    expect(foto.folhas).toHaveLength(2);
+    expect(foto.folhas.map(([impressao]) => impressao)).not.toContain(estado.impressao);
+    expect(fora).toContainEqual({ carteira, motivo: "BLOQUEADA" });
+  });
+
   it("não tira foto de carteira com saldo divergente", async () => {
     const [carteira, estado] = Object.entries(cache.carteiras).find(([, c]) => c.impressao !== null)!;
     const adulterado: Cache = { ...cache, carteiras: { ...cache.carteiras, [carteira]: { ...estado, consistente: false } } };

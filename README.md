@@ -58,15 +58,18 @@ Quantidades são gravadas em unidades mínimas. O contrato tem `decimals = 6`, e
 | No contrato | Campos | Frase na linha do tempo (português) | Selo |
 | --- | --- | --- | --- |
 | `Transfer` vindo do endereço zero + `Emissao`, na mesma transação | `para`, `qtd` (unidades mínimas), `refPagamento` | "Você recebeu 100 cotas emitidas neste contrato." | ✅ Comprovado |
-| Idem, com `refPagamento` zerado | idem | "Você recebeu 100 cotas emitidas neste contrato. A emissão veio sem referência de pagamento." | ⚠️ Não foi possível confirmar |
+| Idem, com `refPagamento` preenchido | idem | complemento: "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento." | 🟡 Informado pela gestora |
+| Idem, com `refPagamento` zerado | idem | complemento: "A emissão veio sem referência de pagamento." | ⚠️ Não foi possível confirmar |
 | `Transfer` | `from`, `to`, `value` (unidades mínimas) | "Você enviou 30 cotas para a carteira 0x…" ou "Você recebeu 30 cotas da carteira 0x…" | ✅ Comprovado |
 | `Transfer` com `from` igual a `to` | idem | "Você enviou 5 cotas para a sua própria carteira. O saldo não mudou." | ✅ Comprovado |
-| `Bloqueio` | `carteira`, `motivo` (texto) | "Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral." | ✅ Comprovado |
-| `Bloqueio` com motivo vazio | idem | "Sua carteira foi bloqueada. O motivo não foi informado." | ⚠️ Não foi possível confirmar |
+| `Bloqueio` | `carteira`, `motivo` (texto) | "Sua carteira foi bloqueada." | ✅ Comprovado |
+| Idem, com motivo | idem | complemento: "Motivo informado pela gestora: revisão cadastral." | 🟡 Informado pela gestora |
+| Idem, com motivo vazio | idem | complemento: "O motivo não foi informado." | ⚠️ Não foi possível confirmar |
 | `Desbloqueio` | `carteira` | "Sua carteira foi desbloqueada." | ✅ Comprovado |
 | `Transfer` para o endereço zero + `Resgate`, na mesma transação | `carteira`, `qtd` (unidades mínimas) | "Você resgatou 40 cotas." | ✅ Comprovado |
 | Transação recusada por bloqueio (não deixa evento) | lista publicada pelo script de setup: `de`, `para`, `quantidade`, `carteira` bloqueada | "Você tentou enviar 7 cotas para a carteira 0x…, mas a sua carteira estava bloqueada. Nada foi movido." | 🟡 Informado pela gestora |
 
+- **Um selo para cada parte.** A frase diz o fato que o contrato garante, com o selo ✅. O que a gestora informou (motivo de um bloqueio, referência de pagamento) ou o que ficou faltando aparece logo abaixo, como complemento, com o próprio selo. Estar gravado na blockchain não torna uma informação verdadeira.
 - **Evidência:** toda frase traz o link `<explorador>/tx/<hash da transação>` e a lista dos campos brutos do log, cada um apontando o trecho da frase que ele explica.
 - **Emissão e resgate são dois logs e uma frase só.** O `Transfer` vem no índice k e o evento próprio no k+1; o tradutor junta os dois.
 - **Só o `Transfer` mexe no saldo.** Um registro de emissão sem o `Transfer` vizinho não soma e aparece com ⚠️.
@@ -152,8 +155,7 @@ Dos 495 testes do núcleo, 141 são do motor de dados:
 - **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
 - **"Carteira cadastrada" é uma regra nossa:** a que já recebeu emissão direta. O contrato não tem um cadastro de investidores.
 - **A divergência de saldo não acontece com o contrato correto.** A detecção é demonstrada nos testes, com dados adulterados de propósito.
-- **O motivo de bloqueio hoje sai com o selo ✅ na mesma frase do bloqueio.** O certo é o fato levar ✅ e o motivo levar 🟡, porque quem informa o motivo é a gestora. Está previsto e ainda não foi feito.
-- **A foto vale para o bloco em que foi tirada,** não para agora. Carteira bloqueada entra na foto: o bloqueio impede mover, não tira a posse.
+- **A foto vale para o bloco em que foi tirada,** não para agora. Carteira bloqueada não entra na foto, e a tela do extrato não oferece o comprovante a ela.
 - **O contrato recusa movimentação de valor zero,** o que foge do padrão ERC-20. Foi de propósito, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira.
 
 ## Componentes de terceiros que não são pacotes
