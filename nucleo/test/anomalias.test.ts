@@ -130,6 +130,31 @@ describe("detectarAnomalias", () => {
     ]);
   });
 
+  it("saldo que não é inteiro em texto conta como consulta que falhou, e a mesma carteira não entra duas vezes", () => {
+    const maiuscula = `0x${MARIA.slice(2).toUpperCase()}`;
+    const anomalias = detectar(normal, {
+      saldos: {
+        [JOAO]: { saldoOnChain: "", saldoReconstruido: cotas(80) },
+        [ANA]: { saldoOnChain: "1.5", saldoReconstruido: "0" },
+        [MARIA]: { saldoOnChain: cotas(150), saldoReconstruido: cotas(70) },
+        [maiuscula]: { saldoOnChain: cotas(150), saldoReconstruido: cotas(70) },
+      },
+    });
+    expect(anomalias.map((a) => [a.tipo, a.carteira])).toEqual([["SALDO_DIVERGENTE", MARIA]]);
+  });
+
+  it("data de hoje fora do formato AAAA-MM-DD é recusada, em vez de culpar o valor publicado", () => {
+    expect(() => detectar(normal, { opcoes: { hojeISO: "02/12/2026" } })).toThrow(/hojeISO/);
+    expect(() => detectar(normal, { opcoes: { hojeISO: "2026-12-09T10:00:00Z" } })).toThrow(/hojeISO/);
+  });
+
+  it("cópias que só diferem na hora também contam como conteúdo diferente", () => {
+    const outraHora = { ...normal[4]!, timestamp: normal[4]!.timestamp + 12 };
+    expect(detectar([...normal, outraHora])).toMatchObject([
+      { tipo: "EVENTO_DUPLICADO", detalhe: "ocorrencias=2;conteudo=DIFERENTE" },
+    ]);
+  });
+
   it("evento duplicado, com conteúdo igual ou diferente", () => {
     const igual = detectar([...normal, normal[4]!]);
     expect(igual).toEqual([

@@ -159,11 +159,14 @@ export function detectarAnomalias(
   }
 
   // 3. Saldo do contrato x saldo do histórico.
-  const conferidos = Object.entries(saldos)
-    .map(([carteira, s]) => [normalizarEndereco(carteira), s] as const)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  // Uma linha por carteira (maiúsculas e minúsculas são a mesma). Saldo que não é inteiro em
+  // texto conta como "não foi possível consultar": não vira zero nem derruba a lista.
+  const inteiro = (texto: unknown) => typeof texto === "string" && /^-?\d+$/.test(texto);
+  const conferidos = [
+    ...new Map(Object.entries(saldos).map(([carteira, s]) => [normalizarEndereco(carteira), s] as const)),
+  ].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   for (const [carteira, s] of conferidos) {
-    if (s.saldoOnChain === null) continue;
+    if (s.saldoOnChain === null || !inteiro(s.saldoOnChain) || !inteiro(s.saldoReconstruido)) continue;
     if (BigInt(s.saldoOnChain) !== BigInt(s.saldoReconstruido)) {
       achadas.push({
         tipo: "SALDO_DIVERGENTE",
@@ -184,6 +187,9 @@ export function detectarAnomalias(
     }
   }
   if (opcoes.hojeISO !== undefined) {
+    if (Number.isNaN(diasEntre(opcoes.hojeISO, opcoes.hojeISO))) {
+      throw new RangeError(`hojeISO precisa ser uma data AAAA-MM-DD: ${opcoes.hojeISO}`);
+    }
     const ultimo = fotos.reduce<(typeof fotos)[number] | undefined>(
       (maior, atual) => (maior === undefined || atual[1].dataISO >= maior[1].dataISO ? atual : maior),
       undefined,
