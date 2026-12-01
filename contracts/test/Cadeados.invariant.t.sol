@@ -4,7 +4,8 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {Cadeados} from "../src/Cadeados.sol";
 
-/// Faz chamadas aleatórias (registrar, trocar, publicar raiz, avançar bloco) entre poucas carteiras.
+/// Faz chamadas aleatórias (registrar, trocar, publicar raiz, avançar bloco) entre poucas carteiras,
+/// uma delas a do ADMIN.
 ///
 /// O operador guarda a sua própria memória do que aconteceu (os "fantasmas") e, antes de cada chamada,
 /// decide pela regra da especificação se ela deveria ser aceita ou recusada. Depois compara com o que o
@@ -51,6 +52,8 @@ contract OperadorCadeados is Test {
         carteiras.push(makeAddr("c2"));
         carteiras.push(makeAddr("c3"));
         carteiras.push(makeAddr("c4"));
+        // Quem tem o papel ADMIN é uma carteira comum para os cadeados: entra na lista como as outras.
+        carteiras.push(_admin);
     }
 
     function quantasCarteiras() external view returns (uint256) {
@@ -146,8 +149,9 @@ contract OperadorCadeados is Test {
         external
     {
         chamadas++;
-        bool ehAdmin = quem % 3 != 0;
-        address chamador = ehAdmin ? admin : carteiras[quem % carteiras.length];
+        // Dois terços das vezes quem chama é o ADMIN; no resto, uma carteira da lista (que também o inclui).
+        address chamador = quem % 3 != 0 ? admin : carteiras[quem % carteiras.length];
+        bool ehAdmin = chamador == admin;
 
         // Na maior parte das vezes tenta a próxima foto; às vezes repete, pula ou usa zero.
         uint64 id;
