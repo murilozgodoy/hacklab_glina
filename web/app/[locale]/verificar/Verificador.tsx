@@ -17,6 +17,7 @@ import { extrairCodigo, formatarCotasInteiras, formatarData, formatarReais, form
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
+import { linksDoRegistro, txDaFotoPublica } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -47,7 +48,16 @@ const AVISOS_SEMPRE: ReadonlySet<Aviso> = new Set<Aviso>(["VALOR_CORRIGIDO_DEPOI
 
 type Veredito = "sim" | "nao" | "indeterminado";
 type PedidoFeito = { pedido: Pedido; codigo: string; guardado: boolean; dataISO: string | null };
-type Conferido = { resultado: ResultadoConferencia; veredito: Veredito; codigo: FalhaDaTela | null; avisos: Aviso[]; grupo: number | null; ms: number };
+type Conferido = {
+  resultado: ResultadoConferencia;
+  veredito: Veredito;
+  codigo: FalhaDaTela | null;
+  avisos: Aviso[];
+  grupo: number | null;
+  ms: number;
+  /** Hash da transação que publicou a raiz, lido da foto pública já conferida (seção 6.3). */
+  txDaFoto?: string | undefined;
+};
 
 function julgar(resultado: ResultadoConferencia): { veredito: Veredito; codigo: FalhaDaTela | null } {
   if (resultado.confirmado) return { veredito: "sim", codigo: null };
@@ -251,18 +261,20 @@ export function Verificador({ locale }: { locale: string }) {
       // Grupo de anonimato: quantos cadeados tinham pelo menos aquele mínimo. Só com a foto
       // conferida contra a raiz publicada, senão o número não vale nada.
       let grupo: number | null = null;
+      let txDaFoto: string | undefined;
       if (veredito === "sim" && resultado.dados?.minimo != null) {
         try {
           const id = resultado.dados.snapshotId;
           const fotoBaixada = await dados.foto(id);
           if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(id))) {
             grupo = nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), resultado.dados.minimo);
+            txDaFoto = txDaFotoPublica(fotoBaixada);
           }
         } catch {
           grupo = null;
         }
       }
-      setConferido({ resultado, veredito, codigo, avisos, grupo, ms });
+      setConferido({ resultado, veredito, codigo, avisos, grupo, ms, txDaFoto });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalhaDaConferencia({ veredito: "indeterminado", codigo: "ERRO_INESPERADO" });
@@ -326,6 +338,16 @@ export function Verificador({ locale }: { locale: string }) {
 
   const linkDoPedido = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/provar#${feito.codigo}` : "";
   const dados = conferido?.resultado.dados ?? null;
+  // "Confira você mesmo no registro público": links para a fonte do resultado (só com dados da rede).
+  const registro = linksDoRegistro({
+    origem,
+    chainId: process.env.NEXT_PUBLIC_CHAIN_ID,
+    explorador: process.env.NEXT_PUBLIC_EXPLORADOR_URL,
+    cadeados: process.env.NEXT_PUBLIC_CADEADOS_ADDRESS,
+    valorCota: process.env.NEXT_PUBLIC_VALOR_COTA_ADDRESS,
+    snapshotId: dados?.snapshotId,
+    txDaFoto: conferido?.txDaFoto,
+  });
   const fim = conferido ? { veredito: conferido.veredito, codigo: conferido.codigo } : falhaDaConferencia;
   const semRegistro = conferido?.resultado.avisos.includes("REGISTRO_INDISPONIVEL") ?? false;
 
@@ -603,6 +625,38 @@ export function Verificador({ locale }: { locale: string }) {
                 <span>{tc(`aviso.${aviso}`)}</span>
               </p>
             ))}
+
+            {conferido && registro && dados && (
+              <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
+                <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
+                <p className={estilos.suave}>{t("registro.explicacao")}</p>
+                <ul className={estilos.lista}>
+                  <li>
+                    <a href={registro.foto} target="_blank" rel="noopener noreferrer" data-link="foto">
+                      {t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.preco} target="_blank" rel="noopener noreferrer" data-link="preco">
+                      {t("registro.preco")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.codigo} target="_blank" rel="noopener noreferrer" data-link="codigo">
+                      {t("registro.codigo")}
+                    </a>
+                    <span className={estilos.soLeitor}> {t("registro.novaAba")}</span>
+                  </li>
+                  <li>
+                    <a href={registro.arquivoDaFoto} download data-link="arquivo">
+                      {t("registro.arquivo")}
+                    </a>
+                  </li>
+                </ul>
+              </section>
+            )}
 
             {conferido && (
               <details className={estilos.detalhes}>

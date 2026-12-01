@@ -5,7 +5,7 @@ import { detectarAnomalias, type OpcoesAnomalias } from "./anomalias";
 import { DECIMALS } from "./constantes";
 import { normalizarEndereco, organizarEventos } from "./movimentos";
 import { compararComBalanceOf, reconstruirBloqueios, reconstruirSaldos } from "./saldos";
-import type { Cache, Endereco, EstadoCarteira, Evento, Papeis, TentativaRecusada } from "./tipos";
+import type { Cache, Endereco, EstadoCarteira, Evento, EventoDeValor, Papeis, TentativaRecusada } from "./tipos";
 
 export type EntradaDoCache = {
   rede: Cache["rede"];
@@ -25,6 +25,8 @@ export type EntradaDoCache = {
   tentativasRecusadas?: readonly TentativaRecusada[];
   /** Quem pode mexer nas cotas (papeis.ts). Sem este campo, o cache sai sem `papeis`. */
   papeis?: Papeis;
+  /** Publicações e correções do valor da cota (historico-valor.ts). Sem este campo, o cache sai sem `historicoValor`. */
+  historicoValor?: readonly EventoDeValor[];
   opcoesAnomalias?: OpcoesAnomalias;
 };
 
@@ -86,5 +88,6 @@ export function montarCache(entrada: EntradaDoCache): Cache {
     tentativasRecusadas,
     anomalias: detectarAnomalias(entrada.eventos, comparados, valores, tentativasRecusadas, entrada.opcoesAnomalias),
     ...(entrada.papeis ? { papeis: entrada.papeis } : {}),
+    ...(entrada.historicoValor ? { historicoValor: [...entrada.historicoValor] } : {}),
   };
 }

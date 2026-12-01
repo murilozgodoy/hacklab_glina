@@ -83,6 +83,8 @@ describe("validarFoto", () => {
     const { foto } = await tresCadeados();
     expect(validarFoto(foto)).toEqual(foto);
     expect(validarFoto({ ...foto, aviso: "DADOS DE DESENVOLVIMENTO, FICTÍCIOS" })).toEqual(foto);
+    // txRaiz (seção 6.3, opcional): o hash da transação que publicou a raiz. Não muda a foto nem a raiz.
+    expect(validarFoto({ ...foto, txRaiz: `0x${"35".repeat(32)}` })).toEqual(foto);
     expect(validarFoto(JSON.parse(JSON.stringify(foto)))).toEqual(foto);
   });
 

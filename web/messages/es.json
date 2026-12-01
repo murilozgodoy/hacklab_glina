@@ -159,6 +159,15 @@
       "saldo": "Saldo exacto",
       "historico": "Historial de movimientos",
       "oculto": "queda en secreto"
+    },
+    "registro": {
+      "titulo": "Compruébelo usted mismo en el registro público",
+      "explicacao": "Estos enlaces abren el registro público de la red de prueba, en el explorador de la red. Nada aquí depende de confiar en esta página.",
+      "foto": "La instantánea del {data} grabada en el contrato (instantánea n.º {foto})",
+      "preco": "El precio y el tipo de cambio publicados por la gestora, con las correcciones",
+      "codigo": "Las reglas del contrato, con el código publicado y verificado",
+      "arquivo": "Descargar la instantánea pública completa, para recalcular el resumen",
+      "novaAba": "(se abre en otra pestaña)"
     }
   },
   "pedir": {

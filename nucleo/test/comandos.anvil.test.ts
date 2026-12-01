@@ -271,6 +271,18 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(parou.saida).not.toMatch(/NÃO publicou nada/);
     expect(existsSync(arquivoDaFoto(1))).toBe(true);
 
+    // Rodar de novo com a raiz ainda a caminho: o contrato recusaria (RaizJaPublicada, no estado pendente).
+    // Nada é enviado nesta rodada, mas a mensagem NÃO diz "NÃO publicou nada" (que mandaria resolver o
+    // motivo, talvez rodando o indexador): diz o nome da recusa, manda esperar e não rodar o indexador.
+    const pendente = rodar("snapshot.ts", ["--publicar"], { ...PRECO, ADMIN_PRIVATE_KEY: chave, ESPERA_RECIBO_SEGUNDOS: "3" });
+    expect(pendente.codigo, pendente.saida).toBe(1);
+    expect(pendente.saida).toMatch(/PAROU NO MEIO/);
+    expect(pendente.saida).toMatch(/RaizJaPublicada\(1\)/);
+    expect(pendente.saida).toMatch(/nada foi enviado nesta rodada/);
+    expect(pendente.saida).toMatch(/NÃO rode o indexador/);
+    expect(pendente.saida).not.toMatch(/NÃO publicou nada|não dá para saber|0x6bc26213/);
+    expect(existsSync(arquivoDaFoto(1))).toBe(true);
+
     // A transação entra num bloco depois que o comando desistiu de esperar.
     await rpc("evm_mine");
     await rpc("evm_setAutomine", [true]);
@@ -360,6 +372,12 @@ describe.skipIf(!comFoundry)("comandos do indexador, do snapshot e da auditoria 
     expect(r.codigo, r.saida).toBe(0);
     expect(r.saida).toMatch(/foto 2, bloco/);
     expect(r.saida).toMatch(/raiz publicada na transação/);
+    // A foto pública guarda o hash da transação da raiz (txRaiz), para o /verificar levar direto a ela.
+    const hashDaRaiz = /raiz publicada na transação (0x[0-9a-f]{64})/.exec(r.saida)?.[1];
+    const foto2 = JSON.parse(readFileSync(arquivoDaFoto(2), "utf8")) as Foto & { txRaiz?: string };
+    expect(foto2.txRaiz).toBe(hashDaRaiz);
+    const recibo = await publico.getTransactionReceipt({ hash: hashDaRaiz as Hex });
+    expect(recibo.to?.toLowerCase()).toBe(cadeados);
     expect(r.saida).toMatch(/valor da foto 2 publicado na transação/);
     expect(r.saida).not.toContain(chave);
     expect(await ultimaFoto(cadeados)).toBe(2n);

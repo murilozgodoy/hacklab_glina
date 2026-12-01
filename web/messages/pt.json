@@ -159,6 +159,15 @@
       "saldo": "Saldo exato",
       "historico": "Histórico de movimentações",
       "oculto": "fica em segredo"
+    },
+    "registro": {
+      "titulo": "Confira você mesmo no registro público",
+      "explicacao": "Estes links abrem o registro público da rede de teste, no explorador da rede. Nada aqui depende de confiar nesta página.",
+      "foto": "A foto de {data} gravada no contrato (foto nº {foto})",
+      "preco": "O preço e o câmbio publicados pela gestora, com as correções",
+      "codigo": "As regras do contrato, com o código publicado e verificado",
+      "arquivo": "Baixar a foto pública completa, para recalcular o resumo",
+      "novaAba": "(abre em outra aba)"
     }
   },
   "pedir": {

@@ -104,5 +104,19 @@ function semUrl(erro: unknown, urls: readonly string[]): Error {
   });
   const limpo = new Error(texto);
   (limpo as { code?: number }).code = codigoDoErro(base);
+  // Os dados da recusa (seletor e argumentos do erro do contrato): sem eles o viem não decodifica a
+  // recusa, e a mensagem sai só com o seletor, sem o nome (visto no teste do snapshot com a raiz a caminho).
+  const dados = dadosDoErro(base);
+  if (dados !== undefined) (limpo as { data?: unknown }).data = dados;
   return limpo;
+}
+
+function dadosDoErro(erro: unknown): unknown {
+  let atual: unknown = erro;
+  for (let i = 0; i < 6 && atual && typeof atual === "object"; i++) {
+    const d = (atual as { data?: unknown }).data;
+    if (typeof d === "string" && /^0x[0-9a-fA-F]*$/.test(d)) return d;
+    atual = (atual as { cause?: unknown }).cause;
+  }
+  return undefined;
 }
