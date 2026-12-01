@@ -12,6 +12,7 @@
     "dev-foto": "tsx dev-foto.ts",
     "dev-cache": "tsx dev-cache.ts",
     "gerar-vetores": "tsx gerar-vetores.ts",
+    "gerar-abis": "tsx gerar-abis.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {

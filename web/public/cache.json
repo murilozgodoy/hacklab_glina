@@ -1,0 +1,4 @@
+{
+  "semDados": true,
+  "aviso": "Marcador: o indexador (scripts/indexador.ts) ainda não gravou o cache real da Sepolia aqui. Enquanto isso, a tela /cota em produção mostra 'dados indisponíveis'."
+}
