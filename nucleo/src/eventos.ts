@@ -11,15 +11,21 @@
 // Este arquivo roda no navegador: nada de APIs do Node aqui.
 import { parseAbi } from "viem";
 import { enderecoOuNull, normalizarEndereco, organizarEventos } from "./movimentos";
+import type { EventoDePapel } from "./papeis";
 import type { Endereco, Evento } from "./tipos";
 
-/** Eventos do CotaToken que entram no extrato (seção 6.1). O Approval fica de fora. */
+/**
+ * Eventos do CotaToken que a leitura pede (seção 6.1): os cinco do extrato e os dois de papéis
+ * do OpenZeppelin, para "quem pode mexer nas cotas". O Approval fica de fora.
+ */
 export const ABI_EVENTOS_COTA_TOKEN = parseAbi([
   "event Transfer(address indexed from, address indexed to, uint256 value)",
   "event Emissao(address indexed para, uint256 qtd, bytes32 refPagamento)",
   "event Bloqueio(address indexed carteira, string motivo)",
   "event Desbloqueio(address indexed carteira)",
   "event Resgate(address indexed carteira, uint256 qtd)",
+  "event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)",
+  "event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)",
 ]);
 
 /** O que usamos de um log já decodificado pelo viem. */
@@ -69,6 +75,8 @@ export type OpcoesLeitura = {
 export type LeituraDeEventos = {
   /** Um item por log, sem repetição, em ordem de bloco e logIndex. */
   eventos: Evento[];
+  /** Papéis concedidos e revogados na mesma faixa de blocos (ver papeis.ts). */
+  eventosDePapel: EventoDePapel[];
   deBloco: number;
   /** Último bloco de fato lido. Fica em `deBloco - 1` quando ainda não havia bloco confirmado. */
   ateBloco: number;
@@ -290,10 +298,30 @@ export async function lerEventos(
   }
 
   const eventos: Evento[] = [];
+  const dePapel = new Map<string, EventoDePapel>();
   for (const [de, ate] of dividirEmFaixas(deBloco, fim, tamanhoFaixa)) {
     for (const log of await lerFaixa(de, ate)) {
       if (log.removed === true || log.blockNumber === null) continue;
       if (log.blockNumber < de || log.blockNumber > ate) continue; // RPC devolveu fora do pedido
+      if (log.eventName === "RoleGranted" || log.eventName === "RoleRevoked") {
+        const papel = log.args["role"];
+        const conta = log.args["account"];
+        if (typeof papel !== "string" || typeof conta !== "string" || log.logIndex === null || log.transactionHash === null) {
+          throw new ErroDeLeitura(`log de papel malformado no bloco ${log.blockNumber}`, { codigo: "RESPOSTA_INVALIDA" });
+        }
+        const txHash = normalizarEndereco(log.transactionHash);
+        const id = `${txHash}:${log.logIndex}`;
+        dePapel.set(id, {
+          id,
+          tipo: log.eventName === "RoleGranted" ? "CONCEDIDO" : "REVOGADO",
+          papel: papel.toLowerCase(),
+          conta: normalizarEndereco(conta),
+          bloco: Number(log.blockNumber),
+          logIndex: log.logIndex,
+          txHash,
+        });
+        continue;
+      }
       const hora =
         log.blockTimestamp !== undefined && log.blockTimestamp !== null
           ? Number(log.blockTimestamp)
@@ -305,6 +333,7 @@ export async function lerEventos(
 
   return {
     eventos: juntarEventos([], eventos),
+    eventosDePapel: [...dePapel.values()].sort((a, b) => a.bloco - b.bloco || a.logIndex - b.logIndex),
     deBloco: Number(deBloco),
     ateBloco: Number(fim < deBloco ? deBloco - 1n : fim),
     blocoAtual: Number(blocoAtual),
