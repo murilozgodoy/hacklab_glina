@@ -109,6 +109,7 @@ Com os contratos publicados e o `.env` preenchido (ver `.env.example`):
 npm run indexador -w scripts                  # lê eventos, saldos e cadeados; grava web/public/cache.json
 npm run snapshot -w scripts                   # ensaio: mostra a foto do dia e não publica nada
 npm run snapshot -w scripts -- --publicar     # grava web/public/fotos/<id>.json e publica a raiz
+# com PRECO_COTA_USD6 e CAMBIO_BRL_POR_USD6 no ambiente, publica também o preço e o câmbio da foto (fictícios)
 npm run auditar-raiz -w scripts -- 1          # recalcula a raiz da foto 1 e compara com o contrato
 ```
 
@@ -141,7 +142,7 @@ Dos 495 testes do núcleo, 141 são do motor de dados:
 | `snapshot.test.ts` | foto só com cadeado e saldo; 257 cadeados recusados; foto adulterada reprovada | 15 de 15 |
 | `eventos.anvil.test.ts` | os contratos de verdade numa rede local (abaixo) | 9 de 9 |
 
-**Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken` e o `Cadeados` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
+**Com os contratos de verdade, numa rede local.** O teste `eventos.anvil.test.ts` publica o `CotaToken`, o `Cadeados` e o `ValorCota` deste repositório no Anvil e faz o ciclo inteiro: emissão com e sem referência, transferência, transferência para si mesmo, bloqueio, tentativa recusada, desbloqueio e resgate. Depois indexa, monta a foto, publica a raiz no `Cadeados` e o preço e o câmbio no `ValorCota`, e roda a auditoria. Confere, entre outras coisas, que o saldo reconstruído é igual ao `balanceOf` (2 de 2 carteiras), que a auditoria aprova a foto publicada e que reprova uma cópia com um saldo trocado. Sem `anvil` e `forge` instalados, esse teste é pulado.
 
 **O que ainda não foi testado:** nada rodou na Sepolia, porque os contratos não foram publicados lá. O teste com pessoas ainda não foi feito.
 
