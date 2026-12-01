@@ -174,6 +174,33 @@ contract ValorCotaTest is Test {
         assertEq(consulta.versaoAtual(FOTO), 2);
     }
 
+    function test_publicar_continua_recusado_depois_de_45_correcoes() public {
+        // Histórico longo: a recusa não pode depender de a versão atual ser pequena.
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+        for (uint256 i = 1; i <= 45; i++) {
+            _corrigir(FOTO, PRECO + i, CAMBIO + 2 * i, MOTIVO);
+        }
+        assertEq(consulta.versaoAtual(FOTO), 46);
+
+        // Nem com valores novos, nem com os da versão 1, nem com os da versão atual.
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, FOTO));
+        valor.publicar(FOTO, "2026-12-03", 77_000_000, 6_000_000);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, FOTO));
+        valor.publicar(FOTO, DATA, PRECO, CAMBIO);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ValorCota.SnapshotJaPublicado.selector, FOTO));
+        valor.publicar(FOTO, DATA, PRECO + 45, CAMBIO + 90);
+
+        // Nada foi reescrito: a versão continua 46 e as versões 1, 45 e 46 são as mesmas.
+        assertEq(consulta.versaoAtual(FOTO), 46);
+        _confere(FOTO, 1, DATA, PRECO, CAMBIO);
+        _confere(FOTO, 45, DATA, PRECO + 44, CAMBIO + 88);
+        _confere(FOTO, 46, DATA, PRECO + 45, CAMBIO + 90);
+        _confereVazio(FOTO, 47);
+    }
+
     function test_publicar_snapshot_zero_reverte() public {
         // Zero fica reservado para "nenhum snapshot", como a raiz zero em Cadeados.raizDe.
         vm.prank(admin);
@@ -286,6 +313,41 @@ contract ValorCotaTest is Test {
         assertEq(consulta.versaoAtual(FOTO), 0);
     }
 
+    /// Uma falha de cada vez. Com os dois separadores errados ao mesmo tempo, um teste passa mesmo que o
+    /// contrato confira só um deles; aqui cada hífen é conferido sozinho.
+    function test_datas_com_um_so_separador_errado_sao_recusadas() public {
+        _deveRecusar("2026/12-02"); // só o primeiro separador errado
+        _deveRecusar("2026-12/02"); // só o segundo separador errado
+        _deveRecusar("2026012-02"); // dígito no lugar do primeiro hífen
+        _deveRecusar("2026-12002"); // dígito no lugar do segundo hífen
+        _deveRecusar("2026 12-02");
+        _deveRecusar("2026-12 02");
+        _deveRecusar("2026,12-02"); // caractere logo antes do '-' na tabela ASCII
+        _deveRecusar("2026-12.02"); // caractere logo depois do '-' na tabela ASCII
+        _deveRecusar("2026-1-002"); // segundo hífen uma posição antes
+        _deveRecusar("2026-120-2"); // segundo hífen uma posição depois
+        _deveRecusar("202-612-02"); // primeiro hífen uma posição antes
+        _deveRecusar("20261-2-02"); // primeiro hífen uma posição depois
+        assertEq(consulta.versaoAtual(FOTO), 0);
+    }
+
+    /// Parte de uma data válida e estraga uma posição por vez, com vários caracteres que não servem ali.
+    function test_data_valida_com_um_caractere_trocado_e_recusada() public {
+        bytes memory ruins = abi.encodePacked("x /:.,_+T", bytes1(0x00), bytes1(0x80), bytes1(0xff));
+        for (uint256 pos = 0; pos < 10; pos++) {
+            for (uint256 k = 0; k < ruins.length; k++) {
+                bytes memory b = bytes(DATA);
+                b[pos] = ruins[k];
+                _deveRecusar(string(b));
+            }
+            // No lugar de um hífen, nem dígito serve; no lugar de um dígito, nem hífen.
+            bytes memory troca = bytes(DATA);
+            troca[pos] = (pos == 4 || pos == 7) ? bytes1("1") : bytes1("-");
+            _deveRecusar(string(troca));
+        }
+        assertEq(consulta.versaoAtual(FOTO), 0);
+    }
+
     // ------------------------------------------------------------------ corrigir
 
     function test_corrigir_cria_versao_2_e_emite_evento() public {
@@ -384,6 +446,30 @@ contract ValorCotaTest is Test {
         vm.expectRevert(ValorCota.MotivoVazio.selector);
         valor.corrigir(FOTO, PRECO + 1, CAMBIO, "");
         assertEq(consulta.versaoAtual(FOTO), 1);
+    }
+
+    function test_corrigir_aceita_motivo_de_um_byte() public {
+        // A regra é "motivo não vazio": um caractere já vale. O contrato não julga o texto.
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+
+        vm.expectEmit(address(valor));
+        emit ValorCota.ValorCorrigido(FOTO, 2, PRECO + 1, CAMBIO, "x");
+        _corrigir(FOTO, PRECO + 1, CAMBIO, "x");
+
+        assertEq(consulta.versaoAtual(FOTO), 2);
+        _confere(FOTO, 2, DATA, PRECO + 1, CAMBIO);
+        _confere(FOTO, 1, DATA, PRECO, CAMBIO);
+    }
+
+    function testFuzz_corrigir_aceita_qualquer_motivo_nao_vazio(string calldata motivo) public {
+        vm.assume(bytes(motivo).length > 0);
+        _publicar(FOTO, DATA, PRECO, CAMBIO);
+
+        vm.expectEmit(address(valor));
+        emit ValorCota.ValorCorrigido(FOTO, 2, PRECO + 1, CAMBIO, motivo);
+        _corrigir(FOTO, PRECO + 1, CAMBIO, motivo);
+
+        assertEq(consulta.versaoAtual(FOTO), 2);
     }
 
     function test_corrigir_sem_mudar_nada_reverte() public {
@@ -618,27 +704,44 @@ contract ValorCotaTest is Test {
         }
     }
 
-    function testFuzz_bytes_quaisquer_so_passam_se_forem_data_real(bytes10 bruto) public {
-        bytes memory b = abi.encodePacked(bruto);
-        string memory data = string(b);
-
-        bool formato = b[4] == "-" && b[7] == "-";
+    /// Lê os bytes como "YYYY-MM-DD" de um jeito independente do contrato e diz se é uma data que existe.
+    function _ehDataReal(bytes memory b) internal pure returns (bool) {
+        if (b.length != 10 || b[4] != "-" || b[7] != "-") return false;
         uint256[3] memory partes; // ano, mês, dia
-        for (uint256 i = 0; i < 10 && formato; i++) {
+        for (uint256 i = 0; i < 10; i++) {
             if (i == 4 || i == 7) continue;
             uint8 c = uint8(b[i]);
-            if (c < 48 || c > 57) {
-                formato = false;
-            } else {
-                uint256 k = i < 4 ? 0 : (i < 7 ? 1 : 2);
-                partes[k] = partes[k] * 10 + (c - 48);
-            }
+            if (c < 48 || c > 57) return false;
+            uint256 k = i < 4 ? 0 : (i < 7 ? 1 : 2);
+            partes[k] = partes[k] * 10 + (c - 48);
         }
+        return _existeNoCalendario(partes[0], partes[1], partes[2]);
+    }
 
-        if (formato && _existeNoCalendario(partes[0], partes[1], partes[2])) {
-            _deveAceitar(FOTO, data);
+    function testFuzz_bytes_quaisquer_so_passam_se_forem_data_real(bytes10 bruto) public {
+        bytes memory b = abi.encodePacked(bruto);
+        if (_ehDataReal(b)) {
+            _deveAceitar(FOTO, string(b));
         } else {
-            _deveRecusar(data);
+            _deveRecusar(string(b));
+        }
+    }
+
+    /// Bytes ao acaso quase nunca chegam perto de uma data. Aqui a data é válida e só um byte muda,
+    /// então cada posição (inclusive os dois hífens) é exercitada sozinha.
+    function testFuzz_data_valida_com_um_byte_trocado(uint256 ano, uint256 mes, uint256 dia, uint8 pos, bytes1 c)
+        public
+    {
+        ano = bound(ano, 0, 9999);
+        mes = bound(mes, 1, 12);
+        dia = bound(dia, 1, 28);
+        bytes memory b = bytes(_formatar(ano, mes, dia));
+        b[bound(pos, 0, 9)] = c;
+
+        if (_ehDataReal(b)) {
+            _deveAceitar(FOTO, string(b));
+        } else {
+            _deveRecusar(string(b));
         }
     }
 
