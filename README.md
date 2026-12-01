@@ -4,6 +4,10 @@ Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patr
 
 > **Demo: https://hacklab-glina.vercel.app** (rede de teste Sepolia, dados fictícios). Projeto em construção: o resultado do teste com pessoas entra até sexta, 04/12.
 
+**In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
+
+**En español.** Un extracto claro para cuotas tokenizadas: la página lee saldos y eventos de un contrato en la red de prueba Sepolia y cuenta la historia en frases con fecha, cada parte con un sello (comprobado por la blockchain, informado por la gestora o no se pudo confirmar) y un enlace a la transacción original. Desde el extracto, la inversora puede demostrar a una inmobiliaria o a un banco que tiene al menos cierto monto en cuotas en una fecha, sin revelar su cuenta, su saldo exacto ni su historial: una prueba de conocimiento cero generada en su propio navegador y verificada contra una raíz publicada en la red. Demuestra patrimonio en una fecha, no ingresos, pago ni respaldo. Solo red de prueba; todos los datos son ficticios. El sitio está en español en https://hacklab-glina.vercel.app/es.
+
 ## Como testar em 1 minuto
 
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. Demo: https://hacklab-glina.vercel.app
@@ -323,6 +327,7 @@ O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na dem
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; 9 foram corrigidos por inteiro, com teste, e 2 em parte (a lista de carteiras cadastradas ainda aceita qualquer endereço que apareça no arquivo, e dois testes antigos continuam fracos). As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+- **Traduções (Nader e Murilo):** os catálogos em inglês e espanhol do site e os resumos em inglês e espanhol no topo deste README foram gerados com o Claude a partir do texto em português, seguindo o glossário do projeto (`CLAUDE.md`, seção 4.9). Nos catálogos, um teste confere que os três idiomas têm as mesmas chaves e os mesmos parâmetros; a revisão de uma pessoa do time ainda falta.
 
 ## Créditos
 
