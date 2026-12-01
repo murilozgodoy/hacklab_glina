@@ -195,7 +195,7 @@ A página `/auditar` deixa qualquer pessoa conferir o que este README afirma, se
 - **Audite a foto do dia.** Um toque baixa a lista pública (cadeado e saldo), refaz a raiz no aparelho e mostra, lado a lado, a raiz refeita e a que o contrato guarda, com o link da transação. É a mesma função do comando `auditar-raiz`.
 - **Tente fraudar.** A página gera um comprovante de verdade (aluguel, pelo menos R$ 60.000, com uma carteira de exemplo) e oferece quatro tentativas: gerar sem o segredo, com a linha, o saldo e a raiz verdadeiros; trocar um bit do comprovante; apresentar o comprovante em outro pedido; aumentar um saldo na lista pública. Cada resultado vem da conferência de verdade (`nucleo/src/fraudes.ts`): se uma fraude passasse, a tela diria que passou. O teste `fraudes.test.ts` (8 de 8, com prova real) inclui esse caso, com um motor que aceita tudo.
 
-Conferido em 01/12 num navegador de 390 px (`web/testes-navegador/auditar-e-fraudar.mjs`, 15 de 15): a raiz refeita é a publicada, as 4 tentativas são barradas, nenhum pedido de rede leva carteira ou segredo, e com a fonte fora do ar a página não diz "iguais". Acessibilidade (axe-core) em pt, en e es: 0 problemas.
+Conferido em 01/12 num navegador de 390 px (`web/testes-navegador/auditar-e-fraudar.mjs`, 15 de 15): a raiz refeita é a publicada, as 4 tentativas são barradas, nenhum pedido de rede leva carteira ou segredo, e com a fonte fora do ar a página não diz "iguais". Acessibilidade (axe-core) em pt, en e es: 0 problemas. Contra a demo publicada, lendo a Sepolia (01/12): 16 de 16. A raiz refeita no navegador para a foto 1 (28 linhas) é `0x04ca7011…5cc9`, a mesma que o comando `auditar-raiz` confere no contrato.
 
 ## Audite a foto você mesmo, no terminal
 
