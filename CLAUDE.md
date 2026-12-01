@@ -531,6 +531,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
+| `noir-lang/poseidon` v0.4.0 (Poseidon2 do circuito; no Noir 1.0 ele saiu da biblioteca padrão) | Apache-2.0 | Permitido. Conferido em 30/11: `Poseidon2(1, 2)` = `0x038682aa…ed7383` igual no Noir e no `@aztec-foundation/bb.js` 6.0.0 |
 | `noir-lang/poseidon` (só se o Poseidon2 não estiver na biblioteca padrão do Noir 1.0.0) | Apache-2.0 (GitHub, 30/11) | Permitido |
 | `sharp` / `@img/sharp-libvips` (vem com o `next`) | libvips: LGPL-3.0-or-later | **Pendente: decidir.** Dependência indireta do Next para otimizar imagens; o projeto não usa `next/image` |
 | `lightningcss` (vem com o `vitest`, só desenvolvimento) | MPL-2.0 | Pendente: declarar ou trocar |
@@ -802,7 +803,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 - Repositório público, projeto na Vercel, esqueleto do site no ar já com a estrutura de idiomas
 - Google Docs do time para os textos do formulário
 - B: instalar nargo e bb, rodar um exemplo do Noir no navegador, conferir licenças
-- B + C: montar o `circuits/vetores.json` (seção 5.2). C calcula os valores em TypeScript e B confere no Noir
+- Gabriel (A): montar o `circuits/vetores.json` e o teste de vetor cruzado TS × Noir (seção 5.2), em andamento desde 30/11 à noite. B e C usam o resultado
 
 **Ter 01/12 (sem mentoria)**
 - A: contratos publicados e verificados, incluindo `ValorCota`; script de setup rodado, com transações reais e cadeados registrados. À noite: esqueleto de `/cota` ligado ao `nucleo/`
@@ -971,7 +972,8 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | Script de setup com cadeados | A | A fazer | Depois dos contratos |
 | Motor de dados no `nucleo/` (eventos, saldos, anomalias, tradutor) | C | A fazer | Terça: `lerEventos`, `reconstruirSaldos`, `traduzir` com testes |
 | Indexador e cache | C | A fazer | Quarta |
-| Árvore em TypeScript e vetor cruzado | C + B | A fazer | Segunda à noite / terça |
+| Teste de vetor cruzado (`vetores.json`, TS × Noir) | A (Gabriel) | Em andamento | Terminar e avisar B e C |
+| Árvore em TypeScript | C | A fazer | Terça, usando os vetores de A |
 | Snapshot, `foto.json`, `auditar-raiz` | C | A fazer | Quarta |
 | Circuito ZK | B | A fazer | Teste de hash compatível |
 | Motor do comprovante, conversão e telas de `/provar` e `/verificar` | B | A fazer | Quarta |
