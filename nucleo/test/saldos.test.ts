@@ -88,6 +88,13 @@ describe("reconstruirSaldos", () => {
     expect(reconstruirSaldos([...eventos, ...eventos])).toEqual({ [MARIA]: u(70), [JOAO]: u(30) });
   });
 
+  it("mesmo id com conteúdo diferente: o resultado não depende da ordem de entrada", () => {
+    const base = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(100) });
+    const com30 = transferencia({ tx: 2, bloco: 11, logIndex: 0, de: MARIA, para: JOAO, quantidade: cotas(30) });
+    const com31 = { ...com30, quantidade: cotas(31) };
+    expect(reconstruirSaldos([...base, com30, com31])).toEqual(reconstruirSaldos([...base, com31, com30]));
+  });
+
   it("maiúsculas e minúsculas no endereço são a mesma carteira", () => {
     const maiuscula = `0x${MARIA.slice(2).toUpperCase()}` as Endereco;
     const eventos = [

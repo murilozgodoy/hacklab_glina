@@ -56,11 +56,16 @@ function assinatura(e: Evento): string {
     enderecoOuNull(e.de),
     enderecoOuNull(e.para),
     e.quantidade,
+    e.timestamp,
     extra,
   ]);
 }
 
-/** Tira os eventos repetidos (mesmo id) e ordena. Diz também quais vieram repetidos. */
+/**
+ * Tira os eventos repetidos (mesmo id) e ordena. Diz também quais vieram repetidos.
+ * Se as cópias de um id divergem no conteúdo, fica sempre a mesma, seja qual for a ordem de
+ * entrada, e `conteudoIgual` vem `false`: é sinal de reorganização da rede ou de dado adulterado.
+ */
 export function organizarEventos(eventos: readonly Evento[]): { unicos: Evento[]; duplicados: Duplicado[] } {
   const porId = new Map<string, Duplicado>();
   for (const evento of eventos) {
@@ -70,7 +75,12 @@ export function organizarEventos(eventos: readonly Evento[]): { unicos: Evento[]
       porId.set(id, { evento, ocorrencias: 1, conteudoIgual: true });
     } else {
       visto.ocorrencias++;
-      if (assinatura(evento) !== assinatura(visto.evento)) visto.conteudoIgual = false;
+      const nova = assinatura(evento);
+      const atual = assinatura(visto.evento);
+      if (nova !== atual) {
+        visto.conteudoIgual = false;
+        if (nova < atual) visto.evento = evento; // escolha fixa, para o resultado não depender da ordem
+      }
     }
   }
   const todos = [...porId.values()].sort((a, b) => compararOrdem(a.evento, b.evento));
