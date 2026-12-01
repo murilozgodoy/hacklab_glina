@@ -18,6 +18,8 @@ contract CotaTokenTest is Test {
     address internal maria = makeAddr("maria");
     address internal joao = makeAddr("joao");
     address internal pedro = makeAddr("pedro");
+    /// Alguém de fora: sem papel, sem cotas e sem permissão de ninguém.
+    address internal estranho = makeAddr("estranho");
 
     uint256 internal constant UMA_COTA = 1_000_000;
     bytes32 internal constant REF = keccak256("pagamento FICTICIO 001");
@@ -188,6 +190,123 @@ contract CotaTokenTest is Test {
             abi.encodeWithSelector(IERC20Errors.ERC20InsufficientBalance.selector, maria, UMA_COTA, UMA_COTA + 1)
         );
         cota.transfer(joao, UMA_COTA + 1);
+    }
+
+    // ------------------------------------------------------------------ movimento de valor zero
+
+    // Numa rede pública, qualquer pessoa poderia gravar um Transfer de 0 no histórico de outra carteira
+    // (transferFrom de 0 não precisa de permissão). O contrato recusa todo movimento de valor zero.
+
+    function test_transfer_de_zero_reverte() public {
+        _emitir(maria, 10 * UMA_COTA);
+        vm.recordLogs();
+        vm.prank(maria);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transfer(joao, 0);
+        assertEq(vm.getRecordedLogs().length, 0);
+    }
+
+    function test_transfer_de_zero_por_quem_nao_tem_cotas_reverte() public {
+        _emitir(maria, 10 * UMA_COTA);
+        vm.recordLogs();
+        vm.prank(estranho);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transfer(maria, 0);
+        assertEq(vm.getRecordedLogs().length, 0);
+    }
+
+    function test_transferFrom_de_zero_por_estranho_sem_permissao_reverte() public {
+        _emitir(maria, 10 * UMA_COTA);
+        assertEq(cota.allowance(maria, estranho), 0);
+
+        vm.recordLogs();
+        vm.prank(estranho);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transferFrom(maria, estranho, 0);
+        vm.prank(estranho);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transferFrom(maria, joao, 0);
+        // Também não dá para forjar um "envio" de quem nunca teve cotas.
+        vm.prank(estranho);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transferFrom(joao, maria, 0);
+
+        assertEq(vm.getRecordedLogs().length, 0);
+        assertEq(cota.balanceOf(maria), 10 * UMA_COTA);
+    }
+
+    function test_transferFrom_de_zero_com_permissao_reverte() public {
+        _emitir(maria, 10 * UMA_COTA);
+        vm.prank(maria);
+        cota.approve(joao, UMA_COTA);
+        vm.prank(joao);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transferFrom(maria, pedro, 0);
+        assertEq(cota.allowance(maria, joao), UMA_COTA);
+    }
+
+    function test_auto_transferencia_de_zero_reverte() public {
+        _emitir(maria, 10 * UMA_COTA);
+        vm.prank(maria);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transfer(maria, 0);
+        vm.prank(estranho);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transfer(estranho, 0);
+    }
+
+    function test_auto_transferencia_com_valor_e_permitida() public {
+        // Documenta o comportamento: enviar para si mesma é aceito, gera um Transfer e não muda o saldo.
+        _emitir(maria, 10 * UMA_COTA);
+        vm.expectEmit(true, true, false, true, address(cota));
+        emit IERC20.Transfer(maria, maria, 3 * UMA_COTA);
+        vm.prank(maria);
+        assertTrue(cota.transfer(maria, 3 * UMA_COTA));
+        assertEq(cota.balanceOf(maria), 10 * UMA_COTA);
+        assertEq(cota.totalSupply(), 10 * UMA_COTA);
+    }
+
+    function test_carteira_bloqueada_recebe_CarteiraBloqueada_mesmo_com_valor_zero() public {
+        // O bloqueio é conferido antes do valor: a carteira bloqueada sempre vê o mesmo erro.
+        _emitir(maria, 10 * UMA_COTA);
+        vm.prank(compliance);
+        cota.bloquear(maria, "x");
+        bytes memory erro = abi.encodeWithSelector(CotaToken.CarteiraBloqueada.selector, maria);
+
+        vm.prank(maria);
+        vm.expectRevert(erro);
+        cota.transfer(joao, 0);
+        vm.prank(maria);
+        vm.expectRevert(erro);
+        cota.transfer(maria, 0);
+        vm.prank(joao);
+        vm.expectRevert(erro);
+        cota.transfer(maria, 0);
+        vm.prank(estranho);
+        vm.expectRevert(erro);
+        cota.transferFrom(maria, estranho, 0);
+        vm.prank(maria);
+        vm.expectRevert(erro);
+        cota.resgatar(0);
+        vm.prank(emissor);
+        vm.expectRevert(erro);
+        cota.emitir(maria, 0, REF);
+    }
+
+    function testFuzz_movimento_de_zero_sempre_reverte_e_nao_gera_log(address quem, address de, address para)
+        public
+    {
+        vm.assume(quem != address(0) && de != address(0) && para != address(0));
+        _emitir(maria, 10 * UMA_COTA);
+
+        vm.recordLogs();
+        vm.prank(quem);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transferFrom(de, para, 0);
+        vm.prank(quem);
+        vm.expectRevert(CotaToken.QuantidadeZero.selector);
+        cota.transfer(para, 0);
+        assertEq(vm.getRecordedLogs().length, 0);
     }
 
     // ------------------------------------------------------------------ bloqueio
@@ -393,12 +512,13 @@ contract CotaTokenTest is Test {
         public
     {
         emitido = bound(emitido, 1, type(uint128).max);
-        enviado = bound(enviado, 0, emitido);
+        enviado = bound(enviado, 1, emitido); // zero é recusado (testes de "movimento de valor zero")
         resgatado = bound(resgatado, 1, emitido);
 
         _emitir(maria, emitido);
         vm.prank(maria);
-        cota.transfer(joao, enviado);
+        assertTrue(cota.transfer(joao, enviado));
+        assertEq(cota.balanceOf(joao), enviado);
         assertEq(cota.balanceOf(maria) + cota.balanceOf(joao), emitido);
 
         // Resgata do saldo que ficou com a Maria, se houver.
