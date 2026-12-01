@@ -1017,12 +1017,16 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Campo `papeis` no `cache.json` (`ADMIN`, `EMISSOR`, `COMPLIANCE` com as carteiras de cada um, a partir de `RoleGranted` e `RoleRevoked`), para a tela `/cota` mostrar quem pode mexer nas cotas (proposta da sessão do site) | Proposta, decide C (Murilo) |
 | 30/11 | O link de `/cota` para `/provar` leva a carteira no fragmento (`/pt/provar#carteira=0x…`, minúsculas, sem Referer), e não na query: assim o pedido de `/provar` não mostra o endereço ao servidor (seção 5.2 e teste 8 da seção 8). O `/provar` lê `location.hash` (achado da revisão da tela `/cota`) | Fechada: aceita e implementada pelo Murilo (PR 13) |
 | 30/11 | Em produção, sem o cache real do indexador, a tela `/cota` mostra "dados indisponíveis" ⚠️ e nunca o cache de desenvolvimento, que é fictício (item 18.1 do Edital) (Gabriel) | Fechada |
+| 01/12 | As saídas do setup na Sepolia (`scripts/saida/11155111/`: `estado.json`, `setup.json`, `enderecos.json`, `tentativas-recusadas.json`, `cadastradas.json`, `exemplos.json`) vão para o repositório. O `estado.json` é o que impede republicar tudo; os segredos que saem são só os de demonstração (Gabriel) | Fechada |
+| 01/12 | Um script pequeno do A (`scripts/publicar-dados.ts`) copia para `web/public/` os arquivos que as telas leem, depois do setup e do indexador (Gabriel) | Fechada; a fazer |
+| 01/12 | A demo terá um preço corrigido numa foto, com motivo, para as telas mostrarem "valor corrigido" (Gabriel) | Fechada; combinar com o C em qual passo entra, porque o snapshot publica o valor |
+| 01/12 | O setup publica os contratos por conta própria (viem, com o bytecode do `forge build`); a verificação no Etherscan é um passo à parte, com `forge verify-contract` (Gabriel) | Fechada |
 | 30/11 | `complementos` na `FraseTraduzida`: cada parte da frase com o próprio selo, para o motivo de um bloqueio sair 🟡 e o fato sair ✅ (ADR 0014; proposta do Murilo, aceita pelo Gabriel) | Fechada em 30/11 pelo Gabriel e pelo Murilo, com o Nader fora; ele é avisado e pode pedir ajuste. O Murilo define o formato na seção 6.2 |
 | 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
 | 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
 | 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) | Fechada (Nader, pelo time) |
 | 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Fechada (Nader, pelo time) |
-| — | Carteira bloqueada entra na foto? | Aberta |
+| — | Carteira bloqueada entra na foto? Recomendação do A: **não entra**, para combinar com a tela `/cota`, que já não oferece o comprovante a carteira bloqueada. Conferir o que o snapshot faz hoje | Aberta, decide C com A |
 | — | Na tela: "carteira" ou "conta"? | Aberta |
 | — | Glossário em inglês e espanhol | Aberta |
 
