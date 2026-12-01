@@ -6,12 +6,21 @@ out = "out"
 libs = ["lib"]
 test = "test"
 script = "script"
+# Compilador fixado (ADR 0023), para a verificação no explorador ser reproduzível.
+solc_version = "0.8.39"
+# cancun: o bytecode não usa nada mais novo (só PUSH0 e MCOPY) e é o alvo aceito na Sepolia, na Base Sepolia e no Anvil.
+evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 remappings = [
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
   "forge-std/=lib/forge-std/src/",
 ]
+
+# O operador dos testes de invariante trata todas as recusas esperadas do contrato e nunca deveria reverter.
+# Se reverter, é defeito do teste e precisa aparecer, em vez de a chamada ser descartada em silêncio.
+[invariant]
+fail_on_revert = true
 
 [rpc_endpoints]
 sepolia = "${SEPOLIA_RPC_URL}"

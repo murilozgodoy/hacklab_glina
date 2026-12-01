@@ -37,6 +37,8 @@ next-env.d.ts
 
 # Saídas do Foundry e do Noir
 contracts/out/
+# Publicações no Anvil local (chainId 31337) não sobem; as da Sepolia documentam endereços e transações
+contracts/broadcast/*/31337/
 circuits/Prover.toml
 
 # Cache do vitest
