@@ -16,6 +16,7 @@ import { criarFontesDaRede } from "../src/fontes-rede";
 import { campoParaHex } from "../src/foto";
 import { impressao } from "../src/poseidon";
 import { auditarFoto, diaEmBrasilia } from "../src/snapshot";
+import { ABI_VALOR_COTA_LEITURA, lerValores } from "../src/valores-rede";
 import { ABI_EVENTOS_COTA_TOKEN, ErroDeLeitura, juntarEventos, lerEventos, type LeituraDeEventos } from "../src/eventos";
 import { indexar } from "../src/indexar";
 import { reconstruirBloqueios, reconstruirSaldos } from "../src/saldos";
@@ -48,6 +49,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
   let abi: Abi;
   let cotaToken: Endereco;
   let cadeados: Endereco;
+  let valorCota: Endereco;
   let admin: Endereco;
   let abiCadeados: Abi;
   let maria: Endereco;
@@ -108,6 +110,15 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       account: admin,
     });
     cadeados = (await publico.waitForTransactionReceipt({ hash: publicacaoCadeados })).contractAddress as Endereco;
+    const artefatoValor = JSON.parse(readFileSync(`${PASTA_CONTRATOS}out/ValorCota.sol/ValorCota.json`, "utf8"));
+    const publicacaoValor = await carteira.deployContract({
+      abi: artefatoValor.abi,
+      bytecode: artefatoValor.bytecode.object,
+      args: [admin],
+      account: admin,
+    });
+    valorCota = (await publico.waitForTransactionReceipt({ hash: publicacaoValor })).contractAddress as Endereco;
+
     // Só o João registra um cadeado (segredo 22). A Maria fica sem.
     const registro = await carteira.writeContract({
       address: cadeados,
@@ -239,7 +250,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
       opcoesLeitura: { confirmacoes: 0 },
       opcoesAnomalias: { cadastradas: [] },
     };
-    const cache = await indexar({ ...base, contratos: { cotaToken, cadeados, valorCota: cotaToken } });
+    const cache = await indexar({ ...base, contratos: { cotaToken, cadeados, valorCota } });
     expect(cache.blocoFinal).toBe(leitura.blocoAtual);
     expect(cache.eventos).toEqual(leitura.eventos);
     expect(cache.carteiras).toEqual({
@@ -256,7 +267,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     // Um bloco antes do resgate, o João ainda tinha 80: o saldo é lido no bloco em que a leitura parou.
     const antes = await indexar({
       ...base,
-      contratos: { cotaToken, cadeados, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados, valorCota },
       opcoesLeitura: { confirmacoes: 1 },
     });
     expect(antes.carteiras[joao]).toMatchObject({ saldoOnChain: u(80).toString(), consistente: true });
@@ -269,7 +280,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     const redeErrada = await indexar({
       ...base,
       rede: { chainId: 11155111, nome: "Sepolia", explorador: "" },
-      contratos: { cotaToken, cadeados, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados, valorCota },
     }).catch((e: unknown) => e);
     expect((redeErrada as ErroDeLeitura).codigo).toBe("REDE_ERRADA");
   });
@@ -280,7 +291,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     const cache = await indexar({
       cliente: publico,
       rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
-      contratos: { cotaToken, cadeados, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados, valorCota },
       blocoInicial: 0,
       geradoEm: "2026-12-01T00:00:00Z",
       opcoesLeitura: { confirmacoes: 1 },
@@ -303,7 +314,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     expect((await publico.waitForTransactionReceipt({ hash: publicacao })).status).toBe("success");
 
     // A auditoria lê a raiz do contrato pelo mesmo caminho das telas (fontes-rede.ts).
-    const fontes = criarFontesDaRede({ leitores: [publico], enderecos: { cadeados, valorCota: cotaToken } });
+    const fontes = criarFontesDaRede({ leitores: [publico], enderecos: { cadeados, valorCota } });
     expect(await fontes.ultimoSnapshot()).toBe(1);
     const auditoria = await auditarFoto({ foto: preparado.foto, raizPublicada: await fontes.raizPublicada(1), cache });
     expect(auditoria).toMatchObject({ raizBate: true, aprovada: true, raizCalculada: preparado.raizHex });
@@ -316,6 +327,30 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
     // A foto seguinte é a 2, e um cache mais antigo que a foto 1 é recusado antes de publicar.
     const seguinte = await prepararSnapshot({ leitor: publico, cadeados, cache, dataISO: "2026-12-01" });
     expect(seguinte.argumentos[0]).toBe(2n);
+
+    // Preço e câmbio da foto 1 no ValorCota de verdade, com a mesma data da foto; depois o indexador os lê.
+    expect(await lerValores(publico, valorCota)).toEqual({});
+    const valor = await carteira.writeContract({
+      address: valorCota,
+      abi: ABI_VALOR_COTA_LEITURA,
+      functionName: "publicar",
+      args: [1n, preparado.foto.dataISO, 10_200_000n, 5_000_000n],
+      account: admin,
+    });
+    expect((await publico.waitForTransactionReceipt({ hash: valor })).status).toBe("success");
+    const comValor = await indexar({
+      cliente: publico,
+      rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
+      contratos: { cotaToken, cadeados, valorCota },
+      blocoInicial: 0,
+      geradoEm: "2026-12-01T00:00:00Z",
+      opcoesLeitura: { confirmacoes: 0 },
+    });
+    expect(comValor.valores).toEqual({
+      "1": { versao: 1, dataISO: preparado.foto.dataISO, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: false },
+    });
+    // e as telas leem o mesmo valor pelo fontes-rede.ts
+    expect(await fontes.valor(1, 1)).toMatchObject({ precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000" });
     await expect(
       prepararSnapshot({ leitor: publico, cadeados, cache: { ...cache, blocoFinal: cache.blocoFinal - 1 }, dataISO: "2026-12-01" }),
     ).rejects.toMatchObject({ name: "ErroSnapshot" });
@@ -324,7 +359,7 @@ describe.skipIf(!comFoundry)("lerEventos contra o CotaToken no Anvil", () => {
   it("o cache montado com os saldos do contrato sai consistente, com as anomalias esperadas", async () => {
     const cache = montarCache({
       rede: { chainId: anvil.id, nome: "Anvil", explorador: "" },
-      contratos: { cotaToken, cadeados: cotaToken, valorCota: cotaToken },
+      contratos: { cotaToken, cadeados: cotaToken, valorCota },
       blocoInicial: 0,
       blocoFinal: leitura.ateBloco,
       geradoEm: "2026-12-01T00:00:00Z",
