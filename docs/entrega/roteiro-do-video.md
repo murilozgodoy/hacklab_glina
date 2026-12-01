@@ -37,14 +37,14 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 - **Legenda de apoio:** "Para alugar, pediram o extrato inteiro."
 
 ### 2. 0:20–0:35 · O registro que ninguém consegue ler
-- **Tela:** a transação de emissão da carteira "aportes" no `sepolia.etherscan.io`, com o `Transfer` e o `value` de seis zeros.
+- **Tela:** a emissão de 1.000 cotas da carteira "aportes" no Etherscan, com o `Transfer` e o `value` de seis zeros: https://sepolia.etherscan.io/tx/0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1. **Gravar à mão**, porque o Etherscan barra navegador automático com uma página anti-robô. Quadros de referência das outras cenas: em 01/12 na sessão da `/cota`, a 390 px.
 - **Fala:** "E quando ela tenta conferir as próprias cotas nesse registro público, é isto que encontra."
 - **Se o teste cronometrado já tiver número:** "Das 5 pessoas que testaram, `[PENDENTE]` acharam o saldo aqui em 2 minutos."
 
 ### 3. 0:35–1:20 · O extrato que ela entende
 - **Tela:** `/pt/cota`, botão da carteira "aportes".
 - **Fala:**
-  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 76 mil reais. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 300 cotas'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque e ela vê a frase lado a lado com o registro original, e mais um, a transação no explorador."
+  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 76 mil reais, e o site confere sozinho, na hora, se o registro público ainda diz o mesmo. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 1.000 cotas emitidas neste contrato'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque e ela vê a frase lado a lado com o registro original, e mais um, a transação no explorador."
 - **Ações na tela, nesta ordem:**
   1. o saldo e o valor em reais;
   2. a linha do tempo com os selos;
@@ -63,6 +63,7 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
   2. `/pt/provar` com a carteira "aportes" e "Gerar comprovante";
   3. a resposta em `/pt/verificar` com "✓ Confirmado";
   4. o bloco "O que este comprovante não mostra".
+- **Na troca de idioma, mostrar o espanhol** (em inglês a data sai 12/01/2026, mês/dia, e no vídeo pode parecer 12 de janeiro).
 - **Uma frase só, com a troca de idioma na tela:** "O mesmo serve para a entrada de um financiamento. E, para quem se declara investidor qualificado, o comprovante reforça a declaração: mostra mais de 1 milhão de reais em cotas. Em português, inglês ou espanhol."
   - Conferido em 01/12 no texto consolidado da Resolução CVM 30/2021, art. 12, **inciso II**: "investimentos financeiros em valor superior a R$ 1.000.000,00 [...] e que, adicionalmente, atestem por escrito sua condição de investidor qualificado mediante termo próprio" (https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol030consolid.pdf). A revisão do conceito está na Agenda Regulatória de 2026 da CVM, mas ainda não virou regra.
   - Por isso: sempre "mais de" (nunca "ou mais"); "em cotas", porque a regra fala de todos os investimentos financeiros e o comprovante só cobre este fundo; e nunca dizer que o comprovante torna alguém qualificado ou substitui o termo escrito.
