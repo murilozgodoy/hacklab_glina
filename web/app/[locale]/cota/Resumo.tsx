@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
-import { Icone } from "@/components/Icone";
 import type { Extrato } from "./extrato";
 import { dataCurta, moeda6 } from "./formatar";
 import { Selo } from "./Selo";
@@ -15,70 +14,70 @@ export async function Resumo({ extrato, idioma }: { extrato: Extrato; idioma: st
   return (
     <>
       {bloqueio && (
-        <div className={`cartao ${s.alerta}`} role="status">
-          <Icone nome="bloqueio" />
-          <div>
-            <h2 className={s.alertaTitulo}>{t("bloqueada.titulo")}</h2>
-            <p>
-              {bloqueio.motivo
-                ? t("bloqueada.comMotivo", { motivo: bloqueio.motivo })
-                : t("bloqueada.semMotivo")}
-            </p>
+        <div className={`${s.aviso} ${s.avisoGestora}`} role="status">
+          <h2>{t("bloqueada.titulo")}</h2>
+          <p>
+            {bloqueio.motivo ? t("bloqueada.comMotivo", { motivo: bloqueio.motivo }) : t("bloqueada.semMotivo")}
+          </p>
+          <p className={s.acaoAviso}>
             <Selo selo="INFORMADO" />
-          </div>
+          </p>
         </div>
       )}
 
-      <section className={`cartao ${s.resumo}`} aria-labelledby="titulo-saldo">
-        <div className={s.bloco}>
-          <p id="titulo-saldo" className={s.rotulo}>
-            {t("saldo.rotulo")}
-          </p>
-          <p className={s.saldo}>{t("saldo.cotas", paramsParaTela({ quantidade: saldo.cotas }, idioma))}</p>
-          <Selo selo={saldo.selo} />
-          <p className={s.nota}>
-            {saldo.confereHistorico
-              ? t("saldo.confere")
-              : t("saldo.naoConfere", {
-                  contrato: formatarCotas(saldo.cotas, idioma),
-                  nContrato: Number(saldo.cotas),
-                  historico: formatarCotas(saldo.reconstruidoCotas, idioma),
-                  nHistorico: Number(saldo.reconstruidoCotas),
-                })}
-          </p>
+      <section className={s.resumo} aria-label={t("saldo.rotulo")}>
+        <div className={s.figura}>
+          <h2 className={s.rotulo}>{t("saldo.rotulo")}</h2>
+          {saldo.situacao === "LIDO" ? (
+            <>
+              <p className={s.numero}>{t("saldo.cotas", paramsParaTela({ quantidade: saldo.cotas }, idioma))}</p>
+              <Selo selo={saldo.selo} />
+              <p className={s.nota}>
+                {saldo.confereHistorico
+                  ? t("saldo.confere")
+                  : t("saldo.naoConfere", {
+                      contrato: formatarCotas(saldo.cotas, idioma),
+                      nContrato: Number(saldo.cotas),
+                      historico: formatarCotas(saldo.reconstruidoCotas, idioma),
+                      nHistorico: Number(saldo.reconstruidoCotas),
+                    })}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className={`${s.numero} ${s.numeroPendente}`}>{t("saldo.naoLido")}</p>
+              <Selo selo={saldo.selo} />
+              <p className={s.nota}>
+                {t("saldo.naoLidoTexto", paramsParaTela({ quantidade: saldo.reconstruidoCotas }, idioma))}
+              </p>
+            </>
+          )}
         </div>
 
-        <div className={s.bloco}>
-          <p className={s.rotulo}>{t("valor.rotulo")}</p>
+        <div className={s.figura}>
+          <h2 className={s.rotulo}>{t("valor.rotulo")}</h2>
           {valor.situacao === "PUBLICADO" ? (
             <>
-              <p className={s.valor}>{moeda6(valor.brl6, "BRL", idioma)}</p>
+              <p className={s.numero}>{moeda6(valor.brl6, "BRL", idioma)}</p>
               <Selo selo={valor.selo} />
               <p className={s.nota}>
                 {t("valor.texto", {
                   preco: moeda6(valor.precoCotaUSD6, "USD", idioma),
                   cambio: moeda6(valor.cambioBRLporUSD6, "BRL", idioma),
                   data: dataCurta(valor.dataISO, idioma),
-                })}
+                })}{" "}
+                {t("valor.naoGarante")}
               </p>
               {valor.diasDeAtraso > 1 && (
-                <p className={s.aviso}>
-                  <Icone nome="alerta" tamanho={20} />
-                  {t("valor.atrasado", { dias: valor.diasDeAtraso })}
-                </p>
+                <p className={`${s.nota} ${s.alerta}`}>{t("valor.atrasado", { dias: valor.diasDeAtraso })}</p>
               )}
-              {valor.corrigido && (
-                <p className={s.aviso}>
-                  <Icone nome="informado" tamanho={20} />
-                  {t("valor.corrigido")}
-                </p>
-              )}
-              <p className={s.nota}>{t("valor.naoGarante")}</p>
+              {valor.corrigido && <p className={s.nota}>{t("valor.corrigido")}</p>}
             </>
           ) : (
             <>
+              <p className={`${s.numero} ${s.numeroPendente}`}>{t("valor.indisponivel")}</p>
               <Selo selo={valor.selo} />
-              <p className={s.nota}>{t("valor.ausente")}</p>
+              <p className={s.nota}>{valor.motivo === "SEM_SALDO" ? t("valor.semSaldo") : t("valor.ausente")}</p>
             </>
           )}
         </div>

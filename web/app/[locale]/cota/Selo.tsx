@@ -1,21 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import type { Selo as CodigoSelo } from "@hacklab/nucleo";
-import { Icone, type NomeIcone } from "@/components/Icone";
+import s from "./cota.module.css";
 
-// Selo da seção 4.1: cor sempre junto de ícone e texto (quem não distingue cores entende igual).
-const ESTILO: Record<CodigoSelo, { classe: string; icone: NomeIcone }> = {
-  COMPROVADO: { classe: "selo-comprovado", icone: "certo" },
-  INFORMADO: { classe: "selo-informado", icone: "informado" },
-  NAO_CONFIRMADO: { classe: "selo-nao-confirmado", icone: "alerta" },
-};
-
+// Selo da seção 4.1: ponto colorido + texto. A cor nunca anda sozinha: o texto diz o selo, e o
+// "não confirmado" tem forma própria (anel), para quem não distingue cores.
 export async function Selo({ selo }: { selo: CodigoSelo }) {
   const t = await getTranslations("extrato.selo");
-  const { classe, icone } = ESTILO[selo];
-  return (
-    <span className={`selo ${classe}`}>
-      <Icone nome={icone} tamanho={18} />
-      {t(selo)}
-    </span>
-  );
+  return <span className={`${s.selo} ${s[`selo${selo}`]}`}>{t(selo)}</span>;
 }

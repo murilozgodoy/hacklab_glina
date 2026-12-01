@@ -63,7 +63,7 @@ describe("endereço digitado", () => {
     const r = consultarCarteira(dados(), DESCONHECIDA, HOJE);
     expect(r).toEqual({ tipo: "SEM_EVENTOS", carteira: DESCONHECIDA });
     const zerada = extratoDe(ZERADA);
-    expect(zerada.saldo.unidades).toBe("0");
+    expect(zerada.saldo).toMatchObject({ situacao: "LIDO", unidades: "0" });
     expect(zerada.frases.length).toBeGreaterThan(0);
   });
 });
@@ -72,6 +72,7 @@ describe("saldo e valor em reais", () => {
   it("saldo do contrato, em cotas exatas, conferido com o histórico", () => {
     const e = extratoDe(NORMAL);
     expect(e.saldo).toMatchObject({
+      situacao: "LIDO",
       unidades: "1500000000",
       cotas: "1500",
       reconstruidoCotas: "1500",
@@ -130,13 +131,13 @@ describe("saldo e valor em reais", () => {
   it("sem preço publicado: o valor em reais fica sem confirmar, sem virar zero", () => {
     const cache = copiaDoCache();
     cache.valores = {};
-    expect(extratoDe(NORMAL, dados(cache)).valor).toEqual({ situacao: "AUSENTE", selo: "NAO_CONFIRMADO" });
+    expect(extratoDe(NORMAL, dados(cache)).valor).toEqual({ situacao: "AUSENTE", motivo: "SEM_PRECO", selo: "NAO_CONFIRMADO" });
   });
 
   it("preço inválido também não vira zero", () => {
     const cache = copiaDoCache();
     cache.valores["1"] = { ...cache.valores["1"]!, precoCotaUSD6: "abc" };
-    expect(extratoDe(NORMAL, dados(cache)).valor).toEqual({ situacao: "AUSENTE", selo: "NAO_CONFIRMADO" });
+    expect(extratoDe(NORMAL, dados(cache)).valor).toEqual({ situacao: "AUSENTE", motivo: "SEM_PRECO", selo: "NAO_CONFIRMADO" });
   });
 });
 
@@ -216,7 +217,7 @@ describe("pontos de atenção", () => {
 
   it("anomalias sem carteira (valor da cota) valem para todo mundo", () => {
     const cache = copiaDoCache();
-    cache.anomalias.push({ id: "A9", tipo: "VALOR_DESATUALIZADO", detalhe: "situacao=CORRIGIDO;snapshotId=1;versao=2" });
+    cache.valores["1"] = { ...cache.valores["1"]!, versao: 2, corrigido: true };
     const e = extratoDe(NORMAL, dados(cache));
     expect(e.anomalias.map((a) => [a.tipo, a.params["situacao"]])).toEqual([["VALOR_DESATUALIZADO", "CORRIGIDO"]]);
   });
@@ -238,5 +239,135 @@ describe("comprovante", () => {
     const cache = copiaDoCache();
     cache.carteiras[NORMAL] = { ...cache.carteiras[NORMAL]!, saldoOnChain: "1400000000", consistente: false };
     expect(extratoDe(NORMAL, dados(cache)).podeComprovar).toBe(false);
+  });
+});
+
+// ---- achados da revisão independente (30/11) ----
+
+describe("revisão: erro nunca vira zero", () => {
+  it("carteira com frases mas sem saldo lido no cache: saldo NAO_LIDO, sem selo verde e sem comprovante", () => {
+    const cache = copiaDoCache();
+    delete (cache.carteiras as Record<string, unknown>)[NORMAL];
+    const e = extratoDe(NORMAL, dados(cache));
+    expect(e.saldo).toEqual({ situacao: "NAO_LIDO", reconstruidoCotas: "1500", selo: "NAO_CONFIRMADO" });
+    expect(e.valor).toEqual({ situacao: "AUSENTE", motivo: "SEM_SALDO", selo: "NAO_CONFIRMADO" });
+    expect(e.podeComprovar).toBe(false);
+  });
+
+  it("carteira que só aparece numa tentativa recusada não ganha saldo 'lido do contrato'", () => {
+    const cache = copiaDoCache();
+    const so = "0x2222222222222222222222222222222222222222";
+    cache.tentativasRecusadas.push({ ...cache.tentativasRecusadas[0]!, txHash: `0x${"ab".repeat(32)}`, para: so });
+    const e = extratoDe(so, dados(cache));
+    expect(e.saldo.situacao).toBe("NAO_LIDO");
+  });
+
+  it("saldo do contrato ilegível também é NAO_LIDO", () => {
+    const cache = copiaDoCache();
+    cache.carteiras[NORMAL] = { ...cache.carteiras[NORMAL]!, saldoOnChain: null as unknown as string };
+    expect(extratoDe(NORMAL, dados(cache)).saldo.situacao).toBe("NAO_LIDO");
+  });
+});
+
+describe("revisão: 'sem movimentação' não esconde inconsistência", () => {
+  it("carteira sem eventos mas com saldo no contrato e anomalia abre o extrato, não SEM_EVENTOS", () => {
+    const cache = copiaDoCache();
+    const x = "0x3333333333333333333333333333333333333333";
+    cache.carteiras[x] = { saldoOnChain: "5000000", saldoReconstruido: "0", consistente: false, bloqueada: true, impressao: null };
+    cache.anomalias.push({ id: "A9", tipo: "SALDO_DIVERGENTE", carteira: x, detalhe: "onChain=5000000;reconstruido=0" });
+    const e = extratoDe(x, dados(cache));
+    expect(e.frases).toEqual([]);
+    expect(e.saldo).toMatchObject({ situacao: "LIDO", cotas: "5", confereHistorico: false });
+    expect(e.anomalias.map((a) => a.tipo)).toContain("SALDO_DIVERGENTE");
+    expect(e.bloqueio).toEqual({ motivo: null });
+  });
+});
+
+describe("revisão: dados malformados viram DADOS_INVALIDOS, não erro 500", () => {
+  const casos: [string, (c: Cache) => void][] = [
+    ["quantidade numérica", (c) => ((c.eventos[0] as unknown as Record<string, unknown>)["quantidade"] = 5)],
+    ["evento nulo", (c) => (c.eventos as unknown[]).push(null)],
+    ["detalhe nulo", (c) => ((c.anomalias[0] as unknown as Record<string, unknown>)["detalhe"] = null)],
+    ["carteira numérica", (c) => ((c.anomalias[0] as unknown as Record<string, unknown>)["carteira"] = 5)],
+    ["data numérica", (c) => ((c.valores["1"] as unknown as Record<string, unknown>)["dataISO"] = 20261130)],
+    ["tentativa sem hash", (c) => ((c.tentativasRecusadas[0] as unknown as Record<string, unknown>)["txHash"] = null)],
+  ];
+  for (const [nome, estragar] of casos) {
+    it(nome, () => {
+      const cache = copiaDoCache();
+      estragar(cache);
+      for (const c of [NORMAL, COM_BLOQUEIO]) {
+        const r = consultarCarteira(dados(cache), c, HOJE);
+        expect(["DADOS_INVALIDOS", "EXTRATO"]).toContain(r.tipo);
+      }
+    });
+  }
+});
+
+describe("revisão: valor da cota coerente com os pontos de atenção", () => {
+  it("preço velho aparece no resumo e nos pontos de atenção, calculado com a data de hoje", () => {
+    const e = extratoDe(NORMAL, dados(), "2026-12-05");
+    expect(e.valor).toMatchObject({ diasDeAtraso: 5 });
+    expect(e.anomalias.map((a) => [a.tipo, a.params["situacao"]])).toEqual([["VALOR_DESATUALIZADO", "ATRASADO"]]);
+  });
+
+  it("ignora anomalias de valor congeladas no cache e recalcula", () => {
+    const cache = copiaDoCache();
+    cache.anomalias.push({ id: "A9", tipo: "VALOR_DESATUALIZADO", detalhe: "situacao=ATRASADO;snapshotId=1;dias=9" });
+    expect(extratoDe(NORMAL, dados(cache)).anomalias).toEqual([]);
+  });
+
+  it("data de preço impossível não passa", () => {
+    const cache = copiaDoCache();
+    cache.valores["1"] = { ...cache.valores["1"]!, dataISO: "2026-13-45" };
+    expect(extratoDe(NORMAL, dados(cache)).valor).toMatchObject({ situacao: "AUSENTE" });
+  });
+});
+
+describe("revisão: outros", () => {
+  it("o endereço zero tem resposta própria", () => {
+    expect(consultarCarteira(dados(), "0x0000000000000000000000000000000000000000", HOJE).tipo).toBe("ENDERECO_ZERO");
+  });
+
+  it("evento duplicado no Transfer de uma emissão liga à frase da emissão", () => {
+    const cache = copiaDoCache();
+    const transfer = cache.eventos.find((e) => e.id.endsWith(":2") && e.tipo === "TRANSFERENCIA")!;
+    cache.anomalias.push({ id: "A9", tipo: "EVENTO_DUPLICADO", eventoId: transfer.id, carteira: COM_BLOQUEIO, detalhe: "ocorrencias=2;conteudo=IGUAL" });
+    const e = extratoDe(COM_BLOQUEIO, dados(cache));
+    const dup = e.anomalias.find((a) => a.id === "A9")!;
+    expect(dup.ancora).toBe(`evento-${e.frases[0]!.eventoId}`);
+    expect(e.frases[0]!.anomalias).toContain("A9");
+  });
+
+  it("não oferece comprovar a carteira sem cadeado ou bloqueada, e diz o porquê", () => {
+    const semCadeado = copiaDoCache();
+    semCadeado.carteiras[NORMAL] = { ...semCadeado.carteiras[NORMAL]!, impressao: null };
+    expect(extratoDe(NORMAL, dados(semCadeado))).toMatchObject({ podeComprovar: false, semComprovante: "SEM_CADEADO" });
+    const bloqueada = copiaDoCache();
+    bloqueada.carteiras[NORMAL] = { ...bloqueada.carteiras[NORMAL]!, bloqueada: true };
+    expect(extratoDe(NORMAL, dados(bloqueada))).toMatchObject({ podeComprovar: false, semComprovante: "BLOQUEADA" });
+    expect(extratoDe(ZERADA)).toMatchObject({ podeComprovar: false, semComprovante: "SEM_SALDO" });
+    expect(extratoDe(NORMAL)).toMatchObject({ podeComprovar: true, semComprovante: null });
+  });
+
+  it("cada frase diz se as cotas entraram, saíram ou não se moveram", () => {
+    expect(extratoDe(COM_BLOQUEIO).frases.map((f) => f.movimento)).toEqual([
+      "ENTRADA", // emissão
+      "ENTRADA", // recebeu
+      "NENHUM", // bloqueio
+      "NENHUM", // tentativa recusada
+      "NENHUM", // desbloqueio
+      "SAIDA", // resgate
+    ]);
+    expect(extratoDe(NORMAL).frases.map((f) => f.movimento)).toEqual(["ENTRADA", "ENTRADA", "SAIDA", "NENHUM"]);
+  });
+});
+
+describe("validarEndereco (antes de carregar os dados)", () => {
+  it("dá a resposta do endereço mesmo se a fonte estiver fora", async () => {
+    const { validarEndereco } = await import("../../app/[locale]/cota/extrato");
+    expect(validarEndereco("0x123")).toEqual({ tipo: "ENDERECO_INVALIDO" });
+    expect(validarEndereco("")).toEqual({ tipo: "VAZIO" });
+    expect(validarEndereco(` ${NORMAL} `)).toEqual({ tipo: "OK", carteira: NORMAL });
   });
 });

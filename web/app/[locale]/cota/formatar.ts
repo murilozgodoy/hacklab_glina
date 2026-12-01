@@ -7,6 +7,18 @@ export function idiomaIntl(locale: string): string {
   return IDIOMAS_INTL[locale] ?? "pt-BR";
 }
 
+/**
+ * Idiomas que já têm os textos da /cota traduzidos. Enquanto um idioma não tem (seção 4.9: en e es
+ * entram na quinta), a tela cai no português e os números e datas também ficam em português:
+ * senão a página sai misturada ("Cópia de 11/30/2026").
+ */
+const TRADUZIDOS = new Set<string>(["pt"]);
+
+/** Idioma do Intl para números e datas, sempre o mesmo dos textos que estão na tela. */
+export function idiomaDosNumeros(locale: string): string {
+  return TRADUZIDOS.has(locale) ? idiomaIntl(locale) : "pt-BR";
+}
+
 const FUSO = "America/Sao_Paulo";
 
 /**
@@ -22,6 +34,8 @@ export function moeda6(valor6: string, moeda: "BRL" | "USD", idioma: string): st
   const partes = new Intl.NumberFormat(idioma, {
     style: "currency",
     currency: moeda,
+    // Em espanhol o padrão escreve "BRL"; narrowSymbol dá "R$". O dólar fica "US$", sem ambiguidade.
+    currencyDisplay: moeda === "BRL" ? "narrowSymbol" : "symbol",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).formatToParts(inteiro);

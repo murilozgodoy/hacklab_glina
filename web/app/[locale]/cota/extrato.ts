@@ -3,6 +3,7 @@
 // A lógica de eventos, saldos e anomalias é do núcleo (pessoa C); aqui só se junta e se escolhe.
 import { getAddress } from "viem";
 import {
+  detectarAnomalias,
   lerDetalhe,
   normalizarEndereco,
   precoECambio,
@@ -32,12 +33,16 @@ export type DadosDaCota = {
   papeis: Papeis | null;
 };
 
+/** Para onde as cotas foram nesta frase, do ponto de vista da carteira. */
+export type Movimento = "ENTRADA" | "SAIDA" | "NENHUM";
+
 export type FraseNaTela = FraseTraduzida & {
   bloco: number;
   /** false: o bloco ainda pode ser descartado pela rede. */
   confirmada: boolean;
   /** ids dos pontos de atenção ligados a esta frase. */
   anomalias: string[];
+  movimento: Movimento;
 };
 
 export type AnomaliaNaTela = {
@@ -66,48 +71,97 @@ export type Valor =
       /** Dias entre a data do preço e hoje. Acima de 1, a tela avisa. */
       diasDeAtraso: number;
     }
-  | { situacao: "AUSENTE"; selo: "NAO_CONFIRMADO" };
+  | {
+      situacao: "AUSENTE";
+      /** SEM_PRECO: a gestora não publicou um preço legível. SEM_SALDO: o saldo do contrato não foi lido. */
+      motivo: "SEM_PRECO" | "SEM_SALDO";
+      selo: "NAO_CONFIRMADO";
+    };
+
+export type Saldo =
+  | {
+      situacao: "LIDO";
+      /** Saldo lido do contrato, em unidades mínimas. */
+      unidades: string;
+      cotas: string;
+      reconstruidoCotas: string;
+      confereHistorico: boolean;
+      selo: Selo;
+    }
+  | {
+      /** O saldo do contrato não foi lido (ou veio ilegível). Nunca vira zero. */
+      situacao: "NAO_LIDO";
+      reconstruidoCotas: string;
+      selo: "NAO_CONFIRMADO";
+    };
+
+export type MotivoSemComprovante = "SEM_SALDO" | "NAO_CONFERE" | "SEM_CADEADO" | "BLOQUEADA";
 
 export type Extrato = {
   carteira: Endereco;
-  saldo: {
-    /** Saldo lido do contrato, em unidades mínimas. */
-    unidades: string;
-    cotas: string;
-    reconstruidoCotas: string;
-    confereHistorico: boolean;
-    selo: Selo;
-  };
+  saldo: Saldo;
   valor: Valor;
   /** Bloqueada agora, com o motivo informado no último bloqueio. */
   bloqueio: { motivo: string | null } | null;
   frases: FraseNaTela[];
   anomalias: AnomaliaNaTela[];
   podeComprovar: boolean;
+  /** Por que o comprovante não é oferecido. `null` quando é. */
+  semComprovante: MotivoSemComprovante | null;
 };
 
-export type Consulta =
+export type ValidacaoEndereco =
   | { tipo: "VAZIO" }
   | { tipo: "ENDERECO_INVALIDO" }
   | { tipo: "ENDERECO_COM_ERRO_DE_DIGITACAO" }
+  | { tipo: "ENDERECO_ZERO" }
+  | { tipo: "OK"; carteira: Endereco };
+
+export type Consulta =
+  | Exclude<ValidacaoEndereco, { tipo: "OK" }>
+  | { tipo: "DADOS_INVALIDOS" }
   | { tipo: "SEM_EVENTOS"; carteira: Endereco }
   | { tipo: "EXTRATO"; extrato: Extrato };
 
 const INTEIRO = /^\d+$/;
+const ZERO = "0x0000000000000000000000000000000000000000";
 
-function diasEntre(deISO: string, ateISO: string): number {
-  const ler = (iso: string) => {
-    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
-  };
-  return Math.round((ler(ateISO) - ler(deISO)) / 86_400_000);
+/** Confere só o endereço digitado. Roda antes de carregar os dados: o erro de digitação vem primeiro. */
+export function validarEndereco(digitado: string): ValidacaoEndereco {
+  const texto = digitado.trim();
+  if (texto === "") return { tipo: "VAZIO" };
+  if (!/^0x[0-9a-fA-F]{40}$/.test(texto)) return { tipo: "ENDERECO_INVALIDO" };
+  // Maiúsculas e minúsculas misturadas carregam uma verificação (EIP-55): se não bate, houve erro de
+  // digitação. Tudo minúsculo ou tudo maiúsculo não tem verificação e vale como está.
+  const hex = texto.slice(2);
+  const semVerificacao = hex === hex.toLowerCase() || hex === hex.toUpperCase();
+  if (!semVerificacao && getAddress(texto) !== texto) return { tipo: "ENDERECO_COM_ERRO_DE_DIGITACAO" };
+  const carteira = normalizarEndereco(texto);
+  // O endereço zero é de onde as cotas "nascem" e para onde "morrem" no registro: não é uma carteira.
+  if (carteira === ZERO) return { tipo: "ENDERECO_ZERO" };
+  return { tipo: "OK", carteira };
 }
 
-function valorDaPosicao(cache: Cache, unidades: bigint, hojeISO: string): Valor {
-  const ausente: Valor = { situacao: "AUSENTE", selo: "NAO_CONFIRMADO" };
-  const ultimo = Object.entries(cache.valores)
-    .filter(([id]) => INTEIRO.test(id))
-    .sort(([a], [b]) => Number(b) - Number(a))[0];
+/** AAAA-MM-DD que existe no calendário -> milissegundos UTC; senão NaN. */
+function lerDia(iso: unknown): number {
+  if (typeof iso !== "string") return NaN;
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return NaN;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(t).toISOString().slice(0, 10) === iso ? t : NaN;
+}
+
+/** O preço que vale: o de data mais recente, como no núcleo (anomalias.ts); empate, a foto maior. */
+function ultimoValor(cache: Cache): [string, Cache["valores"][string]] | undefined {
+  return Object.entries(cache.valores)
+    .filter(([id, v]) => INTEIRO.test(id) && typeof v === "object" && v !== null && !Number.isNaN(lerDia(v.dataISO)))
+    .sort(([ia, a], [ib, b]) => lerDia(b.dataISO) - lerDia(a.dataISO) || Number(ib) - Number(ia))[0];
+}
+
+function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string): Valor {
+  if (unidades === null) return { situacao: "AUSENTE", motivo: "SEM_SALDO", selo: "NAO_CONFIRMADO" };
+  const ausente: Valor = { situacao: "AUSENTE", motivo: "SEM_PRECO", selo: "NAO_CONFIRMADO" };
+  const ultimo = ultimoValor(cache);
   if (ultimo === undefined) return ausente;
   const [snapshotId, v] = ultimo;
   let preco: { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint };
@@ -116,8 +170,7 @@ function valorDaPosicao(cache: Cache, unidades: bigint, hojeISO: string): Valor 
   } catch {
     return ausente;
   }
-  const dias = diasEntre(v.dataISO, hojeISO);
-  if (Number.isNaN(dias)) return ausente;
+  const dias = Math.round((lerDia(hojeISO) - lerDia(v.dataISO)) / 86_400_000);
   return {
     situacao: "PUBLICADO",
     selo: "INFORMADO",
@@ -127,13 +180,30 @@ function valorDaPosicao(cache: Cache, unidades: bigint, hojeISO: string): Valor 
     versao: v.versao,
     precoCotaUSD6: v.precoCotaUSD6,
     cambioBRLporUSD6: v.cambioBRLporUSD6,
-    corrigido: v.corrigido,
-    diasDeAtraso: Math.max(0, dias),
+    corrigido: v.corrigido === true,
+    // Data no futuro conta como em dia; data inválida já ficou de fora em ultimoValor.
+    diasDeAtraso: Number.isNaN(dias) ? 0 : Math.max(0, dias),
   };
 }
 
 function ancoraDe(eventoId: string): string {
   return `evento-${eventoId}`;
+}
+
+const transacaoDe = (id: string) => id.split(":")[0]!.toLowerCase();
+
+/** A frase da linha do tempo a que a anomalia se refere: mesmo id; senão, a mesma transação. */
+function fraseDa(alvo: string | undefined, frases: readonly FraseNaTela[]): FraseNaTela | undefined {
+  if (alvo === undefined) return undefined;
+  const id = alvo.toLowerCase();
+  return (
+    frases.find((f) => f.eventoId.toLowerCase() === id) ??
+    frases.find((f) => transacaoDe(f.eventoId) === transacaoDe(id))
+  );
+}
+
+function alvoDa(a: Anomalia): string | undefined {
+  return a.eventoId ?? lerDetalhe(a.detalhe)["txHash"];
 }
 
 function anomaliaNaTela(a: Anomalia, frases: readonly FraseNaTela[], explorador: string, decimals: number): AnomaliaNaTela {
@@ -144,32 +214,45 @@ function anomaliaNaTela(a: Anomalia, frases: readonly FraseNaTela[], explorador:
       if (v !== undefined && /^-?\d+$/.test(v)) params[nome] = unidadesParaCotas(BigInt(v), decimals);
     }
   }
-  // A frase ligada: pelo id do evento, ou pela transação da tentativa recusada.
-  const alvo = a.eventoId ?? params["txHash"];
-  const frase = alvo === undefined ? undefined : frases.find((f) => f.eventoId.toLowerCase() === alvo.toLowerCase());
-  const txHash = params["txHash"] ?? a.eventoId?.split(":")[0];
+  const frase = fraseDa(alvoDa(a), frases);
+  const alvo = alvoDa(a);
   return {
     id: a.id,
     tipo: a.tipo,
     params,
-    linkProva: frase?.linkProva ?? (txHash ? `${explorador}/tx/${txHash}` : null),
+    linkProva: frase?.linkProva ?? (alvo ? `${explorador}/tx/${transacaoDe(alvo)}` : null),
     ancora: frase ? ancoraDe(frase.eventoId) : null,
   };
 }
 
+function movimentoDa(chave: string): Movimento {
+  switch (chave) {
+    case "evento.emissao.recebida":
+    case "evento.emissao.semReferencia":
+    case "evento.transferencia.recebida":
+      return "ENTRADA";
+    case "evento.transferencia.enviada":
+    case "evento.resgate.feito":
+      return "SAIDA";
+    default:
+      return "NENHUM";
+  }
+}
+
 /** Lê o endereço digitado e monta o extrato daquela carteira. `hojeISO`: hoje em Brasília (AAAA-MM-DD). */
 export function consultarCarteira(dados: DadosDaCota, digitado: string, hojeISO: string): Consulta {
-  const texto = digitado.trim();
-  if (texto === "") return { tipo: "VAZIO" };
-  if (!/^0x[0-9a-fA-F]{40}$/.test(texto)) return { tipo: "ENDERECO_INVALIDO" };
-  // Maiúsculas e minúsculas misturadas carregam uma verificação (EIP-55): se não bate, houve erro de
-  // digitação. Tudo minúsculo ou tudo maiúsculo não tem verificação e vale como está.
-  const hex = texto.slice(2);
-  const semVerificacao = hex === hex.toLowerCase() || hex === hex.toUpperCase();
-  if (!semVerificacao && getAddress(texto) !== texto) return { tipo: "ENDERECO_COM_ERRO_DE_DIGITACAO" };
+  const validacao = validarEndereco(digitado);
+  if (validacao.tipo !== "OK") return validacao;
+  // Cache com itens fora do formato não derruba a página: vira "dados inválidos".
+  try {
+    return montar(dados, validacao.carteira, hojeISO);
+  } catch {
+    return { tipo: "DADOS_INVALIDOS" };
+  }
+}
 
+function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consulta {
   const { cache } = dados;
-  const carteira = normalizarEndereco(texto);
   const explorador = cache.rede.explorador.replace(/\/+$/, "");
   const decimals = cache.decimals;
 
@@ -179,54 +262,78 @@ export function consultarCarteira(dados: DadosDaCota, digitado: string, hojeISO:
     decimals,
     tentativasRecusadas: cache.tentativasRecusadas,
   });
-  if (traduzidas.length === 0) return { tipo: "SEM_EVENTOS", carteira };
 
-  const minhas = cache.anomalias.filter((a) => a.carteira === undefined || normalizarEndereco(a.carteira) === carteira);
+  // Anomalias da carteira. As do valor da cota são recalculadas com a data de hoje, pela mesma
+  // regra do núcleo, para o resumo e os pontos de atenção dizerem a mesma coisa.
+  const daCarteira = cache.anomalias.filter(
+    (a) => a.tipo !== "VALOR_DESATUALIZADO" && a.carteira !== undefined && normalizarEndereco(a.carteira) === carteira,
+  );
+  const doValor = detectarAnomalias([], {}, cache.valores, [], { hojeISO }).map((a, i) => ({ ...a, id: `V${i + 1}` }));
+  const minhas = [...daCarteira, ...doValor];
+
+  const estado = cache.carteiras[carteira];
+  if (traduzidas.length === 0 && estado === undefined && daCarteira.length === 0) {
+    return { tipo: "SEM_EVENTOS", carteira };
+  }
 
   const frases: FraseNaTela[] = traduzidas.map((f) => {
     const bloco = Number(f.bruto.find((b) => b.campo === "bloco")?.valor ?? NaN);
-    const ligadas = minhas.filter((a) => {
-      const alvo = a.eventoId ?? lerDetalhe(a.detalhe)["txHash"];
-      return alvo !== undefined && alvo.toLowerCase() === f.eventoId.toLowerCase();
-    });
     return {
       ...f,
       bloco,
       confirmada: Number.isFinite(bloco) && bloco <= dados.blocoSeguro,
-      anomalias: ligadas.map((a) => a.id),
+      anomalias: [],
+      movimento: movimentoDa(f.chave),
     };
   });
+  for (const a of daCarteira) fraseDa(alvoDa(a), frases)?.anomalias.push(a.id);
 
-  // Carteira que só aparece em tentativas recusadas não está em `carteiras`: sem Transfer, o saldo é zero.
-  const estado = cache.carteiras[carteira] ?? {
-    saldoOnChain: "0",
-    saldoReconstruido: "0",
-    consistente: true,
-    bloqueada: false,
-    impressao: null,
-  };
-  const unidades = INTEIRO.test(estado.saldoOnChain) ? BigInt(estado.saldoOnChain) : 0n;
-  const reconstruido = /^-?\d+$/.test(estado.saldoReconstruido) ? BigInt(estado.saldoReconstruido) : 0n;
-  const confere = INTEIRO.test(estado.saldoOnChain) && estado.consistente && unidades === reconstruido;
+  // Saldo: o lido do contrato. Sem leitura (carteira fora de `carteiras`, ou valor ilegível), não há zero.
+  const reconstruidoTexto = estado && /^-?\d+$/.test(String(estado.saldoReconstruido)) ? estado.saldoReconstruido : null;
+  const ultimaComSaldo = [...frases].reverse().find((f) => f.params["saldoDepois"] !== undefined && f.chave.startsWith("evento.") && !f.chave.startsWith("evento.tentativa."));
+  const reconstruidoCotas =
+    reconstruidoTexto !== null
+      ? unidadesParaCotas(BigInt(reconstruidoTexto), decimals)
+      : (ultimaComSaldo?.params["saldoDepois"] ?? "0");
+
+  let saldo: Saldo;
+  let unidades: bigint | null = null;
+  if (estado !== undefined && typeof estado.saldoOnChain === "string" && INTEIRO.test(estado.saldoOnChain)) {
+    unidades = BigInt(estado.saldoOnChain);
+    const reconstruido = reconstruidoTexto !== null ? BigInt(reconstruidoTexto) : null;
+    const confere = estado.consistente === true && reconstruido === unidades;
+    saldo = {
+      situacao: "LIDO",
+      unidades: unidades.toString(),
+      cotas: unidadesParaCotas(unidades, decimals),
+      reconstruidoCotas,
+      confereHistorico: confere,
+      selo: confere ? "COMPROVADO" : "NAO_CONFIRMADO",
+    };
+  } else {
+    saldo = { situacao: "NAO_LIDO", reconstruidoCotas, selo: "NAO_CONFIRMADO" };
+  }
 
   const ultimoBloqueio = [...frases].reverse().find((f) => f.chave.startsWith("evento.bloqueio."));
+  const bloqueada = estado?.bloqueada === true;
+
+  let semComprovante: MotivoSemComprovante | null = null;
+  if (saldo.situacao !== "LIDO" || !saldo.confereHistorico) semComprovante = "NAO_CONFERE";
+  else if (unidades === 0n) semComprovante = "SEM_SALDO";
+  else if (bloqueada) semComprovante = "BLOQUEADA";
+  else if (!estado?.impressao) semComprovante = "SEM_CADEADO";
 
   return {
     tipo: "EXTRATO",
     extrato: {
       carteira,
-      saldo: {
-        unidades: unidades.toString(),
-        cotas: unidadesParaCotas(unidades, decimals),
-        reconstruidoCotas: unidadesParaCotas(reconstruido, decimals),
-        confereHistorico: confere,
-        selo: confere ? "COMPROVADO" : "NAO_CONFIRMADO",
-      },
+      saldo,
       valor: valorDaPosicao(cache, unidades, hojeISO),
-      bloqueio: estado.bloqueada ? { motivo: ultimoBloqueio?.params["motivo"] ?? null } : null,
+      bloqueio: bloqueada ? { motivo: ultimoBloqueio?.params["motivo"] ?? null } : null,
       frases,
       anomalias: minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals)),
-      podeComprovar: confere && unidades > 0n,
+      podeComprovar: semComprovante === null,
+      semComprovante,
     },
   };
 }

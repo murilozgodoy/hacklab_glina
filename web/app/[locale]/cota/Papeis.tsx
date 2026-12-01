@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { Icone } from "@/components/Icone";
 import type { Papeis as PapeisDoContrato } from "./extrato";
 import { encurtarEndereco } from "./formatar";
 import s from "./cota.module.css";
@@ -18,44 +17,44 @@ export async function Papeis({
   contrato: string;
 }) {
   const t = await getTranslations("extrato.papeis");
-  const linkContrato = `${explorador}/address/${contrato}#code`;
   return (
-    <section className="secao" aria-labelledby="titulo-papeis">
-      <h2 id="titulo-papeis">{t("titulo")}</h2>
-      <p>{t("intro")}</p>
-      <ul className={s.papeis}>
+    <section className={s.secao} aria-labelledby="titulo-papeis">
+      <h2 id="titulo-papeis" className={s.secaoTitulo}>
+        {t("titulo")}
+      </h2>
+      <p className={s.secaoIntro}>{t("intro")}</p>
+      <div className={s.lista}>
         {ORDEM.map((papel) => (
-          <li key={papel} className="cartao">
+          <div key={papel} className={s.papel}>
             <h3>{t(`${papel}.nome`)}</h3>
-            <p>{t(`${papel}.texto`)}</p>
-            {papeis && (
-              <p className={s.nota}>
-                {t("quem")}{" "}
-                {papeis[papel].length === 0
-                  ? t("ninguem")
-                  : papeis[papel].map((c, i) => (
-                      <span key={c}>
-                        {i > 0 && ", "}
-                        <a href={`${explorador}/address/${c}`} target="_blank" rel="noopener noreferrer">
-                          <code>{encurtarEndereco(c)}</code>
-                        </a>
-                      </span>
-                    ))}
-              </p>
-            )}
-          </li>
+            <div>
+              <p>{t(`${papel}.texto`)}</p>
+              {papeis && (
+                <p className={s.nota}>
+                  {t("quem")}{" "}
+                  {papeis[papel].length === 0
+                    ? t("ninguem")
+                    : papeis[papel].map((c, i) => (
+                        <span key={c}>
+                          {i > 0 && ", "}
+                          <a href={`${explorador}/address/${c}`} target="_blank" rel="noopener noreferrer" className={s.mono}>
+                            {encurtarEndereco(c)}
+                          </a>
+                        </span>
+                      ))}
+                </p>
+              )}
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
       {!papeis && (
-        <p className={s.aviso}>
-          <Icone nome="alerta" tamanho={20} />
-          <span>
-            {t("semDados")}{" "}
-            <a href={linkContrato} target="_blank" rel="noopener noreferrer">
-              {t("verContrato")}
-              <span aria-hidden="true"> ↗</span>
-            </a>
-          </span>
+        <p className={s.nota}>
+          {t("semDados")}{" "}
+          <a className={s.linkLeve} href={`${explorador}/address/${contrato}#code`} target="_blank" rel="noopener noreferrer">
+            {t("verContrato")}
+            <span aria-hidden="true">&nbsp;↗</span>
+          </a>
         </p>
       )}
     </section>

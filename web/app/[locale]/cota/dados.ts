@@ -68,11 +68,19 @@ const objeto = (x: unknown): x is Record<string, unknown> => typeof x === "objec
 function pareceCache(x: unknown): x is Cache {
   if (!objeto(x) || !objeto(x["rede"])) return false;
   const rede = x["rede"];
+  const contratos = x["contratos"];
   return (
     typeof rede["chainId"] === "number" &&
+    // Vira link em toda frase: só https, nunca javascript: ou http.
     typeof rede["explorador"] === "string" &&
+    /^https:\/\/[^\s"'<>]+$/.test(rede["explorador"]) &&
+    objeto(contratos) &&
+    typeof contratos["cotaToken"] === "string" &&
+    /^0x[0-9a-fA-F]{40}$/.test(contratos["cotaToken"]) &&
     typeof x["blocoFinal"] === "number" &&
-    typeof x["decimals"] === "number" &&
+    Number.isInteger(x["decimals"]) &&
+    (x["decimals"] as number) >= 0 &&
+    (x["decimals"] as number) <= 36 &&
     typeof x["geradoEm"] === "string" &&
     Array.isArray(x["eventos"]) &&
     objeto(x["carteiras"]) &&

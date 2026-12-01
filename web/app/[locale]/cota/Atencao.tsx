@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { formatarCotas } from "@hacklab/nucleo";
-import { Icone } from "@/components/Icone";
 import type { AnomaliaNaTela } from "./extrato";
 import { encurtarEndereco } from "./formatar";
 import s from "./cota.module.css";
@@ -20,31 +19,28 @@ function paramsDaAnomalia(a: AnomaliaNaTela, idioma: string): Record<string, str
 export async function Atencao({ anomalias, idioma }: { anomalias: AnomaliaNaTela[]; idioma: string }) {
   const t = await getTranslations("extrato.atencao");
   return (
-    <section className="secao" aria-labelledby="titulo-atencao">
-      <h2 id="titulo-atencao">{t("titulo")}</h2>
+    <section className={s.secao} aria-labelledby="titulo-atencao">
+      <h2 id="titulo-atencao" className={s.secaoTitulo}>
+        {t("titulo")}
+        {anomalias.length > 0 && <span className={s.contagem}>{anomalias.length}</span>}
+      </h2>
       {anomalias.length === 0 ? (
-        <p className={s.tranquilo}>
-          <Icone nome="certo" />
-          {t("nenhum")}
-        </p>
+        <p className={s.tranquilo}>{t("nenhum")}</p>
       ) : (
         <>
-          <p>{t("intro")}</p>
-          <ul className={s.atencao}>
+          <p className={s.secaoIntro}>{t("intro")}</p>
+          <ul className={s.lista}>
             {anomalias.map((a) => (
-              <li key={a.id} id={`atencao-${a.id}`} className={`cartao ${s.alerta}`}>
-                <Icone nome="alerta" />
-                <div>
-                  <p>{t(`tipo.${a.tipo}`, paramsDaAnomalia(a, idioma))}</p>
-                  <div className={s.acoesItem}>
-                    {a.linkProva && (
-                      <a href={a.linkProva} target="_blank" rel="noopener noreferrer">
-                        {t("verRegistro")}
-                        <span aria-hidden="true"> ↗</span>
-                      </a>
-                    )}
-                    {a.ancora && <a href={`#${a.ancora}`}>{t("verNaLinha")}</a>}
-                  </div>
+              <li key={a.id} id={`atencao-${a.id}`} className={s.atencaoItem}>
+                <p>{t(`tipo.${a.tipo}`, paramsDaAnomalia(a, idioma))}</p>
+                <div className={s.movPe}>
+                  {a.linkProva && (
+                    <a href={a.linkProva} target="_blank" rel="noopener noreferrer">
+                      {t("verRegistro")}
+                      <span aria-hidden="true">&nbsp;↗</span>
+                    </a>
+                  )}
+                  {a.ancora && <a href={`#${a.ancora}`}>{t("verNaLinha")}</a>}
                 </div>
               </li>
             ))}

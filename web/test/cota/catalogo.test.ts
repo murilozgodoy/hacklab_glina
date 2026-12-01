@@ -89,7 +89,7 @@ describe("catálogo da tela /cota", () => {
     expect(t("extrato.saldo.cotas", paramsParaTela({ quantidade: "1" }, "pt-BR"))).toBe("1 cota");
     // O português do Intl trata 0 como singular; no saldo, "0 cotas" soa natural
     expect(t("extrato.saldo.cotas", paramsParaTela({ quantidade: "0" }, "pt-BR"))).toBe("0 cotas");
-    expect(t("extrato.linha.saldoDepois", paramsParaTela({ quantidade: "0" }, "pt-BR"))).toBe("Saldo depois: 0 cotas");
+    expect(t("extrato.linha.saldoDepois", paramsParaTela({ quantidade: "0" }, "pt-BR"))).toBe("Saldo: 0 cotas");
     expect(t("extrato.saldo.cotas", paramsParaTela({ quantidade: "1176.470589" }, "pt-BR"))).toBe("1.176,470589 cotas");
   });
 

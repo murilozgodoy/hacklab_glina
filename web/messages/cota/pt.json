@@ -32,12 +32,12 @@
   },
   "extrato": {
     "titulo": "Verifique sua cota",
-    "intro": "Digite o endereço da carteira ou abra uma carteira de exemplo. Você vê o que aconteceu com as cotas, em português simples, e pode conferir cada passo no registro público.",
+    "intro": "Digite o endereço de uma carteira para ver o extrato das cotas em português simples. Cada movimentação pode ser conferida no registro público.",
     "busca": {
       "rotulo": "Endereço da carteira",
-      "dica": "Começa com 0x e tem mais 40 letras e números.",
+      "dica": "Começa com 0x, seguido de 40 letras e números.",
       "botao": "Ver o extrato",
-      "exemplos": "Ou abra uma carteira de exemplo (fictícia):",
+      "exemplos": "Carteiras de exemplo (fictícias)",
       "exemplo": {
         "aportes": "Com aportes",
         "bloqueio": "Que já foi bloqueada",
@@ -62,13 +62,17 @@
       },
       "REDE_ERRADA": {
         "titulo": "Os dados vieram de outra rede",
-        "texto": "Esta página lê a rede de teste Sepolia, mas a resposta veio de outra rede. Não mostramos nada para não misturar registros diferentes."
+        "texto": "A resposta veio de uma rede diferente da que esta página usa. Não mostramos nada para não misturar registros diferentes."
       },
       "DADOS_INVALIDOS": {
         "titulo": "Os dados chegaram incompletos",
         "texto": "A cópia dos dados não veio no formato esperado. Preferimos não mostrar nada a mostrar algo errado. Tente de novo em alguns minutos."
       },
-      "tentarDeNovo": "Tentar de novo"
+      "tentarDeNovo": "Tentar de novo",
+      "ENDERECO_ZERO": {
+        "titulo": "Este é o endereço zero",
+        "texto": "O registro usa este endereço para criar cotas na emissão e para destruí-las no resgate. Ele não pertence a ninguém. Digite o endereço de uma carteira."
+      }
     },
     "semEventos": {
       "titulo": "Nenhuma movimentação nesta carteira",
@@ -77,13 +81,13 @@
       "link": "Ver esta carteira no registro público"
     },
     "origem": {
-      "copia": "Cópia dos dados de {dataHora}",
+      "copia": "Cópia de {dataHora}",
       "aoVivo": "Ao vivo: lido às {dataHora}",
       "explicaCopia": "Os dados vêm de uma cópia do registro público feita nesse horário. O que aconteceu depois ainda não aparece aqui."
     },
     "carteira": {
       "rotulo": "Carteira",
-      "link": "Ver no registro público"
+      "link": "Registro público"
     },
     "bloqueada": {
       "titulo": "Esta carteira está bloqueada",
@@ -91,18 +95,22 @@
       "semMotivo": "Enquanto o bloqueio durar, as cotas não saem nem entram. A gestora não informou o motivo."
     },
     "saldo": {
-      "rotulo": "Você tem",
+      "rotulo": "Saldo",
       "cotas": "{n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}",
-      "confere": "Lido do contrato do fundo e conferido com a soma de todas as movimentações abaixo: os dois batem.",
-      "naoConfere": "O contrato diz {nContrato, plural, one {{contrato} cota} other {{contrato} cotas}}, mas a soma das movimentações abaixo dá {nHistorico, plural, one {{historico} cota} other {{historico} cotas}}. Os dois deveriam ser iguais."
+      "confere": "Lido do contrato do fundo e conferido com a soma das movimentações.",
+      "naoConfere": "O contrato diz {nContrato, plural, =0 {{contrato} cotas} one {{contrato} cota} other {{contrato} cotas}}, mas a soma das movimentações dá {nHistorico, plural, =0 {{historico} cotas} one {{historico} cota} other {{historico} cotas}}. Os dois deveriam ser iguais.",
+      "naoLido": "Não confirmado",
+      "naoLidoTexto": "Não foi possível ler o saldo desta carteira no contrato. Pela soma das movimentações, seriam {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}."
     },
     "valor": {
-      "rotulo": "Valor aproximado em reais",
-      "texto": "Pelo preço de {preco} por cota e câmbio de {cambio} por dólar, publicados pela gestora para {data}. Preço e câmbio são fictícios nesta demonstração.",
-      "naoGarante": "Quem publica o preço é a gestora. O registro guarda o preço, mas não confere se ele está certo.",
+      "rotulo": "Valor estimado",
+      "texto": "Cota a {preco} e dólar a {cambio}, preços publicados pela gestora para {data}. Fictícios nesta demonstração.",
+      "naoGarante": "O registro guarda o preço, mas não confere se ele está certo.",
       "atrasado": "Este preço é de {dias, plural, one {# dia} other {# dias}} atrás. Pode estar desatualizado.",
       "corrigido": "A gestora corrigiu este preço depois de publicar. O valor acima já usa a correção.",
-      "ausente": "A gestora ainda não publicou o preço da cota. Sem ele, não mostramos o valor em reais."
+      "ausente": "A gestora ainda não publicou o preço da cota. Sem ele, não mostramos o valor em reais.",
+      "semSaldo": "Sem o saldo do contrato, não calculamos o valor em reais.",
+      "indisponivel": "Indisponível"
     },
     "selo": {
       "COMPROVADO": "Comprovado pela blockchain",
@@ -110,17 +118,19 @@
       "NAO_CONFIRMADO": "Não foi possível confirmar"
     },
     "linha": {
-      "titulo": "O que aconteceu com as suas cotas",
-      "intro": "Da mais antiga para a mais recente. Cada linha tem um selo que diz quem garante a informação.",
-      "saldoDepois": "Saldo depois: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}",
-      "aguardando": "Aguardando confirmação da rede",
+      "titulo": "Movimentações",
+      "intro": "Da mais antiga para a mais recente. O selo de cada linha diz quem garante a informação.",
+      "saldoDepois": "Saldo: {n, plural, =0 {{quantidade} cotas} one {{quantidade} cota} other {{quantidade} cotas}}",
+      "aguardando": "Aguardando confirmação",
       "aguardandoExplica": "Esta movimentação é muito recente. Em alguns minutos a rede confirma que ela não volta atrás.",
       "tentativa": "Uma tentativa recusada não deixa movimentação no registro. Ela aparece aqui porque foi informada numa lista publicada, e o link mostra a transação recusada.",
       "verRegistro": "Ver registro original",
-      "verAtencao": "Ver o ponto de atenção"
+      "verAtencao": "Ver o ponto de atenção",
+      "vazia": "Nenhuma movimentação no histórico desta carteira.",
+      "semMovimento": "Nada foi movido"
     },
     "bruto": {
-      "abrir": "Ver como está escrito no registro",
+      "abrir": "Como está no registro",
       "explica": "É assim que o registro público guarda esta movimentação. As quantidades ficam em unidades mínimas: 1 cota = 1.000.000 unidades.",
       "campo": "Campo",
       "valor": "Valor no registro",
@@ -174,13 +184,13 @@
     "limites": {
       "titulo": "O que este extrato mostra e o que não mostra",
       "sim": {
-        "titulo": "Mostra",
+        "titulo": "O extrato mostra",
         "1": "que a carteira tem as cotas",
         "2": "por onde as cotas passaram, com data e quantidade",
         "3": "quem pode emitir e bloquear cotas"
       },
       "nao": {
-        "titulo": "Não mostra",
+        "titulo": "O extrato não mostra",
         "1": "que houve pagamento pelas cotas",
         "2": "que os bens do fundo existem ou foram auditados",
         "3": "quanto a cota vai render",
@@ -196,10 +206,12 @@
     },
     "comprovar": {
       "titulo": "Precisa mostrar que tem uma reserva?",
-      "texto": "Para alugar ou financiar, você pode mostrar que tem pelo menos um valor em cotas sem mandar este extrato. Quem recebe vê só a confirmação.",
+      "texto": "Para alugar um imóvel ou pedir um financiamento, mostre que tem pelo menos um valor em cotas sem enviar este extrato. Quem recebe vê só a confirmação.",
       "botao": "Comprovar meu patrimônio sem mostrar meu extrato",
       "semSaldo": "Esta carteira não tem cotas agora, então não há patrimônio para comprovar.",
-      "naoConfere": "O saldo desta carteira não bate com o histórico. Enquanto a diferença não for resolvida, não oferecemos o comprovante."
+      "naoConfere": "O saldo desta carteira não foi confirmado. Enquanto isso não for resolvido, o comprovante não é oferecido.",
+      "semCadeado": "Esta carteira ainda não foi preparada para emitir comprovantes. A preparação é feita uma vez, pela própria carteira.",
+      "bloqueada": "Esta carteira está bloqueada. Enquanto o bloqueio durar, o comprovante não é oferecido."
     }
   }
 }

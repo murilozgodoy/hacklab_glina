@@ -33,7 +33,18 @@ describe("fonte de dados da tela /cota", () => {
   });
 
   it("dados sem o formato do cache são recusados", async () => {
-    for (const lixo of [null, {}, { ...cacheDev, eventos: "nada" }, { ...cacheDev, rede: null }]) {
+    for (const lixo of [
+      null,
+      {},
+      { ...cacheDev, eventos: "nada" },
+      { ...cacheDev, rede: null },
+      { ...cacheDev, rede: { ...cacheDev.rede, explorador: "javascript:alert(1)//" } },
+      { ...cacheDev, rede: { ...cacheDev.rede, explorador: "http://sepolia.etherscan.io" } },
+      { ...cacheDev, contratos: undefined },
+      { ...cacheDev, contratos: { ...cacheDev.contratos, cotaToken: "x" } },
+      { ...cacheDev, decimals: 1.5 },
+      { ...cacheDev, decimals: -1 },
+    ]) {
       expect(await carregarDados(fonte(async () => lixo), SEPOLIA)).toEqual({ ok: false, erro: "DADOS_INVALIDOS" });
     }
   });

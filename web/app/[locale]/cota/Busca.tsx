@@ -4,15 +4,24 @@ import { encurtarEndereco } from "./formatar";
 import s from "./cota.module.css";
 
 // Formulário comum (GET): funciona sem JavaScript e o endereço fica no link, que dá para mandar.
-export async function Busca({ locale, digitado, exemplos }: { locale: string; digitado: string; exemplos: Exemplo[] }) {
+export async function Busca({
+  locale,
+  digitado,
+  exemplos,
+  idErro,
+}: {
+  locale: string;
+  digitado: string;
+  exemplos: Exemplo[];
+  /** id do aviso de endereço errado, para o leitor de tela ligar o aviso ao campo. */
+  idErro: string | null;
+}) {
   const t = await getTranslations("extrato.busca");
   const atual = digitado.trim().toLowerCase();
   return (
     <section className={s.busca} aria-label={t("rotulo")}>
       <form action={`/${locale}/cota`} method="get" role="search">
-        <label className={s.rotuloCampo} htmlFor="carteira">
-          {t("rotulo")}
-        </label>
+        <label htmlFor="carteira">{t("rotulo")}</label>
         <p id="dica-carteira" className={s.dica}>
           {t("dica")}
         </p>
@@ -27,7 +36,8 @@ export async function Busca({ locale, digitado, exemplos }: { locale: string; di
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            aria-describedby="dica-carteira"
+            aria-invalid={idErro ? "true" : undefined}
+            aria-describedby={idErro ? `dica-carteira ${idErro}` : "dica-carteira"}
           />
           <button type="submit" className="botao botao-primario">
             {t("botao")}
@@ -35,21 +45,27 @@ export async function Busca({ locale, digitado, exemplos }: { locale: string; di
         </div>
       </form>
 
-      {exemplos.length > 0 && <p className={s.dica}>{t("exemplos")}</p>}
-      <ul className={s.exemplos}>
-        {exemplos.map((e) => (
-          <li key={e.carteira}>
-            <a
-              className={s.exemplo}
-              href={`/${locale}/cota?carteira=${e.carteira}`}
-              aria-current={atual === e.carteira ? "true" : undefined}
-            >
-              <span>{t(`exemplo.${e.chave}`)}</span>
-              <code>{encurtarEndereco(e.carteira)}</code>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {exemplos.length > 0 && (
+        <>
+          <p className={s.exemplosTitulo} id="titulo-exemplos">
+            {t("exemplos")}
+          </p>
+          <ul className={s.exemplos} aria-labelledby="titulo-exemplos">
+            {exemplos.map((e) => (
+              <li key={e.carteira}>
+                <a
+                  className={s.exemplo}
+                  href={`/${locale}/cota?carteira=${e.carteira}`}
+                  title={encurtarEndereco(e.carteira)}
+                  aria-current={atual === e.carteira ? "true" : undefined}
+                >
+                  {t(`exemplo.${e.chave}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

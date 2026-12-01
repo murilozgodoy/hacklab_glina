@@ -25,6 +25,8 @@ describe("formatação da tela /cota", () => {
     expect(limpo(moeda6("9007199254740993010000", "BRL", "pt-BR"))).toBe("R$ 9.007.199.254.740.993,01");
     expect(limpo(moeda6("10200000", "USD", "pt-BR"))).toBe("US$ 10,20");
     expect(limpo(moeda6("76500000000", "BRL", "en-US"))).toBe("R$76,500.00");
+    expect(limpo(moeda6("76500000000", "BRL", "es"))).toMatch(/R\$/);
+    expect(limpo(moeda6("10200000", "USD", "es"))).toMatch(/US\$/);
   });
 
   it("data e hora no fuso de Brasília, não em UTC", () => {
@@ -54,5 +56,14 @@ describe("data por extenso", () => {
     const { dataHoraLonga } = await import("../../app/[locale]/cota/formatar");
     expect(dataHoraLonga("2026-12-01T02:30:00Z", "pt-BR")).toMatch(/^30 de novembro de 2026.*23:30$/);
     expect(dataHoraLonga("", "pt-BR")).toBe("");
+  });
+});
+
+describe("idioma dos números", () => {
+  it("enquanto en e es não têm os textos da /cota, números e datas seguem o português da tela", async () => {
+    const { idiomaDosNumeros } = await import("../../app/[locale]/cota/formatar");
+    expect(idiomaDosNumeros("pt")).toBe("pt-BR");
+    expect(idiomaDosNumeros("en")).toBe("pt-BR");
+    expect(idiomaDosNumeros("es")).toBe("pt-BR");
   });
 });

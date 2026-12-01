@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Icone } from "@/components/Icone";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { carregarDados, fonteSimulada, type Carga } from "./dados";
-import { consultarCarteira, type Extrato } from "./extrato";
-import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaIntl } from "./formatar";
+import { consultarCarteira, validarEndereco, type Extrato } from "./extrato";
+import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { LinhaDoTempo } from "./LinhaDoTempo";
 import { Papeis } from "./Papeis";
 import { Resumo } from "./Resumo";
@@ -35,29 +34,36 @@ export default async function Cota({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const busca = await searchParams;
   const t = await getTranslations("extrato");
-  const idioma = idiomaIntl(locale);
+  const idioma = idiomaDosNumeros(locale);
 
   const digitado = texto(busca["carteira"]);
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
   const simular = process.env.NODE_ENV === "development" ? texto(busca["simular"]) || null : null;
   const fonte = fonteSimulada(simular);
-  const carga = await carregarDados(fonte);
+  // O endereço é conferido antes dos dados: erro de digitação aparece mesmo com a fonte fora do ar.
+  const validacao = validarEndereco(digitado);
+  const enderecoErrado = validacao.tipo !== "OK" && validacao.tipo !== "VAZIO";
+  const carga = enderecoErrado ? null : await carregarDados(fonte);
   const deNovo = `/${locale}/cota${digitado ? `?carteira=${encodeURIComponent(digitado)}` : ""}`;
 
   return (
-    <main id="conteudo">
-      <h1>{t("titulo")}</h1>
-      <p className="chamada">{t("intro")}</p>
+    <main id="conteudo" className={s.pagina}>
+      <h1 className={s.titulo}>{t("titulo")}</h1>
+      <p className={s.intro}>{t("intro")}</p>
 
-      <Busca locale={locale} digitado={digitado} exemplos={fonte.exemplos} />
+      <Busca locale={locale} digitado={digitado} exemplos={fonte.exemplos} idErro={enderecoErrado ? "erro-carteira" : null} />
 
-      {carga.ok ? (
-        <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} />
+      {enderecoErrado ? (
+        <Erro id="erro-carteira" titulo={t(`erro.${validacao.tipo}.titulo`)} texto={t(`erro.${validacao.tipo}.texto`)} />
+      ) : carga === null || carga.ok ? (
+        carga && <Resultado locale={locale} idioma={idioma} digitado={digitado} carga={carga} />
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
-          <a className="botao botao-secundario" href={deNovo}>
-            {t("erro.tentarDeNovo")}
-          </a>
+          <p className={s.acaoAviso}>
+            <a className="botao botao-secundario" href={deNovo}>
+              {t("erro.tentarDeNovo")}
+            </a>
+          </p>
         </Erro>
       )}
 
@@ -66,15 +72,12 @@ export default async function Cota({ params, searchParams }: Props) {
   );
 }
 
-function Erro({ titulo, texto, children }: { titulo: string; texto: string; children?: ReactNode }) {
+function Erro({ id, titulo, texto, children }: { id?: string; titulo: string; texto: string; children?: ReactNode }) {
   return (
-    <div className={`cartao ${s.erro}`} role="alert">
-      <Icone nome="alerta" />
-      <div>
-        <h2 className={s.alertaTitulo}>{titulo}</h2>
-        <p>{texto}</p>
-        {children}
-      </div>
+    <div id={id} className={s.aviso} role="alert">
+      <h2>{titulo}</h2>
+      <p>{texto}</p>
+      {children}
     </div>
   );
 }
@@ -102,16 +105,18 @@ async function Resultado({
       return null;
     case "ENDERECO_INVALIDO":
     case "ENDERECO_COM_ERRO_DE_DIGITACAO":
+    case "ENDERECO_ZERO":
+    case "DADOS_INVALIDOS":
       return <Erro titulo={t(`erro.${consulta.tipo}.titulo`)} texto={t(`erro.${consulta.tipo}.texto`)} />;
     case "SEM_EVENTOS":
       return (
-        <section className={`cartao ${s.vazio}`} role="status" aria-labelledby="titulo-vazio">
+        <section className={s.vazio} role="status" aria-labelledby="titulo-vazio">
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
           <p>{t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}</p>
           <p className={s.nota}>{t("semEventos.naoEErro")}</p>
-          <a href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
+          <a className={s.linkLeve} href={`${explorador}/address/${consulta.carteira}`} target="_blank" rel="noopener noreferrer">
             {t("semEventos.link")}
-            <span aria-hidden="true"> ↗</span>
+            <span aria-hidden="true">&nbsp;↗</span>
           </a>
         </section>
       );
@@ -152,22 +157,28 @@ async function ExtratoNaTela({
   papeis: ReactNode;
 }) {
   const t = await getTranslations("extrato");
+  const semComprovante = {
+    SEM_SALDO: "comprovar.semSaldo",
+    NAO_CONFERE: "comprovar.naoConfere",
+    SEM_CADEADO: "comprovar.semCadeado",
+    BLOQUEADA: "comprovar.bloqueada",
+  } as const;
   return (
     <div className={s.extrato}>
-      <div className={s.cabecalhoExtrato}>
-        <p className={s.carteira}>
-          <span className={s.rotulo}>{t("carteira.rotulo")}</span>{" "}
-          <code title={extrato.carteira}>{encurtarEndereco(extrato.carteira)}</code>{" "}
+      <div className={s.cabecalho}>
+        <p className={s.conta}>
+          <span className={s.rotulo}>{t("carteira.rotulo")}</span>
+          <span className={s.mono} title={extrato.carteira}>
+            {encurtarEndereco(extrato.carteira)}
+          </span>
           <a href={`${explorador}/address/${extrato.carteira}`} target="_blank" rel="noopener noreferrer">
             {t("carteira.link")}
-            <span aria-hidden="true"> ↗</span>
+            <span aria-hidden="true">&nbsp;↗</span>
           </a>
         </p>
-        <p className={s.origem}>
-          <Icone nome="relogio" tamanho={18} />
+        <p className={s.origem} title={explicaOrigem ?? undefined}>
           {origem}
         </p>
-        {explicaOrigem && <p className={s.nota}>{explicaOrigem}</p>}
       </div>
 
       <Resumo extrato={extrato} idioma={idioma} />
@@ -175,21 +186,27 @@ async function ExtratoNaTela({
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {papeis}
 
-      <section className={`secao cartao ${s.comprovar}`} aria-labelledby="titulo-comprovar">
+      <section className={s.comprovar} aria-labelledby="titulo-comprovar">
         <h2 id="titulo-comprovar">{t("comprovar.titulo")}</h2>
         {extrato.podeComprovar ? (
           <>
             <p>{t("comprovar.texto")}</p>
-            {/* <a> comum, nunca next/link nem router.push: /provar precisa de carregamento completo (ADR 0011). */}
-            <a className="botao botao-primario" href={`/${locale}/provar?carteira=${extrato.carteira}`}>
-              <Icone nome="escudo" />
+            {/*
+              <a> comum, nunca next/link nem router.push: /provar precisa de carregamento completo (ADR 0011).
+              A carteira vai no fragmento (#), que o navegador não envia ao servidor, e sem Referer:
+              nenhuma chamada ao servidor durante /provar leva o endereço (seção 5.2).
+            */}
+            <a
+              className="botao botao-primario"
+              href={`/${locale}/provar#carteira=${extrato.carteira}`}
+              referrerPolicy="no-referrer"
+              rel="noreferrer"
+            >
               {t("comprovar.botao")}
             </a>
           </>
         ) : (
-          <p className={s.nota}>
-            {extrato.saldo.confereHistorico ? t("comprovar.semSaldo") : t("comprovar.naoConfere")}
-          </p>
+          extrato.semComprovante && <p>{t(semComprovante[extrato.semComprovante])}</p>
         )}
       </section>
     </div>
@@ -200,25 +217,21 @@ async function Limites() {
   const t = await getTranslations("extrato");
   return (
     <>
-      <section className="secao" aria-labelledby="titulo-limites">
-        <h2 id="titulo-limites">{t("limites.titulo")}</h2>
-        <div className="prova-grade">
-          <div className="cartao prova-sim">
-            <h3>
-              <Icone nome="certo" />
-              {t("limites.sim.titulo")}
-            </h3>
+      <section className={s.secao} aria-labelledby="titulo-limites">
+        <h2 id="titulo-limites" className={s.secaoTitulo}>
+          {t("limites.titulo")}
+        </h2>
+        <div className={s.limites}>
+          <div className={s.sim}>
+            <h3 className={s.rotulo}>{t("limites.sim.titulo")}</h3>
             <ul>
               {["1", "2", "3"].map((i) => (
                 <li key={i}>{t(`limites.sim.${i}`)}</li>
               ))}
             </ul>
           </div>
-          <div className="cartao prova-nao">
-            <h3>
-              <Icone nome="nao" />
-              {t("limites.nao.titulo")}
-            </h3>
+          <div className={s.nao}>
+            <h3 className={s.rotulo}>{t("limites.nao.titulo")}</h3>
             <ul>
               {["1", "2", "3", "4"].map((i) => (
                 <li key={i}>{t(`limites.nao.${i}`)}</li>
@@ -227,7 +240,7 @@ async function Limites() {
           </div>
         </div>
       </section>
-      <details className={`secao ${s.glossario}`}>
+      <details className={s.glossario}>
         <summary>{t("glossario.titulo")}</summary>
         <ul>
           {["cota", "registro", "carteira", "regulamento"].map((k) => (
