@@ -57,7 +57,7 @@ Notas para o time:
 | Campo | Estado | O que falta |
 | --- | --- | --- |
 | Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
-| Repositório público | PENDENTE (P10) | O remoto atual é `https://github.com/murilozgodoy/hacklab_glina`. Falta confirmar que é este o link e que ele abre em aba anônima; criar o arquivo `LICENSE` na raiz; completar o README (seção 15); fechar a pendência do ADR 0018; conferir que não há chave nem `.env` no histórico. |
+| Repositório público | https://github.com/murilozgodoy/hacklab_glina | Abre sem login (conferido em 01/12). README com os 11 itens da seção 15, ADR 0018 conferido na Vercel, nenhuma chave nem `.env` no histórico. Falta só o arquivo `LICENSE` na raiz (P10), que depende de decidir os titulares. |
 | Demo | https://hacklab-glina.vercel.app | No ar desde 01/12 (Vercel, raiz `web/`, lendo a Sepolia). Conferido em 01/12: todas as páginas abrem sem login; isolamento só em `/provar`, `/verificar` e `/diagnostico`; ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade. Falta: celular, link no WhatsApp, e congelar o deploy na sexta às 20h. |
 
 ---
