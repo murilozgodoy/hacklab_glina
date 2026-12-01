@@ -4,7 +4,7 @@
 
 **Regra de uso.** Quem mudar uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido na hora.
 
-Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Seção 2 conferida item a item com o Edital, seção 3 atualizada com o enunciado e os recursos do site, seção 12 atualizada, em 30/11 (v5.1). v5.2 (Nader, 30/11 à noite): caso principal aluguel e financiamento, check-in do Murilo, idiomas com custo reduzido (4.9), núcleo único em TypeScript (5.0), rede Sepolia mantida com justificativa (11.1), COOP/COEP com carregamento completo e árvore escrita à mão com teste de vetor cruzado (5.2). Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
+Versão: 30/11/2026, 20h30 (v5, com a revisão do Murilo sobre a v4). Seção 2 conferida item a item com o Edital, seção 3 atualizada com o enunciado e os recursos do site, seção 12 atualizada, em 30/11 (v5.1). v5.2 (Nader, 30/11 à noite): caso principal aluguel e financiamento, check-in do Murilo, idiomas com custo reduzido (4.9), núcleo único em TypeScript (5.0), rede Sepolia mantida com justificativa (11.1), COOP/COEP com carregamento completo e árvore escrita à mão com teste de vetor cruzado (5.2). v5.3 (Murilo, 30/11, 21h20): duas lacunas acrescentadas como proposta, o teste do link longo no WhatsApp (5.2) e o ambiente do Noir no Windows (5.3), com as linhas de risco na seção 11. Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
 
 Este arquivo junta e substitui três documentos:
 - o briefing "Prove sem mostrar" v3 do Nader (cadeado, investidor qualificado, tela sem jargão, valor em reais);
@@ -509,6 +509,7 @@ A, B e C ainda não têm nome. Preencher na seção 12.
   - ao abrir, a página confere `crossOriginIsolated`. Se for `false`, recarrega uma vez (`location.reload()`, com uma marcação na URL para não entrar em laço). Se ainda falhar, gera com uma thread só, com barra de progresso e aviso de que vai demorar mais;
   - testar no Safari do iPhone (o celular da Maria) e medir também o tempo com uma thread só.
 - O comprovante UltraHonk deve passar de 10 KB (estimativa, medir no dia 1) e não cabe num QR. Vai no fragmento da URL, com as opções "copiar" e "baixar arquivo".
+- **Testar o link longo onde ele vai ser enviado [Proposta do Murilo].** A Maria mandaria o link pelo WhatsApp, e não sabemos se um link de mais de 10 KB chega inteiro e clicável. No dia 1, assim que existir um comprovante de verdade: enviar o link pelo WhatsApp e por e-mail, abrir no celular e no computador e conferir se o comprovante é aceito. Se o link for cortado ou deixar de ser clicável, o caminho principal passa a ser "copiar" o texto do comprovante e "colar" em `/verificar`. Baixar arquivo fica só como opção, porque o ciclo completo precisa rodar sem download (seção 2.4).
 
 ### 5.3 Stack e licenças [conferir cada LICENSE no dia 1]
 
@@ -526,6 +527,8 @@ A, B e C ainda não têm nome. Preencher na seção 12.
 | web3.js | LGPL-3.0 | **Proibido** |
 
 Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` a cada dependência nova e colar o resultado no README.
+
+**Ambiente do Noir no Windows [Proposta do Murilo, confirmar hoje].** Até onde sabemos, o `nargo` e o `bb` não rodam direto no Windows: precisam do WSL (o Linux dentro do Windows) ou de um Mac ou Linux. Isso pode ter mudado; conferir na documentação de instalação do Noir. Se quem ficar com o ZK usa Windows, instalar o WSL é o primeiro passo, antes do exemplo do Noir. O site e o `bb.js` no navegador não dependem disso. O Foundry no Windows também costuma ser instalado pelo WSL ou pelo Git Bash.
 
 O documento do Murilo sugeria Vite + React. Ficou Next.js, por causa das rotas por idioma e dos headers. [Proposta]
 
@@ -827,6 +830,8 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 | **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta | Decidido: Sepolia, com Base Sepolia de reserva (seção 11.1). Testar hoje antes de publicar. Os scripts recebem chainId e RPC por variável, para trocar sem mexer no código |
 | Hash da árvore diferente do hash do circuito | Teste de vetor cruzado no dia 1; árvore escrita à mão, sem biblioteca (seção 5.2) |
 | Versões de nargo, bb.js e noir_js incompatíveis | Fixar versões, usar `bbup`, seguir o exemplo oficial da versão |
+| `nargo` e `bb` não instalam no Windows de quem faz o ZK | Confirmar hoje na documentação do Noir; se precisar, instalar o WSL antes de tudo (seção 5.3) |
+| Link do comprovante cortado ou não clicável no WhatsApp | Testar no dia 1 com um comprovante de verdade; reserva: copiar e colar o comprovante em `/verificar` (seção 5.2) |
 | Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP com carregamento completo da página e conferência de `crossOriginIsolated` (seção 5.2), barra de progresso, medir e declarar |
 | RPC público fora do ar ou com limite | Cache publicado, selo "cópia de dd/mm hh:mm", RPC alternativo, consulta em faixas |
 | Faucet sem saldo para tantas carteiras | Pegar fundos hoje, em mais de um faucet |
