@@ -1,20 +1,27 @@
 // "Tente fraudar": as quatro tentativas que a página /auditar deixa a banca fazer, com prova real.
 // Dono: C (Murilo). Cada resultado sai de uma conferência de verdade (o circuito, as 5 checagens ou a
-// raiz recalculada), nunca de um texto fixo: com um motor que aceita tudo, a tentativa aparece como
-// NÃO barrada, e é isso que o último teste garante.
+// raiz recalculada), nunca de um texto fixo. Três situações: "barrada" só quando a recusa é a esperada
+// para aquela tentativa; "passou" quando a conferência aceitou a fraude; "nao_testada" para qualquer
+// outro motivo (rede, motor, erro). Falha de infraestrutura nunca vira "barrada" (revisão de 01/12).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { criarMotor, type Motor } from "../src/comprovante";
-import type { Fontes } from "../src/conferencia";
+import { auditarFoto } from "../src/snapshot";
+import { respostaParaComprovante } from "../src/pedido";
+import type { Fontes, ResultadoConferencia } from "../src/conferencia";
 import { campoParaHex, raizDaFoto, validarFoto } from "../src/foto";
 import { impressao } from "../src/poseidon";
 import {
   prepararCenario,
+  TENTATIVAS,
   tentarEmOutroPedido,
   tentarSemOSegredo,
   tentarTrocarSaldoNaFoto,
   tentarTrocarUmaLetra,
   type Cenario,
+  type Conferencias,
+  type ResultadoDaTentativa,
+  type Tentativa,
 } from "../src/fraudes";
 import type { Foto, ValorPublicado } from "../src/tipos";
 
@@ -62,23 +69,22 @@ describe("tente fraudar, com prova real", () => {
 
   it("1. sem o segredo: com a linha, o saldo, o caminho e a raiz verdadeiros, o comprovante nem é gerado", async () => {
     const r = await tentarSemOSegredo(cenario, { motor, fontes });
-    expect(r).toMatchObject({ tentativa: "SEM_O_SEGREDO", barrada: true, onde: "NAO_GEROU" });
+    expect(r).toMatchObject({ tentativa: "SEM_O_SEGREDO", situacao: "barrada", onde: "NAO_GEROU", motivo: null });
   }, 60_000);
 
   it("2. um caractere trocado no comprovante: a conferência recusa na prova", async () => {
     const r = await tentarTrocarUmaLetra(cenario, { motor, fontes });
-    expect(r).toMatchObject({ tentativa: "UMA_LETRA_TROCADA", barrada: true, onde: "PROVA" });
-    expect(["PROVA_INVALIDA", "PROVA_NAO_CONFERIDA"]).toContain(r.codigo);
+    expect(r).toMatchObject({ tentativa: "UMA_LETRA_TROCADA", situacao: "barrada", onde: "PROVA", codigo: "PROVA_INVALIDA", motivo: null });
   }, 60_000);
 
   it("3. o mesmo comprovante em outro pedido: recusado pelo código do pedido", async () => {
     const r = await tentarEmOutroPedido(cenario, { motor, fontes });
-    expect(r).toMatchObject({ tentativa: "OUTRO_PEDIDO", barrada: true, onde: "DESAFIO", codigo: "DESAFIO_DIFERENTE" });
+    expect(r).toMatchObject({ tentativa: "OUTRO_PEDIDO", situacao: "barrada", onde: "DESAFIO", codigo: "DESAFIO_DIFERENTE", motivo: null });
   }, 60_000);
 
   it("4. um saldo trocado na foto pública: a raiz refeita não é a publicada", async () => {
     const r = await tentarTrocarSaldoNaFoto(cenario, { fontes });
-    expect(r).toMatchObject({ tentativa: "SALDO_TROCADO_NA_FOTO", barrada: true, onde: "RAIZ" });
+    expect(r).toMatchObject({ tentativa: "SALDO_TROCADO_NA_FOTO", situacao: "barrada", onde: "RAIZ", codigo: "RAIZ_DIFERENTE", motivo: null });
     expect(r.raizCalculada).toMatch(/^0x[0-9a-f]{64}$/);
     expect(r.raizPublicada).toBe(campoParaHex(await raizDaFoto(foto)));
     expect(r.raizCalculada).not.toBe(r.raizPublicada);
@@ -96,13 +102,111 @@ describe("tente fraudar, com prova real", () => {
     expect(semRaiz).toEqual({ ok: false, motivo: "FOTO_NAO_CONFERE" });
   });
 
+  /** Roda uma tentativa pelo nome, com o que a página passa (motor e fontes) e, nos testes, conferências falsas. */
+  function rodar(qual: Tentativa, a: { motor: Motor; fontes: Fontes; conferencias?: Partial<Conferencias> }): Promise<ResultadoDaTentativa> {
+    if (qual === "SEM_O_SEGREDO") return tentarSemOSegredo(cenario, a);
+    if (qual === "UMA_LETRA_TROCADA") return tentarTrocarUmaLetra(cenario, a);
+    if (qual === "OUTRO_PEDIDO") return tentarEmOutroPedido(cenario, a);
+    return tentarTrocarSaldoNaFoto(cenario, a);
+  }
+
+  const CONFIRMADO: ResultadoConferencia = {
+    confirmado: true,
+    checagens: (["PROVA", "RAIZ", "DESAFIO", "MINIMO", "NULLIFIER"] as const).map((item) => ({ item, ok: true, codigo: null })),
+    avisos: [],
+    dados: null,
+  };
+
+  describe("se uma fraude passasse, a tela diria: com motor e conferência que aceitam tudo, cada tentativa sai 'passou'", () => {
+    for (const qual of TENTATIVAS) {
+      it(qual, async () => {
+        const aceitaTudo: Motor = {
+          ...motor,
+          // gera "um comprovante" para qualquer entrada, até sem o segredo certo
+          gerarComprovante: async () => respostaParaComprovante(cenario.resposta),
+          verificarComprovante: async () => true,
+        };
+        const conferencias: Partial<Conferencias> = {
+          conferirResposta: async () => CONFIRMADO,
+          auditarFoto: async (e) => ({ ...(await auditarFoto(e)), raizBate: true, aprovada: true }),
+        };
+        const r = await rodar(qual, { motor: aceitaTudo, fontes, conferencias });
+        expect(r).toMatchObject({ tentativa: qual, situacao: "passou", onde: null, codigo: null, motivo: null });
+      }, 60_000);
+    }
+  });
+
+  describe("falha de rede nunca vira 'barrada': com uma fonte que falha, cada tentativa sai 'nao_testada'", () => {
+    const foraDoAr: Fontes = {
+      raizPublicada: async () => {
+        throw new Error("RPC fora do ar");
+      },
+      valor: async () => {
+        throw new Error("RPC fora do ar");
+      },
+      versaoAtual: async () => {
+        throw new Error("RPC fora do ar");
+      },
+    };
+    for (const qual of TENTATIVAS) {
+      it(qual, async () => {
+        const r = await rodar(qual, { motor, fontes: foraDoAr });
+        expect(r.situacao).toBe("nao_testada");
+        expect(r.motivo).toBe("REDE");
+      }, 60_000);
+    }
+  });
+
+  it("contrato sem raiz para a foto (rede atrasada): a foto trocada sai 'nao_testada', não 'barrada'", async () => {
+    const r = await tentarTrocarSaldoNaFoto(cenario, { fontes: { ...fontes, raizPublicada: async () => null } });
+    expect(r).toMatchObject({ situacao: "nao_testada", motivo: "REDE" });
+  });
+
+  it("raiz publicada que nem a lista honesta alcança: a foto trocada sai 'nao_testada', a diferença não vem da troca", async () => {
+    const r = await tentarTrocarSaldoNaFoto(cenario, { fontes: { ...fontes, raizPublicada: async () => 12345n } });
+    expect(r).toMatchObject({ situacao: "nao_testada", motivo: "OUTRA_RECUSA" });
+  });
+
+  describe("motor que quebra nunca vira 'barrada'", () => {
+    const quebrado = (): Motor => ({
+      ...motor,
+      gerarComprovante: async () => {
+        throw new Error("motor parou");
+      },
+      verificarComprovante: async () => {
+        throw new Error("motor parou");
+      },
+    });
+    for (const qual of ["SEM_O_SEGREDO", "UMA_LETRA_TROCADA", "OUTRO_PEDIDO"] as const) {
+      it(qual, async () => {
+        const r = await rodar(qual, { motor: quebrado(), fontes });
+        expect(r).toMatchObject({ situacao: "nao_testada", motivo: "MOTOR" });
+      }, 60_000);
+    }
+  });
+
+  it("erro inesperado vira 'nao_testada' e a tentativa não lança", async () => {
+    const conferencias: Partial<Conferencias> = {
+      conferirResposta: async () => {
+        throw new Error("bug");
+      },
+      auditarFoto: async () => {
+        throw new Error("bug");
+      },
+    };
+    for (const qual of TENTATIVAS) {
+      const r = await rodar(qual, { motor, fontes, conferencias });
+      expect(r, qual).toMatchObject({ situacao: "nao_testada", motivo: "ERRO_INESPERADO" });
+    }
+  }, 120_000);
+
   it("o resultado vem da conferência, não de um texto fixo: com um motor que aceita tudo, a troca de um caractere PASSA e é acusada", async () => {
     const aceitaTudo = { ...motor, verificarComprovante: async () => true };
     const r = await tentarTrocarUmaLetra(cenario, { motor: aceitaTudo, fontes });
-    expect(r.barrada).toBe(false);
+    expect(r.situacao).toBe("passou");
     // e com uma fonte que devolve a raiz adulterada como se fosse a publicada, a foto trocada passaria
     const trocada = await tentarTrocarSaldoNaFoto(cenario, { fontes });
     const fonteEnganada: Fontes = { ...fontes, raizPublicada: async () => BigInt(trocada.raizCalculada!) };
-    expect((await tentarTrocarSaldoNaFoto(cenario, { fontes: fonteEnganada })).barrada).toBe(false);
+    expect((await tentarTrocarSaldoNaFoto(cenario, { fontes: fonteEnganada })).situacao).toBe("passou");
   }, 60_000);
 });
