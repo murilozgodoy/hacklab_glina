@@ -117,7 +117,10 @@
     "comprovante": "Comprovante (texto completo)",
     "duasPartes": "Abrir como quem pediu, nesta tela",
     "tempo": "Gerado em {ms} ms, neste aparelho.",
-    "semExemplos": "Não há carteiras de exemplo disponíveis."
+    "semExemplos": "Não há carteiras de exemplo disponíveis.",
+    "pedidosDaqui": "Pedidos feitos neste navegador",
+    "pedidoCurto": "{comparacao} {valor} em cotas. Motivo: {motivo}.",
+    "usarPedido": "Usar este pedido"
   },
   "verificar": {
     "titulo": "Conferir um comprovante",
