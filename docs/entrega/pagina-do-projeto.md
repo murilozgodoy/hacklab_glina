@@ -57,14 +57,14 @@ Notas para o time:
 | Campo | Estado | O que falta |
 | --- | --- | --- |
 | Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
-| Repositório público | PENDENTE (P10) | O remoto atual é `https://github.com/murilozgodoy/hacklab_glina`. Falta confirmar que é este o link e que ele abre em aba anônima; criar o arquivo `LICENSE` na raiz; completar o README (seção 15); fechar a pendência do ADR 0018; conferir que não há chave nem `.env` no histórico. |
+| Repositório público | https://github.com/murilozgodoy/hacklab_glina | Abre sem login (conferido em 01/12). README com os 11 itens da seção 15, ADR 0018 conferido na Vercel, nenhuma chave nem `.env` no histórico. Falta só o arquivo `LICENSE` na raiz (P10), que depende de decidir os titulares. |
 | Demo | https://hacklab-glina.vercel.app | No ar desde 01/12 (Vercel, raiz `web/`, lendo a Sepolia). Conferido em 01/12: todas as páginas abrem sem login; isolamento só em `/provar`, `/verificar` e `/diagnostico`; ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade. Falta: celular, link no WhatsApp, e congelar o deploy na sexta às 20h. |
 
 ---
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 13h55: 15.240 caracteres com os 8 marcadores `[PENDENTE]`; 14.816 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 184 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 14h22: 14.956 caracteres com os 7 marcadores `[PENDENTE]`; 14.586 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 414 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -131,14 +131,13 @@ TECNOLOGIAS
 TESTES FEITOS
 
 Números medidos em 30/11 e 01/12/2026. Nenhum é estimativa. [PENDENTE P14: medir de novo na versão final]
-- Regras do comprovante (circuito): 39 de 39 testes passam. Eles testam as regras: comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, todos recusados. O teste principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. Outros conferem que o circuito e o TypeScript calculam os mesmos números.
+- Regras do comprovante (circuito): 40 de 40 testes. Comprovante válido aceito; saldo igual ao mínimo aceito e uma unidade abaixo recusado; segredo errado, saldo maior que o da foto, raiz de outra foto, caminho e posição adulterados, recusados. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado. O circuito e o TypeScript calculam os mesmos números.
 - Contratos: 192 de 192. Núcleo: 701 de 701. Scripts: 259 de 259. Site: 179 passam, e 11 dependem de rede local ou do texto final.
-- Extrato: 199 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
-- Com os três contratos numa rede local: o saldo refeito é igual ao lido do contrato (2 de 2 carteiras); a auditoria aprova a foto publicada e reprova uma cópia adulterada.
-- O comprovante clicado num navegador, em largura de celular: 36 de 36 conferências com dados de desenvolvimento e 13 de 13 lendo os contratos numa rede local. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
-- Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade, do pedido à conferência. Neles são recusados: raiz não publicada, foto de outra data, foto adulterada pelo próprio investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite: o mínimo confirma, uma unidade abaixo não confirma.
+- Extrato: 208 testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
+- Na demo publicada, num navegador em largura de celular, lendo a rede de teste: ciclo do comprovante 38 de 38, do extrato ao confirmado 6 de 6, pedido por WhatsApp e e-mail 15 de 15. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados.
+- Comprovante: 12 testes fazem o ciclo inteiro com comprovante de verdade. São recusados: raiz não publicada, foto de outra data, foto adulterada pelo investidor, comprovante reapresentado em outro pedido, mínimo menor que o recalculado, preço ausente para a data e prova alterada em 1 caractere. A conversão de reais para cotas é testada no limite.
 - Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
-- Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 77 ms com 8 threads e de 120 a 136 ms com uma; conferir leva de 19 a 28 ms. O comprovante tem 14.656 bytes. Numa cópia local do site, gerar e conferir não fizeram nenhuma requisição a outro domínio.
+- Desempenho no Chrome de um notebook: gerar o comprovante leva de 69 a 136 ms e conferir, de 19 a 28 ms; ele tem 14.656 bytes. Gerar e conferir não fazem requisição a nenhum domínio além do site e da rede de teste.
 - [PENDENTE P7: nada foi medido em celular.]
 - [PENDENTE P8: teste com 5 pessoas com mais de 50 anos, de fora do time. Resultados como "x de 5".]
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria da foto 1 refez a raiz publicada: 28 de 28 linhas iguais.
@@ -153,19 +152,20 @@ O que este comprovante não mostra:
 - não prova quem é a pessoa: prova que quem gerou conhece o segredo de um cadeado registrado. Quem apresenta o comprovante pode não ser quem o gerou;
 - preço e câmbio são os publicados pela gestora para aquela data, e são fictícios nesta demo.
 
-Outras limitações: [PENDENTE P6: conferir cada item contra a demo final]
+Outras limitações:
 - Rede de teste e dados fictícios. Nada aqui é investimento real, recomendação nem promessa de retorno.
 - O cadastro do cadeado é público. O comprovante não revela qual cadeado foi usado, mas qualquer um vê quais carteiras têm cadeado.
 - A privacidade depende do tamanho do grupo. Se poucas pessoas têm aquele valor, o comprovante aponta para poucas. A tela avisa quando são menos de 5.
 - Ter o cadeado é conhecer o segredo. Quem roubar o segredo do aparelho comprova no lugar do dono, até ele trocar o cadeado.
 - O comprovante não é ligado à pessoa. Quem tem o segredo pode, por vontade própria, gerar um comprovante para um pedido feito a outra pessoa. Num produto real, quem pede ligaria o pedido a uma sessão identificada.
 - O código contra reuso só percebe repetição dentro do mesmo pedido. Não é um sistema de identidade.
+- Quem pediu confere no mesmo navegador em que fez o pedido, que fica guardado ali por 24 horas.
 - A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora.
 - Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Os cadeados foram cadastrados por script: não há tela de cadastro com carteira real.
 - A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento. As que aparecem vêm de uma lista publicada pelo nosso script de preparação.
 - Cabem no máximo 256 cadeados em cada foto. Só entra carteira com cadeado e saldo maior que zero; carteira bloqueada não entra.
-- O link do comprovante é longo (19.692 caracteres) e não cabe num QR code. A alternativa é copiar e colar. [PENDENTE P15: testar o link no WhatsApp]
-- A primeira abertura da tela do comprovante baixa cerca de 5,7 MB.
+- O link de volta do comprovante é longo (cerca de 23,7 mil caracteres) e não cabe num QR code. A alternativa é copiar e colar. [PENDENTE P15: testar o link no WhatsApp]
+- Na primeira vez, abrir um pedido e gerar o comprovante baixa cerca de 6 MB.
 - As datas da linha do tempo são as reais da rede de teste: a história das carteiras de exemplo acontece na semana do evento.
 - A demo depende de terceiros: a rede de teste, os pontos públicos de acesso a ela e a hospedagem. Se a rede não responder, a página mostra uma cópia guardada, com a data.
 - O contrato da cota recusa movimentações de valor zero, o que foge do padrão ERC-20. É de propósito: impede que um estranho grave "enviou 0 cotas" no histórico de outra carteira.
@@ -240,6 +240,7 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 
 - **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
 - **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
+- **P6 (demo): conferida (14h22).** Cada item de "Outras limitações" foi conferido na demo publicada. O link de volta tem 23.747 caracteres (formato `r2`). Gerar o primeiro comprovante baixou 6,06 MB: 4,43 MB só para abrir o pedido, a maior parte do motor de prova. Entrou a limitação do pedido guardado no navegador de quem pediu (PR 41). O aviso de grupo menor que 5 existe nas duas telas.
 - **P3 (extrato): resolvida (13h07).** A demo publicada lê a Sepolia; saíram os marcadores do resumo e da parte 1.
 - **P17, em parte:** a revisão independente do circuito foi feita pelo Nader em 01/12 (`docs/revisoes/circuito-01-12.md`: nenhum defeito que permita comprovar o que não é verdade). Continuam os dois marcadores de cada integrante confirmar ferramentas e o que conferiu.
 - **P11 (licenças): resolvida.** Conferido na Vercel: o primeiro deploy instalou sem o `sharp` e sem o `lightningcss` (ADR 0018). Licenças das ferramentas, conferidas nos repositórios: Foundry e nargo MIT ou Apache-2.0, bb Apache-2.0. Saíram os dois marcadores da P11.
