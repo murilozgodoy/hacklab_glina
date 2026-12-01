@@ -648,6 +648,7 @@ function ultimoSnapshot() external view returns (uint64);
 - Quantidades e valores sempre em **texto**, em unidades mínimas. Nunca usar ponto flutuante.
 - Ordenação: `bloco`, depois `logIndex`.
 - `impressao` é `null` para carteira sem cadeado.
+- `valores[id].motivo` (opcional): motivo da correção que criou a versão atual, lido de `ValorCota.motivoDe`. Só existe quando `corrigido` é verdadeiro. É texto da gestora: selo 🟡, escapado e cortado na tela.
 - `papeis` (opcional, só em cache gerado a partir da rede): `{ "ADMIN": ["0x..."], "EMISSOR": ["0x..."], "COMPLIANCE": ["0x..."] }`, as carteiras que hoje têm cada papel do `CotaToken`. É o dado de "quem pode mexer nas cotas" (ADR 0023). Bloquear uma carteira não tira os papéis dela.
 - Em `tentativasRecusadas`, `carteira` é sempre a carteira **bloqueada**, que pode ser quem enviou (`de`) ou quem receberia (`para`), porque o bloqueio vale nos dois sentidos. `bloco` e `timestamp` põem a tentativa no lugar certo da linha do tempo. O motivo é gravado pelo setup na hora do envio.
 - Tipos de anomalia: `EMISSAO_SEM_REFERENCIA`, `ORIGEM_DESCONHECIDA`, `DESTINO_SEM_CADASTRO`, `TENTATIVA_COM_BLOQUEIO`, `SALDO_DIVERGENTE`, `EVENTO_DUPLICADO`, `VALOR_DESATUALIZADO`.
@@ -1027,7 +1028,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 01/12, 00h20, por Murilo (PR 12: telas `/provar` e `/verificar` funcionando, ciclo testado num navegador sem janela, 24 de 24; PR 11: memória local de quem verifica). Antes: 30/11, 23h55, por Gabriel (tela `/cota` na main, `bd94f3e`); 23h45, Gabriel (ABIs na main, `25413da`).
+Última atualização: 01/12, 00h45, por Murilo (PR 13: `/provar` aceita `#carteira=`; motivo da correção no cache; pedidos da tela `/cota`). Antes: 01/12, 00h20, por Murilo (PR 12: telas `/provar` e `/verificar` funcionando, ciclo testado num navegador sem janela, 24 de 24; PR 11: memória local de quem verifica); 30/11, 23h55, por Gabriel (tela `/cota` na main, `bd94f3e`); 23h45, Gabriel (ABIs na main, `25413da`).
 
 | Peça | Dono | Estado | Próximo passo |
 | --- | --- | --- | --- |
