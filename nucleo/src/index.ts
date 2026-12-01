@@ -26,3 +26,4 @@ export * from "./tradutor";
 export * from "./anomalias";
 export * from "./eventos";
 export * from "./cache";
+export * from "./indexar";

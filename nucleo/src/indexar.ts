@@ -1,0 +1,146 @@
+// Indexador: lê a rede e devolve o cache da seção 6.2 (ADR 0015 e ADR 0026).
+// É a mesma função para o script (scripts/indexador.ts, que grava o cache.json) e para a
+// página conferir sozinha. Roda no navegador: nada de APIs do Node aqui.
+//
+// Hoje lê o CotaToken (eventos e saldos). Cadeados, valores e tentativas recusadas entram
+// por parâmetro, até a leitura dos contratos Cadeados e ValorCota ficar pronta.
+import { parseAbi } from "viem";
+import type { OpcoesAnomalias } from "./anomalias";
+import { montarCache } from "./cache";
+import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type OpcoesLeitura } from "./eventos";
+import { normalizarEndereco } from "./movimentos";
+import { reconstruirSaldos } from "./saldos";
+import type { Cache, Endereco, TentativaRecusada } from "./tipos";
+
+const ABI_SALDO = parseAbi(["function balanceOf(address carteira) view returns (uint256)"]);
+
+/** O pedaço do cliente público do viem que a leitura de saldos usa. */
+export type LeitorDeSaldo = {
+  readContract(chamada: {
+    address: Endereco;
+    abi: readonly unknown[];
+    functionName: string;
+    args?: readonly unknown[];
+    blockNumber?: bigint;
+  }): Promise<unknown>;
+};
+
+/**
+ * `balanceOf` de cada carteira NUM BLOCO CERTO: o mesmo em que a leitura dos eventos parou.
+ * Comparar o histórico até o bloco N com o saldo de outro bloco acusaria divergência falsa.
+ * Consulta que falha devolve `null` para aquela carteira (não é zero).
+ */
+export async function lerSaldosNoContrato(
+  leitor: LeitorDeSaldo,
+  cotaToken: Endereco,
+  carteiras: readonly string[],
+  bloco: bigint,
+  opcoes: { emParalelo?: number } = {},
+): Promise<Record<Endereco, bigint | null>> {
+  const unicas = [...new Set(carteiras.map(normalizarEndereco))].sort();
+  const saldos: Record<Endereco, bigint | null> = {};
+  const lote = Math.max(1, opcoes.emParalelo ?? 4); // poucas chamadas por vez: RPC público limita rajadas
+  for (let i = 0; i < unicas.length; i += lote) {
+    await Promise.all(
+      unicas.slice(i, i + lote).map(async (carteira) => {
+        try {
+          const saldo = await leitor.readContract({
+            address: cotaToken,
+            abi: ABI_SALDO,
+            functionName: "balanceOf",
+            args: [carteira],
+            blockNumber: bloco,
+          });
+          saldos[carteira] = typeof saldo === "bigint" && saldo >= 0n ? saldo : null;
+        } catch {
+          saldos[carteira] = null;
+        }
+      }),
+    );
+  }
+  return saldos;
+}
+
+export type ClienteDoIndexador = ClienteLeitura &
+  LeitorDeSaldo & {
+    getChainId: () => Promise<number>;
+    getCode: (pedido: { address: Endereco }) => Promise<string | undefined>;
+  };
+
+export type EntradaDoIndexador = {
+  cliente: ClienteDoIndexador;
+  rede: Cache["rede"];
+  contratos: Cache["contratos"];
+  /** Bloco de publicação do contrato: a leitura começa nele. */
+  blocoInicial: number;
+  /** Data e hora da geração, em ISO. */
+  geradoEm: string;
+  /** Cache anterior: a leitura continua do bloco seguinte ao `blocoFinal` dele, sem duplicar. */
+  anterior?: Cache;
+  impressoes?: Readonly<Record<string, string | null>>;
+  valores?: Cache["valores"];
+  tentativasRecusadas?: readonly TentativaRecusada[];
+  opcoesLeitura?: OpcoesLeitura;
+  opcoesAnomalias?: OpcoesAnomalias;
+};
+
+/**
+ * Lê os eventos confirmados, lê o saldo de cada carteira no mesmo bloco e monta o cache.
+ * Qualquer falha de consulta vira `ErroDeLeitura` (com `codigo`): o cache nunca é montado com
+ * dado faltando, e rede errada não passa por "sem eventos".
+ */
+export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
+  let chainId: number;
+  try {
+    chainId = await e.cliente.getChainId();
+  } catch (causa) {
+    throw new ErroDeLeitura("não foi possível consultar a rede", { cause: causa });
+  }
+  if (chainId !== e.rede.chainId) {
+    throw new ErroDeLeitura(`o RPC está na rede ${chainId}, e o esperado é ${e.rede.chainId}`, { codigo: "REDE_ERRADA" });
+  }
+
+  // Endereço sem contrato responde "nenhum evento" sem erro: confere antes.
+  let codigo: string | undefined;
+  try {
+    codigo = await e.cliente.getCode({ address: e.contratos.cotaToken });
+  } catch (causa) {
+    throw new ErroDeLeitura("não foi possível consultar o contrato", { cause: causa });
+  }
+  if (codigo === undefined || codigo === "0x") {
+    throw new ErroDeLeitura(`não há contrato no endereço ${e.contratos.cotaToken} nesta rede`, { codigo: "SEM_CONTRATO" });
+  }
+
+  const jaLido = e.anterior?.blocoFinal ?? e.blocoInicial - 1;
+  const leitura = await lerEventos(e.cliente, e.contratos, BigInt(jaLido + 1), undefined, e.opcoesLeitura);
+  const eventos = juntarEventos(e.anterior?.eventos ?? [], leitura.eventos);
+  const blocoFinal = Math.max(jaLido, leitura.ateBloco);
+
+  const carteiras = [...Object.keys(reconstruirSaldos(eventos)), ...Object.keys(e.impressoes ?? {})];
+  const lidos = blocoFinal < 0 ? {} : await lerSaldosNoContrato(e.cliente, e.contratos.cotaToken, carteiras, BigInt(blocoFinal));
+  const saldosOnChain: Record<string, bigint> = {};
+  const semResposta: string[] = [];
+  for (const [carteira, saldo] of Object.entries(lidos)) {
+    if (saldo === null) semResposta.push(carteira);
+    else saldosOnChain[carteira] = saldo;
+  }
+  if (semResposta.length > 0) {
+    throw new ErroDeLeitura(
+      `não foi possível ler o saldo de ${semResposta.length} de ${carteiras.length} carteiras no bloco ${blocoFinal}`,
+    );
+  }
+
+  return montarCache({
+    rede: e.rede,
+    contratos: e.contratos,
+    blocoInicial: e.blocoInicial,
+    blocoFinal,
+    geradoEm: e.geradoEm,
+    eventos,
+    saldosOnChain,
+    ...(e.impressoes ? { impressoes: e.impressoes } : {}),
+    ...(e.valores ? { valores: e.valores } : {}),
+    ...(e.tentativasRecusadas ? { tentativasRecusadas: e.tentativasRecusadas } : {}),
+    ...(e.opcoesAnomalias ? { opcoesAnomalias: e.opcoesAnomalias } : {}),
+  });
+}
