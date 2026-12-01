@@ -37,7 +37,12 @@ function log(
 }
 
 /** Cliente de mentira: guarda os logs e anota cada chamada. */
-function clienteFalso(logs: LogLido[], blocoAtual: number, falhar?: (de: bigint, ate: bigint) => boolean) {
+function clienteFalso(
+  logs: LogLido[],
+  blocoAtual: number,
+  falhar?: (de: bigint, ate: bigint) => boolean,
+  semFinalizado = false,
+) {
   const faixas: [bigint, bigint][] = [];
   const blocosConsultados: bigint[] = [];
   const cliente: ClienteLeitura = {
@@ -47,9 +52,14 @@ function clienteFalso(logs: LogLido[], blocoAtual: number, falhar?: (de: bigint,
       if (falhar?.(fromBlock, toBlock)) throw new Error("query returned more than 10000 results");
       return logs.filter((l) => l.blockNumber !== null && l.blockNumber >= fromBlock && l.blockNumber <= toBlock);
     },
-    getBlock: async ({ blockNumber }) => {
-      blocosConsultados.push(blockNumber);
-      return { timestamp: BigInt(T0) + blockNumber * 12n };
+    getBlock: async (pedido) => {
+      if ("blockTag" in pedido) {
+        if (semFinalizado) throw new Error("invalid block tag: finalized");
+        const finalizado = BigInt(blocoAtual - 85);
+        return { number: finalizado, timestamp: BigInt(T0) + finalizado * 12n };
+      }
+      blocosConsultados.push(pedido.blockNumber);
+      return { number: pedido.blockNumber, timestamp: BigInt(T0) + pedido.blockNumber * 12n };
     },
   };
   return { cliente, faixas, blocosConsultados };
@@ -143,7 +153,41 @@ describe("lerEventos", () => {
     log({ tx: 3, bloco: 2995, logIndex: 0 }, "Bloqueio", { carteira: MARIA, motivo: "revisão" }),
   ];
 
-  it("lê em faixas e só até o último bloco confirmado", async () => {
+  it("por padrão lê só até o bloco finalizado, em faixas de 2.000 (ADR 0026)", async () => {
+    const { cliente, faixas } = clienteFalso(logs, 3000);
+    const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
+
+    expect(faixas).toEqual([
+      [0n, 1999n],
+      [2000n, 2915n],
+    ]);
+    expect(leitura).toMatchObject({ deBloco: 0, ateBloco: 2915, blocoAtual: 3000, blocoSeguro: 2915 });
+    // o bloqueio do bloco 2995 ainda não está finalizado: fica de fora
+    expect(leitura.eventos.map((e) => e.id)).toEqual([`${tx(1)}:0`, `${tx(1)}:1`, `${tx(2)}:4`]);
+  });
+
+  it("RPC que não informa o bloco finalizado: margem fixa de 96 blocos", async () => {
+    const { cliente } = clienteFalso(logs, 3000, undefined, true);
+    const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
+    expect(leitura).toMatchObject({ ateBloco: 2904, blocoSeguro: 2904 });
+  });
+
+  it("com confirmacoes: 0 lê até a ponta e diz qual bloco já é seguro", async () => {
+    const { cliente } = clienteFalso(logs, 3000);
+    const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n, undefined, { confirmacoes: 0 });
+    expect(leitura).toMatchObject({ ateBloco: 3000, blocoSeguro: 2915 });
+    const aguardando = leitura.eventos.filter((e) => e.bloco > leitura.blocoSeguro);
+    expect(aguardando.map((e) => e.id)).toEqual([`${tx(3)}:0`]);
+  });
+
+  it("rede nova, mais curta que a margem: nada é seguro ainda e nada é lido", async () => {
+    const { cliente, faixas } = clienteFalso(logs, 40, undefined, true);
+    const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n);
+    expect(faixas).toEqual([]);
+    expect(leitura).toMatchObject({ eventos: [], ateBloco: -1, blocoSeguro: -1 });
+  });
+
+  it("com número de confirmações, lê em faixas até a ponta menos esse número", async () => {
     const { cliente, faixas } = clienteFalso(logs, 3000);
     const leitura = await lerEventos(cliente, { cotaToken: TOKEN }, 0n, undefined, {
       tamanhoFaixa: 1000n,

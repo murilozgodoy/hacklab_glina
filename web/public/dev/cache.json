@@ -1,0 +1,329 @@
+{
+  "aviso": "DADOS DE DESENVOLVIMENTO, FICTÍCIOS",
+  "rede": {
+    "chainId": 11155111,
+    "nome": "Sepolia",
+    "explorador": "https://sepolia.etherscan.io"
+  },
+  "contratos": {
+    "cotaToken": "0xc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+    "cadeados": "0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "valorCota": "0xc2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+  },
+  "blocoInicial": 9500000,
+  "blocoFinal": 9521600,
+  "geradoEm": "2026-11-30T12:00:00Z",
+  "decimals": 6,
+  "eventos": [
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000001:0",
+      "bloco": 9500010,
+      "logIndex": 0,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000001",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "quantidade": "1000000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000001:1",
+      "bloco": 9500010,
+      "logIndex": 1,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000001",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "quantidade": "1000000000",
+      "extra": {
+        "refPagamento": "0x00000000000000000000000000000000000000000000000000000000000003e9"
+      }
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000002:2",
+      "bloco": 9500010,
+      "logIndex": 2,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000002",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "quantidade": "200000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000002:3",
+      "bloco": 9500010,
+      "logIndex": 3,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000002",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "quantidade": "200000000",
+      "extra": {
+        "refPagamento": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000003:4",
+      "bloco": 9500010,
+      "logIndex": 4,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000003",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "quantidade": "25000000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000003:5",
+      "bloco": 9500010,
+      "logIndex": 5,
+      "timestamp": 1795780920,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000003",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "quantidade": "25000000000",
+      "extra": {
+        "refPagamento": "0x00000000000000000000000000000000000000000000000000000000000003eb"
+      }
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000004:0",
+      "bloco": 9500040,
+      "logIndex": 0,
+      "timestamp": 1795781280,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000004",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+      "quantidade": "80000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000004:1",
+      "bloco": 9500040,
+      "logIndex": 1,
+      "timestamp": 1795781280,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000004",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+      "quantidade": "80000000",
+      "extra": {
+        "refPagamento": "0x00000000000000000000000000000000000000000000000000000000000003ec"
+      }
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000005:0",
+      "bloco": 9507215,
+      "logIndex": 0,
+      "timestamp": 1795867380,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000005",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "quantidade": "600000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000005:1",
+      "bloco": 9507215,
+      "logIndex": 1,
+      "timestamp": 1795867380,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000005",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "quantidade": "600000000",
+      "extra": {
+        "refPagamento": "0x00000000000000000000000000000000000000000000000000000000000003ed"
+      }
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000006:0",
+      "bloco": 9507290,
+      "logIndex": 0,
+      "timestamp": 1795868280,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000006",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xe4973a901a68aa4b2332f4a66b9d16e043291743",
+      "para": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "quantidade": "100000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000007:3",
+      "bloco": 9507500,
+      "logIndex": 3,
+      "timestamp": 1795870800,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000007",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "para": "0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+      "quantidade": "40000000"
+    },
+    {
+      "id": "0xd500000000000000000000000000000000000000000000000000000000000008:0",
+      "bloco": 9507700,
+      "logIndex": 0,
+      "timestamp": 1795873200,
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000008",
+      "tipo": "BLOQUEIO",
+      "de": null,
+      "para": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "quantidade": "0",
+      "extra": {
+        "motivo": "revisão cadastral"
+      }
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000a:1",
+      "bloco": 9514420,
+      "logIndex": 1,
+      "timestamp": 1795953840,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000a",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+      "para": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "quantidade": "40000000"
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000b:0",
+      "bloco": 9514600,
+      "logIndex": 0,
+      "timestamp": 1795956000,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000b",
+      "tipo": "DESBLOQUEIO",
+      "de": null,
+      "para": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "quantidade": "0"
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000c:0",
+      "bloco": 9514660,
+      "logIndex": 0,
+      "timestamp": 1795956720,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000c",
+      "tipo": "TRANSFERENCIA",
+      "de": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "para": null,
+      "quantidade": "150000000"
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000c:1",
+      "bloco": 9514660,
+      "logIndex": 1,
+      "timestamp": 1795956720,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000c",
+      "tipo": "RESGATE",
+      "de": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "para": null,
+      "quantidade": "150000000"
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000d:2",
+      "bloco": 9514800,
+      "logIndex": 2,
+      "timestamp": 1795958400,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000d",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+      "para": null,
+      "quantidade": "80000000"
+    },
+    {
+      "id": "0xd50000000000000000000000000000000000000000000000000000000000000d:3",
+      "bloco": 9514800,
+      "logIndex": 3,
+      "timestamp": 1795958400,
+      "txHash": "0xd50000000000000000000000000000000000000000000000000000000000000d",
+      "tipo": "RESGATE",
+      "de": "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+      "para": null,
+      "quantidade": "80000000"
+    }
+  ],
+  "carteiras": {
+    "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d": {
+      "saldoOnChain": "150000000",
+      "saldoReconstruido": "150000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0227e02548b4872b69abb15badf9b92a93171a2d64c8e83e8ba7f8145b4aac25"
+    },
+    "0xd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0": {
+      "saldoOnChain": "0",
+      "saldoReconstruido": "0",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0": {
+      "saldoOnChain": "0",
+      "saldoReconstruido": "0",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0xe4973a901a68aa4b2332f4a66b9d16e043291743": {
+      "saldoOnChain": "1500000000",
+      "saldoReconstruido": "1500000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x1300535c4f2faac2ecf414941305443682a1d8a2a2c668b25adb0f040c042421"
+    },
+    "0xe9b1df7b47484276cb6a59fc061603aa5754ef19": {
+      "saldoOnChain": "25000000000",
+      "saldoReconstruido": "25000000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x25bce9cf2cf512c2165f235ba7bff3654f872821d3e24f7e24997400091aa2b5"
+    }
+  },
+  "valores": {
+    "1": {
+      "versao": 1,
+      "dataISO": "2026-11-30",
+      "precoCotaUSD6": "10200000",
+      "cambioBRLporUSD6": "5000000",
+      "corrigido": false
+    }
+  },
+  "tentativasRecusadas": [
+    {
+      "txHash": "0xd500000000000000000000000000000000000000000000000000000000000009",
+      "carteira": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup (dados de desenvolvimento)"
+    }
+  ],
+  "anomalias": [
+    {
+      "id": "A1",
+      "tipo": "EMISSAO_SEM_REFERENCIA",
+      "eventoId": "0xd500000000000000000000000000000000000000000000000000000000000002:3",
+      "carteira": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "detalhe": ""
+    },
+    {
+      "id": "A2",
+      "tipo": "DESTINO_SEM_CADASTRO",
+      "eventoId": "0xd500000000000000000000000000000000000000000000000000000000000007:3",
+      "carteira": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "detalhe": "contraparte=0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0"
+    },
+    {
+      "id": "A3",
+      "tipo": "ORIGEM_DESCONHECIDA",
+      "eventoId": "0xd50000000000000000000000000000000000000000000000000000000000000a:1",
+      "carteira": "0xe9b1df7b47484276cb6a59fc061603aa5754ef19",
+      "detalhe": "contraparte=0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0"
+    },
+    {
+      "id": "A4",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d",
+      "detalhe": "txHash=0xd500000000000000000000000000000000000000000000000000000000000009;fonte=script de setup (dados de desenvolvimento)"
+    }
+  ]
+}

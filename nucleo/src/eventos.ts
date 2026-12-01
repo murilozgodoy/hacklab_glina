@@ -2,8 +2,11 @@
 //
 // PENDENTE: `lerEventos` ainda não foi testado contra o CotaToken de verdade. Os testes de
 // hoje usam um cliente de mentira (test/eventos.test.ts). Falta o teste no Anvil, quando o
-// contrato do Gabriel chegar na main. O tamanho da faixa e o número de confirmações são
-// provisórios até sair a checagem dos RPCs públicos da Sepolia.
+// contrato do Gabriel chegar na main.
+//
+// Regras de leitura do ADR 0026 (RPCs públicos da Sepolia medidos em 30/11): só grava até o
+// bloco `finalized` (margem fixa de 96 blocos se o RPC não aceitar a etiqueta), faixas de
+// 2.000 blocos cortadas ao meio quando o RPC recusa, e erro nunca vira lista vazia.
 //
 // Este arquivo roda no navegador: nada de APIs do Node aqui.
 import { parseAbi } from "viem";
@@ -42,13 +45,22 @@ export type ClienteLeitura = {
     toBlock: bigint;
     strict: true;
   }) => Promise<readonly LogLido[]>;
-  getBlock: (pedido: { blockNumber: bigint }) => Promise<{ timestamp: bigint }>;
+  getBlock: (
+    pedido: { blockNumber: bigint } | { blockTag: "finalized" },
+  ) => Promise<{ number: bigint | null; timestamp: bigint }>;
 };
 
 export type OpcoesLeitura = {
-  /** Quantos blocos esperar antes de aceitar um evento (contra reorganizações). Padrão: 5. */
-  confirmacoes?: number;
-  /** Quantos blocos por consulta. RPC público tem limite. Padrão: 1000. */
+  /**
+   * Até onde ler, contra reorganizações da rede.
+   * "finalizado" (padrão): só até o bloco finalizado, uns 17 minutos atrás da ponta na Sepolia.
+   * Número: quantos blocos ficar atrás da ponta. Use 0 no Anvil ou para ler os eventos que
+   * ainda aguardam confirmação (compare o bloco de cada um com `blocoSeguro`).
+   */
+  confirmacoes?: number | "finalizado";
+  /** Margem em blocos quando o RPC não informa o bloco finalizado. Padrão: 96. */
+  margemSemFinalizado?: number;
+  /** Quantos blocos por consulta. RPC público tem limite. Padrão: 2000. */
   tamanhoFaixa?: bigint;
   /** Se o RPC recusar uma faixa, ela é dividida ao meio até este tamanho. Padrão: 10. */
   faixaMinima?: bigint;
@@ -62,6 +74,11 @@ export type LeituraDeEventos = {
   ateBloco: number;
   /** Bloco mais recente da rede na hora da leitura. */
   blocoAtual: number;
+  /**
+   * Último bloco que não muda mais: o finalizado ou, se o RPC não informar, a ponta menos a
+   * margem. Evento em bloco acima deste ainda está "aguardando confirmação". -1: nenhum ainda.
+   */
+  blocoSeguro: number;
 };
 
 /** A consulta falhou. É diferente de "não há eventos", que devolve lista vazia. */
@@ -72,8 +89,8 @@ export class ErroDeLeitura extends Error {
   }
 }
 
-export const CONFIRMACOES_PADRAO = 5;
-export const TAMANHO_FAIXA_PADRAO = 1000n;
+export const MARGEM_SEM_FINALIZADO_PADRAO = 96;
+export const TAMANHO_FAIXA_PADRAO = 2000n;
 export const FAIXA_MINIMA_PADRAO = 10n;
 
 /** Corta [de, ate] em pedaços de até `tamanho` blocos. */
@@ -165,7 +182,7 @@ export function juntarEventos(antigos: readonly Evento[], novos: readonly Evento
  * o que for menor).
  *
  * - Em faixas, porque RPC público limita o tamanho da consulta. Faixa recusada é dividida ao meio.
- * - Só blocos com `confirmacoes` blocos por cima. No Anvil, usar `confirmacoes: 0`.
+ * - Por padrão, só até o bloco finalizado (ADR 0026). No Anvil, usar `confirmacoes: 0`.
  * - Id de cada evento: `txHash:logIndex`. Log repetido ou removido não entra.
  * - Falha de rede vira `ErroDeLeitura`. Lista vazia quer dizer que não há eventos.
  */
@@ -176,7 +193,8 @@ export async function lerEventos(
   ateBloco?: bigint,
   opcoes: OpcoesLeitura = {},
 ): Promise<LeituraDeEventos> {
-  const confirmacoes = BigInt(opcoes.confirmacoes ?? CONFIRMACOES_PADRAO);
+  const confirmacoes = opcoes.confirmacoes ?? "finalizado";
+  const margem = BigInt(opcoes.margemSemFinalizado ?? MARGEM_SEM_FINALIZADO_PADRAO);
   const tamanhoFaixa = opcoes.tamanhoFaixa ?? TAMANHO_FAIXA_PADRAO;
   const faixaMinima = opcoes.faixaMinima ?? FAIXA_MINIMA_PADRAO;
 
@@ -186,7 +204,17 @@ export async function lerEventos(
   } catch (causa) {
     throw new ErroDeLeitura("não foi possível consultar o bloco atual da rede", { cause: causa });
   }
-  const confirmado = blocoAtual - confirmacoes;
+  // Bloco finalizado. RPC que não aceita a etiqueta (ou falha nela) cai na margem fixa.
+  let blocoSeguro = blocoAtual - margem;
+  try {
+    const finalizado = (await cliente.getBlock({ blockTag: "finalized" })).number;
+    if (finalizado !== null) blocoSeguro = finalizado;
+  } catch {
+    // fica com a margem fixa
+  }
+  if (blocoSeguro < -1n) blocoSeguro = -1n;
+
+  const confirmado = confirmacoes === "finalizado" ? blocoSeguro : blocoAtual - BigInt(confirmacoes);
   const fim = ateBloco !== undefined && ateBloco < confirmado ? ateBloco : confirmado;
 
   async function lerFaixa(de: bigint, ate: bigint): Promise<LogLido[]> {
@@ -242,5 +270,6 @@ export async function lerEventos(
     deBloco: Number(deBloco),
     ateBloco: Number(fim < deBloco ? deBloco - 1n : fim),
     blocoAtual: Number(blocoAtual),
+    blocoSeguro: Number(blocoSeguro),
   };
 }
