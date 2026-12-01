@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { Icone } from "@/components/Icone";
+import { previaDoSite } from "@/lib/metadados";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -32,6 +33,8 @@ export async function generateMetadata({
   return {
     title: { default: t("marca"), template: `%s · ${t("marca")}` },
     description: t("descricao"),
+    // Prévia de link padrão (WhatsApp, e-mail), com o aviso de dados fictícios (lib/metadados.ts).
+    openGraph: await previaDoSite(locale),
     formatDetection: { telephone: false, address: false, email: false },
   };
 }
