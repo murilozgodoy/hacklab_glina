@@ -246,18 +246,33 @@ export function Provador({ locale }: { locale: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pronto]);
 
+  const dicaDoPedido = semDados ? null : !pronto ? t("estadoPreparando") : colado.trim() === "" ? t("dica.colarVazio") : null;
+  const dicaDoGerar = semDados ? null : !pronto ? t("estadoPreparando") : escolhido === null ? t("dica.semCarteira") : null;
+
   const linkDoComprovante = feito && typeof window !== "undefined" ? `${window.location.origin}/${locale}/verificar#${feito.codigo}` : "";
 
   return (
     <div className={estilos.bloco}>
       <h1>{t("titulo")}</h1>
       <p>{t("explicacao")}</p>
-      {origem === "desenvolvimento" && <p className={estilos.aviso}>{tc("dadosDeDesenvolvimento")}</p>}
-      {isolamento === "sem-isolamento" && <p className={estilos.aviso}>{tc("semIsolamento")}</p>}
-      {!pronto && <p role="status">{tc("preparando")}</p>}
-      {semDados && (
-        <p role="alert" className={estilos.aviso} data-campo="sem-dados">
-          {tc("semDados")}
+      {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
+      {semDados ? (
+        <p role="alert" className="caixa-aviso" data-campo="sem-dados">
+          <span>{tc("semDados")}</span>
+        </p>
+      ) : (
+        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+          {pronto ? t("estadoPronto") : t("estadoPreparando")}
+        </p>
+      )}
+      {origem === "desenvolvimento" && (
+        <p className="caixa-aviso">
+          <span>{tc("dadosDeDesenvolvimento")}</span>
+        </p>
+      )}
+      {isolamento === "sem-isolamento" && (
+        <p className="caixa-aviso">
+          <span>{tc("semIsolamento")}</span>
         </p>
       )}
 
@@ -275,11 +290,21 @@ export function Provador({ locale }: { locale: string }) {
               <label htmlFor="pedido">{t("colarPedido")}</label>
               <textarea id="pedido" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
             </div>
-            <p>
-              <button type="submit" className="botao botao-primario" disabled={!pronto || semDados || abrindo || colado.trim() === ""}>
+            <p className={estilos.acao}>
+              <button
+                type="submit"
+                className="botao botao-primario"
+                disabled={!pronto || semDados || abrindo || colado.trim() === ""}
+                aria-describedby={dicaDoPedido ? "dica-abrir" : undefined}
+              >
                 {t("abrirPedido")}
               </button>
             </p>
+            {dicaDoPedido && (
+              <p id="dica-abrir" className={estilos.dica}>
+                {dicaDoPedido}
+              </p>
+            )}
           </form>
           {pedidosDaqui.length > 0 && (
             <div className={estilos.bloco} data-campo="pedidos-daqui">
@@ -308,15 +333,15 @@ export function Provador({ locale }: { locale: string }) {
       )}
 
       {falha && (
-        <p role="alert" className={estilos.aviso} data-campo="falha" data-codigo={falha}>
-          {tc(`falha.${falha}`)}
+        <p role="alert" className="caixa-aviso caixa-aviso-erro" data-campo="falha" data-codigo={falha}>
+          <span>{tc(`falha.${falha}`)}</span>
         </p>
       )}
 
       {aberto && (
         <section className="cartao" data-campo="pedido">
           <div className={estilos.bloco}>
-            <p className={estilos.resultado}>
+            <p className={estilos.resumoDoPedido}>
               {t("pediram", {
                 comparacao: comparacao(aberto.dados.estrito),
                 valor: formatarReais(aberto.dados.valorBRL6, locale),
@@ -325,24 +350,30 @@ export function Provador({ locale }: { locale: string }) {
               })}
             </p>
             {grupo !== null && (
-              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? estilos.aviso : undefined}>
-                {t("grupo", { n: grupo })}
-                {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
+              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.suave}>
+                <span>
+                  {t("grupo", { n: grupo })}
+                  {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
+                </span>
               </p>
             )}
             {carteiraSemExemplo && (
-              <p role="status" className={estilos.aviso} data-campo="carteira-sem-exemplo">
-                {t("carteiraSemExemplo")}
+              <p role="status" className="caixa-aviso" data-campo="carteira-sem-exemplo">
+                <span>{t("carteiraSemExemplo")}</span>
               </p>
             )}
 
-            {exemplos !== null && exemplos.length === 0 && <p className={estilos.aviso}>{t("semExemplos")}</p>}
+            {exemplos !== null && exemplos.length === 0 && (
+              <p className="caixa-aviso">
+                <span>{t("semExemplos")}</span>
+              </p>
+            )}
             {exemplos !== null && exemplos.length > 0 && (
               <>
                 <fieldset className={estilos.opcoes} disabled={gerando}>
                   <legend>{t("escolha")}</legend>
                   {exemplos.map((e) => (
-                    <label key={e.rotulo} className={estilos.opcao}>
+                    <label key={e.rotulo} className="escolha">
                       <input
                         type="radio"
                         name="exemplo"
@@ -361,21 +392,32 @@ export function Provador({ locale }: { locale: string }) {
                   ))}
                 </fieldset>
                 <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
-                <p>
-                  <button type="button" className="botao botao-primario" disabled={!pronto || semDados || gerando || escolhido === null} onClick={gerar}>
+                <p className={estilos.acao}>
+                  <button
+                    type="button"
+                    className="botao botao-primario"
+                    disabled={!pronto || semDados || gerando || escolhido === null}
+                    aria-describedby={dicaDoGerar ? "dica-gerar" : undefined}
+                    onClick={gerar}
+                  >
                     {gerando ? t("gerando") : t("gerar")}
                   </button>
                 </p>
+                {dicaDoGerar && (
+                  <p id="dica-gerar" className={estilos.dica}>
+                    {dicaDoGerar}
+                  </p>
+                )}
               </>
             )}
             {etapa && gerando && (
-              <p role="status">
-                {tc(`etapa.${etapa}`)} <progress aria-label={tc(`etapa.${etapa}`)} />
+              <p role="status" className="carregando">
+                {tc(`etapa.${etapa}`)}
               </p>
             )}
             {situacao && (
-              <p role="alert" className={estilos.aviso} data-campo="situacao" data-codigo={situacao}>
-                {t(`situacao.${situacao}`)}
+              <p role="alert" className="caixa-aviso caixa-aviso-erro" data-campo="situacao" data-codigo={situacao}>
+                <span>{t(`situacao.${situacao}`)}</span>
               </p>
             )}
           </div>

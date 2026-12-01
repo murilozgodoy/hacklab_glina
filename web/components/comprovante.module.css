@@ -1,4 +1,6 @@
-/* Telas /provar e /verificar. Só tokens do globals.css; celular primeiro. */
+/* Telas /provar e /verificar. Só tokens do globals.css; celular primeiro.
+   Avisos usam .caixa-aviso e .caixa-aviso-erro do globals (borda inteira, sem faixa lateral);
+   chips de escolha usam .escolha; espera usa .carregando. */
 .bloco {
   display: grid;
   gap: var(--e3);
@@ -14,35 +16,12 @@
   border: 0;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 .opcoes legend {
   padding: 0;
   margin-bottom: var(--e2);
   font-weight: 600;
-}
-.opcao {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  min-height: var(--toque);
-  padding: 0 var(--e3);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
-  background: var(--superficie);
-}
-/* O estilo global dá largura total e altura de toque a todo input: no botão de opção, não. */
-.opcao input {
-  width: 1.25rem;
-  height: 1.25rem;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  flex: none;
-  accent-color: var(--destaque);
-}
-.opcao:has(input:checked) {
-  border-color: var(--destaque);
-  background: var(--destaque-fundo);
 }
 .texto {
   width: 100%;
@@ -58,7 +37,7 @@
   width: 100%;
   min-height: 6.5rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8rem;
+  font-size: max(16px, 0.8rem); /* abaixo de 16px o iPhone dá zoom ao tocar */
   word-break: break-all;
 }
 .linha {
@@ -67,30 +46,9 @@
   align-items: center;
   gap: var(--e2);
 }
-.resultado {
-  padding: var(--e4);
-  border-radius: var(--raio);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-.sim {
-  background: var(--comprovado-fundo);
-  color: var(--comprovado);
-}
-.nao {
-  background: var(--nao-confirmado-fundo);
-  color: var(--nao-confirmado);
-}
-.aviso {
-  padding: var(--e3);
-  border-radius: var(--raio-p);
-  background: var(--informado-fundo);
-  color: var(--texto);
-}
 .suave {
   color: var(--suave);
-  font-size: 0.9rem;
+  font-size: var(--t-apoio);
 }
 .lista {
   margin: 0;
@@ -104,6 +62,7 @@
   align-items: center;
   cursor: pointer;
   font-weight: 600;
+  color: var(--destaque);
 }
 .detalhes > div {
   display: grid;
@@ -119,7 +78,266 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.neutro {
-  background: var(--informado-fundo);
+
+/* ---------- espera e dicas ---------- */
+
+/* Linha de estado no topo: mesma altura com o indicador girando e depois de pronto,
+   para a página não pular quando a preparação termina. */
+.estado {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  margin: 0 0 var(--e4);
+  color: var(--suave);
+}
+/* O que falta para o botão funcionar, logo abaixo dele (ligado por aria-describedby). */
+.dica {
+  margin: calc(-1 * var(--e2)) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.acao {
+  margin: 0;
+}
+
+/* ---------- campo de valor em reais ---------- */
+
+.reais {
+  display: flex;
+  align-items: stretch;
+  max-width: 22rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  transition: border-color var(--rapido) var(--curva), box-shadow var(--rapido) var(--curva);
+}
+.reais:hover {
+  border-color: var(--borda-forte);
+}
+.reais:focus-within {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 4px var(--destaque-fundo);
+}
+.prefixo {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--e3) 0 var(--e4);
+  color: var(--suave);
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* O campo fica sem borda própria: a moldura é a do .reais, com o R$ dentro dela. */
+.reais input {
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+  font-size: max(18px, 1.15rem);
+  font-weight: 600;
+}
+.reais input:focus {
+  box-shadow: none;
+  outline: none;
+}
+.eco {
+  margin: 0;
+  min-height: 1.55em; /* uma linha reservada: o eco aparece e some sem empurrar nada */
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.eco strong {
   color: var(--texto);
+}
+
+/* ---------- atalho da demonstração ---------- */
+
+.atalho {
+  display: grid;
+  gap: var(--e2);
+  margin: 0 0 var(--e5);
+  padding: var(--e4) var(--e5);
+  border: 1px dashed var(--borda-forte);
+  border-radius: var(--raio);
+  background: var(--destaque-fundo);
+}
+.atalho h2 {
+  font-size: var(--t-h3);
+  margin: 0;
+}
+.atalho p {
+  margin: 0;
+}
+.atalho .botao {
+  justify-self: start;
+}
+
+/* ---------- pedido visto por quem comprova ---------- */
+
+.resumoDoPedido {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+/* ---------- resultado com cara de certidão ---------- */
+
+.certidao {
+  display: grid;
+  gap: var(--e4);
+  padding: var(--e5);
+  border: 1.5px solid var(--borda-forte);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+@media (min-width: 640px) {
+  .certidao {
+    padding: var(--e6);
+  }
+}
+.certidao[data-veredito="sim"] {
+  border-color: color-mix(in oklch, var(--comprovado) 45%, transparent);
+}
+.certidao[data-veredito="nao"] {
+  border-color: color-mix(in oklch, var(--nao-confirmado) 45%, transparent);
+}
+.certidao[data-veredito="indeterminado"] {
+  background: var(--superficie-2);
+}
+.cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 56px;
+}
+.icone {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.certidao[data-veredito="sim"] .icone {
+  color: var(--comprovado);
+}
+.certidao[data-veredito="nao"] .icone {
+  color: var(--nao-confirmado);
+}
+.certidao[data-veredito="indeterminado"] .icone {
+  color: var(--suave);
+}
+/* var() não vale em atributo de SVG: a cor do traço vem daqui. */
+.desenho {
+  stroke: var(--superficie);
+}
+.pontos {
+  fill: var(--superficie);
+}
+/* O ✓ se desenha uma vez, quando o resultado chega. Sem movimento, ele já nasce desenhado. */
+.traco {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .certidao[data-veredito="sim"] .traco {
+    animation: desenha 400ms var(--curva-expo) 120ms both;
+  }
+}
+@keyframes desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.lina {
+  margin-left: auto;
+  flex: none;
+  width: 56px;
+  height: auto; /* proporção do kit mantida */
+}
+.frase {
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* O símbolo da frase continua no texto (leitor de tela e cópia), mas quem vê enxerga o desenho. */
+.glifo {
+  font-size: 0;
+}
+.carimbo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e5);
+  justify-self: start;
+  margin: 0;
+  padding: var(--e2) var(--e4);
+  border: 1.5px dashed currentColor;
+  border-radius: 8px;
+  color: var(--comprovado);
+  transform: rotate(-1.2deg);
+}
+.carimbo div {
+  display: grid;
+}
+.carimbo dt {
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.carimbo dd {
+  margin: 0;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.explicacaoDoResultado {
+  margin: 0;
+}
+
+/* "O que quem pediu não viu": o lugar de cada dado, tampado */
+.naoViu {
+  display: grid;
+  gap: var(--e3);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--borda);
+}
+.naoViu h3 {
+  margin: 0;
+  font-size: var(--t-apoio);
+  color: var(--suave);
+  letter-spacing: 0.01em;
+}
+.naoViu ul {
+  display: grid;
+  gap: var(--e3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.naoViu li {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e3);
+}
+.tampa {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--superficie-2) 0 6px,
+    var(--borda) 6px 8px
+  );
+}
+.naoViu li:nth-child(1) .tampa {
+  width: 85%;
+}
+.naoViu li:nth-child(2) .tampa {
+  width: 45%;
+}
+.naoViu li:nth-child(3) .tampa {
+  width: 70%;
 }

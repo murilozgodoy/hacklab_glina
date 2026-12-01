@@ -59,7 +59,13 @@
     "grupo": "Naquela data, {n, plural, one {# carteira tinha} other {# carteiras tinham}} pelo menos esse valor. Quanto mais, mais difícil saber quem você é.",
     "grupoPequeno": "Atenção: são menos de 5. Quem pediu pode deduzir quem você é.",
     "carteiraSemExemplo": "A carteira que você estava vendo não tem segredo de demonstração neste site. Escolha uma das carteiras de exemplo.",
-    "tempoSemMedida": "Gerado neste aparelho."
+    "tempoSemMedida": "Gerado neste aparelho.",
+    "estadoPreparando": "Preparando o cálculo neste aparelho. Leva poucos segundos.",
+    "estadoPronto": "Pronto. Tudo é calculado neste aparelho.",
+    "dica": {
+      "colarVazio": "Cole o link ou o código do pedido para abrir.",
+      "semCarteira": "Escolha uma carteira de exemplo para continuar."
+    }
   },
   "verificar": {
     "titulo": "Conferir um comprovante",
@@ -83,8 +89,8 @@
     "colar": "Cole aqui o link ou o comprovante que você recebeu",
     "conferir": "Conferir",
     "conferindo": "Conferindo…",
-    "confirmado": "✓ Confirmado: tem {comparacao} {valor} em cotas em {data}. Motivo: {motivo}.",
-    "naoConfirmado": "✗ Não confirmado.",
+    "confirmado": "<marca>✓ </marca>Confirmado: tem {comparacao} {valor} em cotas em {data}. Motivo: {motivo}.",
+    "naoConfirmado": "<marca>✗ </marca>Não confirmado.",
     "comoFunciona": {
       "titulo": "Como isso funciona?",
       "frase": "Quem gerou este comprovante conhece o segredo de um cadeado registrado que tinha {comparacao} {cotas} cotas na foto de {data}. Não revelou qual cadeado é.",
@@ -108,7 +114,34 @@
     },
     "naoConferido": "Não foi possível conferir agora.",
     "ultimoPedido": "Seu último pedido",
-    "resumoPedidoSemData": "Você pediu: {comparacao} {valor} em cotas. Motivo: {motivo}."
+    "resumoPedidoSemData": "Você pediu: {comparacao} {valor} em cotas. Motivo: {motivo}.",
+    "estadoPreparando": "Preparando a conferência neste aparelho. Leva poucos segundos.",
+    "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
+    "prefixoReais": "R$",
+    "valorLido": "Valor do pedido: {valor}",
+    "valorIlegivel": "Escreva só o número, como 60000 ou 60.000,00.",
+    "dica": {
+      "valorVazio": "Escreva o valor em reais para continuar.",
+      "colarVazio": "Cole o link ou o comprovante para conferir."
+    },
+    "atalho": {
+      "titulo": "Ver o ciclo inteiro em 30 segundos",
+      "texto": "Preenche um pedido de exemplo: aluguel, pelo menos R$ 60.000. Depois, toque em “Fazer as duas partes nesta tela” para comprovar e conferir aqui mesmo.",
+      "botao": "Preparar o pedido de exemplo"
+    },
+    "certidao": {
+      "seloSim": "Conferido com o registro público",
+      "seloNao": "Não foi possível confirmar",
+      "data": "Data",
+      "motivo": "Motivo"
+    },
+    "naoViu": {
+      "titulo": "O que quem pediu não viu",
+      "carteira": "Carteira",
+      "saldo": "Saldo exato",
+      "historico": "Histórico de movimentações",
+      "oculto": "fica em segredo"
+    }
   },
   "diagnostico": {
     "titulo": "Diagnóstico do comprovante",

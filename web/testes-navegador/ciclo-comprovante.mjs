@@ -69,13 +69,13 @@ await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const frase = await pagina.locator("[data-campo=resultado] p").first().innerText();
 ok("quem pediu vê CONFIRMADO", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim", frase);
 ok("a frase é a da seção 4.7", frase === "✓ Confirmado: tem pelo menos R$ 60.000 em cotas em 30/11/2026. Motivo: aluguel.", frase);
-ok("o bloco 'o que este comprovante não mostra' aparece com 6 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 6);
+ok("o bloco 'o que este comprovante não mostra' aparece com 7 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 7);
 const textoVerificar = await pagina.locator("main").innerText(); // detalhes fechados: só a tela principal
 const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
 ok("tela principal de /verificar sem palavra técnica", !proibidas.test(textoVerificar), (textoVerificar.match(proibidas) ?? [""])[0]);
 ok("tela principal de /provar sem palavra técnica", !proibidas.test(textoProvar), (textoProvar.match(proibidas) ?? [""])[0]);
 await pagina.screenshot({ path: `${PASTA}/3-confirmado.png`, fullPage: true });
-await pagina.locator("details summary").click();
+await pagina.locator("main details summary").click();
 const itens = await pagina.locator("[data-item]").evaluateAll((l) => l.map((e) => `${e.dataset.item}:${e.dataset.ok}`));
 ok("as 5 conferências passaram", itens.length === 5 && itens.every((i) => i.endsWith(":sim")), itens.join(" "));
 const grupo = await pagina.locator("[data-campo=grupo]").getAttribute("data-tamanho");
@@ -117,7 +117,7 @@ const codigoAdulterado = await pagina.locator("[data-campo=resultado] [data-codi
 ok("comprovante adulterado: NÃO confirmado", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "nao", codigoAdulterado);
 
 // 3b. Não confirmado não pode afirmar nada: sem a frase "conhece o segredo…" nem o grupo, nem aviso de repetição
-await pagina.locator("details summary").click();
+await pagina.locator("main details summary").click();
 ok("não confirmado: os detalhes não afirmam que a pessoa tem as cotas",
   (await pagina.locator("[data-campo=frase]").count()) === 0 && (await pagina.locator("[data-campo=grupo]").count()) === 0 && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 0);
 

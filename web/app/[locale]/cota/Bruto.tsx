@@ -37,7 +37,7 @@ export async function TabelaBruta({ frase }: { frase: FraseNaTela }) {
               <td>
                 <code>{b.valor}</code>
               </td>
-              <td>{te(`bruto.trecho.${usado ? b.trecho : "nenhum"}`)}</td>
+              <td data-rotulo={te("bruto.naFrase")}>{te(`bruto.trecho.${usado ? b.trecho : "nenhum"}`)}</td>
             </tr>
           );
         })}

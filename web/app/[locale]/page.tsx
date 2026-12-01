@@ -41,8 +41,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
     <main id="conteudo" className={c.pagina}>
       <section className={s.abertura} aria-labelledby="titulo">
         {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena (25 KB) */}
-        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={180} height={270} alt="" />
-        <p className={c.rotulo}>{t("rotulo")}</p>
+        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={220} height={330} alt="" />
         <h1 id="titulo" className={s.titulo}>
           {t("titulo")}
         </h1>
@@ -168,7 +167,8 @@ async function PassoDoCiclo({
           <blockquote>
             <p>{t(`passo.${passo}.texto`)}</p>
           </blockquote>
-          <figcaption className={c.rotulo}>{t("lina")}</figcaption>
+          {/* Quem fala é a Lina: dito ao leitor de tela, sem repetir o nome na vista a cada passo. */}
+          <figcaption className="so-leitor">{t("lina")}</figcaption>
         </figure>
 
         {f && exemplo ? (
@@ -186,7 +186,7 @@ async function PassoDoCiclo({
               </p>
             </div>
 
-            <details className={c.bruto} open={passo === "confere"}>
+            <details className={c.bruto}>
               <summary>{t("noRegistro")}</summary>
               <TabelaBruta frase={f} />
               {conta && (
