@@ -300,6 +300,12 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 - **A foto vale para o bloco em que foi tirada,** não para agora. Carteira bloqueada não entra na foto, e a tela do extrato não oferece o comprovante a ela.
 - **O contrato recusa movimentação de valor zero,** o que foge do padrão ERC-20. Foi de propósito, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira.
 
+## Licença
+
+O código deste repositório está sob a licença MIT (arquivo [`LICENSE`](LICENSE)), em nome dos três integrantes do time: Gabriel Rosa, Murilo Godoy e Nader Taha.
+
+Não estão sob essa licença, e seguem a de quem os fez: as bibliotecas instaladas (seção "Licenças: saída do verificador"), as bibliotecas em `contracts/lib/`, as imagens da Lina, que são da Glina, e os dois arquivos de parâmetros de criptografia em `web/public/crs/`. Os detalhes de cada um estão na tabela abaixo.
+
 ## Componentes de terceiros que não são pacotes
 
 | Arquivo | O que é | Origem | Licença |

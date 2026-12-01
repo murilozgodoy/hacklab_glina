@@ -57,14 +57,14 @@ Notas para o time:
 | Campo | Estado | O que falta |
 | --- | --- | --- |
 | Vídeo (até 3 minutos) | PENDENTE (P9) | Gravar pelo roteiro da seção 14 do `CLAUDE.md`, com legendas, mostrando a demo de verdade. Subir como não listado no YouTube, nunca privado, e abrir em aba anônima. Na quarta à noite entra um vídeo rascunho para garantir o selo "Projeto enviado"; na sexta ele é trocado pelo final. Sem link neste campo, o selo não aparece. |
-| Repositório público | https://github.com/murilozgodoy/hacklab_glina | Abre sem login (conferido em 01/12). README com os 11 itens da seção 15, ADR 0018 conferido na Vercel, nenhuma chave nem `.env` no histórico. Falta só o arquivo `LICENSE` na raiz (P10), que depende de decidir os titulares. |
+| Repositório público | https://github.com/murilozgodoy/hacklab_glina | Abre sem login (conferido em 01/12). README com os 11 itens da seção 15, ADR 0018 conferido na Vercel, nenhuma chave nem `.env` no histórico. Arquivo `LICENSE` (MIT, em nome dos três integrantes) na raiz desde 01/12. |
 | Demo | https://hacklab-glina.vercel.app | No ar desde 01/12 (Vercel, raiz `web/`, lendo a Sepolia). Conferido em 01/12: todas as páginas abrem sem login; isolamento só em `/provar`, `/verificar` e `/diagnostico`; ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade. Falta: celular, link no WhatsApp, e congelar o deploy na sexta às 20h. |
 
 ---
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 17h27: 15.211 caracteres com os 7 marcadores `[PENDENTE]`; 14.841 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 159 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 17h34: 15.204 caracteres com os 6 marcadores `[PENDENTE]`; 14.874 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 126 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -183,7 +183,7 @@ Tudo é fictício e roda só em rede de teste.
 
 COMPONENTES DE TERCEIROS E LICENÇAS
 
-Nosso código: licença MIT. [PENDENTE P10: criar o arquivo LICENSE]
+Nosso código: licença MIT (arquivo LICENSE no repositório).
 No site e nos contratos:
 - Next.js 16.4.6, React 19.3.1, next-intl 4.16.2, viem 2.58.8 e @aztec-foundation/bb.js 6.0.0: MIT.
 - @noir-lang/noir_js 1.0.0: MIT ou Apache-2.0.
@@ -242,6 +242,7 @@ Na demo, nenhuma IA gera texto nem calcula números. As frases do extrato e do c
 
 - **P6 (demo): no ar** em https://hacklab-glina.vercel.app, com o deploy feito pelo Murilo. Na demo, lendo a Sepolia: ciclo do comprovante 36 de 36 e jornada do extrato 6 de 6 num navegador de verdade, e todos os nomes de botão do roteiro de 1 minuto conferidos. Saíram os marcadores da P6 no roteiro e nas tecnologias. Fica o de "outras limitações", para conferir na versão final.
 - **P12 (idiomas):** o inglês e o espanhol existem (Nader, 01/12). Falta só a revisão de uma pessoa do time.
+- **P10 (repositório): resolvida (17h34).** Arquivo `LICENSE` criado: MIT, em nome de Gabriel Rosa, Murilo Godoy e Nader Taha, com o ok do Murilo. O README ganhou a seção "Licença", que diz o que não está sob ela (bibliotecas, Lina, parâmetros de criptografia).
 - **P6 (demo): conferida (14h22).** Cada item de "Outras limitações" foi conferido na demo publicada. O link de volta tem 23.747 caracteres (formato `r2`). Gerar o primeiro comprovante baixou 6,06 MB: 4,43 MB só para abrir o pedido, a maior parte do motor de prova. Entrou a limitação do pedido guardado no navegador de quem pediu (PR 41). O aviso de grupo menor que 5 existe nas duas telas.
 - **P3 (extrato): resolvida (13h07).** A demo publicada lê a Sepolia; saíram os marcadores do resumo e da parte 1.
 - **P17, em parte:** a revisão independente do circuito foi feita pelo Nader em 01/12 (`docs/revisoes/circuito-01-12.md`: nenhum defeito que permita comprovar o que não é verdade). Continuam os dois marcadores de cada integrante confirmar ferramentas e o que conferiu.
