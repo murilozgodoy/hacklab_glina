@@ -1,0 +1,789 @@
+// Setup de ponta a ponta numa rede local (Anvil, do Foundry), com os três contratos de verdade.
+// Roda o setup inteiro (com duas quedas simuladas no meio e uma corrida pela impressão de um
+// cadeado), confere a rede e depois passa os dados pelo motor do nucleo/ (indexar, anomalias,
+// tradutor, foto). Se o motor e os dados do setup discordarem, o teste falha: não se ajusta
+// nenhum dos dois lados aqui.
+//
+// Sobe o PRÓPRIO Anvil, numa porta livre, e o encerra pelo PID (outras sessões também usam Anvil).
+// Precisa de `anvil` e `forge`. Sem eles, o teste é pulado (e avisa). Nunca toca rede pública.
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  campoParaHex,
+  diaEmBrasilia,
+  fotoDoCache,
+  grupoDeAnonimato,
+  hexParaCampo,
+  impressao,
+  indexar,
+  localizarNaFoto,
+  reconstruirSaldos,
+  traduzir,
+  type Cache,
+  type Endereco,
+  type TentativaRecusada,
+} from "@hacklab/nucleo";
+import { createPublicClient, createTestClient, createWalletClient, http, parseEther, type Abi, type Hex } from "viem";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { lerArtefatos } from "../setup/contratos";
+import type { Estado } from "../setup/estado";
+import { executarSetup, FONTE_DAS_TENTATIVAS, type OpcoesDoSetup, type Relatorio } from "../setup/executar";
+import { montarPlano, ROTULOS, type CarteiraDoPlano } from "../setup/plano";
+import { dadosDoRevert } from "../setup/rede";
+import { derivarSegredo } from "../setup/segredos";
+
+// Chave e frase PÚBLICAS de desenvolvimento do Anvil (Foundry): todo mundo as conhece, não
+// guardam nada de valor e só existem na rede local, chainId 31337.
+const CHAVE_ANVIL = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+const MNEMONICO_ANVIL = "test test test test test test test test test test test junk";
+const SEMENTE = "semente-do-teste-no-anvil";
+const PRECO_ERRADO = "10020000";
+
+const PASTA_CONTRATOS = fileURLToPath(new URL("../../contracts/", import.meta.url));
+
+function temFoundry(): boolean {
+  try {
+    execFileSync("anvil", ["--version"], { stdio: "ignore" });
+    execFileSync("forge", ["--version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+const comFoundry = temFoundry();
+if (!comFoundry) console.warn("setup.anvil.test.ts PULADO: anvil ou forge não encontrados");
+
+function portaLivre(): Promise<number> {
+  return new Promise((ok, falha) => {
+    const servidor = createServer();
+    servidor.once("error", falha);
+    servidor.listen(0, "127.0.0.1", () => {
+      const endereco = servidor.address();
+      const porta = typeof endereco === "object" && endereco !== null ? endereco.port : 0;
+      servidor.close(() => ok(porta));
+    });
+  });
+}
+
+class QuedaSimulada extends Error {}
+
+describe.skipIf(!comFoundry)("setup de ponta a ponta no Anvil", () => {
+  let processo: ChildProcess;
+  let url: string;
+  let pasta: string;
+  let opcoes: OpcoesDoSetup;
+  let dataDoValor: string;
+  const linhas: string[] = [];
+
+  const plano = montarPlano({
+    mnemonico: MNEMONICO_ANVIL,
+    admin: privateKeyToAccount(CHAVE_ANVIL).address,
+  });
+  const esperado = montarPlano({
+    mnemonico: MNEMONICO_ANVIL,
+    admin: privateKeyToAccount(CHAVE_ANVIL).address,
+    valor: { snapshotId: 1, dataISO: "2026-12-01", precoErradoUSD6: PRECO_ERRADO },
+  });
+  const w = (nome: string): CarteiraDoPlano => {
+    const achada = plano.carteiras.find((c) => c.nome === nome);
+    if (achada === undefined) throw new Error(`sem a carteira ${nome}`);
+    return achada;
+  };
+  const artefatos = lerArtefatosSePuder();
+  function lerArtefatosSePuder() {
+    try {
+      if (comFoundry) execFileSync("forge", ["build"], { cwd: PASTA_CONTRATOS, stdio: "ignore" });
+      return lerArtefatos(PASTA_CONTRATOS);
+    } catch {
+      return null;
+    }
+  }
+
+  let publico: ReturnType<typeof criarPublico>;
+  const criarPublico = (u: string) => createPublicClient({ transport: http(u), cacheTime: 0 });
+  const lerJson = <T>(nome: string) => JSON.parse(readFileSync(join(pasta, nome), "utf8")) as T;
+  const estado = () => lerJson<Estado>("estado.json");
+
+  type SetupJson = {
+    conferido: boolean;
+    chainId: number;
+    contratos: { cotaToken: Endereco; cadeados: Endereco; valorCota: Endereco };
+    blocosDePublicacao: { cotaToken: number; cadeados: number; valorCota: number };
+    blocoInicial: number;
+    papeis: { admin: Endereco; emissor: Endereco; compliance: Endereco };
+    carteiras: { indice: number; endereco: Endereco; rotulo: string | null; nome: string; temCadeado: boolean; saldo: string | null }[];
+    transacoes: Record<string, { hash: Hex; bloco: number; status: string; gasUsado: string }>;
+    tentativasRecusadas: TentativaRecusada[];
+    gruposDeAnonimato: { sessentaMil: number; umMilhao: number };
+    resumo: { transacoesMineradas: number; gasTotal: string; custoWei: string };
+  };
+  let setup: SetupJson;
+  const ler = <T>(contrato: "CotaToken" | "Cadeados" | "ValorCota", functionName: string, args: unknown[] = []) =>
+    publico.readContract({
+      address: { CotaToken: setup.contratos.cotaToken, Cadeados: setup.contratos.cadeados, ValorCota: setup.contratos.valorCota }[contrato],
+      abi: artefatos![contrato].abi as Abi,
+      functionName,
+      args,
+    }) as Promise<T>;
+  const impressaoHex = async (c: CarteiraDoPlano, tentativa: number) => campoParaHex(await impressao(derivarSegredo(SEMENTE, c.indice, tentativa)));
+
+  // Resultado das quatro execuções feitas no beforeAll.
+  let queda1: unknown;
+  let queda2: unknown;
+  let estadoDepoisDaQueda1: Estado;
+  let estadoDepoisDaQueda2: Estado;
+  let completa: Relatorio;
+  let repetida: Relatorio;
+  let noncesDepoisDaCompleta: number[];
+  let blocoDepoisDaCompleta: bigint;
+  let noncesDepoisDaRepetida: number[];
+  let blocoDepoisDaRepetida: bigint;
+  let estranho: Endereco;
+  const todasAsContas = [plano.admin, plano.emissor.endereco, plano.compliance.endereco, ...plano.carteiras.map((c) => c.endereco)];
+  const nonces = () => Promise.all(todasAsContas.map((address) => publico.getTransactionCount({ address })));
+
+  beforeAll(async () => {
+    const porta = await portaLivre();
+    url = `http://127.0.0.1:${porta}`;
+    processo = spawn("anvil", ["--port", String(porta), "--silent"], { stdio: "ignore" });
+    publico = criarPublico(url);
+    for (let tentativa = 0; ; tentativa++) {
+      try {
+        await publico.getBlockNumber();
+        break;
+      } catch (erro) {
+        if (tentativa > 100) throw erro;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+    pasta = mkdtempSync(join(tmpdir(), "setup-anvil-"));
+    opcoes = {
+      url,
+      chainId: 31337,
+      chaveDoAdmin: CHAVE_ANVIL,
+      mnemonico: MNEMONICO_ANVIL,
+      sementeDosSegredos: SEMENTE,
+      pastaDeSaida: pasta,
+      pastaDosContratos: PASTA_CONTRATOS,
+      log: (m) => linhas.push(m),
+    };
+
+    // 1ª execução: cai logo DEPOIS de enviar uma transferência (a transação entra em bloco, mas o
+    // recibo não chega a ser gravado).
+    queda1 = await executarSetup({
+      ...opcoes,
+      ganchos: {
+        depoisDeEnviar: (id) => {
+          if (id.includes("transferir:aportes:aportes")) throw new QuedaSimulada(id);
+        },
+      },
+    }).catch((e: unknown) => e);
+    estadoDepoisDaQueda1 = estado();
+
+    // 2ª execução: cai DEPOIS de assinar e ANTES de enviar o primeiro lote de cadeados.
+    queda2 = await executarSetup({
+      ...opcoes,
+      ganchos: {
+        depoisDeAssinar: (id) => {
+          if (id === "cadeados:registrar:aportes:t0") throw new QuedaSimulada(id);
+        },
+      },
+    }).catch((e: unknown) => e);
+    estadoDepoisDaQueda2 = estado();
+
+    // Entre as execuções, um estranho registra antes duas impressões (ADR 0023, corrida pela impressão):
+    // a da "aportes", cuja transação já estava assinada, e a de uma carteira que ainda não assinou nada.
+    const chaveDoEstranho = generatePrivateKey();
+    const contaDoEstranho = privateKeyToAccount(chaveDoEstranho);
+    const outroEstranho = privateKeyToAccount(generatePrivateKey());
+    estranho = contaDoEstranho.address.toLowerCase() as Endereco;
+    const teste = createTestClient({ mode: "anvil", transport: http(url) });
+    const cadeados = lerJson<SetupJson>("setup.json").contratos.cadeados;
+    for (const [conta, alvo] of [
+      [contaDoEstranho, w("aportes")],
+      [outroEstranho, w("investidor-04")],
+    ] as const) {
+      await teste.setBalance({ address: conta.address, value: parseEther("1") });
+      const carteira = createWalletClient({ account: conta, transport: http(url) });
+      const hash = await carteira.writeContract({
+        chain: null,
+        address: cadeados,
+        abi: artefatos!.Cadeados.abi as Abi,
+        functionName: "registrar",
+        args: [await impressaoHex(alvo, 0)],
+      });
+      expect((await publico.waitForTransactionReceipt({ hash })).status).toBe("success");
+    }
+
+    // 3ª execução: termina tudo, inclusive o valor da foto 1, publicado errado e corrigido.
+    dataDoValor = diaEmBrasilia(Number((await publico.getBlock()).timestamp));
+    const comValor = { ...opcoes, valor: { snapshotId: 1, dataISO: dataDoValor, precoErradoUSD6: PRECO_ERRADO } };
+    completa = await executarSetup(comValor);
+    noncesDepoisDaCompleta = await nonces();
+    blocoDepoisDaCompleta = await publico.getBlockNumber();
+
+    // 4ª execução: não há mais nada a fazer.
+    repetida = await executarSetup(comValor);
+    noncesDepoisDaRepetida = await nonces();
+    blocoDepoisDaRepetida = await publico.getBlockNumber();
+    setup = lerJson<SetupJson>("setup.json");
+  }, 300_000);
+
+  afterAll(() => {
+    if (processo?.pid !== undefined) process.kill(processo.pid); // pelo PID, nunca pelo nome
+    if (pasta) rmSync(pasta, { recursive: true, force: true });
+  });
+
+  // ---------------------------------------------------------------- retomada
+
+  it("as duas quedas simuladas param o setup, e o que já foi feito fica no estado", () => {
+    expect(queda1).toBeInstanceOf(QuedaSimulada);
+    expect(queda2).toBeInstanceOf(QuedaSimulada);
+    // queda 1: a transferência ficou "assinada" (enviada, sem recibo gravado)
+    const assinadas1 = Object.entries(estadoDepoisDaQueda1.passos).filter(([, r]) => r.situacao === "assinada");
+    expect(assinadas1.map(([id]) => id)).toEqual([expect.stringContaining("transferir:aportes:aportes")]);
+    // queda 2: o primeiro lote de cadeados ficou assinado e não foi enviado; a transferência foi retomada sem reenvio
+    const assinadas2 = Object.entries(estadoDepoisDaQueda2.passos).filter(([, r]) => r.situacao === "assinada");
+    expect(assinadas2).toHaveLength(8);
+    for (const [id] of assinadas2) expect(id).toMatch(/^cadeados:registrar:.*:t0$/);
+    const retomada = Object.entries(estadoDepoisDaQueda2.passos).find(([id]) => id.includes("transferir:aportes:aportes"))![1];
+    expect(retomada).toMatchObject({ situacao: "minerada", status: "success", hash: assinadas1[0]![1].hash });
+    expect(linhas.some((l) => /retomando .*transferir:aportes:aportes.* já estava em bloco/.test(l))).toBe(true);
+    expect(linhas.some((l) => /retomando cadeados:registrar:aportes:t0: reenviando a mesma transação/.test(l))).toBe(true);
+  });
+
+  it("no fim, cada transação foi enviada uma vez só: os nonces da rede somam o que o estado registra", () => {
+    expect(completa.conferido).toBe(true);
+    const mineradas = Object.values(estado().passos);
+    expect(mineradas.every((r) => r.situacao === "minerada")).toBe(true);
+    expect(completa.transacoesNoEstado).toBe(mineradas.length);
+    expect(noncesDepoisDaCompleta.reduce((s, n) => s + n, 0)).toBe(mineradas.length);
+    // nenhuma transação repetida: cada (carteira, nonce) aparece uma vez, e cada hash também
+    expect(new Set(mineradas.map((r) => `${r.de}:${r.nonce}`)).size).toBe(mineradas.length);
+    expect(new Set(mineradas.map((r) => r.hash)).size).toBe(mineradas.length);
+    // os passos do plano estão todos lá
+    for (const p of plano.passos) expect(estado().passos[p.id]?.situacao, p.id).toBe("minerada");
+  });
+
+  it("rodar de novo não envia nenhuma transação e não muda a rede", () => {
+    expect(repetida.transacoesEnviadas).toBe(0);
+    expect(repetida.conferido).toBe(true);
+    expect(noncesDepoisDaRepetida).toEqual(noncesDepoisDaCompleta);
+    expect(blocoDepoisDaRepetida).toBe(blocoDepoisDaCompleta);
+    expect(repetida.transacoesNoEstado).toBe(completa.transacoesNoEstado);
+    expect(repetida.gasTotal).toBe(completa.gasTotal);
+  });
+
+  it("estado de outro cenário é recusado: mudar o número de carteiras não continua por cima", async () => {
+    await expect(executarSetup({ ...opcoes, nCarteiras: 40 })).rejects.toThrow(/plano mudou/);
+    expect(await publico.getBlockNumber()).toBe(blocoDepoisDaRepetida);
+  });
+
+  it("recusa rede pública sem confirmação, RPC em outra rede e semente curta, sem enviar nada", async () => {
+    // Tudo aqui aponta para o Anvil local: nenhuma chamada sai da máquina.
+    await expect(executarSetup({ ...opcoes, chainId: 11155111 })).rejects.toThrow(/--confirmo-rede 11155111/);
+    await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 1 })).rejects.toThrow(/--confirmo-rede/);
+    await expect(
+      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida", pastaDeSaida: join(pasta, "outra") }),
+    ).rejects.toThrow(/o RPC está na rede 31337/);
+    await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "curta" })).rejects.toThrow(/16 caracteres/);
+    await expect(executarSetup({ ...opcoes, sementeDosSegredos: " " })).rejects.toThrow(/semente/);
+    expect(await publico.getBlockNumber()).toBe(blocoDepoisDaRepetida);
+  });
+
+  // ---------------------------------------------------------------- a rede
+
+  it("saldos, total de cotas e bloqueios na rede são os do plano", async () => {
+    for (const c of plano.carteiras) {
+      expect((await ler<bigint>("CotaToken", "balanceOf", [c.endereco])).toString(), c.nome).toBe(c.saldoFinal);
+      expect(await ler<boolean>("CotaToken", "bloqueada", [c.endereco]), c.nome).toBe(c.bloqueadaNoFim);
+    }
+    expect((await ler<bigint>("CotaToken", "totalSupply")).toString()).toBe(plano.suprimentoFinal);
+    expect(await ler<number>("CotaToken", "decimals")).toBe(6);
+    expect(plano.carteiras.filter((c) => c.bloqueadaNoFim).map((c) => c.rotulo)).toEqual(["bloqueio"]);
+    // a carteira "sem-movimentacao" não assinou nada
+    expect(await publico.getTransactionCount({ address: w("sem-movimentacao").endereco })).toBe(0);
+  });
+
+  it("papéis: quem publica é ADMIN; EMISSOR e COMPLIANCE são carteiras separadas", async () => {
+    const zero = `0x${"00".repeat(32)}`;
+    const papelEmissor = await ler<Hex>("CotaToken", "EMISSOR");
+    const papelCompliance = await ler<Hex>("CotaToken", "COMPLIANCE");
+    expect(await ler<boolean>("CotaToken", "hasRole", [zero, plano.admin])).toBe(true);
+    expect(await ler<boolean>("CotaToken", "hasRole", [papelEmissor, plano.emissor.endereco])).toBe(true);
+    expect(await ler<boolean>("CotaToken", "hasRole", [papelCompliance, plano.compliance.endereco])).toBe(true);
+    expect(await ler<boolean>("CotaToken", "hasRole", [papelEmissor, plano.admin])).toBe(false);
+    expect(await ler<boolean>("CotaToken", "hasRole", [papelCompliance, plano.admin])).toBe(false);
+    expect(await ler<boolean>("Cadeados", "hasRole", [zero, plano.admin])).toBe(true);
+    expect(await ler<boolean>("ValorCota", "hasRole", [zero, plano.admin])).toBe(true);
+    expect(setup.papeis).toEqual({ admin: plano.admin, emissor: plano.emissor.endereco, compliance: plano.compliance.endereco });
+  });
+
+  it("cadeados: cada carteira registrou o seu; quem perdeu a corrida usou outro segredo; uma trocou", async () => {
+    const tentativaEsperada = (c: CarteiraDoPlano) =>
+      c.nome === "aportes" || c.nome === "investidor-04" || c.trocaCadeado ? 1 : 0;
+    const e = estado();
+    for (const c of plano.carteiras) {
+      const naRede = await ler<Hex>("Cadeados", "impressaoDe", [c.endereco]);
+      if (!c.cadeado) {
+        expect(BigInt(naRede), c.nome).toBe(0n);
+        expect(e.cadeados[c.endereco], c.nome).toBeUndefined();
+        continue;
+      }
+      const t = tentativaEsperada(c);
+      expect(naRede.toLowerCase(), c.nome).toBe(await impressaoHex(c, t));
+      expect(e.cadeados[c.endereco], c.nome).toEqual({ tentativa: t, impressao: naRede.toLowerCase(), trocou: c.trocaCadeado });
+    }
+    // a impressão que o estranho registrou antes ficou com ele, e não serve para nada sem o segredo
+    expect((await ler<Hex>("Cadeados", "impressaoDe", [estranho])).toLowerCase()).toBe(await impressaoHex(w("aportes"), 0));
+    // o registro da "aportes" com o primeiro segredo foi minerado e recusado; o segundo passou
+    expect(e.passos["cadeados:registrar:aportes:t0"]).toMatchObject({ situacao: "minerada", status: "reverted" });
+    expect(e.passos["cadeados:registrar:aportes:t1"]).toMatchObject({ situacao: "minerada", status: "success" });
+    // a outra nem chegou a enviar o primeiro: viu a impressão usada antes de assinar
+    expect(e.passos["cadeados:registrar:investidor-04:t0"]).toBeUndefined();
+    expect(e.passos["cadeados:registrar:investidor-04:t1"]).toMatchObject({ status: "success" });
+    // troca de cadeado: a impressão antiga continua marcada como usada e não é mais a da carteira
+    const quemTroca = plano.carteiras.find((c) => c.trocaCadeado)!;
+    const antiga = await impressaoHex(quemTroca, 0);
+    expect(await ler<boolean>("Cadeados", "impressaoUsada", [antiga])).toBe(true);
+    expect((await ler<Hex>("Cadeados", "impressaoDe", [quemTroca.endereco])).toLowerCase()).not.toBe(antiga);
+    expect(e.passos[`cadeados:trocar:${quemTroca.nome}:t1`]).toMatchObject({ status: "success" });
+  });
+
+  it("grupos de anonimato na rede: pelo menos 5 cadeados com saldo em cada faixa", async () => {
+    let sessentaMil = 0;
+    let umMilhao = 0;
+    for (const c of plano.carteiras) {
+      const saldo = await ler<bigint>("CotaToken", "balanceOf", [c.endereco]);
+      const temCadeado = BigInt(await ler<Hex>("Cadeados", "impressaoDe", [c.endereco])) !== 0n;
+      if (!temCadeado || saldo === 0n) continue;
+      if (saldo >= 1_176_470_589n) sessentaMil++;
+      if (saldo >= 19_607_843_138n) umMilhao++;
+    }
+    expect(sessentaMil).toBeGreaterThanOrEqual(5);
+    expect(umMilhao).toBeGreaterThanOrEqual(5);
+    expect({ sessentaMil, umMilhao }).toEqual({ sessentaMil: plano.grupos.sessentaMil, umMilhao: plano.grupos.umMilhao });
+    expect(setup.gruposDeAnonimato).toEqual({ sessentaMil, umMilhao });
+    expect(completa.grupos).toEqual({ sessentaMil, umMilhao });
+  });
+
+  it("tentativas recusadas: mineradas com status 0, sem nenhum evento, gravadas no formato da seção 6.2", async () => {
+    const planejadas = plano.passos.filter((p) => p.tipo === "tentativa");
+    expect(setup.tentativasRecusadas).toHaveLength(planejadas.length);
+    expect(planejadas.length).toBe(5);
+    for (const p of planejadas) {
+      if (p.tipo !== "tentativa") continue;
+      const hash = setup.transacoes[p.id]!.hash;
+      const recibo = await publico.getTransactionReceipt({ hash });
+      expect(recibo.status, p.id).toBe("reverted");
+      expect(recibo.logs, p.id).toHaveLength(0);
+      const bloco = await publico.getBlock({ blockNumber: recibo.blockNumber });
+      const gravada = setup.tentativasRecusadas.find((t) => t.txHash === hash);
+      // exatamente estes campos, nem mais nem menos
+      expect(gravada, p.id).toEqual({
+        txHash: hash,
+        bloco: Number(recibo.blockNumber),
+        timestamp: Number(bloco.timestamp),
+        de: p.de,
+        para: p.para,
+        quantidade: p.quantidade,
+        carteira: p.bloqueada,
+        motivo: "CARTEIRA_BLOQUEADA",
+        fonte: FONTE_DAS_TENTATIVAS,
+      });
+      // repetir a chamada naquele bloco devolve o erro CarteiraBloqueada (0xb68e07ad) com a carteira bloqueada
+      const tx = await publico.getTransaction({ hash });
+      const erro = await publico.call({ account: tx.from, to: tx.to, data: tx.input, blockNumber: recibo.blockNumber - 1n }).catch((e: unknown) => e);
+      expect(dadosDoRevert(erro), p.id).toBe(`0xb68e07ad${"0".repeat(24)}${p.bloqueada.slice(2)}`);
+    }
+    expect(FONTE_DAS_TENTATIVAS).toBe("script de setup");
+    expect(lerJson<TentativaRecusada[]>("tentativas-recusadas.json")).toEqual(setup.tentativasRecusadas);
+    // nos dois sentidos
+    const bloqueada = w("bloqueio").endereco;
+    expect(setup.tentativasRecusadas.some((t) => t.de === bloqueada && t.para !== null)).toBe(true);
+    expect(setup.tentativasRecusadas.some((t) => t.para === bloqueada && t.de !== null)).toBe(true);
+  });
+
+  it("valor da foto 1: publicado com o preço errado e corrigido, com motivo, sem apagar o histórico", async () => {
+    expect(await ler<bigint>("ValorCota", "ultimoSnapshot")).toBe(1n);
+    expect(await ler<number>("ValorCota", "versaoAtual", [1n])).toBe(2);
+    expect(await ler<unknown>("ValorCota", "valorDe", [1n, 1])).toEqual([dataDoValor, BigInt(PRECO_ERRADO), 5_000_000n]);
+    expect(await ler<unknown>("ValorCota", "valorDe", [1n, 2])).toEqual([dataDoValor, 10_200_000n, 5_000_000n]);
+    expect((await ler<string>("ValorCota", "motivoDe", [1n, 2])).length).toBeGreaterThan(10);
+  });
+
+  // ---------------------------------------------------------------- as saídas
+
+  it("setup.json: contratos, bloco real de cada publicação, carteiras e o hash de cada passo", async () => {
+    expect(setup).toMatchObject({ conferido: true, chainId: 31337 });
+    for (const [nome, chave] of [["CotaToken", "cotaToken"], ["Cadeados", "cadeados"], ["ValorCota", "valorCota"]] as const) {
+      const passo = plano.passos.find((p) => p.tipo === "publicar" && p.contrato === nome)!;
+      const recibo = await publico.getTransactionReceipt({ hash: setup.transacoes[passo.id]!.hash });
+      expect(recibo.contractAddress?.toLowerCase(), nome).toBe(setup.contratos[chave]);
+      expect(Number(recibo.blockNumber), nome).toBe(setup.blocosDePublicacao[chave]);
+      expect((await publico.getCode({ address: setup.contratos[chave] }))!.length).toBeGreaterThan(2);
+    }
+    expect(setup.blocoInicial).toBe(Math.min(...Object.values(setup.blocosDePublicacao)));
+    expect(setup.carteiras.map((c) => [c.indice, c.endereco, c.rotulo, c.temCadeado, c.saldo])).toEqual(
+      plano.carteiras.map((c) => [c.indice, c.endereco, c.rotulo, c.cadeado, c.saldoFinal]),
+    );
+    for (const [id, t] of Object.entries(setup.transacoes)) {
+      expect(t.hash, id).toMatch(/^0x[0-9a-f]{64}$/);
+      expect(t.bloco, id).toBeGreaterThan(0);
+    }
+    expect(setup.resumo.transacoesMineradas).toBe(completa.transacoesNoEstado);
+    expect(setup.resumo.gasTotal).toBe(completa.gasTotal);
+  });
+
+  it("exemplos.json: só as carteiras de exemplo, no formato do site, com segredos que abrem os cadeados da rede", async () => {
+    const exemplos = lerJson<{ aviso: string; chainId: number; exemplos: { rotulo: string; carteira: Endereco; segredo: string | null; saldo: string; rotulosComprovante: string[] }[] }>("exemplos.json");
+    expect(exemplos.aviso).toMatch(/FICTÍCIOS/);
+    expect(exemplos.exemplos.map((x) => x.rotulo)).toEqual([...ROTULOS]);
+    expect(Object.fromEntries(exemplos.exemplos.map((x) => [x.rotulo, x.rotulosComprovante]))).toEqual({
+      aportes: ["passa-60-mil"],
+      bloqueio: [],
+      "sem-movimentacao": [],
+      zerada: [],
+      atencao: ["nao-passa"],
+      "acima-de-1-milhao": ["passa-1-milhao"],
+    });
+    for (const x of exemplos.exemplos) {
+      const c = w(x.rotulo);
+      // as chaves de web/public/dev/exemplos.json, mais os rótulos das telas do comprovante
+      expect(Object.keys(x)).toEqual(["rotulo", "carteira", "segredo", "saldo", "rotulosComprovante"]);
+      expect(x.carteira).toBe(x.carteira.toLowerCase());
+      expect(x).toMatchObject({ carteira: c.endereco, saldo: c.saldoFinal });
+      const naRede = await ler<Hex>("Cadeados", "impressaoDe", [c.endereco]);
+      if (!c.cadeado) {
+        expect(x.segredo, x.rotulo).toBeNull();
+        continue;
+      }
+      expect(x.segredo, x.rotulo).toMatch(/^0x[0-9a-f]{64}$/);
+      const segredo = hexParaCampo(x.segredo);
+      expect(segredo, x.rotulo).not.toBeNull();
+      expect(campoParaHex(await impressao(segredo!)), x.rotulo).toBe(naRede.toLowerCase());
+    }
+  });
+
+  it("nenhum arquivo de saída traz chave, frase, semente ou segredo de carteira que não é de exemplo", () => {
+    const arquivos = readdirSync(pasta).filter((nome) => nome.endsWith(".json"));
+    expect(arquivos.sort()).toEqual(["cadastradas.json", "enderecos.json", "estado.json", "exemplos.json", "setup.json", "tentativas-recusadas.json"]);
+    const proibidos: string[] = [CHAVE_ANVIL.slice(2), MNEMONICO_ANVIL, SEMENTE];
+    for (const c of plano.carteiras.filter((x) => x.cadeado)) {
+      for (let t = 0; t < 3; t++) {
+        // das carteiras de exemplo só sai o segredo que está valendo, e só em exemplos.json
+        const segredo = campoParaHex(derivarSegredo(SEMENTE, c.indice, t)).slice(2);
+        proibidos.push(segredo);
+      }
+    }
+    const permitidos = new Set(
+      lerJson<{ exemplos: { segredo: string | null }[] }>("exemplos.json").exemplos.flatMap((x) => (x.segredo === null ? [] : [x.segredo.slice(2)])),
+    );
+    expect(permitidos.size).toBe(5);
+    for (const nome of arquivos) {
+      const texto = readFileSync(join(pasta, nome), "utf8").toLowerCase();
+      for (const p of proibidos) {
+        if (nome === "exemplos.json" && permitidos.has(p)) continue;
+        expect(texto.includes(p.toLowerCase()), `${nome} contém um valor proibido`).toBe(false);
+      }
+    }
+  });
+
+  it("cadastradas.json e enderecos.json saem no formato que o motor e o indexador leem", () => {
+    const cadastradas = lerJson<{ chainId: number; cadastradas: Endereco[] }>("cadastradas.json");
+    expect(cadastradas.chainId).toBe(31337);
+    expect(cadastradas.cadastradas).toEqual(plano.cadastradas);
+    expect(cadastradas.cadastradas).not.toContain(w("externa").endereco);
+    expect(cadastradas.cadastradas).not.toContain(w("sem-cadastro").endereco);
+    // formato do cabeçalho de scripts/indexador.ts
+    expect(lerJson("enderecos.json")).toEqual({
+      rede: { chainId: 31337, nome: "Anvil", explorador: "" },
+      contratos: setup.contratos,
+      blocoInicial: setup.blocoInicial,
+    });
+  });
+
+  // ---------------------------------------------------------------- o motor de dados do nucleo/
+
+  describe("os dados do setup passam pelo motor do nucleo/", () => {
+    let cache: Cache;
+    beforeAll(async () => {
+      cache = await indexar({
+        cliente: publico,
+        rede: { chainId: 31337, nome: "Anvil", explorador: "" },
+        contratos: setup.contratos,
+        blocoInicial: setup.blocoInicial,
+        geradoEm: "2026-12-01T00:00:00Z",
+        tentativasRecusadas: setup.tentativasRecusadas,
+        opcoesLeitura: { confirmacoes: 0 },
+        opcoesAnomalias: { cadastradas: lerJson<{ cadastradas: Endereco[] }>("cadastradas.json").cadastradas },
+      });
+    }, 120_000);
+
+    it("o saldo reconstruído pelos eventos é igual ao balanceOf de TODAS as carteiras", async () => {
+      const reconstruidos = reconstruirSaldos(cache.eventos);
+      for (const c of plano.carteiras) {
+        const naRede = (await ler<bigint>("CotaToken", "balanceOf", [c.endereco])).toString();
+        if (c.rotulo === "sem-movimentacao") {
+          expect(reconstruidos[c.endereco], c.nome).toBeUndefined();
+          expect(cache.carteiras[c.endereco], c.nome).toBeUndefined();
+          expect(naRede).toBe("0");
+          continue;
+        }
+        expect(reconstruidos[c.endereco]?.toString(), c.nome).toBe(naRede);
+        expect(cache.carteiras[c.endereco], c.nome).toMatchObject({
+          saldoOnChain: c.saldoFinal,
+          saldoReconstruido: c.saldoFinal,
+          consistente: true,
+          bloqueada: c.bloqueadaNoFim,
+        });
+      }
+      expect(Object.keys(cache.carteiras).sort()).toEqual(plano.carteiras.filter((c) => c.rotulo !== "sem-movimentacao").map((c) => c.endereco).sort());
+      expect(Object.values(cache.carteiras).every((c) => c.consistente)).toBe(true);
+    });
+
+    it("o cadeado de cada carteira no cache é o que o setup registrou", () => {
+      const e = estado();
+      for (const c of plano.carteiras.filter((x) => x.rotulo !== "sem-movimentacao")) {
+        expect(cache.carteiras[c.endereco]!.impressao, c.nome).toBe(c.cadeado ? e.cadeados[c.endereco]!.impressao : null);
+      }
+    });
+
+    it("as anomalias detectadas são exatamente as que o cenário planeja, tipo por tipo e carteira por carteira", () => {
+      const chave = (a: { tipo: string; carteira?: string | null | undefined }) => `${a.tipo}|${a.carteira ?? ""}`;
+      expect(cache.anomalias.map(chave).sort()).toEqual(esperado.anomalias.map(chave).sort());
+      const contagem: Record<string, number> = {};
+      for (const a of cache.anomalias) contagem[a.tipo] = (contagem[a.tipo] ?? 0) + 1;
+      expect(contagem).toEqual({
+        EMISSAO_SEM_REFERENCIA: 1,
+        DESTINO_SEM_CADASTRO: 2,
+        ORIGEM_DESCONHECIDA: 1,
+        TENTATIVA_COM_BLOQUEIO: 5,
+        VALOR_DESATUALIZADO: 1,
+      });
+      // as que nenhuma transação produz continuam em zero
+      expect(cache.anomalias.some((a) => a.tipo === "SALDO_DIVERGENTE" || a.tipo === "EVENTO_DUPLICADO")).toBe(false);
+    });
+
+    it("o valor da foto 1 chega ao cache como corrigido", () => {
+      expect(cache.valores).toEqual({
+        "1": { versao: 2, dataISO: dataDoValor, precoCotaUSD6: "10200000", cambioBRLporUSD6: "5000000", corrigido: true },
+      });
+    });
+
+    it("vários eventos no mesmo bloco: as emissões iniciais dos exemplos caem num bloco só, em ordem", () => {
+      const porBloco = new Map<number, Set<string>>();
+      for (const ev of cache.eventos) porBloco.set(ev.bloco, (porBloco.get(ev.bloco) ?? new Set()).add(ev.txHash));
+      expect(Math.max(...[...porBloco.values()].map((s) => s.size))).toBeGreaterThanOrEqual(5);
+      const lote = plano.passos.filter((p) => p.lote === "emissoes-exemplos");
+      const blocos = new Set(lote.map((p) => setup.transacoes[p.id]!.bloco));
+      expect(blocos.size).toBe(1);
+      const doBloco = cache.eventos.filter((ev) => ev.bloco === [...blocos][0]);
+      expect(doBloco).toHaveLength(lote.length * 2); // Transfer + Emissao de cada uma
+      expect(doBloco.map((ev) => ev.logIndex)).toEqual(doBloco.map((_, i) => i));
+    });
+
+    it("as tentativas recusadas entram na linha do tempo, nas seis frases do tradutor", () => {
+      const frases = (nome: string) =>
+        traduzir(cache.eventos, { carteira: w(nome).endereco, explorador: "", tentativasRecusadas: cache.tentativasRecusadas }).map((f) => f.chave);
+      const daBloqueada = frases("bloqueio");
+      expect(daBloqueada).toEqual([
+        "evento.emissao.recebida",
+        "evento.bloqueio.comMotivo",
+        "evento.tentativa.suaCarteiraBloqueada",
+        "evento.tentativa.recebimentoRecusado",
+        "evento.tentativa.emissaoRecusada",
+        "evento.tentativa.resgateRecusado",
+      ]);
+      const daNormal = frases("aportes");
+      expect(daNormal).toContain("evento.tentativa.origemBloqueada");
+      expect(daNormal).toContain("evento.tentativa.destinoBloqueado");
+      // a carteira do bloqueio sem motivo: a tentativa fica entre o bloqueio e o desbloqueio
+      const comAnomalias = frases("atencao");
+      const i = comAnomalias.indexOf("evento.tentativa.suaCarteiraBloqueada");
+      expect(comAnomalias[i - 1]).toMatch(/^evento\.bloqueio\./);
+      expect(comAnomalias[i + 1]).toBe("evento.desbloqueio.feito");
+      expect(comAnomalias[0]).toBe("evento.emissao.semReferencia");
+      // quem nunca foi usada não tem linha do tempo
+      expect(frases("sem-movimentacao")).toEqual([]);
+    });
+
+    it("a foto montada a partir do cache tem os grupos de anonimato e acha os cadeados de exemplo", async () => {
+      const { foto, fora } = await fotoDoCache(cache, { snapshotId: 1, dataISO: dataDoValor });
+      const comCadeadoESaldo = plano.carteiras.filter((c) => c.cadeado && BigInt(c.saldoFinal) > 0n);
+      expect(foto.folhas).toHaveLength(comCadeadoESaldo.length);
+      expect(grupoDeAnonimato(foto, 1_176_470_589n)).toBe(plano.grupos.sessentaMil);
+      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBe(plano.grupos.umMilhao);
+      expect(grupoDeAnonimato(foto, 19_607_843_138n)).toBeGreaterThanOrEqual(5);
+      expect(fora.find((f) => f.carteira === w("zerada").endereco)?.motivo).toBe("SALDO_ZERO");
+
+      const exemplos = lerJson<{ exemplos: { rotulo: string; segredo: string | null; saldo: string }[] }>("exemplos.json").exemplos;
+      for (const x of exemplos) {
+        if (x.segredo === null) continue;
+        const posicao = await localizarNaFoto(foto, await impressao(hexParaCampo(x.segredo)!));
+        if (x.rotulo === "zerada") expect(posicao, x.rotulo).toBeNull();
+        else expect(posicao?.saldo.toString(), x.rotulo).toBe(x.saldo);
+      }
+    });
+
+    // ---------------------------------------------------------------- fase valor, depois das fotos
+
+    it("fase valor: a data sai da foto publicada; data diferente é recusada; valor já publicado por fora não é repetido", async () => {
+      const admin = createWalletClient({ account: privateKeyToAccount(CHAVE_ANVIL), transport: http(url) });
+      const enviar = async (address: Endereco, abi: Abi, functionName: string, args: unknown[]) => {
+        const hash = await admin.writeContract({ chain: null, address, abi, functionName, args });
+        expect((await publico.waitForTransactionReceipt({ hash })).status, functionName).toBe("success");
+      };
+      // O papel do snapshot (que não é do setup): publica as raízes das fotos 1 e 2.
+      const { raizHex, foto } = await fotoDoCache(cache, { snapshotId: 1, dataISO: dataDoValor });
+      for (const id of [1n, 2n]) {
+        await enviar(setup.contratos.cadeados, artefatos!.Cadeados.abi as Abi, "publicarRaiz", [id, raizHex, BigInt(foto.bloco), foto.folhas.length]);
+      }
+      const dataDaFoto = diaEmBrasilia(Number((await publico.getBlock({ blockNumber: BigInt(foto.bloco) })).timestamp));
+      const soValor = { ...opcoes, fases: ["valor"] as const };
+
+      // data errada para uma foto publicada: recusa sem enviar
+      const antes = await publico.getBlockNumber();
+      await expect(executarSetup({ ...soValor, valor: { snapshotId: 2, dataISO: "2020-01-01" } })).rejects.toThrow(/não é a da foto 2/);
+      // foto fora da fila e foto sem raiz e sem data: recusa sem enviar
+      await expect(executarSetup({ ...soValor, valor: { snapshotId: 4, dataISO: dataDaFoto } })).rejects.toThrow(/a próxima é a 2/);
+      await expect(executarSetup({ ...soValor, valor: { snapshotId: 3 } })).rejects.toThrow(/informe --data/);
+      expect(await publico.getBlockNumber()).toBe(antes);
+
+      // sem data: usa o dia em Brasília do bloco da foto
+      const r2 = await executarSetup({ ...soValor, valor: { snapshotId: 2 } });
+      expect(r2.transacoesEnviadas).toBe(1);
+      expect(await ler<unknown>("ValorCota", "valorDe", [2n, 1])).toEqual([dataDaFoto, 10_200_000n, 5_000_000n]);
+      expect((await executarSetup({ ...soValor, valor: { snapshotId: 2 } })).transacoesEnviadas).toBe(0);
+      // a foto 1 de novo, com os mesmos argumentos: nada a enviar
+      expect((await executarSetup({ ...soValor, valor: { snapshotId: 1, dataISO: dataDoValor, precoErradoUSD6: PRECO_ERRADO } })).transacoesEnviadas).toBe(0);
+
+      // o snapshot publica o valor da foto 3 por conta própria; o setup percebe e não repete
+      await enviar(setup.contratos.valorCota, artefatos!.ValorCota.abi as Abi, "publicar", [3n, dataDaFoto, 10_200_000n, 5_000_000n]);
+      const r3 = await executarSetup({ ...soValor, valor: { snapshotId: 3, dataISO: dataDaFoto } });
+      expect(r3.transacoesEnviadas).toBe(0);
+      // ...e, se o que está lá é diferente do pedido, para e avisa, sem corrigir por conta própria
+      await expect(executarSetup({ ...soValor, cambioBRLporUSD6: "5100000", valor: { snapshotId: 3, dataISO: dataDaFoto } })).rejects.toThrow(/diferente do pedido/);
+      expect(await ler<number>("ValorCota", "versaoAtual", [3n])).toBe(1);
+    }, 120_000);
+  });
+
+  // ---------------------------------------------------------------- Anvil reiniciado (fica por último: publica tudo de novo)
+
+  it("estado de um Anvil que não existe mais é recusado; --recomecar guarda o antigo e refaz tudo", async () => {
+    // Imita o Anvil reiniciado: o mesmo estado, mas a primeira transação registrada não existe na rede.
+    const outra = join(pasta, "reiniciado");
+    mkdirSync(outra);
+    const antigo = estado();
+    const primeira = plano.passos[0]!.id;
+    const falso = { ...antigo, passos: { ...antigo.passos, [primeira]: { ...antigo.passos[primeira]!, hash: `0x${"11".repeat(32)}` } } };
+    writeFileSync(join(outra, "estado.json"), JSON.stringify(falso));
+    const antes = await publico.getBlockNumber();
+    await expect(executarSetup({ ...opcoes, pastaDeSaida: outra })).rejects.toThrow(/não existe nesta rede.*--recomecar/);
+    expect(await publico.getBlockNumber()).toBe(antes);
+
+    const refeito = await executarSetup({ ...opcoes, pastaDeSaida: outra, recomecar: true });
+    expect(refeito.conferido).toBe(true);
+    expect(refeito.transacoesEnviadas).toBeGreaterThan(100);
+    expect(JSON.parse(readFileSync(join(outra, "estado.anterior.json"), "utf8"))).toEqual(falso);
+    const novo = JSON.parse(readFileSync(join(outra, "setup.json"), "utf8")) as SetupJson;
+    expect(novo.contratos.cotaToken).not.toBe(setup.contratos.cotaToken);
+    // sem a corrida pela impressão desta vez, ninguém precisou de segundo segredo além de quem troca
+    const cadeados = (JSON.parse(readFileSync(join(outra, "estado.json"), "utf8")) as Estado).cadeados;
+    expect(Object.values(cadeados).filter((c) => c.tentativa > 0)).toHaveLength(1);
+    // fora do Anvil, --recomecar é recusado antes de qualquer coisa
+    await expect(
+      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida", recomecar: true, pastaDeSaida: join(pasta, "outra") }),
+    ).rejects.toThrow(/o RPC está na rede 31337/);
+  }, 120_000);
+});
+
+// O caminho que vai rodar na Sepolia: rede que NÃO é o Anvil local. Aqui é um Anvil com outro
+// chainId e blocos por tempo (um a cada 0,2 s), para o setup não poder usar os atalhos da rede
+// local: os lotes saem em rajada, cada recibo espera uma confirmação, e a trava --confirmo-rede vale.
+describe.skipIf(!comFoundry)("setup numa rede que não é o Anvil local (chainId 1337, blocos por tempo)", () => {
+  const CHAIN = 1337;
+  let processo: ChildProcess;
+  let url: string;
+  let pasta: string;
+  let opcoes: OpcoesDoSetup;
+
+  beforeAll(async () => {
+    execFileSync("forge", ["build"], { cwd: PASTA_CONTRATOS, stdio: "ignore" });
+    const porta = await portaLivre();
+    url = `http://127.0.0.1:${porta}`;
+    processo = spawn("anvil", ["--port", String(porta), "--chain-id", String(CHAIN), "--block-time", "0.2", "--silent"], { stdio: "ignore" });
+    const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
+    for (let tentativa = 0; ; tentativa++) {
+      try {
+        await publico.getBlockNumber();
+        break;
+      } catch (erro) {
+        if (tentativa > 100) throw erro;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+    pasta = mkdtempSync(join(tmpdir(), "setup-1337-"));
+    opcoes = {
+      url,
+      chainId: CHAIN,
+      redePublicaConfirmada: CHAIN,
+      chaveDoAdmin: CHAVE_ANVIL,
+      mnemonico: MNEMONICO_ANVIL,
+      sementeDosSegredos: "semente-comprida-para-rede-publica",
+      pastaDeSaida: pasta,
+      pastaDosContratos: PASTA_CONTRATOS,
+      intervaloMs: 50,
+      log: () => {},
+    };
+  }, 120_000);
+
+  afterAll(() => {
+    if (processo?.pid !== undefined) process.kill(processo.pid); // pelo PID, nunca pelo nome
+    if (pasta) rmSync(pasta, { recursive: true, force: true });
+  });
+
+  it("sem --confirmo-rede, com semente curta ou com --recomecar, não envia nada", async () => {
+    const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
+    const conta = privateKeyToAccount(CHAVE_ANVIL).address;
+    await expect(executarSetup({ ...opcoes, redePublicaConfirmada: undefined })).rejects.toThrow(/--confirmo-rede 1337/);
+    await expect(executarSetup({ ...opcoes, sementeDosSegredos: "curta" })).rejects.toThrow(/16 caracteres/);
+    await expect(executarSetup({ ...opcoes, recomecar: true })).rejects.toThrow(/só vale no Anvil/);
+    await expect(executarSetup({ ...opcoes, tetoDoGasWei: 1n })).rejects.toThrow(/gás está caro demais/);
+    expect(await publico.getTransactionCount({ address: conta })).toBe(0);
+    expect(readdirSync(pasta).filter((n) => n === "estado.json")).toEqual([]);
+  });
+
+  it("roda inteiro, confere a rede e, na segunda vez, não envia nada", async () => {
+    const publico = createPublicClient({ transport: http(url), cacheTime: 0 });
+    const primeira = await executarSetup(opcoes);
+    expect(primeira.conferido).toBe(true);
+    expect(primeira.transacoesEnviadas).toBe(primeira.transacoesNoEstado);
+    expect(primeira.grupos!.sessentaMil).toBeGreaterThanOrEqual(5);
+    expect(primeira.grupos!.umMilhao).toBeGreaterThanOrEqual(5);
+
+    const plano = montarPlano({ mnemonico: MNEMONICO_ANVIL, admin: privateKeyToAccount(CHAVE_ANVIL).address });
+    const contas = [plano.admin, plano.emissor.endereco, plano.compliance.endereco, ...plano.carteiras.map((c) => c.endereco)];
+    const nonces = () => Promise.all(contas.map((address) => publico.getTransactionCount({ address })));
+    const antes = await nonces();
+    expect(antes.reduce((s, n) => s + n, 0)).toBe(primeira.transacoesNoEstado);
+
+    const segunda = await executarSetup(opcoes);
+    expect(segunda.transacoesEnviadas).toBe(0);
+    expect(segunda.conferido).toBe(true);
+    expect(await nonces()).toEqual(antes);
+
+    // o enderecos.json diz "Sepolia" por padrão fora do Anvil, e aceita o nome e o explorador informados
+    await executarSetup({ ...opcoes, nomeDaRede: "Rede de teste", explorador: "https://explorador.exemplo" });
+    expect(JSON.parse(readFileSync(join(pasta, "enderecos.json"), "utf8")).rede).toEqual({
+      chainId: CHAIN,
+      nome: "Rede de teste",
+      explorador: "https://explorador.exemplo",
+    });
+  }, 240_000);
+});

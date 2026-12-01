@@ -26,8 +26,22 @@ export const FASES = [
 export type Fase = (typeof FASES)[number];
 
 /** Rótulos fixos das carteiras de exemplo (seção 5.2). A demo usa estes nomes. */
-export const ROTULOS = ["normal", "bloqueada", "nunca-usada", "zerada", "com-anomalias", "acima-1-milhao"] as const;
+export const ROTULOS = ["aportes", "bloqueio", "sem-movimentacao", "zerada", "atencao", "acima-de-1-milhao"] as const;
 export type Rotulo = (typeof ROTULOS)[number];
+
+/**
+ * Rótulos extras para as telas do comprovante (/provar), os mesmos de web/public/dev/exemplos.json.
+ * Vão no campo `rotulosComprovante` da mesma carteira de exemplo; não criam carteira nova.
+ * O plano confere que cada um é verdade com o preço e o câmbio usados.
+ */
+export const ROTULOS_DE_COMPROVANTE: Record<Rotulo, readonly string[]> = {
+  aportes: ["passa-60-mil"], // tem pelo menos R$ 60 mil e não chega a R$ 1 milhão
+  bloqueio: [],
+  "sem-movimentacao": [],
+  zerada: [],
+  atencao: ["nao-passa"], // tem cadeado e saldo, mas fica abaixo de R$ 60 mil
+  "acima-de-1-milhao": ["passa-1-milhao"],
+};
 
 export type Perfil = "exemplo" | "investidor" | "externa" | "sem-cadastro";
 
@@ -171,7 +185,7 @@ const MEDIO = { base: 1_200_000_000n, passo: 1_375_500_000n };
 const PEQUENO = { base: 80_000_000n, passo: 77_250_000n };
 /** Posições (entre os genéricos) que ficam sem cadeado: um pequeno, um médio e um grande. */
 const GENERICOS_SEM_CADEADO = [2, 7, 12];
-const GENERICO_QUE_RECEBE = 1; // médio; recebe da "normal" e é quem troca de cadeado
+const GENERICO_QUE_RECEBE = 1; // médio; recebe da "aportes" e é quem troca de cadeado
 const GENERICO_QUE_ENVIA = 4; // médio; envia para a "so-transferencia" e para a carteira de fora
 const GENERICO_QUE_RESGATA = 5; // pequeno; resgate parcial
 
@@ -270,12 +284,12 @@ export function montarPlano(config: ConfigDoPlano): Plano {
   };
   const exemplo = (rotulo: Rotulo, cadeado: boolean) => nova(rotulo, { rotulo, perfil: "exemplo", cadeado, cadastrada: true });
 
-  const normal = exemplo("normal", true);
-  const bloqueada = exemplo("bloqueada", true);
-  exemplo("nunca-usada", false); // nenhuma transação, nenhum cadeado, nem moeda de teste
+  const normal = exemplo("aportes", true);
+  const bloqueada = exemplo("bloqueio", true);
+  exemplo("sem-movimentacao", false); // nenhuma transação, nenhum cadeado, nem moeda de teste
   const zerada = exemplo("zerada", true); // cadeado com saldo zero: fica fora da foto (ADR 0023)
-  const comAnomalias = exemplo("com-anomalias", true);
-  const acima = exemplo("acima-1-milhao", true);
+  const comAnomalias = exemplo("atencao", true);
+  const acima = exemplo("acima-de-1-milhao", true);
   // Fora da estrutura: nunca recebem emissão, não têm cadeado e não entram em cadastradas.json.
   const externa = nova("externa", { rotulo: null, perfil: "externa", cadeado: false, cadastrada: false });
   const semCadastro = nova("sem-cadastro", { rotulo: null, perfil: "sem-cadastro", cadeado: false, cadastrada: false });
@@ -493,6 +507,20 @@ export function montarPlano(config: ConfigDoPlano): Plano {
     );
   }
 
+  // Os rótulos do comprovante precisam ser verdade com este preço e câmbio.
+  const saldoDoRotulo = (rotulo: Rotulo) => BigInt(carteiras.find((c) => c.rotulo === rotulo)!.saldoFinal);
+  const [minimo60, minimo1M] = [BigInt(minimos.sessentaMil), BigInt(minimos.umMilhao)];
+  if (
+    !(saldoDoRotulo("aportes") >= minimo60 && saldoDoRotulo("aportes") < minimo1M) ||
+    !(saldoDoRotulo("atencao") > 0n && saldoDoRotulo("atencao") < minimo60) ||
+    !(saldoDoRotulo("acima-de-1-milhao") >= minimo1M)
+  ) {
+    throw new Error(
+      "com este preço e câmbio as carteiras de exemplo não servem mais de exemplo do comprovante: " +
+        `"aportes" precisa ter de ${minimo60} a ${minimo1M} unidades, "atencao" menos de ${minimo60} e "acima-de-1-milhao" pelo menos ${minimo1M}`,
+    );
+  }
+
   return {
     admin,
     emissor,
@@ -512,7 +540,8 @@ export function montarPlano(config: ConfigDoPlano): Plano {
 /**
  * Assinatura do plano: muda se as carteiras, as quantidades ou a ordem dos passos mudarem.
  * O arquivo de estado guarda a assinatura; se ela mudar, o setup se recusa a continuar por cima.
- * A fase valor fica de fora, porque cada foto nova traz passos novos.
+ * A fase valor, o preço e o câmbio ficam de fora: cada foto nova traz passos novos, e o valor da
+ * cota muda todo dia sem mudar o cenário.
  */
 export function assinaturaDoPlano(plano: Plano): string {
   const fixo = {
@@ -521,8 +550,6 @@ export function assinaturaDoPlano(plano: Plano): string {
     compliance: plano.compliance,
     carteiras: plano.carteiras,
     passos: plano.passos.filter((p) => p.fase !== "valor"),
-    precoCotaUSD6: plano.precoCotaUSD6,
-    cambioBRLporUSD6: plano.cambioBRLporUSD6,
   };
   return keccak256(stringToBytes(JSON.stringify(fixo)));
 }

@@ -17,6 +17,7 @@ import {
   FASES,
   montarPlano,
   ROTULOS,
+  ROTULOS_DE_COMPROVANTE,
   TIPOS_DE_ANOMALIA,
   type ConfigDoPlano,
   type Passo,
@@ -54,16 +55,24 @@ describe("plano do setup: determinismo e carteiras", () => {
     expect(JSON.stringify(montarPlano({ ...CONFIG }))).toBe(JSON.stringify(plano));
   });
 
-  it("outra frase, outro número de carteiras ou outro preço mudam a assinatura do plano", () => {
+  it("outra frase ou outro número de carteiras mudam a assinatura do plano", () => {
     const outraFrase = montarPlano({ ...CONFIG, mnemonico: "legal winner thank year wave sausage worth useful legal winner thank yellow" });
     expect(outraFrase.carteiras[0]!.endereco).not.toBe(plano.carteiras[0]!.endereco);
     expect(assinaturaDoPlano(outraFrase)).not.toBe(assinaturaDoPlano(plano));
     expect(assinaturaDoPlano(montarPlano({ ...CONFIG, nCarteiras: 40 }))).not.toBe(assinaturaDoPlano(plano));
-    expect(assinaturaDoPlano(montarPlano({ ...CONFIG, cambioBRLporUSD6: "5100000" }))).not.toBe(assinaturaDoPlano(plano));
+    expect(assinaturaDoPlano(montarPlano({ ...CONFIG, weiPorCarteira: "777" }))).not.toBe(assinaturaDoPlano(plano));
   });
 
-  it("a fase valor não entra na assinatura: publicar o valor de outra foto não invalida o estado", () => {
+  it("a fase valor, o preço e o câmbio não entram na assinatura: o valor da cota muda todo dia sem invalidar o estado", () => {
     expect(assinaturaDoPlano(montarPlano(COM_VALOR))).toBe(assinaturaDoPlano(plano));
+    const outroDia = montarPlano({ ...CONFIG, precoCotaUSD6: "10350000", cambioBRLporUSD6: "5100000" });
+    expect(outroDia.minimos).not.toEqual(plano.minimos);
+    expect(assinaturaDoPlano(outroDia)).toBe(assinaturaDoPlano(plano));
+  });
+
+  it("preço que deixaria um grupo de anonimato com menos de 5 é recusado, com os números na mensagem", () => {
+    // cota a US$ 1,00: R$ 1 milhão viram 200.000 cotas, e ninguém chega lá
+    expect(() => montarPlano({ ...CONFIG, precoCotaUSD6: "1000000" })).toThrow(/grupo de anonimato pequeno.*0 com mais de R\$ 1 milhão/);
   });
 
   it("tem de 30 a 50 carteiras (padrão 36), mais EMISSOR e COMPLIANCE separados", () => {
@@ -142,15 +151,34 @@ describe("plano do setup: segredos dos cadeados", () => {
 
 describe("plano do setup: carteiras de exemplo (seção 5.2)", () => {
   it("traz os seis rótulos fixos, uma carteira para cada", () => {
-    expect([...ROTULOS]).toEqual(["normal", "bloqueada", "nunca-usada", "zerada", "com-anomalias", "acima-1-milhao"]);
+    expect([...ROTULOS]).toEqual(["aportes", "bloqueio", "sem-movimentacao", "zerada", "atencao", "acima-de-1-milhao"]);
     expect(plano.carteiras.filter((c) => c.rotulo !== null).map((c) => c.rotulo)).toEqual([...ROTULOS]);
     // os rótulos ficam nos mesmos índices com qualquer número de carteiras
     const maior = montarPlano({ ...CONFIG, nCarteiras: 50 });
     for (const r of ROTULOS) expect(carteira(maior, r).endereco).toBe(carteira(plano, r).endereco);
   });
 
-  it("normal: vários aportes com referência, termina com 1.500 cotas e passa de R$ 60 mil", () => {
-    const c = carteira(plano, "normal");
+  it("os rótulos das telas do comprovante ficam nas mesmas carteiras e são verdade pelo preço ilustrativo", () => {
+    expect(ROTULOS_DE_COMPROVANTE).toEqual({
+      aportes: ["passa-60-mil"],
+      bloqueio: [],
+      "sem-movimentacao": [],
+      zerada: [],
+      atencao: ["nao-passa"],
+      "acima-de-1-milhao": ["passa-1-milhao"],
+    });
+    const [m60, m1M] = [BigInt(plano.minimos.sessentaMil), BigInt(plano.minimos.umMilhao)];
+    const saldo = (r: string) => BigInt(carteira(plano, r).saldoFinal);
+    expect(saldo("aportes") >= m60 && saldo("aportes") < m1M).toBe(true);
+    expect(saldo("atencao") > 0n && saldo("atencao") < m60).toBe(true);
+    expect(saldo("acima-de-1-milhao") >= m1M).toBe(true);
+    for (const r of ["aportes", "atencao", "acima-de-1-milhao"]) expect(carteira(plano, r).cadeado, r).toBe(true);
+    // cota a US$ 100: a "atencao" passaria de R$ 60 mil e deixaria de ser o exemplo "não passa"
+    expect(() => montarPlano({ ...CONFIG, precoCotaUSD6: "100000000" })).toThrow(/não servem mais de exemplo/);
+  });
+
+  it("aportes: vários aportes com referência, termina com 1.500 cotas e passa de R$ 60 mil", () => {
+    const c = carteira(plano, "aportes");
     const aportes = doTipo(plano, "emitir").filter((p) => p.para === c.endereco);
     expect(aportes.length).toBeGreaterThanOrEqual(3);
     for (const a of aportes) expect(BigInt(a.refPagamento)).not.toBe(0n);
@@ -160,8 +188,8 @@ describe("plano do setup: carteiras de exemplo (seção 5.2)", () => {
     expect(c).toMatchObject({ cadeado: true, bloqueadaNoFim: false });
   });
 
-  it("bloqueada: termina bloqueada, com motivo, e com o saldo intacto", () => {
-    const c = carteira(plano, "bloqueada");
+  it("bloqueio: termina bloqueada, com motivo, e com o saldo intacto", () => {
+    const c = carteira(plano, "bloqueio");
     expect(c.bloqueadaNoFim).toBe(true);
     const bloqueio = doTipo(plano, "bloquear").find((p) => p.carteira === c.endereco);
     expect(bloqueio?.motivo.length).toBeGreaterThan(0);
@@ -169,8 +197,8 @@ describe("plano do setup: carteiras de exemplo (seção 5.2)", () => {
     expect(BigInt(c.saldoFinal)).toBeGreaterThan(0n);
   });
 
-  it("nunca-usada: não aparece em nenhum passo, nem para receber moeda de teste", () => {
-    const c = carteira(plano, "nunca-usada");
+  it("sem-movimentacao: não aparece em nenhum passo, nem para receber moeda de teste", () => {
+    const c = carteira(plano, "sem-movimentacao");
     expect(JSON.stringify(plano.passos)).not.toContain(c.endereco);
     expect(c).toMatchObject({ saldoFinal: "0", cadeado: false, trocaCadeado: false });
   });
@@ -184,16 +212,16 @@ describe("plano do setup: carteiras de exemplo (seção 5.2)", () => {
     expect(c.saldoFinal).toBe("0");
   });
 
-  it("com-anomalias: junta emissão sem referência, origem desconhecida, destino sem cadastro e tentativa recusada", () => {
-    const c = carteira(plano, "com-anomalias");
+  it("atencao: junta emissão sem referência, origem desconhecida, destino sem cadastro e tentativa recusada", () => {
+    const c = carteira(plano, "atencao");
     const tipos = new Set(plano.anomalias.filter((a) => a.carteira === c.endereco).map((a) => a.tipo));
     expect([...tipos].sort()).toEqual(["DESTINO_SEM_CADASTRO", "EMISSAO_SEM_REFERENCIA", "ORIGEM_DESCONHECIDA", "TENTATIVA_COM_BLOQUEIO"]);
     expect(BigInt(c.saldoFinal)).toBeLessThan(BigInt(plano.minimos.sessentaMil)); // serve de exemplo "não passa"
     expect(c).toMatchObject({ cadeado: true, bloqueadaNoFim: false });
   });
 
-  it("acima-1-milhao: vale mais de R$ 1 milhão pelo preço e câmbio ilustrativos", () => {
-    const c = carteira(plano, "acima-1-milhao");
+  it("acima-de-1-milhao: vale mais de R$ 1 milhão pelo preço e câmbio ilustrativos", () => {
+    const c = carteira(plano, "acima-de-1-milhao");
     expect(BigInt(c.saldoFinal)).toBeGreaterThanOrEqual(BigInt(plano.minimos.umMilhao));
     // 25.000 cotas x US$ 10,20 x R$ 5,00 = R$ 1.275.000
     expect((BigInt(c.saldoFinal) * 10_200_000n * 5_000_000n) / 10n ** 12n).toBe(1_275_000_000_000n);
@@ -344,7 +372,7 @@ describe("plano do setup: passos", () => {
       if (desbloqueio >= 0) expect(desbloqueio).toBeGreaterThan(i);
     }
     // a carteira com bloqueio sem motivo tem a tentativa ENTRE o bloqueio e o desbloqueio
-    const comAnomalias = carteira(plano, "com-anomalias").endereco;
+    const comAnomalias = carteira(plano, "atencao").endereco;
     expect(tentativas.some((t) => t.bloqueada === comAnomalias)).toBe(true);
     expect(doTipo(plano, "desbloquear").some((p) => p.carteira === comAnomalias)).toBe(true);
   });
@@ -366,7 +394,7 @@ describe("plano do setup: passos", () => {
 
     // papéis recebem mais que carteiras, e os valores são configuráveis
     const paraEmissor = fundos.find((f) => f.para === plano.emissor.endereco)!;
-    const paraNormal = fundos.find((f) => f.para === carteira(plano, "normal").endereco)!;
+    const paraNormal = fundos.find((f) => f.para === carteira(plano, "aportes").endereco)!;
     expect(BigInt(paraEmissor.wei)).toBeGreaterThan(BigInt(paraNormal.wei));
     const outro = montarPlano({ ...CONFIG, weiPorCarteira: "123", weiPorPapel: "456" });
     expect(new Set(doTipo(outro, "fundos").map((f) => f.wei))).toEqual(new Set(["123", "456"]));
@@ -396,11 +424,11 @@ describe("plano do setup x motor de dados do nucleo/ (simulação, sem rede)", (
   it("o saldo final de cada carteira no plano é o que o motor reconstrói pelos eventos", () => {
     const saldos = reconstruirSaldos(sim.eventos);
     for (const c of completo.carteiras) {
-      if (c.rotulo === "nunca-usada") expect(saldos[c.endereco], c.nome).toBeUndefined();
+      if (c.rotulo === "sem-movimentacao") expect(saldos[c.endereco], c.nome).toBeUndefined();
       else expect(saldos[c.endereco]?.toString(), c.nome).toBe(c.saldoFinal);
     }
     expect(Object.keys(saldos).sort()).toEqual(
-      completo.carteiras.filter((c) => c.rotulo !== "nunca-usada").map((c) => c.endereco).sort(),
+      completo.carteiras.filter((c) => c.rotulo !== "sem-movimentacao").map((c) => c.endereco).sort(),
     );
     const total = Object.values(saldos).reduce((s, v) => s + v, 0n);
     expect(total.toString()).toBe(completo.suprimentoFinal);
