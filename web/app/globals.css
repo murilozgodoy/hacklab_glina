@@ -4,39 +4,53 @@
  * Sem fonte externa: a fonte do sistema (SF Pro no iPhone) não depende de licença
  * nem de outro domínio, o que importa nas páginas com COEP (/provar e /verificar).
  */
+/*
+ * Direção (01/12): extrato de banco privado, não painel de cripto.
+ * Claro: papel, tinta azul-marinho e um fio dourado. Escuro: grafite quente, marfim e dourado.
+ * Títulos em serifa do sistema (New York no iPhone, Georgia no resto): cara de documento,
+ * sem fonte externa nem licença nova.
+ */
 :root {
   color-scheme: light dark;
 
   /* superfícies */
-  --fundo: #f6f4ef;
+  --fundo: #f7f5f0;
   --superficie: #ffffff;
-  --superficie-2: #eeebe3;
-  --borda: #dcd7cb;
+  --superficie-2: #f0ece3;
+  --borda: #e3ded3;
 
   /* texto */
-  --texto: #14202e;
-  --suave: #4d5866;
+  --texto: #10213a;
+  --suave: #525e6e;
 
   /* marca */
-  --destaque: #0d4f8b;
-  --destaque-forte: #093a67;
+  --destaque: #17375e;
+  --destaque-forte: #0e2744;
   --sobre-destaque: #ffffff;
-  --destaque-fundo: #e3edf7;
+  --destaque-fundo: #e7edf4;
+  --ouro: #a37a2c;
 
   /* selos (seção 4.1): cor sempre acompanhada de ícone e texto */
-  --comprovado: #146c43;
-  --comprovado-fundo: #e2f3e9;
-  --informado: #8a5a00;
-  --informado-fundo: #fdf1d6;
-  --nao-confirmado: #b03a1a;
-  --nao-confirmado-fundo: #fbe5dd;
+  --comprovado: #13683f;
+  --comprovado-fundo: #e3f2e8;
+  --informado: #845600;
+  --informado-fundo: #fbf0d6;
+  --nao-confirmado: #a8361a;
+  --nao-confirmado-fundo: #fae4dc;
 
-  /* faixa FICTÍCIO */
-  --aviso: #fff1c7;
-  --sobre-aviso: #5c4300;
+  /* etiqueta FICTÍCIO */
+  --aviso: #fbf0d6;
+  --sobre-aviso: #6b4b00;
+  --aviso-ponto: #c98a00;
 
-  --foco: #2f7fd0;
-  --sombra: 0 1px 2px rgb(20 32 46 / 6%), 0 4px 16px rgb(20 32 46 / 6%);
+  --foco: #2f6fb0;
+  --sombra: 0 1px 2px rgb(16 33 58 / 5%), 0 6px 24px rgb(16 33 58 / 6%);
+  --sombra-alta: 0 2px 6px rgb(16 33 58 / 8%), 0 16px 40px rgb(16 33 58 / 14%);
+
+  /* tipografia */
+  --serifa: "New York", ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 
   /* escala de espaço (4/8) e raio */
   --e1: 4px;
@@ -61,26 +75,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #0e141b;
-    --superficie: #16202b;
-    --superficie-2: #1d2935;
-    --borda: #2c3a48;
-    --texto: #eef2f6;
-    --suave: #a9b5c2;
-    --destaque: #7db8f0;
-    --destaque-forte: #a6cff5;
-    --sobre-destaque: #0b1a29;
-    --destaque-fundo: #1a2d40;
-    --comprovado: #6fd39d;
-    --comprovado-fundo: #15301f;
-    --informado: #f2c35b;
-    --informado-fundo: #33280f;
-    --nao-confirmado: #ff9a7a;
-    --nao-confirmado-fundo: #3a1c13;
-    --aviso: #3a2f10;
-    --sobre-aviso: #f6dc8f;
-    --foco: #7db8f0;
-    --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+    --fundo: #12161c;
+    --superficie: #1a2029;
+    --superficie-2: #222a35;
+    --borda: #2e3743;
+    --texto: #f2eee6;
+    --suave: #aeb6c1;
+    --destaque: #dcbc78;
+    --destaque-forte: #ead08f;
+    --sobre-destaque: #1b1609;
+    --destaque-fundo: #2a2518;
+    --ouro: #dcbc78;
+    --comprovado: #74d3a0;
+    --comprovado-fundo: #16301f;
+    --informado: #f0c766;
+    --informado-fundo: #322812;
+    --nao-confirmado: #ff9f80;
+    --nao-confirmado-fundo: #3a1d14;
+    --aviso: #2e2614;
+    --sobre-aviso: #f1d791;
+    --aviso-ponto: #f0c766;
+    --foco: #9cc3ea;
+    --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 24px rgb(0 0 0 / 25%);
+    --sombra-alta: 0 2px 6px rgb(0 0 0 / 35%), 0 16px 40px rgb(0 0 0 / 45%);
   }
 }
 
@@ -106,9 +123,9 @@ body {
   flex-direction: column;
   background: var(--fundo);
   color: var(--texto);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--sans);
   font-size: 18px;
+  font-variant-numeric: tabular-nums; /* números alinhados, como num extrato */
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -119,13 +136,18 @@ h1,
 h2,
 h3 {
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   overflow-wrap: normal;
   text-wrap: balance;
 }
+h1,
+h2 {
+  font-family: var(--serifa);
+  letter-spacing: -0.005em;
+}
 h1 {
   font-size: clamp(1.9rem, 1.2rem + 3.2vw, 2.75rem);
-  font-weight: 750;
+  font-weight: 700;
   margin: 0 0 var(--e3);
 }
 h2 {
@@ -239,22 +261,12 @@ ul {
   top: calc(env(safe-area-inset-top) + var(--e2));
 }
 
-.aviso-ficticio {
-  margin: 0;
-  padding: var(--e2) var(--lateral-dir) var(--e2) var(--lateral-esq);
-  padding-top: max(var(--e2), env(safe-area-inset-top));
-  background: var(--aviso);
-  color: var(--sobre-aviso);
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 600;
-  text-align: center;
-}
-
 .cabecalho {
   position: sticky;
   top: 0;
   z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  border-top: 3px solid var(--ouro); /* fio dourado: a assinatura da marca */
   background: color-mix(in srgb, var(--fundo) 88%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
   backdrop-filter: saturate(160%) blur(12px);
@@ -284,7 +296,124 @@ ul {
 }
 .marca svg {
   flex: none;
-  color: var(--destaque);
+  color: var(--ouro);
+}
+.marca span {
+  font-family: var(--serifa);
+  font-size: 1.12rem;
+  letter-spacing: -0.005em;
+}
+
+/* marca + etiqueta FICTÍCIO empilhadas: cabe ao lado do seletor de idioma num celular de 360 px */
+.marca-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.marca-bloco .marca {
+  min-height: 36px;
+}
+
+/*
+ * Etiqueta FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela).
+ * Fica em todas as páginas, no cabeçalho fixo, sem gritar. Toque abre a explicação.
+ * <details> nativo: funciona sem JavaScript e em /provar e /verificar (COEP).
+ */
+.ficticio {
+  position: static;
+  margin-left: 36px; /* alinhada ao nome da marca, depois do escudo */
+}
+.ficticio > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 10px 2px 8px;
+  margin: -2px 0 2px -8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--aviso-ponto) 45%, transparent);
+  background: var(--aviso);
+  color: var(--sobre-aviso);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.ficticio > summary::-webkit-details-marker {
+  display: none;
+}
+.ficticio > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aviso-ponto);
+  flex: none;
+}
+.ficticio > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--rapido) var(--curva);
+  opacity: 0.7;
+}
+.ficticio[open] > summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+.ficticio-extra {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.85;
+}
+@media (max-width: 380px) {
+  .ficticio-extra {
+    display: none;
+  }
+}
+.ficticio-painel {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--e2));
+  transform: translateX(-50%);
+  width: min(var(--largura) - 2 * var(--e4), calc(100% - 2 * var(--e4)));
+  padding: var(--e4) var(--e5);
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--aviso-ponto);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.ficticio-painel h2 {
+  font-size: 1.15rem;
+  margin: 0 0 var(--e2);
+}
+.ficticio-painel ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--suave);
+}
+.ficticio-painel li + li {
+  margin-top: var(--e1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ficticio[open] .ficticio-painel {
+    animation: surgir 200ms var(--curva) both;
+  }
 }
 
 /* seletor de idioma como controle segmentado */
@@ -341,6 +470,7 @@ main {
 
 .rodape {
   border-top: 1px solid var(--borda);
+  background: var(--superficie-2);
   color: var(--suave);
   font-size: 15px;
 }
@@ -426,6 +556,7 @@ main {
 .botao-primario {
   background: var(--destaque);
   color: var(--sobre-destaque);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 12%) inset, 0 6px 16px -6px color-mix(in srgb, var(--destaque) 60%, transparent);
 }
 .botao-primario:hover {
   background: var(--destaque-forte);

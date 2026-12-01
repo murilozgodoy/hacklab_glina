@@ -56,14 +56,31 @@ export default async function Layout({
         <a className="pular" href="#conteudo">
           {t("pular")}
         </a>
-        <p className="aviso-ficticio">{t("ficticio")}</p>
         <header className="cabecalho">
           <div className="cabecalho-dentro">
-            {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
-            <a className="marca" href={`/${locale}`}>
-              <Icone nome="escudo" tamanho={28} />
-              <span>{t("marca")}</span>
-            </a>
+            <div className="marca-bloco">
+              {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
+              <a className="marca" href={`/${locale}`}>
+                <Icone nome="escudo" tamanho={28} />
+                <span>{t("marca")}</span>
+              </a>
+              {/* FICTÍCIO sempre visível (seção 2.7), sem faixa: etiqueta que abre a explicação.
+                  <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
+              <details className="ficticio">
+                <summary>
+                  {t("ficticio.etiqueta")}
+                  <span className="ficticio-extra">{t("ficticio.extra")}</span>
+                </summary>
+                <div className="ficticio-painel">
+                  <h2>{t("ficticio.titulo")}</h2>
+                  <ul>
+                    <li>{t("ficticio.rede")}</li>
+                    <li>{t("ficticio.dados")}</li>
+                    <li>{t("ficticio.investimento")}</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
             <SeletorIdioma atual={locale} rotulo={t("idioma")} />
           </div>
         </header>

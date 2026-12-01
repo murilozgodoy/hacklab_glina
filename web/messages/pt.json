@@ -1,6 +1,13 @@
 {
   "comum": {
-    "ficticio": "FICTÍCIO: rede de teste e dados de demonstração. Nada aqui é investimento real.",
+    "ficticio": {
+      "etiqueta": "Fictício",
+      "extra": "· rede de teste",
+      "titulo": "Esta é uma demonstração",
+      "rede": "As movimentações ficam gravadas numa rede de teste, que funciona como a rede pública de verdade, mas sem dinheiro real.",
+      "dados": "Carteiras, quantidades, preço da cota e câmbio são inventados para a demonstração.",
+      "investimento": "Nada aqui é investimento real nem recomendação."
+    },
     "idioma": "Idioma",
     "marca": "Verifique sua cota",
     "descricao": "Entenda a sua cota em português simples e confira cada movimentação no registro público.",
