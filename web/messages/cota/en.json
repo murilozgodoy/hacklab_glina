@@ -31,7 +31,9 @@
     },
     "valor": {
       "publicado": "The fund manager published the share value for {dataFoto}: {preco} per share, with the dollar at {cambio}. At that value, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth about {valorPosicao}.",
-      "corrigido": "The fund manager corrected the share value for {dataFoto} to {preco} per share, with the dollar at {cambio}. With the correction, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth about {valorPosicao}."
+      "corrigido": "The fund manager corrected the share value for {dataFoto} to {preco} per share, with the dollar at {cambio}. With the correction, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth about {valorPosicao}.",
+      "publicadoMenosDeUmReal": "The fund manager published the share value for {dataFoto}: {preco} per share, with the dollar at {cambio}. At that value, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth less than R$1.",
+      "corrigidoMenosDeUmReal": "The fund manager corrected the share value for {dataFoto} to {preco} per share, with the dollar at {cambio}. With the correction, {n, plural, one {your {quantidade} share was} other {your {quantidade} shares were}} worth less than R$1."
     },
     "complemento": {
       "referenciaInformada": "The fund manager reported a payment reference. The record does not prove that a payment was made.",
@@ -141,6 +143,7 @@
         "igual": "Since the value of {dataAnterior}, the estimated value of your current shares is the same: the share price and the dollar rate published by the fund manager for {data} did not change their value.",
         "menosDeUmReal": "Since the value of {dataAnterior}, the estimated value of your current shares changed by less than R$1, only because of the change in the share price and the dollar rate published by the fund manager for {data}.",
         "naoPromete": "This does not include your transactions and is not a promise of anything: it is only the difference between two prices reported by the fund manager.",
+        "comValorCorrigido": "This comparison uses the {dataAnterior} value as corrected by the fund manager, in a correction made after it published the {data} value. That is why the timeline, which shows what applied on that day, may show a different amount.",
         "linkAnterior": "See the value of {dataAnterior} in the public record"
       }
     },
@@ -220,7 +223,8 @@
         "TENTATIVA_COM_BLOQUEIO": "Someone tried to move the shares while your account was frozen. The network refused and nothing was moved.",
         "SALDO_DIVERGENTE": "The contract balance does not match the sum of the history (contract: {onChain}; history: {reconstruido}, in shares).",
         "EVENTO_DUPLICADO": "A movement appeared twice in the reading. It was counted only once.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}"
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}",
+        "HISTORICO_VALOR_ILEGIVEL": "Part of the share value history could not be read. The timeline and the history show only what was read."
       }
     },
     "papeis": {

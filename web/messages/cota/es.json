@@ -31,7 +31,9 @@
     },
     "valor": {
       "publicado": "La gestora publicó el valor de la cuota del {dataFoto}: {preco} por cuota, con el dólar a {cambio}. Con ese valor, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} cerca de {valorPosicao}.",
-      "corrigido": "La gestora corrigió el valor de la cuota del {dataFoto} a {preco} por cuota, con el dólar a {cambio}. Con la corrección, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} cerca de {valorPosicao}."
+      "corrigido": "La gestora corrigió el valor de la cuota del {dataFoto} a {preco} por cuota, con el dólar a {cambio}. Con la corrección, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} cerca de {valorPosicao}.",
+      "publicadoMenosDeUmReal": "La gestora publicó el valor de la cuota del {dataFoto}: {preco} por cuota, con el dólar a {cambio}. Con ese valor, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} menos de R$ 1.",
+      "corrigidoMenosDeUmReal": "La gestora corrigió el valor de la cuota del {dataFoto} a {preco} por cuota, con el dólar a {cambio}. Con la corrección, {n, plural, one {tu {quantidade} cuota valía} other {tus {quantidade} cuotas valían}} menos de R$ 1."
     },
     "complemento": {
       "referenciaInformada": "La gestora informó una referencia de pago. El registro no comprueba que se haya hecho el pago.",
@@ -141,6 +143,7 @@
         "igual": "Desde el valor del {dataAnterior}, el valor estimado de tus cuotas actuales quedó igual: el precio y el dólar publicados por la gestora para el {data} no cambiaron su valor.",
         "menosDeUmReal": "Desde el valor del {dataAnterior}, el valor estimado de tus cuotas actuales cambió menos de R$ 1, solo por el cambio del precio y del dólar publicados por la gestora para el {data}.",
         "naoPromete": "La cuenta no incluye tus movimientos y no es promesa de nada: es solo la diferencia entre dos precios informados por la gestora.",
+        "comValorCorrigido": "Esta comparación usa el valor del {dataAnterior} ya corregido por la gestora, en una corrección hecha después de que publicara el valor del {data}. Por eso, la línea de tiempo, que muestra lo que valía ese día, puede mostrar otra diferencia.",
         "linkAnterior": "Ver el valor del {dataAnterior} en el registro público"
       }
     },
@@ -220,7 +223,8 @@
         "TENTATIVA_COM_BLOQUEIO": "Hubo un intento de mover las cuotas mientras tu cuenta estaba bloqueada. La red lo rechazó y no se movió nada.",
         "SALDO_DIVERGENTE": "El saldo del contrato no coincide con la suma del historial (contrato: {onChain}; historial: {reconstruido}, en cuotas).",
         "EVENTO_DUPLICADO": "Un movimiento apareció repetido en la lectura. Se contó una sola vez.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {La gestora corrigió un precio de la cuota que ya había publicado.} ATRASADO {El último precio de la cuota publicado por la gestora tiene {dias} días.} AUSENTE {La gestora no publicó el precio de la cuota.} other {El precio de la cuota publicado por la gestora tiene una fecha no válida.}}"
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {La gestora corrigió un precio de la cuota que ya había publicado.} ATRASADO {El último precio de la cuota publicado por la gestora tiene {dias} días.} AUSENTE {La gestora no publicó el precio de la cuota.} other {El precio de la cuota publicado por la gestora tiene una fecha no válida.}}",
+        "HISTORICO_VALOR_ILEGIVEL": "No se pudo leer parte del historial del valor de la cuota. La línea de tiempo y el historial muestran solo lo que se leyó."
       }
     },
     "papeis": {

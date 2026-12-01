@@ -44,6 +44,9 @@ export const CHAVES = {
   // Valor da cota publicado ou corrigido pela gestora (ValorCota; vem de `cache.historicoValor`)
   VALOR_PUBLICADO: "evento.valor.publicado",
   VALOR_CORRIGIDO: "evento.valor.corrigido",
+  // A posição valia menos de R$ 1: a frase diz "menos de R$ 1", e não "cerca de R$ 0".
+  VALOR_PUBLICADO_MENOS_DE_UM_REAL: "evento.valor.publicadoMenosDeUmReal",
+  VALOR_CORRIGIDO_MENOS_DE_UM_REAL: "evento.valor.corrigidoMenosDeUmReal",
 } as const;
 
 /**
@@ -448,7 +451,8 @@ export function eventoDeValorLegivel(v: EventoDeValor): boolean {
 /**
  * Frase de uma publicação ou correção do valor da cota, vista por quem tinha `saldo` cotas
  * naquele ponto. Tudo nela é o que a gestora informou: selo INFORMADO, inclusive a posição em
- * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1).
+ * reais, que é calculada a partir do preço e do câmbio dela (seção 4.1). Posição de menos de
+ * R$ 1 usa as chaves `...MenosDeUmReal`, como a variação: a frase não diz "cerca de R$ 0".
  */
 function fraseDoValor(
   v: EventoDeValor,
@@ -459,16 +463,16 @@ function fraseDoValor(
 ): FraseTraduzida {
   const corrigido = v.tipo === "CORRIGIDO";
   const motivo = limparMotivo(v.motivo) ?? "";
+  // A cota tem `decimals` casas e o preço e o câmbio têm 6: o valor em reais sai com 6 casas.
+  const valorPosicao =
+    (valorEmBRL6(saldo, BigInt(v.precoCotaUSD6), BigInt(v.cambioBRLporUSD6)) * 10n ** 6n) / 10n ** BigInt(decimals);
+  const menosDeUmReal = valorPosicao < 1_000_000n;
   const params: Record<string, string> = {
     ...datas(v.timestamp),
     dataFoto: v.dataISO,
     preco: v.precoCotaUSD6,
     cambio: v.cambioBRLporUSD6,
-    // A cota tem `decimals` casas e o preço e o câmbio têm 6: o valor em reais sai com 6 casas.
-    valorPosicao: (
-      (valorEmBRL6(saldo, BigInt(v.precoCotaUSD6), BigInt(v.cambioBRLporUSD6)) * 10n ** 6n) /
-      10n ** BigInt(decimals)
-    ).toString(),
+    valorPosicao: valorPosicao.toString(),
     quantidade: unidadesParaCotas(saldo, decimals),
     saldoDepois: unidadesParaCotas(saldo, decimals),
     ...(corrigido && motivo !== "" ? { motivo } : {}),
@@ -499,7 +503,13 @@ function fraseDoValor(
       : [{ chave: CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO, params: { motivo }, selo: "INFORMADO" }];
   return {
     eventoId: v.id,
-    chave: corrigido ? CHAVES.VALOR_CORRIGIDO : CHAVES.VALOR_PUBLICADO,
+    chave: corrigido
+      ? menosDeUmReal
+        ? CHAVES.VALOR_CORRIGIDO_MENOS_DE_UM_REAL
+        : CHAVES.VALOR_CORRIGIDO
+      : menosDeUmReal
+        ? CHAVES.VALOR_PUBLICADO_MENOS_DE_UM_REAL
+        : CHAVES.VALOR_PUBLICADO,
     params,
     selo: "INFORMADO",
     linkProva: `${explorador}/tx/${v.txHash}`,

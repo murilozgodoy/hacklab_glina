@@ -80,6 +80,8 @@ describe("variação no resumo (Valor estimado)", () => {
       dataISOAnterior: "2026-12-01",
       snapshotIdAnterior: 2,
       versaoAnterior: 2,
+      // A correção da foto 2 é anterior à publicação da foto 3: a linha do tempo compara com a mesma versão.
+      comparadoComCorrecaoPosterior: false,
     });
     expect(textoDoResumo(e)).toBe(
       "Desde o valor de 1 de dezembro de 2026, o valor estimado das suas cotas atuais ficou cerca de R$ 2.295 maior, só pela mudança do preço e do dólar publicados pela gestora para 2 de dezembro de 2026.",
@@ -172,7 +174,7 @@ describe("textos da variação nos três idiomas", () => {
           .filter(([k]) => k.startsWith("variacao"))
           .map(([, v]) => v),
       ];
-      expect(textos.length).toBe(10);
+      expect(textos.length).toBe(11);
       for (const texto of textos) {
         expect(texto).not.toMatch(PROIBIDAS);
         expect(texto).not.toMatch(/\b(gain|lost|loss|profit|return|yield|ganó|perdió|ganancia|pérdida|rentabilidad)\b/i);

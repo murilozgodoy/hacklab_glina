@@ -59,9 +59,15 @@ export type FraseNaTela = FraseTraduzida & {
   movimento: Movimento;
 };
 
+/**
+ * Pontos de atenção que só a tela acusa (não estão no cache): HISTORICO_VALOR_ILEGIVEL, quando
+ * `cache.historicoValor` traz itens fora do formato, que a linha do tempo e o histórico descartam.
+ */
+export type TipoDaTela = "HISTORICO_VALOR_ILEGIVEL";
+
 export type AnomaliaNaTela = {
   id: string;
-  tipo: TipoAnomalia;
+  tipo: TipoAnomalia | TipoDaTela;
   /** Detalhe já lido ("a=1;b=2" -> objeto). Quantidades em cotas, texto exato. */
   params: Record<string, string>;
   /** Transação no explorador, quando existe. */
@@ -108,6 +114,13 @@ export type VariacaoNoResumo = {
   dataISOAnterior: string;
   snapshotIdAnterior: number;
   versaoAnterior: number;
+  /**
+   * A versão comparada da foto anterior é uma correção feita DEPOIS da publicação da foto atual.
+   * O resumo fala de agora (a versão que vale); a linha do tempo, daquele momento (a versão que
+   * valia quando a foto nova saiu). Com isso true, a frase do resumo avisa que usou o valor
+   * corrigido. Sem `historicoValor` não dá para saber quando foi a correção: false.
+   */
+  comparadoComCorrecaoPosterior: boolean;
 };
 
 /** O atalho para o registro público de cada dado da tela. `null`: sem explorador ou sem como conferir. */
@@ -231,14 +244,17 @@ function lerDia(iso: unknown): number {
   return new Date(t).toISOString().slice(0, 10) === iso ? t : NaN;
 }
 
-/** Fotos com valor legível, da que vale agora para a mais antiga: data mais recente; empate, a foto maior. */
+/**
+ * Fotos com valor legível, da que vale agora para a mais antiga, pelo número da foto, como no
+ * tradutor (revisão de 01/12): as fotos são sequenciais, e a data é só o que a gestora informou.
+ */
 function valoresEmOrdem(cache: Cache): [string, Cache["valores"][string]][] {
   return Object.entries(cache.valores)
     .filter(([id, v]) => INTEIRO.test(id) && typeof v === "object" && v !== null && !Number.isNaN(lerDia(v.dataISO)))
-    .sort(([ia, a], [ib, b]) => lerDia(b.dataISO) - lerDia(a.dataISO) || Number(ib) - Number(ia));
+    .sort(([ia], [ib]) => Number(ib) - Number(ia));
 }
 
-/** O preço que vale: o de data mais recente, como no núcleo (anomalias.ts); empate, a foto maior. */
+/** O preço que vale: o da foto de número maior, com data legível. */
 function ultimoValor(cache: Cache): [string, Cache["valores"][string]] | undefined {
   return valoresEmOrdem(cache)[0];
 }
@@ -258,12 +274,31 @@ function valorAnterior(cache: Cache, snapshotId: number): [number, Cache["valore
 
 const CHAVE_DA_VARIACAO = { MAIS: "maior", MENOS: "menor", IGUAL: "igual" } as const;
 
+/** (bloco, logIndex) de `a` vem depois do de `b`. */
+const depoisDe = (a: EventoDeValor, b: EventoDeValor) => a.bloco > b.bloco || (a.bloco === b.bloco && a.logIndex > b.logIndex);
+
+/**
+ * A versão `versaoAnterior` da foto `snapshotIdAnterior` é uma correção feita depois da publicação
+ * da foto `snapshotId`. Sem os dois registros no histórico, não dá para saber: false.
+ */
+function correcaoDepoisDaFoto(
+  historico: readonly EventoDeValor[] | undefined,
+  snapshotIdAnterior: number,
+  versaoAnterior: number,
+  snapshotId: number,
+): boolean {
+  const correcao = historico?.find((v) => v.tipo === "CORRIGIDO" && v.snapshotId === snapshotIdAnterior && v.versao === versaoAnterior);
+  const publicacao = historico?.find((v) => v.tipo === "PUBLICADO" && v.snapshotId === snapshotId);
+  return correcao !== undefined && publicacao !== undefined && depoisDe(correcao, publicacao);
+}
+
 /** Variação do valor do saldo de agora desde a foto anterior, só pelo preço e pelo câmbio. */
 function variacaoNoResumo(
   cache: Cache,
   unidades: bigint,
   snapshotId: number,
   atual: { precoCotaUSD6: bigint; cambioBRLporUSD6: bigint },
+  historico: readonly EventoDeValor[] | undefined,
 ): VariacaoNoResumo | null {
   if (unidades === 0n) return null;
   const anterior = valorAnterior(cache, snapshotId);
@@ -277,10 +312,11 @@ function variacaoNoResumo(
     dataISOAnterior: v.dataISO,
     snapshotIdAnterior,
     versaoAnterior: v.versao,
+    comparadoComCorrecaoPosterior: correcaoDepoisDaFoto(historico, snapshotIdAnterior, v.versao, snapshotId),
   };
 }
 
-function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string): Valor {
+function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string, historico: readonly EventoDeValor[] | undefined): Valor {
   if (unidades === null) return { situacao: "AUSENTE", motivo: "SEM_SALDO", selo: "NAO_CONFIRMADO" };
   const ausente: Valor = { situacao: "AUSENTE", motivo: "SEM_PRECO", selo: "NAO_CONFIRMADO" };
   const ultimo = ultimoValor(cache);
@@ -306,14 +342,21 @@ function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string):
     motivoCorrecao: v.corrigido === true ? limparMotivo((v as { motivo?: unknown }).motivo) : null,
     // Data no futuro conta como em dia; data inválida já ficou de fora em ultimoValor.
     diasDeAtraso: Number.isNaN(dias) ? 0 : Math.max(0, dias),
-    variacao: variacaoNoResumo(cache, unidades, Number(snapshotId), preco),
+    variacao: variacaoNoResumo(cache, unidades, Number(snapshotId), preco, historico),
   };
 }
 
-/** `cache.historicoValor` legível, ou `undefined` se o cache não traz (campo opcional da seção 6.2). */
-function historicoDoCache(cache: Cache): EventoDeValor[] | undefined {
+/**
+ * `cache.historicoValor` legível, ou `undefined` se o cache não traz (campo opcional da seção 6.2).
+ * `ilegivel`: o campo existe, mas não é uma lista ou tem itens fora do formato, que ficam de fora
+ * da linha do tempo e do histórico; a tela avisa nos pontos de atenção, em vez de sumir calada.
+ */
+function historicoDoCache(cache: Cache): { legiveis: EventoDeValor[] | undefined; ilegivel: boolean } {
   const h: unknown = (cache as { historicoValor?: unknown }).historicoValor;
-  return Array.isArray(h) ? h.filter((v) => eventoDeValorLegivel(v as EventoDeValor)) : undefined;
+  if (h === undefined) return { legiveis: undefined, ilegivel: false };
+  if (!Array.isArray(h)) return { legiveis: undefined, ilegivel: true };
+  const legiveis = h.filter((v) => eventoDeValorLegivel(v as EventoDeValor));
+  return { legiveis, ilegivel: legiveis.length !== h.length };
 }
 
 /** Publicações e correções agrupadas por foto, da foto mais antiga para a mais nova. */
@@ -370,8 +413,9 @@ export type TipoParaALina =
   | "valorCorrigido";
 
 export function tipoParaALina(chave: string): TipoParaALina | null {
-  if (chave === "evento.valor.publicado") return "valorPublicado";
-  if (chave === "evento.valor.corrigido") return "valorCorrigido";
+  // Também as frases de posição de menos de R$ 1 (evento.valor.publicadoMenosDeUmReal...).
+  if (chave.startsWith("evento.valor.publicado")) return "valorPublicado";
+  if (chave.startsWith("evento.valor.corrigido")) return "valorCorrigido";
   const tipo = chave.split(".")[1];
   switch (tipo) {
     case "emissao":
@@ -485,7 +529,7 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
   const explorador = cache.rede.explorador.replace(/\/+$/, "");
   const decimals = cache.decimals;
 
-  const historicoValor = historicoDoCache(cache);
+  const { legiveis: historicoValor, ilegivel: historicoIlegivel } = historicoDoCache(cache);
   const traduzidas = traduzir(cache.eventos, {
     carteira,
     explorador,
@@ -556,7 +600,7 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
   else if (bloqueada) semComprovante = "BLOQUEADA";
   else if (!estado?.impressao) semComprovante = "SEM_CADEADO";
 
-  const valor = valorDaPosicao(cache, unidades, hojeISO);
+  const valor = valorDaPosicao(cache, unidades, hojeISO, historicoValor);
   const { cotaToken, valorCota } = cache.contratos;
   const links: LinksDoExtrato = {
     carteira: linkDaCarteira(explorador, carteira),
@@ -583,7 +627,12 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
       valor,
       bloqueio: bloqueada ? { motivo: ultimoBloqueio?.params["motivo"] ?? null } : null,
       frases,
-      anomalias: minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals, valorCota, historicoValor)),
+      anomalias: [
+        ...minhas.map((a) => anomaliaNaTela(a, frases, explorador, decimals, valorCota, historicoValor)),
+        ...(historicoIlegivel
+          ? [{ id: "H1", tipo: "HISTORICO_VALOR_ILEGIVEL" as const, params: {}, linkProva: linkDosEventos(explorador, valorCota), ancora: null }]
+          : []),
+      ],
       historicoValor: montarHistoricoDoValor(historicoValor, explorador, dados.blocoSeguro),
       podeComprovar: semComprovante === null,
       semComprovante,

@@ -31,7 +31,9 @@
     },
     "valor": {
       "publicado": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
-      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}."
+      "corrigido": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} cerca de {valorPosicao}.",
+      "publicadoMenosDeUmReal": "A gestora publicou o valor da cota de {dataFoto}: {preco} por cota, com o dólar a {cambio}. Nesse valor, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} menos de R$ 1.",
+      "corrigidoMenosDeUmReal": "A gestora corrigiu o valor da cota de {dataFoto} para {preco} por cota, com o dólar a {cambio}. Com a correção, {n, plural, one {a sua {quantidade} cota valia} other {as suas {quantidade} cotas valiam}} menos de R$ 1."
     },
     "complemento": {
       "referenciaInformada": "A gestora informou uma referência de pagamento. O registro não comprova que houve pagamento.",

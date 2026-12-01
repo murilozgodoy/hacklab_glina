@@ -66,6 +66,32 @@ describe("traduzir: publicação do valor da cota", () => {
     );
   });
 
+  it("posição de menos de R$ 1 diz \"menos de R$ 1\", e não \"cerca de R$ 0\" (revisão de 01/12)", () => {
+    // 0,01 cota x US$ 10,20 x R$ 5,00 = R$ 0,51
+    const migalha = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: "10000", ref: REF });
+    const f = traduzir(migalha, daMaria([publicacao]))[1]!;
+    expect(f.chave).toBe(CHAVES.VALOR_PUBLICADO_MENOS_DE_UM_REAL);
+    expect(f.selo).toBe("INFORMADO");
+    expect(f.params["valorPosicao"]).toBe("510000");
+    expect(texto(f)).toBe(
+      "A gestora publicou o valor da cota de 1 de dezembro de 2026: US$ 10,20 por cota, com o dólar a R$ 5,00. " +
+        "Nesse valor, a sua 0,01 cota valia menos de R$ 1.",
+    );
+    const correcao = valorDaCota({ tx: 3, bloco: 25, logIndex: 0, versao: 2, preco: "10300000", motivo: "erro" });
+    const c = traduzir(migalha, daMaria([publicacao, correcao]))[2]!;
+    expect(c.chave).toBe(CHAVES.VALOR_CORRIGIDO_MENOS_DE_UM_REAL);
+    expect(texto(c)).toMatch(/Com a correção, a sua 0,01 cota valia menos de R\$ 1\.$/);
+    expect(c.complementos!.map((x) => x.chave)).toEqual([CHAVES_DE_COMPLEMENTO.MOTIVO_DA_CORRECAO]);
+  });
+
+  it("a partir de R$ 1, a frase continua \"cerca de\"", () => {
+    // Com a cota a US$ 1,00 e o dólar a R$ 1,00, 1 cota vale exatamente R$ 1: o limite fica em "cerca de".
+    const umaCota = emissao({ tx: 1, bloco: 10, logIndex: 0, para: MARIA, quantidade: cotas(1), ref: REF });
+    const f = traduzir(umaCota, daMaria([{ ...publicacao, precoCotaUSD6: "1000000", cambioBRLporUSD6: "1000000" }]))[1]!;
+    expect(f.chave).toBe(CHAVES.VALOR_PUBLICADO);
+    expect(texto(f)).toMatch(/a sua 1 cota valia cerca de R\$ 1\.$/);
+  });
+
   it("carteira sem cotas naquele bloco não recebe linha de preço", () => {
     // Antes do aporte, Maria não tinha nada: a publicação do bloco 5 não aparece para ela.
     const antes = valorDaCota({ tx: 3, bloco: 5, logIndex: 0 });
