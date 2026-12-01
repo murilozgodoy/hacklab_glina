@@ -44,6 +44,12 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                   </p>
                 )}
                 <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
+                {/* Complementos (ADR 0014): o que a gestora informou ou o que faltou, cada parte com o seu selo. */}
+                {f.complementos?.map((c) => (
+                  <p key={c.chave} className={s.movNota} data-complemento={c.selo}>
+                    <Selo selo={c.selo} /> {t(c.chave, paramsDaFrase(c.params, idioma))}
+                  </p>
+                ))}
                 {/* A frase já diz a quantidade; a coluna é só para o olho, como num extrato. */}
                 <p className={s.movValor} aria-hidden="true">
                   <span className={`${s.qtd} ${s[`qtd${f.movimento}`]}`}>{quantidadeComSinal(f, idioma)}</span>

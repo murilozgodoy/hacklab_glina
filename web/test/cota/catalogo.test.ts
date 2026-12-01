@@ -75,13 +75,21 @@ describe("catálogo da tela /cota", () => {
       for (const f of r.extrato.frases) {
         const frase = t(f.chave, paramsParaTela(f.params, "pt-BR"));
         expect(frase).not.toMatch(/[{}]/);
+        // os complementos (ADR 0014) também precisam ter texto, sem chave sobrando
+        for (const c of f.complementos ?? []) expect(t(c.chave, paramsParaTela(c.params, "pt-BR"))).not.toMatch(/[{}]/);
       }
     }
     const bloqueio = consultarCarteira(dados, "0x5013cc4fd88f9e3d2a8a2fb05aa2b55dbc88a52d", "2026-11-30");
     if (bloqueio.tipo !== "EXTRATO") throw new Error(bloqueio.tipo);
     const frases = bloqueio.extrato.frases.map((f) => t(f.chave, paramsParaTela(f.params, "pt-BR")));
     expect(frases).toContain("Você resgatou 150 cotas.");
-    expect(frases).toContain("Sua carteira foi bloqueada. Motivo informado pela gestora: revisão cadastral.");
+    // O fato sai na frase (✅) e o motivo informado pela gestora sai no complemento (🟡).
+    expect(frases).toContain("Sua carteira foi bloqueada.");
+    const doBloqueio = bloqueio.extrato.frases.find((f) => f.chave === "evento.bloqueio.comMotivo")!;
+    expect(doBloqueio.selo).toBe("COMPROVADO");
+    expect(doBloqueio.complementos?.map((c) => [c.selo, t(c.chave, paramsParaTela(c.params, "pt-BR"))])).toEqual([
+      ["INFORMADO", "Motivo informado pela gestora: revisão cadastral."],
+    ]);
   });
 
   it("plural exato, sem arredondar casas decimais", () => {
