@@ -33,3 +33,49 @@ export function criarDerivador(mnemonico: string): (indice: number) => PrivateKe
     return conta;
   };
 }
+
+// Frases que qualquer pessoa conhece: a do Anvil (e do Hardhat), cujas contas têm chave publicada, e a
+// do vetor de teste do BIP39. Numa rede pública, robôs esvaziam essas contas na hora e qualquer um
+// assinaria como EMISSOR, COMPLIANCE ou investidor.
+const FRASES_PUBLICAS = [
+  "test test test test test test test test test test test junk",
+  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+];
+const CONTAS_DO_ANVIL = 10;
+
+let enderecosPublicos: { frases: Set<string>; chaves: Set<string> } | undefined;
+function publicos(): { frases: Set<string>; chaves: Set<string> } {
+  if (enderecosPublicos === undefined) {
+    const frases = new Set<string>();
+    const chaves = new Set<string>();
+    for (const frase of FRASES_PUBLICAS) {
+      const derivar = criarDerivador(frase);
+      frases.add(derivar(0).address.toLowerCase());
+      for (let i = 0; i < CONTAS_DO_ANVIL; i++) chaves.add(derivar(i).address.toLowerCase());
+    }
+    enderecosPublicos = { frases, chaves };
+  }
+  return enderecosPublicos;
+}
+
+/**
+ * Em rede pública, recusa a SETUP_MNEMONIC e a DEPLOYER_PRIVATE_KEY que são públicas (as do Anvil e a
+ * do vetor do BIP39). Compara pelos endereços, para pegar a mesma frase com espaços diferentes, e nunca
+ * põe a frase ou a chave na mensagem.
+ */
+export function conferirContasNaoPublicas(mnemonico: string, chaveDoAdmin: `0x${string}`, redePublica: boolean): void {
+  if (!redePublica) return;
+  const { frases, chaves } = publicos();
+  if (frases.has(criarDerivador(mnemonico)(0).address.toLowerCase())) {
+    throw new Error(
+      "a SETUP_MNEMONIC é uma frase pública (a do Anvil ou a de um exemplo do BIP39): qualquer pessoa assinaria pelas carteiras de teste. " +
+        "Gere uma frase nova só para esta rede. Nada foi enviado.",
+    );
+  }
+  if (chaves.has(privateKeyToAccount(chaveDoAdmin.toLowerCase() as `0x${string}`).address.toLowerCase())) {
+    throw new Error(
+      "a DEPLOYER_PRIVATE_KEY é uma chave pública do Anvil: qualquer pessoa assinaria como ADMIN. " +
+        "Use a carteira de publicação com moeda de teste. Nada foi enviado.",
+    );
+  }
+}

@@ -42,6 +42,10 @@ import { dadosDoRevert } from "../setup/rede";
 import { derivarSegredo } from "../setup/segredos";
 import { HARDFORKS, subirAnvil, temFoundry, type Anvil } from "./apoio/anvil";
 
+// Frase e chave que não são públicas, para os casos que simulam a Sepolia passarem da trava
+// contra as contas do Anvil e chegarem à conferência que testam. Nada é enviado com elas.
+const CONTAS_NAO_PUBLICAS = { mnemonico: "legal winner thank year wave sausage worth useful legal winner thank yellow", chaveDoAdmin: `0x${"11".repeat(32)}` as const };
+
 // Chave e frase PÚBLICAS de desenvolvimento do Anvil (Foundry): todo mundo as conhece, não
 // guardam nada de valor e só existem na rede local, chainId 31337.
 const CHAVE_ANVIL = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
@@ -319,7 +323,7 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
     await expect(executarSetup({ ...opcoes, chainId: 11155111 })).rejects.toThrow(/--confirmo-rede 11155111/);
     await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 1 })).rejects.toThrow(/--confirmo-rede/);
     await expect(
-      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, pastaDeSaida: join(pasta, "outra") }),
+      executarSetup({ ...opcoes, ...CONTAS_NAO_PUBLICAS, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, pastaDeSaida: join(pasta, "outra") }),
     ).rejects.toThrow(/o RPC está na rede 31337/);
     await expect(executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: "uma-semente-bem-comprida" })).rejects.toThrow(/32 algarismos hexadecimais/);
     await expect(executarSetup({ ...opcoes, sementeDosSegredos: " " })).rejects.toThrow(/semente/);
@@ -933,7 +937,7 @@ describe.skipIf(!comFoundry).each(HARDFORKS)("setup de ponta a ponta no Anvil (h
     expect(Object.values(cadeados).filter((c) => c.tentativa > 0)).toHaveLength(1);
     // fora do Anvil, --recomecar é recusado antes de qualquer coisa
     await expect(
-      executarSetup({ ...opcoes, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, recomecar: true, pastaDeSaida: join(pasta, "outra") }),
+      executarSetup({ ...opcoes, ...CONTAS_NAO_PUBLICAS, chainId: 11155111, redePublicaConfirmada: 11155111, sementeDosSegredos: SEMENTE_PUBLICA, recomecar: true, pastaDeSaida: join(pasta, "outra") }),
     ).rejects.toThrow(/o RPC está na rede 31337/);
   }, 120_000);
 });

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { gravarAtomico, travarPasta } from "../setup/arquivos";
 import { conferirRedePermitida, erroSemUrls, exploradorDaRede, nomeDaRede, ocultarUrls, REDES_PERMITIDAS } from "../setup/rede";
 import { conferirSemente, gerarSemente, impressaoDaSemente } from "../setup/segredos";
+import { conferirContasNaoPublicas } from "../setup/contas";
 
 describe("redes em que o setup aceita rodar", () => {
   it("aceita só o Anvil (31337), a rede local 1337, a Sepolia e a Base Sepolia", () => {
@@ -315,4 +316,71 @@ describe("trava da pasta de saída e gravação atômica", () => {
     expect(readFileSync(caminho, "utf8")).toBe("dois");
     expect(readdirSync(join(pasta, "sub"))).toEqual(["estado.json"]);
   });
+});
+
+describe("frase e chave públicas do Anvil fora da rede local", () => {
+  const FRASE_ANVIL = "test test test test test test test test test test test junk";
+  const CHAVE_ANVIL_0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+  const CHAVE_ANVIL_1 = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d";
+  const FRASE_VETOR = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+  const FRASE_PRIVADA = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+  const CHAVE_PRIVADA = "0x1111111111111111111111111111111111111111111111111111111111111111";
+
+  it("em rede pública recusa a frase do Anvil e a dos vetores do BIP39, mesmo com espaços diferentes", () => {
+    for (const frase of [FRASE_ANVIL, `  ${FRASE_ANVIL.replaceAll(" ", "   ")} `, FRASE_VETOR]) {
+      expect(() => conferirContasNaoPublicas(frase, CHAVE_PRIVADA, true)).toThrow(/SETUP_MNEMONIC.*pública.*Nada foi enviado/s);
+    }
+  });
+
+  it("em rede pública recusa como DEPLOYER_PRIVATE_KEY qualquer das contas que o Anvil cria", () => {
+    for (const chave of [CHAVE_ANVIL_0, CHAVE_ANVIL_1, CHAVE_ANVIL_0.toUpperCase().replace("0X", "0x")]) {
+      expect(() => conferirContasNaoPublicas(FRASE_PRIVADA, chave as `0x${string}`, true)).toThrow(/DEPLOYER_PRIVATE_KEY.*pública.*Nada foi enviado/s);
+    }
+  });
+
+  it("a mensagem não mostra a frase nem a chave", () => {
+    for (const [frase, chave] of [[FRASE_ANVIL, CHAVE_PRIVADA], [FRASE_PRIVADA, CHAVE_ANVIL_0]] as const) {
+      try {
+        conferirContasNaoPublicas(frase, chave, true);
+        expect.unreachable();
+      } catch (e) {
+        const texto = String((e as Error).message);
+        expect(texto).not.toContain("junk");
+        expect(texto).not.toContain(CHAVE_ANVIL_0.slice(2, 12));
+      }
+    }
+  });
+
+  it("aceita frase e chave que não são públicas em rede pública, e tudo na rede local", () => {
+    expect(() => conferirContasNaoPublicas(FRASE_PRIVADA, CHAVE_PRIVADA, true)).not.toThrow();
+    expect(() => conferirContasNaoPublicas(FRASE_ANVIL, CHAVE_ANVIL_0, false)).not.toThrow();
+  });
+});
+
+describe("o comando do setup recusa a frase do Anvil na Sepolia antes de tocar a rede", () => {
+  it("SETUP_MNEMONIC do Anvil com --confirmo-rede 11155111: sai com erro, sem RPC, sem mostrar a frase", () => {
+    const pasta = fileURLToPath(new URL("../", import.meta.url));
+    // A URL não responde: se o setup tentasse a rede, o erro seria outro. A carteira de publicação é fictícia.
+    const ambiente = {
+      PATH: process.env["PATH"] ?? "",
+      HOME: process.env["HOME"] ?? "",
+      CHAIN_ID: "11155111",
+      DEPLOYER_PRIVATE_KEY: `0x${"11".repeat(32)}`,
+      SETUP_MNEMONIC: "test test test test test test test test test test test junk",
+      SETUP_SEGREDO_SEMENTE: gerarSemente(),
+      SETUP_RPC_URL: "http://127.0.0.1:9/",
+      SETUP_RPC_URL_RESERVA: "http://127.0.0.2:9/",
+    };
+    // A pasta de saída da Sepolia não pode ganhar nada (nem trava): a recusa vem antes de tudo.
+    const pastaDaRede = join(pasta, "saida", "11155111");
+    const antes = existsSync(pastaDaRede) ? readdirSync(pastaDaRede).sort() : null;
+    const r = spawnSync(process.execPath, ["--import", "tsx", "setup.ts", "--confirmo-rede", "11155111"], {
+      cwd: pasta, env: ambiente, encoding: "utf8", timeout: 60_000,
+    });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/SETUP_MNEMONIC é uma frase pública.*Nada foi enviado/s);
+    expect(r.stderr + r.stdout).not.toContain("junk");
+    expect(r.stderr).not.toMatch(/fetch failed|ECONNREFUSED|chainId/);
+    expect(existsSync(pastaDaRede) ? readdirSync(pastaDaRede).sort() : null).toEqual(antes);
+  }, 60_000);
 });

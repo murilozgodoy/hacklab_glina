@@ -24,7 +24,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { gravarAtomico, travarPasta, type Trava } from "./arquivos";
-import { criarDerivador } from "./contas";
+import { conferirContasNaoPublicas, criarDerivador } from "./contas";
 import { lerArtefatos, type Artefatos, type NomeDoContrato } from "./contratos";
 import {
   comRecusa,
@@ -1091,6 +1091,7 @@ async function executarSetupSemProtecao(o: OpcoesDoSetup & { log: (m: string) =>
     );
   }
   conferirSemente(o.sementeDosSegredos, o.chainId !== CHAIN_ID_ANVIL);
+  conferirContasNaoPublicas(o.mnemonico, o.chaveDoAdmin, ehRedePublica(o.chainId));
   // Resolver um CONFLITO pode assinar o passo de novo. Em rede pública, só com dois RPCs diferentes:
   // a conferência é feita em cada um, sozinho, e um nó só (atrasado, ou com defeito) decidiria tudo.
   if (o.resolverConflito !== undefined && ehRedePublica(o.chainId)) {

@@ -17,6 +17,10 @@ import { executarSetup, type OpcoesDoSetup } from "../setup/executar";
 import { FASES, montarPlano, type Fase } from "../setup/plano";
 import { HARDFORK_PADRAO, subirAnvil, subirIntermediario, temFoundry, type Anvil } from "./apoio/anvil";
 
+// Frase e chave que não são públicas, para os casos que simulam a Sepolia passarem da trava
+// contra as contas do Anvil e chegarem à conferência que testam. Nada é enviado com elas.
+const CONTAS_NAO_PUBLICAS = { mnemonico: "legal winner thank year wave sausage worth useful legal winner thank yellow", chaveDoAdmin: `0x${"11".repeat(32)}` as const };
+
 const CHAVE_ANVIL = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 const FRASE = "test test test test test test test test test test test junk";
 const PASTA_CONTRATOS = fileURLToPath(new URL("../../contracts/", import.meta.url));
@@ -559,8 +563,7 @@ describe.skipIf(!comFoundry)(`cenários de falha do setup (Anvil, hardfork ${HAR
       url: "http://127.0.0.1:9/v2/CHAVE",
       chainId: 11155111,
       redePublicaConfirmada: 11155111,
-      chaveDoAdmin: CHAVE_ANVIL,
-      mnemonico: FRASE,
+      ...CONTAS_NAO_PUBLICAS,
       sementeDosSegredos: "9f3c1a7e5b2d4c6f8a0e1b3d5f7a9c2e",
       pastaDeSaida: "/nao/existe",
       pastaDosContratos: PASTA_CONTRATOS,
