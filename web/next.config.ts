@@ -3,7 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
-// COOP/COEP só em /provar, /verificar, /pedir e /diagnostico (seção 5.2 do CLAUDE.md).
+// COOP/COEP só em /provar, /verificar, /pedir, /auditar e /diagnostico (seção 5.2 do CLAUDE.md).
 // O bb.js só usa várias threads com crossOriginIsolated === true.
 // Links para essas páginas devem ser <a href> comuns, nunca next/link nem router.push.
 const coep = { key: "Cross-Origin-Embedder-Policy", value: "require-corp" };
@@ -16,6 +16,7 @@ const config: NextConfig = {
       { source: "/:locale/provar", headers: isolamento },
       { source: "/:locale/verificar", headers: isolamento },
       { source: "/:locale/pedir", headers: isolamento },
+      { source: "/:locale/auditar", headers: isolamento },
       // Ferramenta do time. Com ?semIsolamento=1 a página vem sem os headers, para medir o pior caso.
       {
         source: "/:locale/diagnostico",

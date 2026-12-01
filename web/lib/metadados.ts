@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-export type TelaComPrevia = "provar" | "verificar" | "pedir";
+export type TelaComPrevia = "provar" | "verificar" | "pedir" | "auditar";
 
 export async function metadadosDaTela(locale: string, tela: TelaComPrevia): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: tela });

@@ -64,7 +64,7 @@ Notas para o time:
 
 ## 4. Detalhes do projeto
 
-**Total em 01/12, 16h39: 15.244 caracteres com os 7 marcadores `[PENDENTE]`; 14.874 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 126 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
+**Total em 01/12, 17h19: 15.331 caracteres com os 7 marcadores `[PENDENTE]`; 14.961 sem eles.** O limite informado na live é 15.000. Os endereços dos contratos já estão no texto. Sem os marcadores sobram 39 caracteres para o endereço da demo e o resultado do teste com pessoas: se faltar espaço, encurtar a lista de testes. Contar de novo antes de colar.
 
 ```text
 O QUE FAZ
@@ -117,7 +117,7 @@ Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no c
 4. Em "Consultar outra carteira", troque de carteira de exemplo: há uma com bloqueio, uma zerada e uma com pontos de atenção. Digite um endereço inválido para ver a mensagem de erro.
 5. Abra "Conferir um comprovante", peça aluguel, pelo menos R$ 60 mil, e toque em "Gerar pedido" e em "Fazer as duas partes nesta tela". Escolha a carteira, toque em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 6. Repita com a carteira de exemplo que tem menos que isso. A página explica que nada foi gerado. Ou comece pelo fim do extrato, em "Comprovar meu patrimônio sem mostrar meu extrato".
-7. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas.
+7. Abra "Como isso funciona?" para ver o cadeado, a foto do dia e a conta de reais para cotas. Em /pt/auditar, refaça a conta da foto e tente fraudar o comprovante de quatro jeitos.
 Para trocar o idioma, use o seletor no topo. Para repetir os testes automatizados, siga o README do repositório.
 
 TECNOLOGIAS

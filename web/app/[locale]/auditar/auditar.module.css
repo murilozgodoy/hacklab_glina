@@ -1,0 +1,73 @@
+/* Página /auditar: auditoria da foto e tentativas de fraude. Usa os tokens de globals.css. */
+.secao {
+  margin-top: var(--e5);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--borda);
+}
+.raizes {
+  display: grid;
+  gap: var(--e2);
+  margin: var(--e3) 0;
+}
+.raizes dt {
+  font-size: var(--t-apoio);
+  color: var(--suave);
+}
+.raizes dd {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.veredito {
+  font-weight: 650;
+}
+.veredito[data-igual="sim"] {
+  color: var(--comprovado);
+}
+.veredito[data-igual="nao"] {
+  color: var(--nao-confirmado);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+  align-items: center;
+}
+.tentativas {
+  list-style: none;
+  margin: var(--e3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e3);
+}
+.tentativa {
+  padding: var(--e3) var(--e4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+}
+.tentativa h3 {
+  margin: 0 0 var(--e1);
+  font-size: 1.0625rem;
+}
+.tentativa p {
+  margin: 0 0 var(--e2);
+}
+.resultado {
+  margin-top: var(--e2) !important;
+  padding-top: var(--e2);
+  border-top: 1px solid var(--borda);
+}
+.resultado[data-barrada="sim"] strong {
+  color: var(--comprovado);
+}
+.resultado[data-barrada="nao"] strong {
+  color: var(--nao-confirmado);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin: var(--e3) 0;
+}
