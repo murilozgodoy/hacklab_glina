@@ -70,6 +70,17 @@ const dormirSincrono = (ms: number) => Atomics.wait(pausa, 0, 0, ms);
 export type Trava = (() => void) & { conferir: () => void };
 
 /**
+ * Só para os testes: pontos em que um processo lento pode parar no meio da retomada de uma trava
+ * velha, para outro processo agir nesse meio. Sem eles, a corrida só aparece por sorte.
+ */
+export type GanchosDaTrava = {
+  /** Depois de ler a trava velha (de processo morto) e antes de criar a marca de retomada dela. */
+  depoisDeLerTravaVelha?: () => void;
+  /** Depois de criar a marca de retomada e antes de ler a trava de novo para tirá-la. */
+  depoisDaMarca?: () => void;
+};
+
+/**
  * Trava a pasta de saída com o arquivo `.lock`: uma execução do setup por vez (duas assinariam os
  * mesmos passos). Dentro dele: número do processo, momento em que ele começou e uma ficha aleatória.
  *
@@ -83,7 +94,7 @@ export type Trava = (() => void) & { conferir: () => void };
  * Devolve a função que solta a trava, com `conferir()` para confirmar, antes de gravar o estado, que
  * a trava ainda é desta execução.
  */
-export function travarPasta(pasta: string): Trava {
+export function travarPasta(pasta: string, ganchos: GanchosDaTrava = {}): Trava {
   mkdirSync(pasta, { recursive: true });
   const arquivo = join(pasta, ".lock");
   const meu = `pid=${process.pid} inicio=${inicioDoProcesso(process.pid) ?? "?"} ficha=${randomBytes(8).toString("hex")}`;
@@ -136,6 +147,7 @@ export function travarPasta(pasta: string): Trava {
     }
 
     // 3. Trava velha: só quem criar a marca DESTA trava velha pode tirá-la.
+    ganchos.depoisDeLerTravaVelha?.();
     const marca = join(pasta, `.lock.tomada.${createHash("sha256").update(conteudo).digest("hex").slice(0, 16)}`);
     try {
       gravarComFsync(marca, `${meu}\n`, "wx");
@@ -144,8 +156,11 @@ export function travarPasta(pasta: string): Trava {
       dormirSincrono(10 + Math.floor(Math.random() * 20)); // outro processo está tirando esta trava velha
       continue;
     }
+    ganchos.depoisDaMarca?.();
     try {
-      // Ainda é a velha? Só quem tem a marca dela a tira, então entre esta leitura e o rm ela não muda.
+      // Ainda é a velha? Entre a leitura do passo 2 e a marca, outro processo pode ter tirado a velha
+      // e criado a SUA trava (a marca dele já foi apagada, então a nossa nasce). Por isso lê de novo
+      // aqui. Só quem tem a marca desta velha a tira, então entre esta leitura e o rm ela não muda.
       if (lerOuNull(arquivo) === conteudo) rmSync(arquivo, { force: true });
     } finally {
       rmSync(marca, { force: true });

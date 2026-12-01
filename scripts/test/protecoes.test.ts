@@ -226,6 +226,57 @@ describe("trava da pasta de saída e gravação atômica", () => {
     for (const x of resultados) expect(x.sobra, `${x.i} ${x.tipo}`).toEqual([]);
   }, 180_000);
 
+  // Revisão 3, mutante M3b (tirar a trava sem ler de novo se ainda é a velha) sobrevivia: a corrida
+  // em processos separados só pega esse caso por sorte. Aqui o processo lento para num ponto exato
+  // (ganchos da trava), e o outro age nesse meio. Sem dormir e torcer.
+  it("retomada lenta, parada antes da marca: outro processo toma a trava velha e fica com uma nova; o lento, ao voltar, não apaga a nova", () => {
+    const pasta = nova();
+    const velha = `pid=${pidMorto()} inicio=99 ficha=0123456789abcdef\n`;
+    writeFileSync(join(pasta, ".lock"), velha);
+    let b: ReturnType<typeof travarPasta> | null = null;
+    let parou = 0;
+    // A: lê a trava velha e para. B (sem ganchos) toma a velha e fica com a dele. A volta.
+    const a = () =>
+      travarPasta(pasta, {
+        depoisDeLerTravaVelha: () => {
+          if (parou++ > 0) return;
+          b = travarPasta(pasta);
+          expect(conteudo(pasta)).not.toBe(velha.trim());
+        },
+      });
+    expect(a).toThrow(new RegExp(`outra execução do setup \\(processo ${process.pid}\\)`));
+    expect(parou).toBe(1);
+    expect(b).not.toBeNull();
+    // a trava de B continua sendo de B: A não a apagou nem pôs a dele no lugar
+    expect(() => b!.conferir()).not.toThrow();
+    b!();
+    expect(readdirSync(pasta)).toEqual([]);
+  });
+
+  it("retomada lenta, parada depois da marca: o outro processo não consegue tomar a mesma trava velha; o lento termina e fica com ela", () => {
+    const pasta = nova();
+    writeFileSync(join(pasta, ".lock"), `pid=${pidMorto()} inicio=99 ficha=0123456789abcdef\n`);
+    let erroDeB: unknown = null;
+    let parou = 0;
+    const a = travarPasta(pasta, {
+      depoisDaMarca: () => {
+        if (parou++ > 0) return;
+        // B tenta enquanto A segura a marca desta trava velha: não tira a velha, desiste depois das tentativas
+        try {
+          travarPasta(pasta)();
+        } catch (erro) {
+          erroDeB = erro;
+        }
+      },
+    });
+    expect(parou).toBe(1);
+    expect((erroDeB as Error).message).toMatch(/não consegui travar a pasta/);
+    expect(() => a.conferir()).not.toThrow();
+    expect(conteudo(pasta)).toMatch(new RegExp(`^pid=${process.pid} `));
+    a();
+    expect(readdirSync(pasta)).toEqual([]);
+  }, 30_000);
+
   it("gravarAtomico escreve o arquivo inteiro e não deixa temporário para trás", () => {
     const pasta = nova();
     const caminho = join(pasta, "sub", "estado.json");
