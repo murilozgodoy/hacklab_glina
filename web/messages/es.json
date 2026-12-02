@@ -52,10 +52,12 @@
     "titulo": "Comprobar patrimonio",
     "explicacao": "Quien lo pidió ve solo la confirmación. Tu extracto se queda contigo.",
     "simular": {
-      "titulo": "Probar ahora, sin solicitud",
-      "texto": "Elige una cuenta de ejemplo y genera un comprobante de al menos R$ 60.000. Todo ocurre en este dispositivo.",
-      "botao": "Probar ahora",
-      "abrindo": "Preparando la solicitud de ejemplo…"
+      "titulo": "Generar un comprobante",
+      "texto": "Elige para qué es y el valor mínimo. Después, elige la cuenta y genéralo.",
+      "botao": "Continuar",
+      "abrindo": "Preparando la solicitud de ejemplo…",
+      "motivo": "Para qué es",
+      "valor": "Valor mínimo en reales"
     },
     "semPedido": "Para comprobar, necesitas una solicitud. Pega aquí el enlace o el código que recibiste.",
     "jaRecebeu": "¿Recibiste una solicitud? Pega el enlace aquí.",

@@ -7,7 +7,8 @@
 // Tela principal sem palavra técnica (seção 4.2).
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { CodigoFalha, Contato, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
+import type { CodigoFalha, Contato, DadosDaConferencia, Motivo, Pedido } from "@hacklab/nucleo";
+import { valorDoPedido } from "../verificar/valor";
 import { AtalhosDoPedido, CampoDeCodigo, ConversaoDoPedido, NaoMostra } from "@/components/Comprovante";
 import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
@@ -103,6 +104,9 @@ export function Provador({ locale }: { locale: string }) {
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
   const [simulando, setSimulando] = useState(false);
+  // Comprovante sem pedido (02/12): a própria pessoa escolhe o motivo e o valor mínimo.
+  const [motivoProprio, setMotivoProprio] = useState<Motivo>("ALUGUEL");
+  const [valorProprio, setValorProprio] = useState("60000");
   const [podeGuardar, setPodeGuardar] = useState(false);
   useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
@@ -231,9 +235,10 @@ export function Provador({ locale }: { locale: string }) {
         setFalha("VALOR_AUSENTE");
         return;
       }
+      const valorBRL6 = valorDoPedido(valorProprio, locale) ?? VALOR_DE_EXEMPLO_BRL6;
       const pedido = await nucleo.criarPedido({
-        motivo: "ALUGUEL",
-        valorBRL6: VALOR_DE_EXEMPLO_BRL6,
+        motivo: motivoProprio,
+        valorBRL6,
         snapshotId: foto,
         valor: publicado,
       });
@@ -408,6 +413,27 @@ export function Provador({ locale }: { locale: string }) {
           <div className={estilos.bloco}>
             <h2>{t("simular.titulo")}</h2>
             <p>{t("simular.texto")}</p>
+            <fieldset className={estilos.opcoes}>
+              <legend>{t("simular.motivo")}</legend>
+              {(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"] as const).map((m) => (
+                <label key={m} className="escolha">
+                  <input
+                    type="radio"
+                    name="motivo-proprio"
+                    checked={motivoProprio === m}
+                    onChange={() => {
+                      setMotivoProprio(m);
+                      setValorProprio(m === "INVESTIDOR_QUALIFICADO" ? "1000000" : "60000");
+                    }}
+                  />
+                  {tc(`motivo.${m}`)}
+                </label>
+              ))}
+            </fieldset>
+            <div className={estilos.campo}>
+              <label htmlFor="valor-proprio">{t("simular.valor")}</label>
+              <input id="valor-proprio" inputMode="decimal" autoComplete="off" value={valorProprio} onChange={(e) => setValorProprio(e.target.value)} />
+            </div>
             <p className={estilos.acao}>
               <button
                 type="button"

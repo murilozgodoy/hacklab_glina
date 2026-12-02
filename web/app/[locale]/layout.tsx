@@ -21,7 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   // Tema claro sempre (PRODUCT.md): a barra do navegador acompanha o cabeçalho.
-  themeColor: "#fdfcfa",
+  themeColor: "#f3f4f7",
 };
 
 export async function generateMetadata({

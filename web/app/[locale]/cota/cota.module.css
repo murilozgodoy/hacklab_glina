@@ -1125,3 +1125,81 @@
 .extrato:has(.barraComprovar) {
   padding-bottom: 96px;
 }
+
+/* ---------- sistema visual v3 (02/12): cartões brancos sobre fundo neutro ---------- */
+.topo {
+  margin-top: var(--e2);
+  padding: var(--e5);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
+  margin-bottom: var(--e4);
+}
+.topo .pessoaNome {
+  color: var(--suave);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.topo .pessoaSituacao {
+  display: none;
+}
+.secaoTitulo {
+  font-family: var(--sans);
+  font-size: 1.2rem;
+}
+.secaoIntro {
+  font-size: 15px;
+}
+.dia {
+  padding: 0 var(--e4);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
+}
+.dia + .dia {
+  margin-top: var(--e3);
+}
+.diaTitulo {
+  padding: var(--e3) 0 var(--e2);
+  border-bottom: 1px solid var(--borda);
+}
+.mov + .mov {
+  border-top: 1px solid var(--borda);
+}
+.mov {
+  border-bottom: 0;
+}
+.movAberto {
+  background: var(--superficie-2);
+  border: 0;
+}
+.recolhido > summary,
+.entenda summary,
+.bruto summary,
+.detalhesMov > summary {
+  color: var(--destaque);
+}
+.barraComprovar {
+  background: color-mix(in oklch, var(--fundo) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 0;
+}
+
+/* linha da movimentação no celular: o título usa a largura; o saldo depois fica só no computador */
+.movResumo {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--e3);
+}
+.movIcone {
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+.movResumo .qtd {
+  font-size: 1rem;
+}
+@media (max-width: 560px) {
+  .movResumo .saldoApos {
+    display: none;
+  }
+}

@@ -1142,3 +1142,203 @@ body:has(.trilho) [data-campo="barra-comprovar"] {
 .palco .selo.selo-discreto {
   border: 0;
 }
+
+/* =====================================================================================
+ * Sistema visual v3 (02/12). Substitui as cores e as superfícies acima.
+ * Ideia: app de serviço limpo. Fundo neutro claro, cartões brancos, tinta quase preta nos
+ * botões principais. As únicas cores fortes da tela são os selos (verde, âmbar, vermelho),
+ * então eles se destacam sozinhos. Um azul-índigo discreto só para links e foco.
+ * ===================================================================================== */
+:root {
+  --fundo: oklch(0.968 0.004 260);
+  --superficie: oklch(0.997 0.001 260);
+  --superficie-2: oklch(0.945 0.005 260);
+  --borda: oklch(0.9 0.006 260);
+  --borda-forte: oklch(0.82 0.008 260);
+  --tinta: oklch(0.2 0.015 265);
+  --tinta-suave: oklch(0.47 0.014 265);
+  --texto: var(--tinta);
+  --suave: var(--tinta-suave);
+  --destaque: oklch(0.47 0.17 272);
+  --destaque-forte: oklch(0.4 0.17 272);
+  --destaque-fundo: oklch(0.95 0.025 272);
+  --sobre-destaque: oklch(0.99 0.003 272);
+  --foco: oklch(0.55 0.19 272);
+  --primario: var(--tinta);
+  --primario-hover: oklch(0.3 0.015 265);
+  --sobre-primario: oklch(0.99 0.002 260);
+  --raio: 20px;
+  --raio-p: 14px;
+  --sombra-cartao: 0 1px 2px oklch(0.2 0.02 265 / 5%), 0 6px 20px oklch(0.2 0.02 265 / 6%);
+  --titulo: var(--sans);
+}
+
+/* cabeçalho: mesma cor do fundo, sem linha; marca à esquerda */
+.cabecalho {
+  background: color-mix(in oklch, var(--fundo) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 0;
+}
+.marca svg {
+  color: var(--tinta);
+}
+.marca span {
+  font-weight: 750;
+}
+.ficticio > summary {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  font-size: 14px;
+}
+.ficticio > summary::before {
+  display: none;
+}
+/* seletor de idioma: controle segmentado, o atual em cartão branco */
+.idiomas {
+  border: 0;
+  background: var(--superficie-2);
+}
+.idiomas [aria-current] {
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: 0 1px 3px oklch(0.2 0.02 265 / 15%);
+}
+
+/* botões */
+.botao {
+  border-radius: var(--raio-p);
+  min-height: 56px;
+  font-weight: 650;
+}
+.botao-primario {
+  background: var(--primario);
+  color: var(--sobre-primario);
+}
+.botao-primario:hover:not(:disabled) {
+  background: var(--primario-hover);
+}
+.botao-secundario {
+  background: var(--superficie);
+  color: var(--tinta);
+  border-color: var(--borda-forte);
+}
+.botao-secundario:hover:not(:disabled) {
+  background: var(--superficie-2);
+}
+
+/* cartão de verdade: branco, cantos grandes, sombra leve, sem borda */
+.cartao {
+  background: var(--superficie);
+  border: 0;
+  border-top: 0;
+  border-radius: var(--raio);
+  padding: var(--e5);
+  box-shadow: var(--sombra-cartao);
+}
+.cartao + .cartao {
+  margin-top: var(--e4);
+}
+
+/* escolhas (motivo, conta): branco; marcada com borda de tinta */
+.escolha {
+  background: var(--superficie);
+  border-color: var(--borda);
+}
+.escolha:hover {
+  border-color: var(--borda-forte);
+}
+.escolha[aria-current="true"],
+.escolha[aria-pressed="true"],
+.escolha:has(input:checked) {
+  border-color: var(--tinta);
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+}
+.escolha input[type="radio"],
+.escolha input[type="checkbox"] {
+  accent-color: var(--tinta);
+}
+input,
+select,
+textarea {
+  border-color: var(--borda-forte);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--foco);
+  box-shadow: 0 0 0 4px var(--destaque-fundo);
+}
+
+/* topo de tela: só título e frase, no fluxo, sem fundo */
+.palco {
+  margin: 0 0 var(--e5);
+  padding: var(--e3) 0 0;
+  background: none;
+  border: 0;
+  display: block;
+}
+.palco-texto > :first-child,
+.palco-texto > :nth-child(2) {
+  padding-right: 0;
+}
+.palco h1 {
+  font-size: clamp(1.9rem, 6vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.palco p {
+  color: var(--suave);
+  font-size: 1.1rem;
+  max-width: 46ch;
+}
+/* home: a Lina ao lado do texto, no fluxo (nunca por cima) */
+.palco-grande {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--e4);
+}
+.palco-grande .palco-texto > :first-child,
+.palco-grande .palco-texto > :nth-child(2) {
+  padding-right: 0;
+}
+.palco-lina {
+  position: static;
+  width: 96px;
+  height: auto;
+}
+@media (min-width: 640px) {
+  .palco-lina {
+    width: 150px;
+  }
+}
+
+/* trilho da demonstração: tinta */
+.trilho {
+  background: var(--tinta);
+}
+.trilho .botao-primario {
+  background: var(--superficie);
+  color: var(--tinta);
+}
+.trilho-papel strong {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+/* ajustes v3 */
+.cabecalho {
+  background: var(--fundo);
+  backdrop-filter: none;
+}
+.palco-grande {
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .palco-grande .palco-lina {
+    width: 130px;
+  }
+}

@@ -111,6 +111,33 @@
     "entenda": {
       "titulo": "Como funciona a sua cota",
       "intro": "O ciclo da cota, o que muda em relação à cota de sempre e como ler os selos."
+    },
+    "home": {
+      "titulo": "Suas cotas, explicadas e comprovadas",
+      "subtitulo": "Veja o que você tem, de onde veio, e mostre que tem patrimônio sem mostrar o extrato.",
+      "acoes": {
+        "extrato": {
+          "t": "Ver o extrato",
+          "d": "A conta de exemplo da Maria, em português simples"
+        },
+        "gerar": {
+          "t": "Gerar um comprovante",
+          "d": "Mostre que tem pelo menos um valor, sem mostrar o extrato"
+        },
+        "conferir": {
+          "t": "Conferir um comprovante",
+          "d": "Recebeu um link? Veja se ele é verdadeiro"
+        },
+        "pedir": {
+          "t": "Pedir um comprovante",
+          "d": "Para imobiliária, banco ou quem precisa confirmar"
+        }
+      },
+      "demo": {
+        "t": "Ver a demonstração guiada",
+        "d": "O ciclo inteiro em 4 passos, cerca de 1 minuto"
+      },
+      "cicloCurto": "Como a cota funciona"
     }
   }
 }

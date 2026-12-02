@@ -52,10 +52,12 @@
     "titulo": "Prove my assets",
     "explicacao": "The requester sees only the confirmation. Your statement stays with you.",
     "simular": {
-      "titulo": "Try it now, no request needed",
-      "texto": "Pick an example account and create a certificate for at least R$ 60,000. Everything happens on this device.",
-      "botao": "Try it now",
-      "abrindo": "Preparing the sample request…"
+      "titulo": "Create a certificate",
+      "texto": "Choose what it is for and the minimum amount. Then pick the account and create it.",
+      "botao": "Continue",
+      "abrindo": "Preparing the sample request…",
+      "motivo": "What it is for",
+      "valor": "Minimum amount in reais"
     },
     "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
     "jaRecebeu": "Got a request? Paste the link here.",

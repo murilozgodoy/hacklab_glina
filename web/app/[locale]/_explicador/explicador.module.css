@@ -258,107 +258,124 @@
   margin: 0 0 var(--e3);
 }
 
-/* ---------- página inicial (Caderneta, 02/12): uma tela, uma porta ---------- */
+/* ---------- página inicial v3 (02/12): menu de app ---------- */
 .inicio {
-  padding-top: var(--e5);
-}
-.inicio :global(.palco) .demo {
-  color: var(--texto);
-}
-.inicio :global(.palco) .demoDica {
-  color: var(--suave);
-}
-.inicio .abertura {
-  border-bottom: 0;
-  padding-bottom: var(--e5);
-}
-.inicio .titulo {
-  font-size: clamp(2.4rem, 9vw, 3.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  font-weight: 800;
-}
-.inicio .subtitulo {
-  font-size: 1.2rem;
-  color: var(--texto);
-  max-width: 34ch;
-}
-/* a demonstração é uma porta de verdade, mas abaixo da principal: texto, sem segunda caixa */
-.demo {
-  display: grid;
-  min-height: var(--toque);
-  padding: var(--e2) 0;
-  font-weight: 650;
-  text-decoration: none;
-}
-.demo span:first-child {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
-  text-underline-offset: 0.2em;
-}
-.demoDica {
-  color: var(--suave);
-  font-weight: 400;
-  font-size: var(--t-apoio);
-}
-@media (min-width: 560px) {
-  .demo {
-    padding: var(--e2) var(--e4);
-  }
-}
-
-/* índice do ciclo: cinco linhas, número grande à esquerda, sem cartão e sem miniatura da Lina */
-.indice {
-  margin-top: var(--e5);
-  border-top: 2px solid var(--texto);
   padding-top: var(--e4);
 }
+.menu {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--borda);
+  box-shadow: var(--sombra-cartao);
+}
+.acao,
+.demoCartao {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e4);
+  min-height: 76px;
+  padding: var(--e3) var(--e4);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+  transition: background-color var(--rapido) var(--curva);
+}
+.acao:hover {
+  background: var(--superficie-2);
+}
+.acaoIcone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--superficie-2);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.acao[data-primeira] .acaoIcone {
+  background: var(--tinta);
+  color: var(--sobre-primario);
+}
+.acaoTexto {
+  display: grid;
+  gap: 2px;
+}
+.acaoTexto strong {
+  font-size: 1.08rem;
+}
+.acaoTexto span {
+  color: var(--suave);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.acaoSeta {
+  color: var(--suave);
+  font-size: 1.6rem;
+}
+/* demonstração: caminho à parte, em tinta */
+.demoCartao {
+  grid-template-columns: 44px minmax(0, 1fr);
+  margin-top: var(--e4);
+  border-radius: var(--raio);
+  background: var(--tinta);
+  color: var(--sobre-primario);
+}
+.demoCartao .acaoTexto span {
+  color: oklch(0.82 0.01 265);
+}
+.demoCartao:hover {
+  background: var(--primario-hover);
+}
+.demoPlay {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 0.95rem;
+}
+.indice {
+  margin-top: var(--e6);
+}
 .indice h2 {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   margin-bottom: var(--e2);
+  color: var(--suave);
 }
 .indice ol {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: var(--e2);
 }
 .indice li {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
+  display: flex;
+  align-items: center;
   gap: var(--e3);
-  padding: var(--e4) 0;
-  border-bottom: 1px solid var(--borda);
+  min-height: 44px;
 }
 .indiceNumero {
-  font-family: var(--titulo);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--destaque);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  font-size: 14px;
+  font-weight: 700;
 }
-.indice h3 {
-  font-size: 1.1rem;
-  margin: 0 0 var(--e1);
-}
-.indice p {
-  margin: 0 0 var(--e1);
+.indiceMais {
+  margin-top: var(--e4);
   color: var(--suave);
-  max-width: 60ch;
 }
-.indice a {
-  font-weight: 600;
-}
-
-.portas {
-  margin-top: var(--e6);
-}
-.portas p {
-  margin: 0 0 var(--e3);
-}
-.portas a {
-  font-weight: 650;
-}
-
 .fimEntenda {
   margin-top: var(--e6);
 }

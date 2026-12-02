@@ -52,10 +52,12 @@
     "titulo": "Comprovar patrimônio",
     "explicacao": "Quem pediu vê só a confirmação. Seu extrato fica com você.",
     "simular": {
-      "titulo": "Testar agora, sem pedido",
-      "texto": "Escolha uma conta de exemplo e gere um comprovante de pelo menos R$ 60.000. Tudo acontece neste aparelho.",
-      "botao": "Testar agora",
-      "abrindo": "Preparando o pedido de exemplo…"
+      "titulo": "Gerar um comprovante",
+      "texto": "Escolha para que é e o valor mínimo. Depois, escolha a conta e gere.",
+      "botao": "Continuar",
+      "abrindo": "Preparando o pedido de exemplo…",
+      "motivo": "Para que é",
+      "valor": "Valor mínimo em reais"
     },
     "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
     "jaRecebeu": "Recebeu um pedido? Cole o link aqui.",

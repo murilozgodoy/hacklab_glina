@@ -111,6 +111,33 @@
     "entenda": {
       "titulo": "How your fund share works",
       "intro": "The life of a share, what changes from a traditional share and how to read the labels."
+    },
+    "home": {
+      "titulo": "Your fund shares, explained and proven",
+      "subtitulo": "See what you have and where it came from, and prove your assets without showing your statement.",
+      "acoes": {
+        "extrato": {
+          "t": "See the statement",
+          "d": "Maria's example account, in plain language"
+        },
+        "gerar": {
+          "t": "Create a certificate",
+          "d": "Show you have at least an amount, without your statement"
+        },
+        "conferir": {
+          "t": "Check a certificate",
+          "d": "Got a link? See if it is real"
+        },
+        "pedir": {
+          "t": "Request a certificate",
+          "d": "For a landlord, a bank or anyone who needs to confirm"
+        }
+      },
+      "demo": {
+        "t": "Watch the guided demo",
+        "d": "The whole cycle in 4 steps, about 1 minute"
+      },
+      "cicloCurto": "How a fund share works"
     }
   }
 }
