@@ -19,7 +19,7 @@
 
 /* ---------- seções ---------- */
 .secao {
-  margin-top: var(--e7);
+  margin-top: var(--e5);
 }
 .secao > h2 {
   font-size: 1.3rem;
@@ -206,9 +206,7 @@ button.pergunta::after {
   overflow-wrap: anywhere;
 }
 .comoFunciona {
-  margin-top: var(--e7);
-  padding-top: var(--e2);
-  border-top: 1px solid var(--borda);
+  margin-top: var(--e5);
 }
 .comoFunciona h3 {
   margin-top: var(--e5);
@@ -241,12 +239,19 @@ button.pergunta::after {
   gap: var(--e2);
   margin-top: var(--e3);
 }
-.endereco label {
+.enderecoRotulo {
   font-weight: 600;
 }
-.endereco input {
+.enderecoTexto {
+  display: block;
   font-family: var(--mono);
-  font-size: max(16px, 0.9rem); /* abaixo de 16px o iPhone dá zoom ao tocar */
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  padding: var(--e3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--fundo);
+  user-select: all;
 }
 .endereco :global(.botao) {
   width: 100%;

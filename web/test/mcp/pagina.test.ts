@@ -230,8 +230,9 @@ describe("desenho da página (sem navegador)", () => {
   it("o campo do endereço nasce vazio no servidor (o endereço do site só existe no navegador)", () => {
     const saidaHtml = html("pt", createElement(EnderecoDoConector, { idioma: "pt" }));
     expect(saidaHtml).toContain("Endereço para colar no assistente");
-    expect(saidaHtml).toMatch(/<input[^>]*readOnly=""/);
-    expect(saidaHtml).toMatch(/<input[^>]*value=""/);
+    // Um bloco de texto que quebra a linha, e não um campo (no celular o campo cortava o fim do endereço).
+    expect(saidaHtml).toMatch(/<code[^>]*data-campo="endereco"[^>]*><\/code>/);
+    expect(saidaHtml).not.toContain("<input");
     expect(saidaHtml).not.toContain("<button");
   });
 });

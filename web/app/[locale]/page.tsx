@@ -88,8 +88,10 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
           <a href={`/${locale}/auditar`} data-link="auditar">
             {t("auditarCurto")}
           </a>
-          {" · "}
-          {/* Opcional: o que um assistente de IA recebe quando está ligado a este extrato. */}
+        </p>
+        {/* Opcional: o que um assistente de IA recebe quando está ligado a este extrato. Em linha própria,
+            para não partir os links de cima ao meio no celular. */}
+        <p className={s.indiceMais}>
           <a href={`/${locale}/assistente`} data-link="assistente">
             {t("assistente.botao")}
           </a>

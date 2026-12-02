@@ -258,16 +258,13 @@ export function EnderecoDoConector({ idioma }: { idioma: Idioma }) {
   const endereco = origem === null ? "" : `${origem}${caminhoDoConector(idioma)}`;
   return (
     <div className={s.endereco}>
-      <label htmlFor="endereco-do-assistente">{t("endereco")}</label>
-      <input
-        id="endereco-do-assistente"
-        type="text"
-        readOnly
-        value={endereco}
-        data-campo="endereco"
-        spellCheck={false}
-        onFocus={(evento) => evento.currentTarget.select()}
-      />
+      <span id="rotulo-do-endereco" className={s.enderecoRotulo}>
+        {t("endereco")}
+      </span>
+      {/* Texto que quebra a linha, e não um campo: no celular o campo cortava o fim do endereço. */}
+      <code className={s.enderecoTexto} data-campo="endereco" aria-labelledby="rotulo-do-endereco">
+        {endereco}
+      </code>
       {endereco !== "" && <BotaoCopiar texto={endereco} rotulo={t("copiar")} />}
     </div>
   );

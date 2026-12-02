@@ -40,7 +40,7 @@ export default async function Assistente({ params }: { params: Promise<{ locale:
         <Experimente idioma={idioma} />
       </section>
 
-      <section className={s.secao} aria-labelledby="titulo-ligar">
+      <section className={`cartao ${s.secao}`} aria-labelledby="titulo-ligar">
         <h2 id="titulo-ligar">{t("ligar.titulo")}</h2>
         <ol className={s.passos}>
           <li>{t("ligar.1")}</li>
@@ -53,7 +53,7 @@ export default async function Assistente({ params }: { params: Promise<{ locale:
         <p className={s.apoio}>{t("ligar.conta")}</p>
       </section>
 
-      <section className={s.secao} aria-labelledby="titulo-nao-faz">
+      <section className={`cartao ${s.secao}`} aria-labelledby="titulo-nao-faz">
         <h2 id="titulo-nao-faz">{t("naoFaz.titulo")}</h2>
         <ul className={s.lista}>
           {(["comprovante", "numeros", "resumo"] as const).map((item) => (
@@ -68,7 +68,7 @@ export default async function Assistente({ params }: { params: Promise<{ locale:
         </p>
       </section>
 
-      <section className={s.secao} aria-labelledby="titulo-privacidade">
+      <section className={`cartao ${s.secao}`} aria-labelledby="titulo-privacidade">
         <h2 id="titulo-privacidade">{tp("titulo")}</h2>
         <ul className={s.lista}>
           {(["1", "2", "3", "4"] as const).map((n) => (
@@ -78,7 +78,7 @@ export default async function Assistente({ params }: { params: Promise<{ locale:
       </section>
 
       {/* O nome técnico (o padrão do conector) só aparece aqui dentro (seção 4.2 do CLAUDE.md). */}
-      <details className={s.comoFunciona} data-campo="como-funciona">
+      <details className={`cartao ${s.comoFunciona}`} data-campo="como-funciona">
         <summary>{t("comoFunciona.titulo")}</summary>
         <ul className={s.lista}>
           {(["padrao", "leitura", "semIA", "menu"] as const).map((item) => (

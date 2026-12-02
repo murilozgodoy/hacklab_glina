@@ -14,8 +14,10 @@ const handler = createMcpHandler(
   (pedido) => {
     // O servidor é montado a cada pedido, com o idioma do endereço: /api/mcp?idioma=en
     const original = pedido.requestInfo ?? new Request("https://localhost/api/mcp");
-    const idioma = new URL(original.url).searchParams.get("idioma");
-    return criarServidor(contextoDoPedido(original), ehIdioma(idioma) ? idioma : "pt");
+    const consulta = new URL(original.url).searchParams;
+    const idioma = consulta.get("idioma");
+    // ?cartao=1: experimento do cartão do extrato dentro do chat. Sem isso, o conector é só texto.
+    return criarServidor(contextoDoPedido(original), ehIdioma(idioma) ? idioma : "pt", { cartao: consulta.get("cartao") === "1" });
   },
   // Corpo pequeno e resposta única: as ferramentas não mandam avisos no meio da chamada.
   { responseMode: "json", maxRequestBodySize: 16 * 1024 },

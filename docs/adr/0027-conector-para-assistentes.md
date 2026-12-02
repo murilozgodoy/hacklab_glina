@@ -57,5 +57,15 @@ Segredo, senha, frase secreta, telefone e e-mail. Um texto com 64 algarismos hex
 - 03/12, 19h: se a organização disser que o extra fere a regra da demo sem cadastro, ou ficar em dúvida, o conector não é divulgado.
 - 04/12, 12h: último merge.
 
+## Conferido depois (02/12, noite)
+- **No aplicativo do Claude no celular, pela prévia da Vercel: funcionou** (Gabriel, 02/12).
+- Na prévia, num navegador de 390 px: do link entregue pelo assistente até "✓ Confirmado", no mesmo aparelho; a `/pedir` preenchida pelo link; um contato posto no link de um pedido não volta na resposta.
+
+## Experimento: cartão do extrato dentro do chat (só com `?cartao=1`)
+A ferramenta `consultar_extrato` pode vir com um cartão (extensão MCP Apps): um HTML único (`web/lib/assistente/cartao-html.ts`, cerca de 12 KB), sem nenhuma chamada de rede, que desenha os mesmos blocos que o assistente recebe em texto. No celular o cartão fica curto: saldo e valor à vista, o resto abre no toque.
+- **Só no endereço `/api/mcp?cartao=1`.** Motivo: há relatos públicos, ainda abertos, de conector personalizado em que o cartão não aparece; e, com cartão, o Claude pode deixar de repetir o resultado em texto. O conector padrão continua só texto.
+- Sem pacote novo: o protocolo do cartão é escrito à mão.
+- Conferido num hospedeiro de teste (não é o Claude): aperto de mão, altura, pedido para abrir link. **Não conferido no Claude.** Se não aparecer depois de cerca de 3 horas de tentativa, fica desligado e não entra na entrega.
+
 ## Extras, só com o resto publicado
 Conferência ao vivo em dois RPCs (com cache e teto de chamadas); refazer a conta da foto no servidor (o WASM do Poseidon não carrega no servidor do Next como está; exige apontar o caminho e um autoteste com `Poseidon2(1, 2)` antes de qualquer uso); cartão do extrato dentro do chat.

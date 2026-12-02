@@ -97,7 +97,7 @@ ok("“Tentar de novo” traz a resposta", (await pagina.locator("[data-campo=re
 
 // 6. Como ligar: o endereço para colar, e a lista das ferramentas dentro de “Como isso funciona?”
 const origem = new URL(BASE).origin;
-ok("endereço para colar no assistente (pt)", (await pagina.locator("[data-campo=endereco]").inputValue()) === `${origem}/api/mcp`);
+ok("endereço para colar no assistente (pt)", (await pagina.locator("[data-campo=endereco]").innerText()).trim() === `${origem}/api/mcp`);
 await pagina.locator("[data-campo=como-funciona] summary").click();
 const ferramentas = await pagina.locator("[data-campo=como-funciona] dt").count();
 ok("“Como isso funciona?” lista as ferramentas e diz o nome do padrão", ferramentas >= 5 && (await pagina.locator("[data-campo=como-funciona]").innerText()).includes("MCP"), `${ferramentas} ferramentas`);
@@ -107,7 +107,7 @@ ok("nada vaza para o lado (tudo aberto)", await semVazar());
 for (const [idioma, titulo, selo] of [["en", "Ask your assistant", "Proven on the blockchain"], ["es", "Pregúntale a tu asistente", "Comprobado en la blockchain"]]) {
   await pagina.goto(`${BASE}/${idioma}/assistente`);
   ok(`${idioma}: título`, (await pagina.locator("h1").innerText()) === titulo);
-  ok(`${idioma}: endereço com o idioma`, (await pagina.locator("[data-campo=endereco]").inputValue()) === `${origem}/api/mcp?idioma=${idioma}`);
+  ok(`${idioma}: endereço com o idioma`, (await pagina.locator("[data-campo=endereco]").innerText()).trim() === `${origem}/api/mcp?idioma=${idioma}`);
   const r = await perguntar("saldo");
   ok(`${idioma}: resposta com o selo no idioma`, (await r.locator(".selo[data-selo=COMPROVADO]", { hasText: selo }).count()) > 0);
   ok(`${idioma}: nada vaza para o lado`, await semVazar());
