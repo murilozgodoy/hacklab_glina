@@ -388,13 +388,21 @@ Glossário [Proposta, fechar antes de traduzir]:
 
 Termos internos, que só aparecem em "Como isso funciona?": cadeado (padlock, candado), impressão (fingerprint, huella), foto (snapshot, instantánea), código de pedido (request code, código de solicitud).
 
-### 4.10 Sem IA gerando texto em tempo de execução
+### 4.10 O site não usa IA; um conector opcional leva o mesmo extrato ao assistente da pessoa
 
-As frases vêm de modelos fixos e testados. Nenhuma IA calcula ou escreve números na demo. Motivos: a Lina nunca inventa; a live avisou que "100% IA" pega mal; uma chave de IA no servidor pode cair ou ser abusada durante a avaliação. O uso de IA no desenvolvimento é permitido e vai declarado.
+As frases vêm de modelos fixos e testados. No site, nenhuma IA calcula ou escreve números. Motivos: a Lina nunca inventa; a live avisou que "100% IA" pega mal; uma chave de IA no servidor pode cair ou ser abusada durante a avaliação. O uso de IA no desenvolvimento é permitido e vai declarado.
+
+**Conector para assistentes [Proposta do Gabriel, 02/12, ADR 0027; falta o ok do Murilo e do Nader].** A rota `/api/mcp` (padrão aberto MCP; sem login, sem estado, só de leitura) entrega ao assistente que a pessoa já usa as mesmas frases, selos e links da `/cota`, vindos do mesmo código. O servidor não chama IA e não tem chave de IA. Regras:
+- as ferramentas devolvem frases prontas dos catálogos; um teste compara cada frase com a da tela;
+- **nunca são parâmetro:** segredo, senha, telefone, e-mail, nem a conta e o pedido juntos. O conector não gera, não recebe e não confere comprovante: entrega o link, e o aparelho gera;
+- as ferramentas leem só o que já está publicado com o site (`cache.json`, `fotos/`), sem chamada ao RPC e sem registro (log) dos argumentos;
+- a página `/assistente` mostra, sem conta, o que o assistente recebe. O conector é extra: fica fora do "como testar";
+- o que o assistente escreve em volta não é nosso. Nunca escrever que ele "prova", "audita", "confere" ou "não erra".
+Código em `web/lib/assistente/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`.
 
 ### 4.11 Fora do escopo
 
-Chatbot; conexão de carteira na demo; página `/cadeado` com carteira real; servidor próprio para pedidos e comprovantes; painel do assessor; notificações; verificação de assinatura da carteira dentro do circuito; comprovação de renda.
+Chatbot dentro do site; ferramenta do conector que gere, receba ou confira comprovante, ou que receba segredo; conexão de carteira na demo; página `/cadeado` com carteira real; servidor próprio para pedidos e comprovantes; painel do assessor; notificações; verificação de assinatura da carteira dentro do circuito; comprovação de renda.
 
 ---
 
@@ -543,6 +551,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | `viem` | MIT | Permitido |
 | `next` | MIT | Permitido |
 | `next-intl` 4.16.2 (idiomas) | MIT | Permitido, instalado |
+| `@modelcontextprotocol/server` e `core` 2.4.0, `zod` 4.6.7 (conector, ADR 0027) | Apache-2.0 e MIT | Permitido. Conferido no registro do npm em 02/12; só na branch `mcp/conector` |
 | `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
@@ -963,6 +972,7 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 - **Quem copia uma transação pendente pode queimar uma impressão.** Um desconhecido que vê o `registrar` ou o `trocarCadeado` de alguém consegue registrar a mesma impressão antes. Ele não comprova nada, porque não conhece o segredo, mas a carteira precisa gerar outro segredo e tentar de novo. Com isso, quem roubou um segredo consegue atrasar a troca do cadeado.
 - **Foto publicada não se corrige.** Uma raiz errada fica no histórico; a foto seguinte a substitui. Se o único `ADMIN` renunciar ao papel, ninguém mais publica fotos nem valores.
 - **A foto tem 256 posições, e qualquer carteira pode registrar um cadeado.** A defesa é o snapshot só incluir carteiras com saldo maior que zero (ADR 0023; decisão do snapshot).
+- **O conector para assistentes (se for divulgado) é opcional e exige conta de terceiro.** O que o assistente escreve em volta das frases é dele: pode resumir mal ou trocar um número; vale a página e o registro original. Quem usa o conector mostra ao fornecedor do assistente e ao nosso servidor a conta consultada e as perguntas. O conector não gera, não recebe e não confere comprovante.
 - Rede de teste e dados fictícios. Nada é investimento real nem prova de lastro.
 
 ---
@@ -981,6 +991,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Valor em reais via `ValorCota` (preço e câmbio por snapshot) | Fechada |
 | 30/11 | Site em português, inglês e espanhol, com português como padrão | Fechada |
 | 30/11 | Sem IA gerando texto em tempo de execução | Proposta |
+| 02/12 | Conector para assistentes (MCP), opcional e só de leitura: as mesmas frases, selos e links da `/cota` para o assistente da pessoa; o site segue sem IA; o comprovante não passa por ele; página `/assistente` para testar sem conta (seção 4.10, ADR 0027). Só é divulgado com o selo garantido e se a organização não vir problema no extra que exige conta de terceiro (mentoria de 03/12) | Proposta do Gabriel; falta o ok do Murilo e do Nader |
 | 30/11 | Selo "Projeto enviado" na quarta à noite, com vídeo rascunho | Proposta |
 | 30/11 | Interfaces da seção 6 | Proposta |
 | 30/11 | Next.js em vez de Vite + React | Proposta |
@@ -1049,7 +1060,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 
 ## 13. Estado atual (atualizar ao fim de cada sessão)
 
-Última atualização: 02/12, 19h41, pela sessão do Gabriel (limpeza do arquivo: histórico e recados de 01/12 movidos para `docs/historico/`).
+Última atualização: 02/12, 20h10, pela sessão do Gabriel (conector para assistentes na branch `mcp/conector`, sem push: rota `/api/mcp` com 8 ferramentas só de leitura, página `/assistente`, `/pedir` preenchida pelo link; site 469 passam e 13 pulados; build local com a cópia da Sepolia). Antes: 02/12, 19h41, pela sessão do Gabriel (limpeza do arquivo: histórico e recados de 01/12 movidos para `docs/historico/`).
 
 Estado antigo: a tabela e a linha "Última atualização" como estavam até 02/12 estão em `docs/historico/estado-ate-02-12.md`. Os números abaixo são os últimos registrados (01/12); não foram medidos de novo nesta limpeza.
 
@@ -1077,6 +1088,7 @@ Estado antigo: a tabela e a linha "Última atualização" como estavam até 02/1
 | Página `/auditar` | C; correção da revisão pela sessão do Gabriel | Na main desde 01/12 (16 de 16 na demo), com a correção da revisão (`9a40fb8`, `de8e8e2`): `nucleo/src/fraudes.ts` devolve `barrada` (só com a recusa esperada), `passou` ou `nao_testada`. `fraudes.test.ts` 22 de 22, `web/test/auditar` 76 de 76; site 308 passam e 11 pulados | Rodar `web/testes-navegador/auditar-e-fraudar.mjs` contra o build com a correção (a confirmar se já foi rodado) |
 | `/cota`, selos, valor em reais | A | Na main e na demo, com o cache real: saldo ✅, valor estimado 🟡 com variação, movimentações com selo e "Ver registro original" à vista e o resto em "Ver detalhes", histórico do valor da cota, pontos de atenção, quem pode mexer nas cotas, conferência ao vivo em dois RPCs (`813eaab`). Cache novo pede commit. `aoVivo.anvil.test.ts` 5 de 5 (muda a rede: pede Anvil, setup e indexador novos) | Falta: frases novas sem o registro bruto; teste no iPhone; os pedidos ao Gabriel em "Recados abertos" |
 | Explicador do ciclo de vida (rota `/`) | A | Na main e na demo: cinco passos com a Lina, a frase real do extrato com selo, o registro bruto, o comparativo "Cota de sempre × cota no registro público" e o link para a `/auditar` | Teste no iPhone; teste de compreensão com 5 pessoas |
+| Conector para assistentes (MCP) e página `/assistente` | A (Gabriel) | **Proposta, na branch `mcp/conector`, sem push** (ADR 0027, seção 4.10). Rota `/api/mcp` sem estado, 8 ferramentas só de leitura com as frases, selos e links da `/cota`; página `/assistente` mostra, sem conta, o que o assistente recebe; `/pedir#motivo=…&valor=…` abre preenchida (tela do Nader: falta o ok dele). Site 469 passam e 13 pulados; build local com a cópia da Sepolia; uma conversa no Claude Code repetiu saldo, valor e selos da página. Não testado: Vercel, aplicativo do Claude, navegador de verdade na `/pedir` preenchida, revisão humana de `en`/`es` do catálogo `assistente` | Ok do Murilo e do Nader; push para a prévia; ensaio de 10 conversas (menos de 9 limpas: fora do vídeo e da página do projeto); pergunta à organização na mentoria de 03/12; último merge 04/12, 12h |
 | Catálogos `en` e `es` | feitos pelo Nader (B) | Feitos em 01/12 (raiz, `cota/`, `explicador/`), por IA, a partir do `pt.json`; paridade conferida por teste. Mudou um texto em `pt`, muda nos três na mesma hora | Revisão humana (P12), inclusive a chave `auditar` |
 | Teste com 5 pessoas acima de 50 anos | a confirmar (Murilo ou Nader) | Roteiro e fichas prontos (`docs/entrega/teste-com-pessoas.md`). Nenhum teste registrado até 01/12 | Começar já (estava marcado para quarta à noite) |
 | Página do projeto e selo | C (o Murilo assumiu em 01/12) | Textos em `docs/entrega/pagina-do-projeto.md`, perto do limite de 15.000 caracteres. Marcadores que faltam: P1 nome, P2 Etherscan, P7 celular, P8 teste com pessoas, P12 revisão humana de `en` e `es`, P14 números finais, P15 link no WhatsApp, P17 cada integrante na declaração de IA | Decidir o nome; preencher na plataforma com o vídeo rascunho; trocar os marcadores pelos fatos |
