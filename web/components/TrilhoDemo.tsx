@@ -78,6 +78,8 @@ export function TrilhoDemo() {
   }
   if (!passo) return null;
   const chave = `${passo.n}-${passo.texto}`;
+  const pose =
+    passo.n === 1 ? "prancheta" : passo.n === 2 ? "comparando" : passo.n === 4 ? "ola" : passo.texto === t("p3b") ? "cofrinho" : "explicando";
   if (typeof window !== "undefined" && (window as { __passoDemo?: string }).__passoDemo !== chave) {
     const primeiro = (window as { __passoDemo?: string }).__passoDemo === undefined;
     (window as { __passoDemo?: string }).__passoDemo = chave;
@@ -92,12 +94,19 @@ export function TrilhoDemo() {
             <li key={i} data-estado={i < passo.n ? "feito" : i === passo.n ? "agora" : "depois"} />
           ))}
         </ol>
-        <p className="trilho-papel">
-          <span>{t("passo", { n: passo.n })}</span> · <strong>{t(`papel.${passo.papel}`)}</strong>
-        </p>
-        <p className="trilho-texto" aria-live="polite">
-          {passo.texto}
-        </p>
+        {/* A Lina aparece a cada etapa, numa pose que combina com o passo, e fala o texto dele. */}
+        <div className="trilho-fala">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena do kit */}
+          <img key={chave} className="trilho-lina" src={`/lina/lina-${pose}.webp`} width={80} height={120} alt="" />
+          <div className="trilho-balao">
+            <p className="trilho-papel">
+              <span>{t("passo", { n: passo.n })}</span> · <strong>{t(`papel.${passo.papel}`)}</strong>
+            </p>
+            <p className="trilho-texto" aria-live="polite">
+              {passo.texto}
+            </p>
+          </div>
+        </div>
         <div className="trilho-acoes">
           <button type="button" className="botao botao-primario" onClick={passo.fazer}>
             {passo.acao}

@@ -1342,3 +1342,43 @@ textarea:focus {
     width: 130px;
   }
 }
+
+/* Lina no trilho da demonstração: aparece a cada etapa ao lado da fala do passo */
+.trilho-fala {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: end;
+  gap: var(--e3);
+}
+.trilho-lina {
+  width: 56px;
+  height: auto;
+  align-self: end;
+}
+.trilho-balao {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e2) var(--e3);
+  border-radius: 14px 14px 14px 4px;
+  background: oklch(1 0 0 / 10%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trilho-lina {
+    animation: lina-chega 420ms var(--curva-expo) both;
+  }
+  .trilho-balao {
+    animation: balao-chega 420ms 120ms var(--curva-expo) both;
+  }
+}
+@keyframes lina-chega {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes balao-chega {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
