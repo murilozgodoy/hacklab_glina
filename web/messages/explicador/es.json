@@ -98,6 +98,46 @@
       "titulo": "No hace falta que te fíes solo de nuestra palabra",
       "texto": "Rehaz tú mismo la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras. Todo ocurre en tu dispositivo.",
       "botao": "Auditar e intentar hacer trampa"
+    },
+    "portas": {
+      "pedir": "¿Quieres pedir un comprobante a alguien?",
+      "pedirLink": "Hacer una solicitud",
+      "conferir": "¿Recibiste un comprobante?",
+      "conferirLink": "Revisar"
+    },
+    "entender": "Lo que el registro confirma y lo que no",
+    "auditarCurto": "Audita e intenta hacer trampa",
+    "verNoExtrato": "Verlo en el extracto de María",
+    "entenda": {
+      "titulo": "Cómo funciona tu cuota",
+      "intro": "El ciclo de la cuota, qué cambia frente a la cuota de siempre y cómo leer los sellos."
+    },
+    "home": {
+      "titulo": "Tus cuotas, explicadas y comprobadas",
+      "subtitulo": "Ve lo que tienes y de dónde vino, y demuestra tu patrimonio sin mostrar el extracto.",
+      "acoes": {
+        "extrato": {
+          "t": "Ver el extracto",
+          "d": "La cuenta de ejemplo de María, en lenguaje simple"
+        },
+        "gerar": {
+          "t": "Generar un comprobante",
+          "d": "Muestra que tienes al menos un valor, sin mostrar el extracto"
+        },
+        "conferir": {
+          "t": "Revisar un comprobante",
+          "d": "¿Recibiste un enlace? Mira si es verdadero"
+        },
+        "pedir": {
+          "t": "Pedir un comprobante",
+          "d": "Para inmobiliaria, banco o quien necesite confirmar"
+        }
+      },
+      "demo": {
+        "t": "Ver la demostración guiada",
+        "d": "Todo el ciclo en 4 pasos, cerca de 1 minuto"
+      },
+      "cicloCurto": "Cómo funciona una cuota"
     }
   }
 }

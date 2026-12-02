@@ -17,6 +17,7 @@ import { armazenamentoLocal, ehSemDados, obterDados, podeGuardarNesteNavegador, 
 import { formatarReais, idiomaIntl } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
 import { ecoDoValor, valorDoPedido } from "../verificar/valor";
+import { Palco } from "@/components/Palco";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 const SUGESTAO: Record<Motivo, string> = { ALUGUEL: "60000", FINANCIAMENTO: "60000", EMPRESTIMO: "60000", INVESTIDOR_QUALIFICADO: "1000000" };
@@ -111,8 +112,10 @@ export function Pedidor({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="cofrinho">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       {semDados ? (
         <p role="alert" className="caixa-aviso" data-campo="sem-dados">
           <span>{tc("semDados")}</span>

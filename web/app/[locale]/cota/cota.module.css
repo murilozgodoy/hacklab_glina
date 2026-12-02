@@ -560,9 +560,8 @@
 /* ---------- comprovar ---------- */
 .comprovar {
   margin-top: var(--e7);
-  padding: var(--e5);
-  border-radius: var(--raio);
-  background: var(--destaque-fundo);
+  padding-top: var(--e4);
+  border-top: 2px solid var(--texto);
 }
 .comprovar h2 {
   font-size: 1.3rem;
@@ -698,18 +697,17 @@
   margin-top: 0;
 }
 .pessoa {
-  margin: 0 0 var(--e4);
-  padding: var(--e3) var(--e4);
-  border-radius: var(--raio-p);
-  background: var(--superficie);
-  border: 1px solid var(--borda);
+  margin: 0 0 var(--e3);
 }
 .pessoa p {
   margin: 0;
 }
 .pessoaNome {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--titulo);
+  font-size: var(--t-h1);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 .pessoaSituacao {
   color: var(--suave);
@@ -841,4 +839,367 @@
 .papelCarteira {
   display: inline-flex;
   align-items: center;
+}
+
+/* ---------- Caderneta (02/12) ---------- */
+/* saldo em destaque: o número é o título da tela */
+.resumo .numero {
+  font-size: clamp(2.2rem, 10vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.resumo .figura + .figura .numero {
+  font-size: clamp(1.7rem, 7vw, 2.2rem);
+}
+/* lançamentos agrupados por dia, como num extrato impresso */
+.dia + .dia {
+  margin-top: var(--e5);
+}
+.diaTitulo {
+  margin: 0;
+  padding: var(--e2) 0;
+  font-family: var(--sans);
+  font-size: var(--t-apoio);
+  font-weight: 700;
+  color: var(--suave);
+  border-bottom: 2px solid var(--texto);
+}
+.dia .movimentos {
+  border-top: 0;
+}
+.qtdEntrada {
+  color: var(--comprovado);
+}
+.movHora {
+  color: var(--suave);
+  font-size: var(--t-apoio);
+  min-width: 3.2em;
+}
+.movSelo {
+  gap: var(--e1) var(--e3);
+}
+.movRegistro {
+  min-height: 44px;
+  font-size: var(--t-apoio);
+}
+.detalhesMov > summary {
+  min-height: 40px;
+}
+/* botão de comprovar fixo no pé: sempre à mão, sem cobrir o fim do extrato */
+.barraComprovar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  padding: var(--e3) var(--lateral-dir) max(var(--e3), env(safe-area-inset-bottom)) var(--lateral-esq);
+  background: color-mix(in oklch, var(--fundo) 92%, transparent);
+  border-top: 1px solid var(--borda);
+  backdrop-filter: blur(6px);
+}
+.barraComprovar :global(.botao) {
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--largura) - 2 * var(--e4));
+  margin: 0 auto;
+}
+.barraComprovar .dicaComprovar {
+  max-width: calc(var(--largura) - 2 * var(--e4));
+  margin: var(--e1) auto 0;
+  text-align: center;
+  font-size: 15px;
+}
+.extrato:has(.barraComprovar:not([hidden])) {
+  padding-bottom: 120px;
+}
+
+/* ---------- Redesenho 02/12: extrato de app de banco, pouco texto ---------- */
+.topo {
+  padding: var(--e2) 0 var(--e4);
+}
+.topo .pessoa {
+  margin-bottom: var(--e2);
+}
+.topo .pessoaNome {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.topo .pessoaSituacao {
+  font-size: var(--t-apoio);
+}
+.resumo {
+  display: block;
+  border-bottom: 0;
+}
+.resumo .numero {
+  margin: 0;
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.valor {
+  margin: var(--e3) 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: var(--e1) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+.resumo .entenda {
+  margin-top: var(--e2);
+}
+.atencaoBanner {
+  margin: 0 0 var(--e4);
+  padding: 0 var(--e4);
+  border: 1px solid color-mix(in oklch, var(--nao-confirmado) 35%, transparent);
+  border-radius: var(--raio-p);
+  background: var(--nao-confirmado-fundo);
+}
+.atencaoBanner > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--toque);
+  font-weight: 650;
+  color: var(--nao-confirmado);
+  cursor: pointer;
+  list-style: none;
+}
+.atencaoBanner > summary::-webkit-details-marker {
+  display: none;
+}
+.atencaoBanner > summary::before {
+  content: "!";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--nao-confirmado);
+  color: var(--superficie);
+  font-size: 13px;
+  font-weight: 800;
+}
+.atencaoBanner .lista {
+  margin: 0 0 var(--e3);
+  padding: 0;
+  list-style: none;
+}
+.atencaoBanner .atencaoItem p {
+  margin: 0;
+}
+/* lançamentos: a linha é o toque */
+.dia + .dia {
+  margin-top: var(--e4);
+}
+.diaTitulo {
+  margin: 0;
+  padding: var(--e2) 0 var(--e1);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--suave);
+  border-bottom: var(--linha);
+}
+.dia .movimentos {
+  border-top: 0;
+}
+.mov {
+  padding: 0;
+}
+.movResumo {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 64px;
+  padding: var(--e3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.movResumo::-webkit-details-marker {
+  display: none;
+}
+.movIcone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  color: var(--suave);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.movIcone[data-tipo="entrada"] {
+  background: var(--comprovado-fundo);
+  color: var(--comprovado);
+}
+.movIcone[data-tipo="entrada"]::before {
+  content: "↓";
+}
+.movIcone[data-tipo="saida"]::before {
+  content: "↑";
+}
+.movIcone[data-tipo="preco"]::before {
+  content: "$";
+}
+.movIcone[data-tipo="nada"]::before {
+  content: "–";
+}
+.movMeio {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.movTitulo {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.movSub {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  color: var(--suave);
+  font-size: 15px;
+}
+.movResumo .movValor {
+  text-align: right;
+}
+.qtdEntrada {
+  color: var(--comprovado);
+}
+.movAberto {
+  margin: 0 0 var(--e4) calc(40px + var(--e3));
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-p);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+.movAberto > * + * {
+  margin-top: var(--e2);
+}
+.movAberto .movTexto {
+  font-weight: 500;
+}
+.movSelos {
+  margin: 0;
+}
+.movDetalhes[open] .movResumo {
+  padding-bottom: var(--e2);
+}
+@media (max-width: 400px) {
+  .movAberto {
+    margin-left: 0;
+  }
+}
+/* botão de comprovar fixo no pé */
+.barraComprovar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  padding: var(--e3) var(--lateral-dir) max(var(--e3), env(safe-area-inset-bottom)) var(--lateral-esq);
+  background: var(--fundo);
+  border-top: 1px solid var(--borda);
+}
+.barraComprovar :global(.botao) {
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--largura) - 2 * var(--e4));
+  margin: 0 auto;
+}
+.barraComprovar .dicaComprovar {
+  display: none;
+}
+.extrato:has(.barraComprovar) {
+  padding-bottom: 96px;
+}
+
+/* ---------- sistema visual v3 (02/12): cartões brancos sobre fundo neutro ---------- */
+.topo {
+  margin-top: var(--e2);
+  padding: var(--e5);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
+  margin-bottom: var(--e4);
+}
+.topo .pessoaNome {
+  color: var(--suave);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.topo .pessoaSituacao {
+  display: none;
+}
+.secaoTitulo {
+  font-family: var(--sans);
+  font-size: 1.2rem;
+}
+.secaoIntro {
+  font-size: 15px;
+}
+.dia {
+  padding: 0 var(--e4);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
+}
+.dia + .dia {
+  margin-top: var(--e3);
+}
+.diaTitulo {
+  padding: var(--e3) 0 var(--e2);
+  border-bottom: 1px solid var(--borda);
+}
+.mov + .mov {
+  border-top: 1px solid var(--borda);
+}
+.mov {
+  border-bottom: 0;
+}
+.movAberto {
+  background: var(--superficie-2);
+  border: 0;
+}
+.recolhido > summary,
+.entenda summary,
+.bruto summary,
+.detalhesMov > summary {
+  color: var(--destaque);
+}
+.barraComprovar {
+  background: color-mix(in oklch, var(--fundo) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 0;
+}
+
+/* linha da movimentação no celular: o título usa a largura; o saldo depois fica só no computador */
+.movResumo {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--e3);
+}
+.movIcone {
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+.movResumo .qtd {
+  font-size: 1rem;
+}
+@media (max-width: 560px) {
+  .movResumo .saldoApos {
+    display: none;
+  }
 }
