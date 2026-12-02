@@ -65,7 +65,9 @@ Segredo, senha, frase secreta, telefone e e-mail. Um texto com 64 algarismos hex
 A ferramenta `consultar_extrato` pode vir com um cartão (extensão MCP Apps): um HTML único (`web/lib/assistente/cartao-html.ts`, cerca de 12 KB), sem nenhuma chamada de rede, que desenha os mesmos blocos que o assistente recebe em texto. No celular o cartão fica curto: saldo e valor à vista, o resto abre no toque.
 - **Só no endereço `/api/mcp?cartao=1`.** Motivo: há relatos públicos, ainda abertos, de conector personalizado em que o cartão não aparece; e, com cartão, o Claude pode deixar de repetir o resultado em texto. O conector padrão continua só texto.
 - Sem pacote novo: o protocolo do cartão é escrito à mão.
-- Conferido num hospedeiro de teste (não é o Claude): aperto de mão, altura, pedido para abrir link. **Não conferido no Claude.** Se não aparecer depois de cerca de 3 horas de tentativa, fica desligado e não entra na entrega.
+- Conferido num hospedeiro de teste: aperto de mão, altura, pedido para abrir link.
+- **No Claude pela web, com conector personalizado sem login, pela prévia do PR 80: o cartão apareceu** (Gabriel, 02/12, 20h56), no tema escuro, com os selos coloridos, o aviso de dados fictícios e as partes recolhidas abrindo no toque. O Claude marca o conector como "Não verificado", como esperado para conector fora do diretório.
+- Ainda a conferir: se o Claude também responde em texto abaixo do cartão; se os links abrem (pedido ao hospedeiro, com confirmação); no aplicativo do celular.
 
 ## Extras, só com o resto publicado
 Conferência ao vivo em dois RPCs (com cache e teto de chamadas); refazer a conta da foto no servidor (o WASM do Poseidon não carrega no servidor do Next como está; exige apontar o caminho e um autoteste com `Poseidon2(1, 2)` antes de qualquer uso); cartão do extrato dentro do chat.
