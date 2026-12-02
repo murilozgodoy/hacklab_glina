@@ -18,7 +18,11 @@
       "conta": "Name of a sample account (for example, Maria) or the address of an account, which starts with 0x followed by 40 letters and numbers. Never send a secret, password or secret phrase.",
       "movimentacao": "Number of the movement, as shown in the statement (1 is the oldest).",
       "parte": "Which part to show: valor (history of the share value), papeis (who can issue, freeze and change the rules) or tudo (everything).",
-      "tema": "Topic: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade or carta_da_gestora."
+      "tema": "Topic: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade or carta_da_gestora.",
+      "motivo": "What the certificate is for: ALUGUEL (rent), FINANCIAMENTO (mortgage), EMPRESTIMO (loan collateral) or INVESTIDOR_QUALIFICADO (qualified investor).",
+      "valor_reais": "Minimum amount in reais: a whole number, with no cents and no separators (for example, 60000). For a qualified investor, at least 1000000.",
+      "pedido": "The link or the code of the request you received, whole, as it arrived. Never send a certificate, the account, the secret, a phone number or an email address.",
+      "foto": "Number of the daily snapshot (1 is the first). Without it, you get the latest one published with the site."
     },
     "ferramenta": {
       "listar_contas_de_exemplo": {
@@ -40,6 +44,18 @@
       "explicar": {
         "titulo": "Explanations",
         "descricao": "Returns the explanation texts of the page, already reviewed: what each label means, how a share is created, changes hands and is redeemed, what the record confirms and what it does not, what the certificate shows and what it does not, how to prove assets, how to check a certificate, why the link is safe and what passes through where. Use it instead of explaining in your own words."
+      },
+      "preparar_pedido_de_comprovacao": {
+        "titulo": "Prepare a certificate request",
+        "descricao": "For someone who needs to ask another person to show a minimum amount held in fund shares (a rental agency, a bank). Takes the reason and the amount in reais and returns the link to the page already filled in, a preview of how many shares that amount means, how many accounts reach that amount, and the steps. The request is created on the page, on the device of the person asking: the assistant only hands over the link. Never send a phone number, an email address, an account or a secret."
+      },
+      "ler_pedido_recebido": {
+        "titulo": "Read a request you received",
+        "descricao": "For someone who received a certificate request link and wants to know what it is before opening it. Tells the reason, the amount, the date, the minimum in shares and whether it matches the published price, what the person who asked will and will not learn, and returns the link to open on your own device. Send only the link or the code of the request. Never send the account, the secret or a certificate: the assistant does not create or check certificates."
+      },
+      "foto_do_dia": {
+        "titulo": "Daily snapshot",
+        "descricao": "Shows the data of the daily snapshot: the public list of accounts set up to prove, with the balance of each one on a given date, whose summary is recorded in the contract. Returns the number, the date, the block, the number of lines, the link to the record, the public file and the link to the page where you redo the math yourself. The assistant does not redo the math."
       }
     },
     "conta": {
@@ -71,6 +87,69 @@
     },
     "fundo": {
       "semHistorico": "This copy of the data does not yet include the history of the share value."
+    },
+    "pedido": {
+      "titulo": {
+        "pedido": "The request",
+        "previa": "Preview: how many shares that is",
+        "grupo": "Privacy of the person proving",
+        "comoFazer": "How to make the request",
+        "recusado": "Request not prepared",
+        "recebido": "What this request asks for",
+        "conferencia": "Does the minimum in shares match the published price?",
+        "abrir": "To open the request",
+        "oQueVaoSaber": "What the person who asked will learn",
+        "naoEPedido": "This is not a request",
+        "ilegivel": "The request could not be read"
+      },
+      "previa": {
+        "leDeNovo": "When the request is created, the device reads the price again from the public record. If the fund manager has published a new value after this copy, the number of shares may be different.",
+        "semCopia": "The preview in shares could not be made right now: the copy of the public record is not available. The link below still works: the page reads the price by itself when the request is created.",
+        "semPreco": "The preview in shares could not be made: this copy of the public record has no usable share price. The link below still works: the page reads the price by itself when the request is created, and tells you if it has not been published yet."
+      },
+      "grupo": "In the snapshot of {data}, {n, plural, =0 {no account set up to prove had} one {# account set up to prove had} other {# accounts set up to prove had}} at least this amount in fund shares. The more accounts there are, the harder it is to tell whose certificate it is.",
+      "grupoPequeno": "Note: there are fewer than {minimo}. Privacy is weak for the person proving: the person asking may figure out who it is.",
+      "grupoSemFoto": "The accounts with this amount could not be counted: snapshot no. {foto} is not published with the site. This does not mean that no account had it.",
+      "passo": {
+        "1": "Open the link on the device and in the browser where you will check the answer: the request is saved there.",
+        "2": "Check the reason and the amount and tap “{botao}”. The request is only created at that tap, on your device.",
+        "3": "Send the request to the person with the buttons on the page, by WhatsApp or email.",
+        "4": "When they send back the certificate link, open it on that same device and browser to see the confirmation."
+      },
+      "linkPedir": "Open the request page already filled in",
+      "validade": "The request is valid for {horas} hours and accepts one certificate only.",
+      "contato": "If you want the answer sent straight to you, your WhatsApp or email is typed on the page, never told to the assistant. It travels only inside the link and is not saved anywhere.",
+      "soOLink": "The assistant does not create the request and does not create or check certificates. It only hands over the link.",
+      "lido": {
+        "pediramSemData": "You were asked to prove: {comparacao} {valor} in fund shares. Reason: {motivo}.",
+        "semData": "This copy of the public record does not give the date of snapshot no. {foto}, used in this request. The date shows on the page when you open it.",
+        "minimo": "Minimum in shares written in the request: {comparacao} {cotas} shares (snapshot no. {foto}, price version {versao}).",
+        "restoNaoLido": "Whatever came after the request code in the link (the expiry and, if any, the contact of the person who asked) was not read or saved.",
+        "bate": "It matches: the minimum in shares written in the request is what comes from the share price and exchange rate published by the fund manager for that date.",
+        "naoBate": "It does NOT match: the minimum in shares written in the request is different from what comes from the share price and exchange rate published for that date. Do not create the certificate, and tell the person who asked.",
+        "diferenca": "The request carries {pedido} shares. By the published price, it would be {recalculado} shares.",
+        "naoConferido": "It could not be checked here whether the minimum in shares matches: this copy of the public record does not have version {versao} of the price for snapshot no. {foto}. This does not mean the request is wrong.",
+        "naoConferidoSemCopia": "It could not be checked here whether the minimum in shares matches: the copy of the public record is not available right now. This does not mean the request is wrong.",
+        "corrigidoSemHistorico": "The fund manager corrected the share price for that date after the request was made, and this copy only keeps the newest price.",
+        "aparelhoConfere": "The request code, which ties together the reason, the amount and the date, is checked again by your device when you open the link. This reading does not replace that check.",
+        "grupoEmCotas": "In snapshot no. {foto}, {n, plural, =0 {no account set up to prove had} one {# account set up to prove had} other {# accounts set up to prove had}} at least the number of shares written in the request.",
+        "abrir": "Open the link on your device, check the request and tap “{botao}”. The math runs on your device, and the statement never leaves it.",
+        "linkAbrir": "Open the request on the page",
+        "validade": "The expiry shows on the page when you open it: a request is valid for {horas} hours.",
+        "semConta": "Do not tell the assistant which account is yours, or your secret. The account is chosen on the page, on your device.",
+        "comoColar": "Send only the link or the code of the request, whole, as you received it. The text you sent was not saved or repeated here.",
+        "textoNaoGuardado": "The text you sent was not saved or repeated here.",
+        "linkDePedir": "This link is not a request yet: it only opens the request page already filled in with a reason and an amount. Whoever opens it checks and creates the request there. To prove, the right link is the one the person sends after creating the request."
+      }
+    },
+    "foto": {
+      "titulo": "Daily snapshot",
+      "oQueE": "The daily snapshot is the public list “account set up to prove → balance” for a given date. The fund manager publishes the whole list and records only a summary of it in the contract: if a single line changes, the summary changes.",
+      "dados": "Snapshot no. {foto}, of {data}, taken at block {bloco} of the public record, with {n, plural, =0 {no lines} one {# line} other {# lines}}.",
+      "publicadas": "Snapshots published with the site: {lista}.",
+      "naoRefaz": "The assistant does not redo the math of the snapshot or compare the list with the contract. It only repeats what is in the file published with the site.",
+      "naPagina": "On the page, your device downloads the list, redoes the summary and compares it with what is recorded in the contract.",
+      "naoExiste": "There is no snapshot no. {foto} published with the site. The published snapshots are: {lista}."
     },
     "explicar": {
       "comprovante": {
@@ -108,6 +187,68 @@
         "1": "The certificate does not depend on the manager being available or willing to issue it.",
         "2": "The manager does not learn who asked, for whom or for what.",
         "3": "Anyone can check it against the public record, without having to trust anyone's signature."
+      }
+    },
+    "pagina": {
+      "titulo": "Ask your assistant",
+      "explicacao": "If you already use an AI assistant, you can link this statement to it and ask in your own words. See here, with no account, what the assistant receives.",
+      "oQueE": {
+        "1": "If you already use an AI assistant, you can link this statement to it and ask in your own words.",
+        "2": "The assistant receives the same sentences, the same labels and the same links as this page. The site still has no AI: the sentences leave here ready-made, and the assistant only does the talking.",
+        "3": "It is optional. You do not need it to use or to test the site."
+      },
+      "experimente": {
+        "titulo": "Try it here, with no account",
+        "intro": "Tap a question. Right below, you see what the site hands the assistant so it can answer.",
+        "pergunta": {
+          "saldo": "How much does {nome} have and what changed?",
+          "pagamento": "Did {nome} pay for these shares?",
+          "bloqueio": "Why is {nome}'s account frozen?",
+          "registro": "How is {nome}'s first movement written in the record?",
+          "papeis": "Who can act on the shares?",
+          "valor": "Why did the share value change?",
+          "comprovante": "What does the certificate show and what does it not show?",
+          "privacidade": "What passes through where?"
+        },
+        "recebe": "This is what the assistant receives",
+        "recebeExplica": "These are ready-made sentences from the site, each with its label and its link. The assistant writes its own answer from them.",
+        "perguntaFeita": "Question: {pergunta}",
+        "carregando": "Looking it up…",
+        "aqui": "What answers this question is in this part",
+        "comoTexto": "See as text",
+        "comoTextoExplica": "This is how the sentences reach the assistant, in plain text.",
+        "outra": "Ask another question",
+        "falha": {
+          "titulo": "It could not be looked up right now",
+          "texto": "This does not mean the account is empty."
+        },
+        "naoRespondeu": {
+          "titulo": "The site could not answer this question",
+          "texto": "The assistant receives this notice, not a number in its place."
+        }
+      },
+      "ligar": {
+        "titulo": "How to link it to your assistant",
+        "1": "In the assistant, open the settings and look for the part that links the assistant to other services. Choose to add a service by its address.",
+        "2": "Paste the address below. If the assistant asks about login, choose “no login”: this address does not ask for a password.",
+        "3": "Ask, for example: “show me {nome}'s statement”.",
+        "endereco": "Address to paste into the assistant",
+        "copiar": "Copy the address",
+        "conta": "This requires an account with the assistant's service, which belongs to another company with no ties to this site. We tested it with Claude, by Anthropic."
+      },
+      "naoFaz": {
+        "titulo": "What the assistant does not do",
+        "comprovante": "It does not generate, receive or check certificates. The certificate is generated on your device, through a link.",
+        "numeros": "It does not calculate numbers: it repeats the ones it receives from the site.",
+        "resumo": "It may summarize poorly. What counts is the page and the original record, one click away."
+      },
+      "comoFunciona": {
+        "titulo": "How does this work?",
+        "padrao": "It is a connector in the open MCP standard (Model Context Protocol), which several assistants understand.",
+        "leitura": "It keeps no state and only reads: no tool writes or changes anything.",
+        "semIA": "The site's server does not call any AI and does not store the lookups.",
+        "menu": "In Claude, the address goes in the list of connectors, through the option to add a custom connector.",
+        "ferramentas": "Tools the assistant can use"
       }
     },
     "erro": {

@@ -18,7 +18,11 @@
       "conta": "Nombre de una cuenta de ejemplo (por ejemplo, María) o la dirección de una cuenta, que empieza con 0x y tiene 40 letras y números más. Nunca envíes secreto, contraseña o frase secreta.",
       "movimentacao": "Número del movimiento, como aparece en el extracto (1 es el más antiguo).",
       "parte": "Qué parte mostrar: valor (historial del valor de la cuota), papeis (quién puede emitir, bloquear y cambiar las reglas) o tudo (todo).",
-      "tema": "Tema: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade o carta_da_gestora."
+      "tema": "Tema: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade o carta_da_gestora.",
+      "motivo": "Para qué es el comprobante: ALUGUEL (alquiler), FINANCIAMENTO (financiamiento), EMPRESTIMO (garantía de préstamo) o INVESTIDOR_QUALIFICADO (inversor calificado).",
+      "valor_reais": "Valor mínimo en reales: número entero, sin centavos y sin puntos (por ejemplo, 60000). Para inversor calificado, al menos 1000000.",
+      "pedido": "El enlace o el código de la solicitud recibida, completo, tal como llegó. Nunca envíes un comprobante, la cuenta, el secreto, un teléfono ni un correo.",
+      "foto": "Número de la instantánea del día (1 es la primera). Sin esto, llega la más reciente publicada con el sitio."
     },
     "ferramenta": {
       "listar_contas_de_exemplo": {
@@ -40,6 +44,18 @@
       "explicar": {
         "titulo": "Explicaciones",
         "descricao": "Devuelve los textos de explicación de la página, ya revisados: qué es cada sello, cómo nace la cuota, cambia de manos y se rescata, lo que el registro confirma y lo que no, lo que el comprobante muestra y lo que no, cómo comprobar, cómo revisar un comprobante, por qué el enlace es seguro y qué pasa por dónde. Úsala en vez de explicar con tus palabras."
+      },
+      "preparar_pedido_de_comprovacao": {
+        "titulo": "Preparar una solicitud de comprobación",
+        "descricao": "Para quien necesita pedirle a alguien que compruebe un patrimonio mínimo en cuotas (una inmobiliaria, un banco). Recibe el motivo y el valor en reales y devuelve el enlace de la página ya completada, la vista previa de cuántas cuotas representa ese valor, cuántas cuentas alcanzan ese valor y los pasos. La solicitud se crea en la página, en el dispositivo de quien pide: el asistente solo entrega el enlace. Nunca envíes teléfono, correo, cuenta ni secreto."
+      },
+      "ler_pedido_recebido": {
+        "titulo": "Leer una solicitud recibida",
+        "descricao": "Para quien recibió un enlace de solicitud de comprobación y quiere saber qué es antes de abrirlo. Dice el motivo, el valor, la fecha, el mínimo en cuotas y si coincide con el precio publicado, de qué se va a enterar quien lo pidió y de qué no, y devuelve el enlace para abrir en tu propio dispositivo. Envía solo el enlace o el código de la solicitud. Nunca envíes la cuenta, el secreto ni un comprobante: el asistente no genera ni revisa comprobantes."
+      },
+      "foto_do_dia": {
+        "titulo": "Instantánea del día",
+        "descricao": "Muestra los datos de la instantánea del día: la lista pública de cuentas preparadas para comprobar, con el saldo de cada una en una fecha, cuyo resumen queda guardado en el contrato. Devuelve el número, la fecha, el bloque, la cantidad de líneas, el enlace del registro, el archivo público y el enlace de la página en la que tú mismo rehaces la cuenta. El asistente no rehace la cuenta."
       }
     },
     "conta": {
@@ -71,6 +87,69 @@
     },
     "fundo": {
       "semHistorico": "Esta copia de los datos todavía no trae el historial del valor de la cuota."
+    },
+    "pedido": {
+      "titulo": {
+        "pedido": "La solicitud",
+        "previa": "Vista previa: cuántas cuotas son",
+        "grupo": "Privacidad de quien comprueba",
+        "comoFazer": "Cómo hacer la solicitud",
+        "recusado": "Solicitud no preparada",
+        "recebido": "Qué pide esta solicitud",
+        "conferencia": "¿El mínimo en cuotas coincide con el precio publicado?",
+        "abrir": "Para abrir la solicitud",
+        "oQueVaoSaber": "De qué se va a enterar quien lo pidió",
+        "naoEPedido": "Esto no es una solicitud",
+        "ilegivel": "No se pudo leer la solicitud"
+      },
+      "previa": {
+        "leDeNovo": "Al crear la solicitud, el dispositivo lee el precio de nuevo en el registro público. Si la gestora publicó un valor nuevo después de esta copia, el número de cuotas puede ser otro.",
+        "semCopia": "No se pudo hacer la vista previa en cuotas ahora: la copia del registro público no está disponible. El enlace de abajo sigue sirviendo: la página lee el precio por sí sola cuando se crea la solicitud.",
+        "semPreco": "No se pudo hacer la vista previa en cuotas: esta copia del registro público no trae un precio de la cuota que se pueda usar. El enlace de abajo sigue sirviendo: la página lee el precio por sí sola cuando se crea la solicitud y avisa si todavía no se publicó."
+      },
+      "grupo": "En la instantánea del {data}, {n, plural, =0 {ninguna cuenta preparada para comprobar tenía} one {# cuenta preparada para comprobar tenía} other {# cuentas preparadas para comprobar tenían}} al menos ese valor en cuotas. Cuantas más cuentas haya, más difícil es saber de quién es el comprobante.",
+      "grupoPequeno": "Atención: son menos de {minimo}. La privacidad de quien compruebe es débil: quien pide podría deducir quién es la persona.",
+      "grupoSemFoto": "No se pudo contar cuántas cuentas tenían ese valor: la instantánea n.º {foto} no está publicada con el sitio. Eso no quiere decir que ninguna cuenta lo tuviera.",
+      "passo": {
+        "1": "Abre el enlace en el dispositivo y en el navegador donde vas a revisar la respuesta: la solicitud queda guardada allí.",
+        "2": "Revisa el motivo y el valor y toca “{botao}”. La solicitud solo nace con ese toque, en tu dispositivo.",
+        "3": "Envía la solicitud a la persona con los botones de la página, por WhatsApp o por correo.",
+        "4": "Cuando te devuelva el enlace del comprobante, ábrelo en ese mismo dispositivo y navegador para ver la confirmación."
+      },
+      "linkPedir": "Abrir la página de la solicitud ya completada",
+      "validade": "La solicitud vale {horas} horas y acepta un solo comprobante.",
+      "contato": "Si quieres recibir la respuesta directamente, tu WhatsApp o tu correo se escribe en la página, nunca se le dice al asistente. Va solo dentro del enlace y no queda guardado en ningún lugar.",
+      "soOLink": "El asistente no crea la solicitud y no genera ni revisa comprobantes. Solo entrega el enlace.",
+      "lido": {
+        "pediramSemData": "Te pidieron comprobar: {comparacao} {valor} en cuotas. Motivo: {motivo}.",
+        "semData": "Esta copia del registro público no dice la fecha de la instantánea n.º {foto}, usada en esta solicitud. La fecha aparece en la página al abrirla.",
+        "minimo": "Mínimo en cuotas escrito en la solicitud: {comparacao} {cotas} cuotas (instantánea n.º {foto}, versión {versao} del precio).",
+        "restoNaoLido": "Lo que venía después del código de la solicitud en el enlace (la vigencia y, si lo había, el contacto de quien lo pidió) no se leyó ni se guardó.",
+        "bate": "Coincide: el mínimo en cuotas escrito en la solicitud es el que sale del precio y del tipo de cambio publicados por la gestora para esa fecha.",
+        "naoBate": "NO coincide: el mínimo en cuotas escrito en la solicitud es distinto del que sale del precio y del tipo de cambio publicados para esa fecha. No generes el comprobante y avisa a quien lo pidió.",
+        "diferenca": "La solicitud trae {pedido} cuotas. Con el precio publicado, serían {recalculado} cuotas.",
+        "naoConferido": "No se pudo revisar aquí si el mínimo en cuotas coincide: esta copia del registro público no tiene la versión {versao} del precio de la instantánea n.º {foto}. Eso no quiere decir que la solicitud esté mal.",
+        "naoConferidoSemCopia": "No se pudo revisar aquí si el mínimo en cuotas coincide: la copia del registro público no está disponible ahora. Eso no quiere decir que la solicitud esté mal.",
+        "corrigidoSemHistorico": "La gestora corrigió el precio de la cuota de esa fecha después de que se hizo la solicitud, y esta copia solo guarda el precio más nuevo.",
+        "aparelhoConfere": "El código de la solicitud, que ata el motivo, el valor y la fecha, lo revisa de nuevo tu dispositivo cuando abres el enlace. Esta lectura no reemplaza esa revisión.",
+        "grupoEmCotas": "En la instantánea n.º {foto}, {n, plural, =0 {ninguna cuenta preparada para comprobar tenía} one {# cuenta preparada para comprobar tenía} other {# cuentas preparadas para comprobar tenían}} al menos la cantidad de cuotas escrita en la solicitud.",
+        "abrir": "Abre el enlace en tu dispositivo, revisa la solicitud y toca “{botao}”. El cálculo se hace en tu dispositivo, y el extracto no sale de allí.",
+        "linkAbrir": "Abrir la solicitud en la página",
+        "validade": "La vigencia aparece en la página al abrirla: una solicitud vale {horas} horas.",
+        "semConta": "No le digas al asistente cuál es tu cuenta ni tu secreto. La cuenta se elige en la página, en tu dispositivo.",
+        "comoColar": "Envía solo el enlace o el código de la solicitud, completo, tal como lo recibiste. El texto recibido no se guardó ni se repitió aquí.",
+        "textoNaoGuardado": "El texto recibido no se guardó ni se repitió aquí.",
+        "linkDePedir": "Este enlace todavía no es una solicitud: solo abre la página de pedir ya completada con un motivo y un valor. Quien lo abre revisa y crea la solicitud allí. Para comprobar, el enlace correcto es el que la persona envía después de crear la solicitud."
+      }
+    },
+    "foto": {
+      "titulo": "Instantánea del día",
+      "oQueE": "La instantánea del día es la lista pública “cuenta preparada para comprobar → saldo” de una fecha. La gestora publica la lista completa y guarda en el contrato solo un resumen de ella: si cambia una sola línea, el resumen cambia.",
+      "dados": "Instantánea n.º {foto}, del {data}, tomada en el bloque {bloco} del registro público, con {n, plural, =0 {ninguna línea} one {# línea} other {# líneas}}.",
+      "publicadas": "Instantáneas publicadas con el sitio: {lista}.",
+      "naoRefaz": "El asistente no rehace la cuenta de la instantánea ni compara la lista con el contrato. Solo repite lo que está en el archivo publicado con el sitio.",
+      "naPagina": "En la página, tu dispositivo descarga la lista, rehace el resumen y lo compara con lo que está guardado en el contrato.",
+      "naoExiste": "No hay instantánea n.º {foto} publicada con el sitio. Las instantáneas publicadas son: {lista}."
     },
     "explicar": {
       "comprovante": {
@@ -108,6 +187,68 @@
         "1": "El comprobante no depende de que la gestora esté disponible ni dispuesta a emitirlo.",
         "2": "La gestora no llega a saber quién pidió, para quién ni para qué.",
         "3": "Cualquier persona lo revisa contra el registro público, sin tener que confiar en la firma de nadie."
+      }
+    },
+    "pagina": {
+      "titulo": "Pregúntale a tu asistente",
+      "explicacao": "Si ya usas un asistente de IA, puedes conectar este extracto a él y preguntar con tus propias palabras. Mira aquí, sin cuenta, lo que el asistente recibe.",
+      "oQueE": {
+        "1": "Si ya usas un asistente de IA, puedes conectar este extracto a él y preguntar con tus propias palabras.",
+        "2": "El asistente recibe las mismas frases, los mismos sellos y los mismos enlaces de esta página. El sitio sigue sin IA: las frases salen listas de aquí, y el asistente solo conversa.",
+        "3": "Es opcional. No hace falta para usar ni para probar el sitio."
+      },
+      "experimente": {
+        "titulo": "Pruébalo aquí, sin cuenta",
+        "intro": "Toca una pregunta. Justo debajo aparece lo que el sitio le entrega al asistente para que responda.",
+        "pergunta": {
+          "saldo": "¿Cuánto tiene {nome} y qué cambió?",
+          "pagamento": "¿{nome} pagó por estas cuotas?",
+          "bloqueio": "¿Por qué está bloqueada la cuenta de {nome}?",
+          "registro": "¿Cómo está escrito en el registro el primer movimiento de {nome}?",
+          "papeis": "¿Quién puede actuar sobre las cuotas?",
+          "valor": "¿Por qué cambió el valor de la cuota?",
+          "comprovante": "¿Qué muestra el comprobante y qué no muestra?",
+          "privacidade": "¿Qué pasa por dónde?"
+        },
+        "recebe": "Esto es lo que el asistente recibe",
+        "recebeExplica": "Son frases listas del sitio, cada una con el sello y el enlace. El asistente escribe su respuesta a partir de ellas.",
+        "perguntaFeita": "Pregunta: {pergunta}",
+        "carregando": "Consultando…",
+        "aqui": "Lo que responde a esta pregunta está en esta parte",
+        "comoTexto": "Ver como texto",
+        "comoTextoExplica": "Así, en texto simple, le llegan las frases al asistente.",
+        "outra": "Hacer otra pregunta",
+        "falha": {
+          "titulo": "No se pudo consultar ahora",
+          "texto": "Eso no quiere decir que la cuenta esté vacía."
+        },
+        "naoRespondeu": {
+          "titulo": "El sitio no pudo responder a esta pregunta",
+          "texto": "El asistente recibe este aviso, y no un número en su lugar."
+        }
+      },
+      "ligar": {
+        "titulo": "Cómo conectarlo a tu asistente",
+        "1": "En el asistente, abre la configuración y busca la parte que conecta el asistente con otros servicios. Elige añadir un servicio por su dirección.",
+        "2": "Pega la dirección de abajo. Si el asistente pregunta por el inicio de sesión, elige “sin inicio de sesión”: esta dirección no pide contraseña.",
+        "3": "Pregunta, por ejemplo: “muéstrame el extracto de {nome}”.",
+        "endereco": "Dirección para pegar en el asistente",
+        "copiar": "Copiar la dirección",
+        "conta": "Esto exige una cuenta en el servicio del asistente, que es de otra empresa, sin relación con este sitio. Lo probamos con Claude, de Anthropic."
+      },
+      "naoFaz": {
+        "titulo": "Lo que el asistente no hace",
+        "comprovante": "No genera, no recibe y no revisa comprobantes. El comprobante se genera en tu dispositivo, por un enlace.",
+        "numeros": "No calcula números: repite los que recibe del sitio.",
+        "resumo": "Puede resumir mal. Lo que vale es la página y el registro original, a un clic."
+      },
+      "comoFunciona": {
+        "titulo": "¿Cómo funciona esto?",
+        "padrao": "Es un conector en el estándar abierto MCP (Model Context Protocol), que varios asistentes entienden.",
+        "leitura": "No guarda estado y solo lee: ninguna herramienta graba ni cambia nada.",
+        "semIA": "El servidor del sitio no llama a ninguna IA y no guarda las consultas.",
+        "menu": "En Claude, la dirección entra en la lista de conectores, por la opción de añadir un conector personalizado.",
+        "ferramentas": "Herramientas que el asistente puede usar"
       }
     },
     "erro": {

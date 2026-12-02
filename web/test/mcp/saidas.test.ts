@@ -6,6 +6,8 @@ import { tradutorDe } from "../../lib/assistente/catalogo";
 import { emTexto } from "../../lib/assistente/render";
 import { FERRAMENTAS, TEMAS, descreverFerramentas, executarFerramenta } from "../../lib/assistente/ferramentas";
 import { IDIOMAS, type Contexto, type Idioma, type Saida } from "../../lib/assistente/tipos";
+import { codificarPedido, codificarPedidoParaLink, type Motivo, type Pedido } from "@hacklab/nucleo";
+import { MOTIVOS_DO_PEDIR } from "../../lib/link-do-pedir";
 import { ctxComLinks, ctxFicticio, ctxProducao, itens } from "./apoio";
 
 // Seção 4.2 do CLAUDE.md: palavras que não aparecem na tela principal.
@@ -23,8 +25,47 @@ async function todasAsSaidas(ctx: Contexto, idioma: Idioma): Promise<[string, Sa
   }
   for (const parte of ["valor", "papeis", "tudo"]) saidas.push([`fundo ${parte}`, await executarFerramenta("consultar_fundo", { parte, idioma }, ctx)]);
   for (const tema of TEMAS) saidas.push([`explicar ${tema}`, await executarFerramenta("explicar", { tema, idioma }, ctx)]);
+  // Pedido de comprovação: valores pequenos e grandes, inclusive o qualificado abaixo do piso (recusado).
+  for (const motivo of MOTIVOS_DO_PEDIR) {
+    for (const valor_reais of [1, 60000, 999999, 1500000, 2000000000, 999999999999]) {
+      saidas.push([`pedir ${motivo} ${valor_reais}`, await executarFerramenta("preparar_pedido_de_comprovacao", { motivo, valor_reais, idioma }, ctx)]);
+    }
+  }
+  for (const [qual, pedido] of PEDIDOS_RECEBIDOS) saidas.push([`pedido ${qual}`, await executarFerramenta("ler_pedido_recebido", { pedido, idioma }, ctx)]);
+  for (const foto of [undefined, 1, 2, 99]) saidas.push([`foto ${foto ?? "atual"}`, await executarFerramenta("foto_do_dia", { ...(foto ? { foto } : {}), idioma }, ctx)]);
   return saidas;
 }
+
+/** Um pedido montado à mão (a ferramenta não confere o código do pedido), com o mínimo que se quiser. */
+function pedidoRecebido(p: { motivo: Motivo; reais: bigint; snapshotId: number; versaoValor: number; minimo: bigint }): Pedido {
+  return {
+    motivo: p.motivo,
+    valorBRL6: (p.reais * 1_000_000n).toString(),
+    snapshotId: p.snapshotId,
+    versaoValor: p.versaoValor,
+    aleatorio: `0x${"00".repeat(31)}07`,
+    minimo: p.minimo.toString(),
+    desafio: `0x${"00".repeat(31)}09`,
+  };
+}
+
+// R$ 60.000 a US$ 10,20 e R$ 5,00 dão 1.176,470589 cotas; R$ 1.020.000, 20.000 cotas e mais uma unidade no "mais de".
+const ALUGUEL = { motivo: "ALUGUEL", reais: 60_000n, snapshotId: 1, versaoValor: 1, minimo: 1_176_470_589n } as const;
+const PEDIDOS_RECEBIDOS: [string, string][] = [
+  ["p1", codificarPedido(pedidoRecebido(ALUGUEL))],
+  ["p2 em link", `https://outro.exemplo/pt/provar#${codificarPedidoParaLink(pedidoRecebido(ALUGUEL))}`],
+  ["p2 com contato", `https://outro.exemplo/pt/provar#${codificarPedidoParaLink(pedidoRecebido(ALUGUEL))}&ate=1796200000&wa=5511987654321`],
+  ["versão 2", codificarPedidoParaLink(pedidoRecebido({ ...ALUGUEL, versaoValor: 2 }))],
+  ["foto 2", codificarPedidoParaLink(pedidoRecebido({ ...ALUGUEL, snapshotId: 2, versaoValor: 2 }))],
+  ["versão desconhecida", codificarPedidoParaLink(pedidoRecebido({ ...ALUGUEL, versaoValor: 9 }))],
+  ["foto desconhecida", codificarPedidoParaLink(pedidoRecebido({ ...ALUGUEL, snapshotId: 77 }))],
+  ["mínimo adulterado", codificarPedidoParaLink(pedidoRecebido({ ...ALUGUEL, minimo: 5n }))],
+  ["qualificado", codificarPedido(pedidoRecebido({ motivo: "INVESTIDOR_QUALIFICADO", reais: 1_020_000n, snapshotId: 1, versaoValor: 1, minimo: 20_000_000_001n }))],
+  ["financiamento com centavos", codificarPedido({ ...pedidoRecebido({ ...ALUGUEL, motivo: "FINANCIAMENTO" }), valorBRL6: "60000500000" })],
+  ["comprovante", "r1.1.1.QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo.AAAA"],
+  ["link da /pedir", "https://outro.exemplo/pt/pedir#motivo=ALUGUEL&valor=60000"],
+  ["lixo", "bananas azuis"],
+];
 
 const CONTEXTOS: [string, Contexto][] = [
   ["dados fictícios", ctxFicticio],
@@ -78,6 +119,15 @@ describe("tudo o que as ferramentas devolvem", () => {
     }
   });
 
+  it("o contato que vem no link de um pedido não aparece em nenhuma resposta", async () => {
+    for (const [, ctx] of CONTEXTOS) {
+      for (const idioma of IDIOMAS) {
+        const tudo = JSON.stringify(await todasAsSaidas(ctx, idioma));
+        for (const proibido of ["5511987654321", "1796200000", "outro.exemplo"]) expect(tudo.includes(proibido), proibido).toBe(false);
+      }
+    }
+  });
+
   it("inglês e espanhol saem traduzidos, com a mesma estrutura do português", async () => {
     const pt = await todasAsSaidas(ctxComLinks, "pt");
     for (const idioma of ["en", "es"] as const) {
@@ -102,7 +152,16 @@ describe("tudo o que as ferramentas devolvem", () => {
 describe("descrição das ferramentas", () => {
   it("cada ferramenta tem título e descrição nos três idiomas, sem palavra proibida, e só lê", () => {
     expect(FERRAMENTAS.map((f) => f.nome)).toEqual(
-      expect.arrayContaining(["listar_contas_de_exemplo", "consultar_extrato", "ver_registro_original", "consultar_fundo", "explicar"]),
+      expect.arrayContaining([
+        "listar_contas_de_exemplo",
+        "consultar_extrato",
+        "ver_registro_original",
+        "consultar_fundo",
+        "explicar",
+        "preparar_pedido_de_comprovacao",
+        "ler_pedido_recebido",
+        "foto_do_dia",
+      ]),
     );
     for (const idioma of IDIOMAS) {
       for (const f of descreverFerramentas(idioma)) {

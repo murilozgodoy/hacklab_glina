@@ -4,12 +4,14 @@
 // Regras (seção 4.10 do CLAUDE.md): nenhuma ferramenta recebe segredo, senha, telefone ou e-mail;
 // argumento desconhecido é recusado; nada é escrito em registro (log); erro nunca vira zero.
 import { z } from "zod";
+import type { Motivo } from "@hacklab/nucleo";
 import { carregarDados } from "@/app/[locale]/cota/dados";
 import { consultarCarteira, montarHistoricoDoValor } from "@/app/[locale]/cota/extrato";
 import { idiomaDosNumeros } from "@/app/[locale]/cota/formatar";
 import { ehIdioma, tradutorDe } from "./catalogo";
 import { nomeDoExemplo, resolverConta } from "./contas";
 import { blocosDaExplicacao, TEMAS } from "./explicacoes";
+import { fotoDoDia, lerPedidoRecebido, prepararPedido } from "./pedido";
 import {
   blocoAviso,
   blocoDeErro,
@@ -26,6 +28,10 @@ import { IDIOMAS, type Bloco, type Contexto, type Idioma, type Saida } from "./t
 export { TEMAS };
 
 const PARTES = ["valor", "papeis", "tudo"] as const;
+/** Os motivos do formulário da /pedir (web/lib/link-do-pedir.ts), na mesma ordem. */
+const MOTIVOS = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"] as const satisfies readonly Motivo[];
+/** Reais inteiros, até 12 algarismos: o máximo do campo de valor da /pedir. */
+const MAX_REAIS = 999_999_999_999;
 
 /** Formato dos argumentos de cada ferramenta. `d` devolve a descrição do parâmetro no idioma. */
 function esquemas(d: (parametro: string) => string) {
@@ -37,6 +43,15 @@ function esquemas(d: (parametro: string) => string) {
     ver_registro_original: z.strictObject({ conta, movimentacao: z.number().int().min(1).max(100000).describe(d("movimentacao")), idioma }),
     consultar_fundo: z.strictObject({ parte: z.enum(PARTES).optional().describe(d("parte")), idioma }),
     explicar: z.strictObject({ tema: z.enum(TEMAS).describe(d("tema")), idioma }),
+    // Pedido de comprovação: o assistente só entrega links. Nenhuma destas recebe conta, segredo,
+    // telefone ou e-mail, e nenhuma recebe conta e pedido juntos: o servidor não fica sabendo quem comprova.
+    preparar_pedido_de_comprovacao: z.strictObject({
+      motivo: z.enum(MOTIVOS).describe(d("motivo")),
+      valor_reais: z.number().int().min(1).max(MAX_REAIS).describe(d("valor_reais")),
+      idioma,
+    }),
+    ler_pedido_recebido: z.strictObject({ pedido: z.string().min(1).max(600).describe(d("pedido")), idioma }),
+    foto_do_dia: z.strictObject({ foto: z.number().int().min(1).max(100000).optional().describe(d("foto")), idioma }),
   };
 }
 
@@ -137,6 +152,18 @@ const EXECUTORES: { [N in NomeDaFerramenta]: (args: Args<N>, e: Escrita, ctx: Co
 
   async explicar(args, e) {
     return ok(blocosDaExplicacao(e, args.tema));
+  },
+
+  async preparar_pedido_de_comprovacao(args, e, ctx) {
+    return prepararPedido(e, ctx, args);
+  },
+
+  async ler_pedido_recebido(args, e, ctx) {
+    return lerPedidoRecebido(e, ctx, args.pedido);
+  },
+
+  async foto_do_dia(args, e, ctx) {
+    return fotoDoDia(e, ctx, args.foto);
   },
 };
 

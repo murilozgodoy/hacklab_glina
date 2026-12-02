@@ -206,6 +206,15 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
           {t("auditar.botao")}
         </a>
       </section>
+
+      {/* Opcional: o que um assistente de IA recebe quando está ligado a este extrato. <a> comum. */}
+      <section className={c.comprovar} aria-labelledby="titulo-assistente">
+        <h2 id="titulo-assistente">{t("assistente.titulo")}</h2>
+        <p>{t("assistente.texto")}</p>
+        <a className="botao botao-secundario" href={`/${locale}/assistente`} data-link="assistente">
+          {t("assistente.botao")}
+        </a>
+      </section>
     </main>
   );
 }

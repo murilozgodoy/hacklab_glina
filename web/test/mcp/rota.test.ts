@@ -25,7 +25,18 @@ describe("rota /api/mcp", () => {
     expect(resposta.status).toBe(200);
     expect(resposta.headers.get("cache-control")).toBe("no-store");
     const nomes = dados.result.tools.map((t: { name: string }) => t.name);
-    expect(nomes).toEqual(expect.arrayContaining(["listar_contas_de_exemplo", "consultar_extrato", "ver_registro_original", "consultar_fundo", "explicar"]));
+    expect(nomes).toEqual(
+      expect.arrayContaining([
+        "listar_contas_de_exemplo",
+        "consultar_extrato",
+        "ver_registro_original",
+        "consultar_fundo",
+        "explicar",
+        "preparar_pedido_de_comprovacao",
+        "ler_pedido_recebido",
+        "foto_do_dia",
+      ]),
+    );
     expect(nomes).not.toContain("diagnostico");
     for (const t of dados.result.tools) {
       expect(t.annotations.readOnlyHint, t.name).toBe(true);

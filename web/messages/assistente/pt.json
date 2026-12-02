@@ -18,7 +18,11 @@
       "conta": "Nome de uma conta de exemplo (por exemplo, Maria) ou o endereço de uma carteira, que começa com 0x e tem mais 40 letras e números. Nunca envie segredo, senha ou frase secreta.",
       "movimentacao": "Número da movimentação, como aparece no extrato (1 é a mais antiga).",
       "parte": "Que parte mostrar: valor (histórico do valor da cota), papeis (quem pode emitir, bloquear e mudar regras) ou tudo.",
-      "tema": "Assunto: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade ou carta_da_gestora."
+      "tema": "Assunto: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade ou carta_da_gestora.",
+      "motivo": "Para que é o comprovante: ALUGUEL, FINANCIAMENTO, EMPRESTIMO (garantia de empréstimo) ou INVESTIDOR_QUALIFICADO.",
+      "valor_reais": "Valor mínimo em reais: número inteiro, sem centavos e sem pontos (por exemplo, 60000). Para investidor qualificado, pelo menos 1000000.",
+      "pedido": "O link ou o código do pedido recebido, inteiro, como chegou. Nunca envie um comprovante, a conta, o segredo, telefone ou e-mail.",
+      "foto": "Número da foto do dia (1 é a primeira). Sem isso, vem a mais recente publicada com o site."
     },
     "ferramenta": {
       "listar_contas_de_exemplo": {
@@ -40,6 +44,18 @@
       "explicar": {
         "titulo": "Explicações",
         "descricao": "Devolve os textos de explicação da página, já revisados: o que é cada selo, como a cota nasce, muda de mão e é resgatada, o que o registro confirma e o que não confirma, o que o comprovante mostra e o que não mostra, como comprovar, como conferir, por que o link é seguro e o que passa por onde. Use em vez de explicar com as suas palavras."
+      },
+      "preparar_pedido_de_comprovacao": {
+        "titulo": "Preparar um pedido de comprovação",
+        "descricao": "Para quem precisa pedir a alguém que comprove um patrimônio mínimo em cotas (uma imobiliária, um banco). Recebe o motivo e o valor em reais e devolve o link da página já preenchida, a prévia de quantas cotas esse valor representa, quantas contas alcançam esse valor e o passo a passo. O pedido é criado na página, no aparelho de quem pede: o assistente só entrega o link. Nunca envie telefone, e-mail, conta ou segredo."
+      },
+      "ler_pedido_recebido": {
+        "titulo": "Ler um pedido recebido",
+        "descricao": "Para quem recebeu um link de pedido de comprovação e quer saber o que é antes de abrir. Diz o motivo, o valor, a data, o mínimo em cotas e se ele bate com o preço publicado, o que quem pediu vai ficar sabendo e o que não vai, e devolve o link para abrir no próprio aparelho. Envie só o link ou o código do pedido. Nunca envie a conta, o segredo nem um comprovante: o assistente não gera nem confere comprovante."
+      },
+      "foto_do_dia": {
+        "titulo": "Foto do dia",
+        "descricao": "Mostra os dados da foto do dia: a lista pública de contas preparadas para comprovar, com o saldo de cada uma numa data, cujo resumo fica gravado no contrato. Devolve o número, a data, o bloco, a quantidade de linhas, o link do registro, o arquivo público e o link da página em que a própria pessoa refaz a conta. O assistente não refaz a conta."
       }
     },
     "conta": {
@@ -71,6 +87,69 @@
     },
     "fundo": {
       "semHistorico": "Esta cópia dos dados ainda não traz o histórico do valor da cota."
+    },
+    "pedido": {
+      "titulo": {
+        "pedido": "O pedido",
+        "previa": "Prévia: quanto isso dá em cotas",
+        "grupo": "Privacidade de quem comprova",
+        "comoFazer": "Como fazer o pedido",
+        "recusado": "Pedido não preparado",
+        "recebido": "O que este pedido pede",
+        "conferencia": "O mínimo em cotas bate com o preço publicado?",
+        "abrir": "Para abrir o pedido",
+        "oQueVaoSaber": "O que quem pediu vai ficar sabendo",
+        "naoEPedido": "Isto não é um pedido",
+        "ilegivel": "Não foi possível ler o pedido"
+      },
+      "previa": {
+        "leDeNovo": "Ao criar o pedido, o aparelho lê o preço de novo no registro público. Se a gestora tiver publicado um valor novo depois desta cópia, o número de cotas pode ser outro.",
+        "semCopia": "Não foi possível fazer a prévia em cotas agora: a cópia do registro público não está disponível. O link abaixo continua valendo: a página lê o preço sozinha quando o pedido é criado.",
+        "semPreco": "Não foi possível fazer a prévia em cotas: esta cópia do registro público não traz um preço da cota que dê para usar. O link abaixo continua valendo: a página lê o preço sozinha quando o pedido é criado e avisa se ele ainda não foi publicado."
+      },
+      "grupo": "Na foto de {data}, {n, plural, =0 {nenhuma conta preparada para comprovar tinha} one {# conta preparada para comprovar tinha} other {# contas preparadas para comprovar tinham}} pelo menos esse valor em cotas. Quanto mais contas, mais difícil saber de quem é o comprovante.",
+      "grupoPequeno": "Atenção: são menos de {minimo}. A privacidade de quem comprovar é fraca: quem pede pode deduzir quem é a pessoa.",
+      "grupoSemFoto": "Não foi possível contar quantas contas tinham esse valor: a foto nº {foto} não está publicada com o site. Isso não quer dizer que nenhuma conta tinha.",
+      "passo": {
+        "1": "Abra o link no aparelho e no navegador em que você vai conferir a resposta: o pedido fica guardado ali.",
+        "2": "Confira o motivo e o valor e toque em “{botao}”. O pedido só nasce nesse toque, no seu aparelho.",
+        "3": "Envie o pedido para a pessoa pelos botões da página, por WhatsApp ou e-mail.",
+        "4": "Quando ela devolver o link do comprovante, abra esse link nesse mesmo aparelho e navegador para ver a confirmação."
+      },
+      "linkPedir": "Abrir a página do pedido já preenchida",
+      "validade": "O pedido vale {horas} horas e aceita um comprovante só.",
+      "contato": "Se você quiser receber a resposta direto, o seu WhatsApp ou e-mail é digitado na página, nunca dito ao assistente. Ele vai só dentro do link e não fica guardado em lugar nenhum.",
+      "soOLink": "O assistente não cria o pedido e não gera nem confere comprovante. Ele só entrega o link.",
+      "lido": {
+        "pediramSemData": "Pediram para você comprovar: {comparacao} {valor} em cotas. Motivo: {motivo}.",
+        "semData": "Esta cópia do registro público não diz a data da foto nº {foto}, usada neste pedido. A data aparece na página ao abrir.",
+        "minimo": "Mínimo em cotas escrito no pedido: {comparacao} {cotas} cotas (foto nº {foto}, versão {versao} do preço).",
+        "restoNaoLido": "O que vinha depois do código do pedido no link (a validade e, se houver, o contato de quem pediu) não foi lido nem guardado.",
+        "bate": "Bate: o mínimo em cotas escrito no pedido é o que sai do preço e do câmbio publicados pela gestora para aquela data.",
+        "naoBate": "NÃO bate: o mínimo em cotas escrito no pedido é diferente do que sai do preço e do câmbio publicados para aquela data. Não gere o comprovante e avise quem pediu.",
+        "diferenca": "O pedido traz {pedido} cotas. Pelo preço publicado, seriam {recalculado} cotas.",
+        "naoConferido": "Não foi possível conferir aqui se o mínimo em cotas bate: esta cópia do registro público não tem a versão {versao} do preço da foto nº {foto}. Isso não quer dizer que o pedido está errado.",
+        "naoConferidoSemCopia": "Não foi possível conferir aqui se o mínimo em cotas bate: a cópia do registro público não está disponível agora. Isso não quer dizer que o pedido está errado.",
+        "corrigidoSemHistorico": "A gestora corrigiu o preço da cota daquela data depois que o pedido foi feito, e esta cópia só guarda o preço mais novo.",
+        "aparelhoConfere": "O código do pedido, que amarra o motivo, o valor e a data, é conferido de novo pelo seu aparelho quando você abre o link. Esta leitura não substitui essa conferência.",
+        "grupoEmCotas": "Na foto nº {foto}, {n, plural, =0 {nenhuma conta preparada para comprovar tinha} one {# conta preparada para comprovar tinha} other {# contas preparadas para comprovar tinham}} pelo menos a quantidade de cotas escrita no pedido.",
+        "abrir": "Abra o link no seu aparelho, confira o pedido e toque em “{botao}”. O cálculo é feito no seu aparelho, e o extrato não sai de lá.",
+        "linkAbrir": "Abrir o pedido na página",
+        "validade": "A validade aparece na página ao abrir: um pedido vale {horas} horas.",
+        "semConta": "Não diga ao assistente qual é a sua conta nem o seu segredo. A conta é escolhida na página, no seu aparelho.",
+        "comoColar": "Envie só o link ou o código do pedido, inteiro, como você recebeu. O texto recebido não foi guardado nem repetido aqui.",
+        "textoNaoGuardado": "O texto recebido não foi guardado nem repetido aqui.",
+        "linkDePedir": "Este link ainda não é um pedido: ele só abre a página de pedir já preenchida com um motivo e um valor. Quem abre confere e cria o pedido ali. Para comprovar, o link certo é o que a pessoa envia depois de criar o pedido."
+      }
+    },
+    "foto": {
+      "titulo": "Foto do dia",
+      "oQueE": "A foto do dia é a lista pública “conta preparada para comprovar → saldo” de uma data. A gestora publica a lista inteira e grava no contrato só um resumo dela: se uma única linha mudar, o resumo muda.",
+      "dados": "Foto nº {foto}, de {data}, tirada no bloco {bloco} do registro público, com {n, plural, =0 {nenhuma linha} one {# linha} other {# linhas}}.",
+      "publicadas": "Fotos publicadas com o site: {lista}.",
+      "naoRefaz": "O assistente não refaz a conta da foto nem compara a lista com o contrato. Ele só repete o que está no arquivo publicado com o site.",
+      "naPagina": "Na página, o seu aparelho baixa a lista, refaz o resumo e compara com o que está gravado no contrato.",
+      "naoExiste": "Não há foto nº {foto} publicada com o site. As fotos publicadas são: {lista}."
     },
     "explicar": {
       "comprovante": {
@@ -108,6 +187,68 @@
         "1": "O comprovante não depende de a gestora estar disponível nem disposta a emitir.",
         "2": "A gestora não fica sabendo quem pediu, para quem nem para quê.",
         "3": "Qualquer pessoa confere contra o registro público, sem precisar confiar na assinatura de ninguém."
+      }
+    },
+    "pagina": {
+      "titulo": "Pergunte ao seu assistente",
+      "explicacao": "Quem já usa um assistente de IA pode ligar este extrato a ele e perguntar com as próprias palavras. Veja aqui, sem conta, o que o assistente recebe.",
+      "oQueE": {
+        "1": "Quem já usa um assistente de IA pode ligar este extrato a ele e perguntar com as próprias palavras.",
+        "2": "O assistente recebe as mesmas frases, os mesmos selos e os mesmos links desta página. O site continua sem IA: as frases saem prontas daqui, e o assistente só conversa.",
+        "3": "É opcional. Não é preciso para usar nem para testar o site."
+      },
+      "experimente": {
+        "titulo": "Experimente aqui, sem conta",
+        "intro": "Toque numa pergunta. Logo abaixo aparece o que o site entrega ao assistente para ele responder.",
+        "pergunta": {
+          "saldo": "Quanto a {nome} tem e o que mudou?",
+          "pagamento": "A {nome} pagou por essas cotas?",
+          "bloqueio": "Por que a conta do {nome} está bloqueada?",
+          "registro": "Como a primeira movimentação da {nome} está escrita no registro?",
+          "papeis": "Quem pode mexer nas cotas?",
+          "valor": "Por que o valor da cota mudou?",
+          "comprovante": "O que o comprovante mostra e o que não mostra?",
+          "privacidade": "O que passa por onde?"
+        },
+        "recebe": "Isto é o que o assistente recebe",
+        "recebeExplica": "São frases prontas do site, cada uma com o selo e o link. O assistente escreve a resposta dele a partir delas.",
+        "perguntaFeita": "Pergunta: {pergunta}",
+        "carregando": "Consultando…",
+        "aqui": "O que responde a esta pergunta está neste trecho",
+        "comoTexto": "Ver como texto",
+        "comoTextoExplica": "É assim, em texto simples, que as frases chegam ao assistente.",
+        "outra": "Fazer outra pergunta",
+        "falha": {
+          "titulo": "Não foi possível consultar agora",
+          "texto": "Isso não quer dizer que a conta está vazia."
+        },
+        "naoRespondeu": {
+          "titulo": "O site não conseguiu responder a esta pergunta",
+          "texto": "O assistente recebe este aviso, e não um número no lugar."
+        }
+      },
+      "ligar": {
+        "titulo": "Como ligar ao seu assistente",
+        "1": "No assistente, abra as configurações e procure a parte que liga o assistente a outros serviços. Escolha adicionar um serviço pelo endereço.",
+        "2": "Cole o endereço abaixo. Se o assistente perguntar pelo login, escolha “sem login”: este endereço não pede senha.",
+        "3": "Pergunte, por exemplo: “mostre o extrato da {nome}”.",
+        "endereco": "Endereço para colar no assistente",
+        "copiar": "Copiar o endereço",
+        "conta": "Isso exige uma conta no serviço do assistente, que é de outra empresa, sem ligação com este site. Testamos com o Claude, da Anthropic."
+      },
+      "naoFaz": {
+        "titulo": "O que o assistente não faz",
+        "comprovante": "Não gera, não recebe e não confere comprovante. O comprovante é gerado no seu aparelho, por um link.",
+        "numeros": "Não calcula números: repete os que recebe do site.",
+        "resumo": "Pode resumir mal. O que vale é a página e o registro original, a um clique."
+      },
+      "comoFunciona": {
+        "titulo": "Como isso funciona?",
+        "padrao": "É um conector no padrão aberto MCP (Model Context Protocol), que vários assistentes entendem.",
+        "leitura": "Ele não guarda estado e só lê: nenhuma ferramenta grava ou muda nada.",
+        "semIA": "O servidor do site não chama nenhuma IA e não guarda as consultas.",
+        "menu": "No Claude, o endereço entra na lista de conectores, pela opção de adicionar um conector personalizado.",
+        "ferramentas": "Ferramentas que o assistente pode usar"
       }
     },
     "erro": {

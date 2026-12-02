@@ -1,0 +1,258 @@
+/* Página /assistente ("Pergunte ao seu assistente"). Usa os tokens e as classes de globals.css
+   (.escolha, .selo, .caixa-aviso, .carregando, .botao). Celular primeiro; tema claro; sem animação
+   de entrada. */
+.pagina {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------- abertura: o que é ---------- */
+.abertura p {
+  max-width: 60ch;
+}
+.chamada {
+  font-size: 1.15rem;
+}
+.apoio {
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+
+/* ---------- seções ---------- */
+.secao {
+  margin-top: var(--e7);
+}
+.secao > h2 {
+  font-size: 1.3rem;
+}
+.secao > :last-child {
+  margin-bottom: 0;
+}
+.lista {
+  margin: 0 0 var(--e4);
+  padding-left: 1.2rem;
+  display: grid;
+  gap: var(--e2);
+}
+
+/* ---------- experimente: as perguntas prontas ---------- */
+.experimente {
+  margin-top: var(--e6);
+}
+.perguntas {
+  list-style: none;
+  margin: var(--e4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e2);
+}
+@media (min-width: 640px) {
+  .perguntas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Botão de pergunta: o .escolha do site, na largura toda, com a seta que diz "toque". */
+button.pergunta {
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  gap: var(--e3);
+  text-align: left;
+  line-height: 1.3;
+  overflow-wrap: normal;
+}
+button.pergunta::after {
+  content: "›" / "";
+  flex: none;
+  color: var(--destaque);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ---------- a resposta: o que o assistente recebe ---------- */
+.regiao {
+  margin-top: var(--e4);
+}
+.regiao:focus,
+.recebe:focus,
+.bloco:focus {
+  outline: none; /* o foco vem do código (rolar até a resposta), não do teclado */
+}
+.resposta {
+  padding: var(--e4);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+@media (min-width: 640px) {
+  .resposta {
+    padding: var(--e5);
+  }
+}
+.recebe {
+  margin: 0 0 var(--e1);
+}
+.perguntaFeita {
+  margin: 0 0 var(--e1);
+  font-weight: 600;
+}
+.resposta > .apoio {
+  margin-bottom: 0;
+}
+.bloco {
+  margin-top: var(--e4);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--borda);
+}
+/* O trecho que responde à pergunta: a cor da marca, sem depender só da cor (tem o rótulo em cima). */
+.bloco[data-destaque="sim"] {
+  margin-inline: calc(-1 * var(--e2));
+  padding: var(--e3) var(--e2);
+  border: 2px solid var(--destaque);
+  border-radius: var(--raio-p);
+  background: var(--destaque-fundo);
+}
+.bloco[data-destaque="sim"] + .bloco {
+  border-top: 0;
+}
+.aqui {
+  margin: 0 0 var(--e2);
+  color: var(--destaque-forte);
+  font-size: var(--t-apoio);
+  font-weight: 700;
+}
+.blocoTitulo {
+  margin: 0 0 var(--e2);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.itens,
+.sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e3);
+}
+.sub {
+  margin-top: var(--e2);
+  padding-left: var(--e3);
+  border-left: 2px solid var(--borda);
+  gap: var(--e2);
+}
+.bloco[data-destaque="sim"] .sub {
+  border-left-color: color-mix(in oklch, var(--destaque) 35%, transparent);
+}
+.item p {
+  margin: 0;
+}
+.sub .texto {
+  font-size: var(--t-apoio);
+}
+.linhaDoSelo {
+  padding-top: var(--e1);
+}
+/* Linha copiada do registro: letra de máquina, como na tabela do registro da /cota. */
+.bruto {
+  padding: var(--e2) var(--e3);
+  border-radius: 6px;
+  background: var(--superficie-2);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--e4);
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--t-apoio);
+  font-weight: 550;
+}
+
+/* ---------- "Ver como texto" e "Como isso funciona?" ---------- */
+.comoTexto {
+  margin-top: var(--e4);
+  padding-top: var(--e1);
+  border-top: 1px solid var(--borda);
+}
+.comoTexto + .links {
+  margin: var(--e2) 0 0;
+}
+.comoTexto > summary,
+.comoFunciona > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  cursor: pointer;
+  color: var(--destaque);
+  font-weight: 650;
+}
+.textoCru {
+  margin: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comoFunciona {
+  margin-top: var(--e7);
+  padding-top: var(--e2);
+  border-top: 1px solid var(--borda);
+}
+.comoFunciona h3 {
+  margin-top: var(--e5);
+  font-size: 1.15rem;
+}
+.ferramentas {
+  margin: var(--e2) 0 0;
+  display: grid;
+  gap: var(--e3);
+}
+.ferramentas dt {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.ferramentas dd {
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+
+/* ---------- como ligar ---------- */
+.passos {
+  margin: 0 0 var(--e4);
+  padding-left: 1.4rem;
+  display: grid;
+  gap: var(--e3);
+}
+.endereco {
+  display: grid;
+  gap: var(--e2);
+  margin-top: var(--e3);
+}
+.endereco label {
+  font-weight: 600;
+}
+.endereco input {
+  font-family: var(--mono);
+  font-size: max(16px, 0.9rem); /* abaixo de 16px o iPhone dá zoom ao tocar */
+}
+.endereco :global(.botao) {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .endereco :global(.botao) {
+    width: auto;
+  }
+}

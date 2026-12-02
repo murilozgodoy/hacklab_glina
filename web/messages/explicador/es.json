@@ -98,6 +98,11 @@
       "titulo": "No hace falta que te fíes solo de nuestra palabra",
       "texto": "Rehaz tú mismo la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras. Todo ocurre en tu dispositivo.",
       "botao": "Auditar e intentar hacer trampa"
+    },
+    "assistente": {
+      "titulo": "¿Ya usas un asistente de IA?",
+      "texto": "Puedes conectar este extracto a él y preguntar con tus palabras. Mira aquí mismo, sin cuenta, lo que el asistente recibe: las mismas frases, los mismos sellos y los mismos enlaces. Es opcional.",
+      "botao": "Pregúntale a tu asistente"
     }
   }
 }
