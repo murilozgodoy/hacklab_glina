@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teste com pessoas: roteiro de bolso e ficha</title>
+<!-- Fonte do PDF docs/entrega/teste-ficha.pdf. O conteúdo vem de docs/entrega/teste-com-pessoas.md:
+     mudou lá, muda aqui e gera o PDF de novo (imprimir esta página em A4, sem cabeçalho nem rodapé). -->
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font: 9pt/1.26 "Ubuntu Sans", "Ubuntu", Arial, "Liberation Sans", sans-serif; color: #111; margin: 0; }
+  section { break-after: page; }
+  section:last-child { break-after: auto; }
+  h1 { font-size: 14pt; margin: 0 0 1mm; }
+  h2 { font-size: 9.8pt; margin: 2.2mm 0 0.8mm; padding: 0.5mm 1.6mm; background: #111; color: #fff; }
+  h2 small { font-weight: normal; font-size: 8.6pt; }
+  p { margin: 0.7mm 0; }
+  .sub { color: #333; margin-bottom: 1.5mm; }
+  .fala { border-left: 1.1mm solid #111; padding: 0.2mm 0 0.2mm 2mm; margin: 0.8mm 0; font-style: italic; }
+  .regra { border: 0.4mm solid #111; padding: 1mm 2mm; margin: 1.2mm 0; }
+  .certo { color: #222; }
+  .certo b { font-weight: 700; }
+  ul { margin: 0.6mm 0; padding-left: 4.4mm; }
+  li { margin: 0.35mm 0; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; }
+  /* ficha */
+  .cab { display: grid; grid-template-columns: 1fr 1.5fr 1.3fr; gap: 0 4mm; }
+  .l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 3.2mm; margin: 1.7mm 0; }
+  .l > b { min-width: 9mm; }
+  .c::before { content: "☐"; font-size: 12pt; line-height: 1; margin-right: 0.8mm; }
+  .v { flex: 1 1 22mm; border-bottom: 0.25mm solid #111; min-height: 4.6mm; }
+  .v.curto { flex: 0 0 15mm; }
+  .v.medio { flex: 0 0 34mm; }
+  .linha { border-bottom: 0.25mm solid #111; height: 6.2mm; }
+  .nota { font-size: 8.4pt; color: #333; margin-top: 2mm; }
+</style>
+</head>
+<body>
+
+<section>
+  <h1>Teste com pessoas · roteiro de bolso</h1>
+  <p class="sub">Sessão de 20 a 25 minutos. Demo: hacklab-glina.vercel.app · Conta de Maria: <b>1.500 cotas, cerca de R$ 76.500,00</b> (confira no dia). Os três endereços estão na seção 5 do roteiro: mande à pessoa pelo WhatsApp antes de começar.</p>
+  <div class="regra"><b>Não ajudar.</b> A única resposta permitida é: <i>“Faça como você faria se estivesse sozinha.”</i> Qualquer coisa além disso é ajuda, e a tarefa é marcada “com ajuda”. Não corrigir a resposta. Anotar onde travou, com as palavras da pessoa. Não gravar voz nem rosto. Se o tempo acabar, cortar a parte 3.</div>
+
+  <h2>0. Abertura <small>· 1 min</small></h2>
+  <p class="fala">Obrigado por ajudar. Estou testando uma página, não você: se algo ficar difícil, o defeito é da página. Vou te pedir algumas tarefas no celular e fazer umas perguntas. Leva uns 20 minutos. Não vou anotar seu nome nem gravar nada. Tudo o que aparece na tela é de mentira, é só uma demonstração. Pode parar quando quiser. Tudo bem?</p>
+
+  <h2>A. Antes: o explorador <small>· até 3 min e meio</small></h2>
+  <p class="fala">Você já ouviu falar em “cota tokenizada” ou em “blockchain”? Se te dissessem que o seu investimento está registrado numa blockchain, você saberia conferir sozinha se ele é seu?</p>
+  <p>Abrir o endereço do explorador. <i>“Imagine que você investiu num fundo e te disseram que o seu investimento está registrado nesta página.”</i></p>
+  <ul>
+    <li><b>A1, limite 2 min:</b> “Quantas cotas você tem?” <span class="certo">Certo: <b>1.500</b>.</span></li>
+    <li><b>A2, limite 1 min:</b> “Ache uma movimentação nesta página e me diga o que aconteceu nela.” <span class="certo">Certo: aponta uma linha e diz que cotas entraram ou saíram, com a quantidade.</span></li>
+  </ul>
+
+  <h2>B. Depois: o extrato <small>· 5 min · abrir hacklab-glina.vercel.app/pt</small></h2>
+  <p class="fala">Agora a mesma informação, em outra página. Nesta demonstração, você é a Maria.</p>
+  <ul>
+    <li><b>B1, limite 2 min:</b> “Quantas cotas você tem, e quanto isso vale em reais?” O tempo corre desde a página inicial. <span class="certo">Certo: <b>1.500 cotas e cerca de R$ 76.500</b>.</span></li>
+    <li><b>B2:</b> “O que aconteceu na sua conta? Me conte uma movimentação.” <span class="certo">Certo: uma movimentação da lista, com as palavras dela. Anotar se abriu a linha.</span></li>
+    <li><b>B3, limite 1 min:</b> “Escolha uma movimentação e me mostre onde ela está registrada de verdade, fora desta página.” <span class="certo">Certo: chega à transação no explorador (tocar na linha e em “Ver registro original”).</span> Depois: “O que você consegue confirmar aí?”</li>
+    <li><b>B4:</b> “Pelo que você leu, o que este registro garante e o que ele não garante?” <span class="certo">Certo: garante que as cotas são dela e por onde passaram; <b>não</b> garante pagamento, lastro nem rendimento. Meio certo: só um dos lados.</span></li>
+    <li>“De 1 a 5, quanto foi fácil entender o seu extrato?”</li>
+  </ul>
+
+  <h2>3. Como a cota funciona <small>· 4 min · abrir hacklab-glina.vercel.app/pt/entenda</small></h2>
+  <p class="fala">Esta página explica como uma cota funciona. Leia do seu jeito, pelo tempo que quiser. Depois eu te faço três perguntas, e você pode olhar a página para responder.</p>
+  <p>Até 3 minutos de leitura.</p>
+  <ul>
+    <li><b>E1:</b> “Como uma cota nasce?” <span class="certo">Certo: a gestora emite cotas novas e entrega a uma conta.</span></li>
+    <li><b>E2:</b> “O que acontece com a cota quando ela é resgatada?” <span class="certo">Certo: sai da conta e deixa de existir.</span></li>
+    <li><b>E3:</b> “Além de você, quem pode mexer nas suas cotas, e o que essa pessoa pode fazer?” <span class="certo">Certo: a gestora, que pode emitir e bloquear; tudo fica registrado.</span></li>
+  </ul>
+
+  <h2>4. O comprovante <small>· 5 min</small></h2>
+  <div class="duas">
+    <div>
+      <p><b>Opção 1: dois celulares e WhatsApp.</b> No seu celular, navegador normal (<b>não</b> anônimo): /pt/pedir, “aluguel”, 60000, sem contato, “Criar pedido”, “Enviar por WhatsApp”. Um pedido novo por sessão.</p>
+      <p class="fala">Você vai alugar um apartamento. Eu sou a imobiliária, e acabei de te mandar uma mensagem pedindo uma prova de que você tem pelo menos 60 mil reais guardados. Responda à imobiliária, sem mandar o seu extrato.</p>
+      <p>Cronômetro quando ela abrir a mensagem. Você abre o link que voltar, no mesmo navegador do pedido. Fim: “✓ Confirmado” no seu celular, desistência ou 5 min.</p>
+    </div>
+    <div>
+      <p><b>Opção 2: um celular só</b> (se o WhatsApp falhou na checagem). No extrato da Maria, no celular dela:</p>
+      <p class="fala">Você vai alugar um apartamento. A imobiliária pediu uma prova de que você tem pelo menos 60 mil reais guardados. Mostre isso sem mostrar o seu extrato. A imobiliária vai conferir aqui mesmo, neste celular.</p>
+      <p>Caminho: “Comprovar patrimônio”, “Continuar”, “Gerar comprovante”, “Abrir como quem pediu, nesta tela”.</p>
+    </div>
+  </div>
+  <p>Nas duas: “De 1 a 5, quanto foi fácil?”</p>
+
+  <h2>5. Ela entendeu o resultado? <small>· 2 min · mostrar o “✓ Confirmado”</small></h2>
+  <ul>
+    <li><b>D1:</b> “A imobiliária ficou sabendo quanto você tem?” <span class="certo">Certo: não, só que é pelo menos 60 mil.</span></li>
+    <li><b>D2:</b> “Outra pessoa conseguiria fazer isso no seu lugar, só sabendo o número da sua conta?” <span class="certo">Certo: não, precisa de algo que só ela tem.</span></li>
+    <li>“O que foi mais confuso?” · “Você usaria isto em vez de mandar o extrato inteiro? Por quê?”</li>
+  </ul>
+  <p>Agradecer. Lembrar que tudo era de mentira e que nada dela ficou guardado.</p>
+</section>
+
+<section>
+  <h1>Ficha · sem nome, sem telefone, sem foto</h1>
+  <div class="cab">
+    <div class="l"><b>Ficha: P0</b><span class="v curto"></span></div>
+    <div class="l"><b>Data e hora:</b><span class="v"></span></div>
+    <div class="l"><b>Quem conduziu:</b><span class="v"></span></div>
+  </div>
+  <div class="l"><span class="c">Presencial</span><span class="c">A distância</span> <b>Idade:</b><span class="c">50 a 59</span><span class="c">60 a 69</span><span class="c">70 ou mais</span><span class="c">menos de 50</span></div>
+  <div class="l"><b>Usa aplicativo de banco?</b><span class="c">sim</span><span class="c">não</span> <b>Já investiu em fundo?</b><span class="c">sim</span><span class="c">não</span> <b>Aparelho e navegador:</b><span class="v"></span></div>
+
+  <h2>A. Antes: o explorador</h2>
+  <div class="l"><b>Saberia conferir sozinha?</b><span class="c">sim</span><span class="c">não</span> <b>O que disse:</b><span class="v"></span></div>
+  <div class="l"><b>A1</b> Saldo (2 min):<span class="c">certo</span><span class="c">errado</span><span class="c">desistiu</span> <b>Tempo:</b><span class="v curto"></span>s</div>
+  <div class="l"><b>A2</b> Uma movimentação (1 min):<span class="c">certo</span><span class="c">errado</span><span class="c">desistiu</span></div>
+  <div class="l"><b>O que disse enquanto procurava:</b><span class="v"></span></div>
+
+  <h2>B. O extrato</h2>
+  <div class="l"><b>B1</b> Saldo e valor em reais:<span class="c">certo</span><span class="c">errado</span><span class="c">com ajuda</span> <b>Tempo:</b><span class="v curto"></span>s</div>
+  <div class="l"><b>B2</b> Contou uma movimentação:<span class="c">certo</span><span class="c">errado</span><span class="c">com ajuda</span> <b>Abriu a linha?</b><span class="c">sim</span><span class="c">não</span></div>
+  <div class="l"><b>B3</b> Registro original (1 min):<span class="c">chegou</span><span class="c">não chegou</span><span class="c">com ajuda</span> <b>Tempo:</b><span class="v curto"></span>s</div>
+  <div class="l"><b>O que conseguiu confirmar:</b><span class="v"></span></div>
+  <div class="l"><b>B4</b> Garante e não garante:<span class="c">certo</span><span class="c">meio certo, só:</span><span class="v medio"></span><span class="c">errado</span></div>
+  <div class="l"><b>Facilidade (1 a 5):</b><span class="v curto"></span> <b>Onde travou:</b><span class="v"></span></div>
+
+  <h2>3. Como a cota funciona</h2>
+  <div class="l"><b>E1</b> Nasce:<span class="c">certo</span><span class="c">errado</span> <b>E2</b> Resgate:<span class="c">certo</span><span class="c">errado</span> <b>E3</b> Quem mexe:<span class="c">certo</span><span class="c">errado</span></div>
+  <div class="l"><b>Palavra ou trecho que não entendeu:</b><span class="v"></span></div>
+
+  <h2>4. O comprovante</h2>
+  <div class="l"><b>Opção:</b><span class="c">1, dois celulares e WhatsApp</span><span class="c">2, um celular</span></div>
+  <div class="l"><b>Concluiu sozinha?</b><span class="c">sim</span><span class="c">com ajuda</span><span class="c">não, parou em:</span><span class="v"></span> <b>Tempo:</b><span class="v curto"></span>s</div>
+  <div class="l"><b>Tempo do “Gerar comprovante”:</b><span class="v curto"></span>s <b>Facilidade (1 a 5):</b><span class="v curto"></span></div>
+  <div class="l"><b>Onde travou:</b><span class="v"></span></div>
+
+  <h2>5. Entendimento</h2>
+  <div class="l"><b>D1</b> Imobiliária sabe quanto?<span class="c">certo</span><span class="c">errado</span> <b>D2</b> Outra pessoa faria?<span class="c">certo</span><span class="c">errado</span></div>
+  <div class="l"><b>O que foi mais confuso (frase dela):</b><span class="v"></span></div>
+  <div class="linha"></div>
+  <div class="l"><b>Usaria em vez de mandar o extrato?</b><span class="c">sim</span><span class="c">não</span> <b>Por quê:</b><span class="v"></span></div>
+
+  <h2>Anotações</h2>
+  <div class="l"><b>Erro ou tela quebrada que apareceu:</b><span class="v"></span></div>
+  <div class="linha"></div>
+  <div class="linha"></div>
+  <p class="nota">Passar a limpo no mesmo dia e mandar ao Murilo, sem nome e sem dizer de quem a pessoa é parente. Para cada ponto em que ela travou, tirar um print da nossa tela como estava. A ficha original fica com quem conduziu.</p>
+</section>
+
+</body>
+</html>

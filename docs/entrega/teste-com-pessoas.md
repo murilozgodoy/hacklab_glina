@@ -99,7 +99,7 @@ Onde achar até quinta: pais, tios, avós, pais de amigos, vizinhos, porteiro do
 
 - O celular da própria pessoa, com internet. Ela só abre uma página pública: nada para instalar, nenhuma conta.
 - O celular de quem conduz, que faz o papel da imobiliária.
-- Um cronômetro (pode ser um relógio) e a ficha da seção 7, impressa ou em outra tela.
+- Um cronômetro (pode ser um relógio) e a ficha da seção 7, impressa ou em outra tela. Para imprimir, abra `docs/entrega/teste-ficha.html` no navegador e mande imprimir em A4: sai uma folha, com o roteiro de bolso na frente e a ficha no verso.
 
 Endereços, para mandar à pessoa pelo WhatsApp antes de começar:
 
@@ -227,7 +227,7 @@ Regras de contagem:
 
 ## 7. Ficha (uma por pessoa, P01 a P05)
 
-Copiar este bloco para cada pessoa. Sem nome, sem telefone, sem foto.
+Copiar este bloco para cada pessoa, ou imprimir `docs/entrega/teste-ficha.html` (a mesma ficha, com o roteiro de bolso na frente). Sem nome, sem telefone, sem foto.
 
 ```
 Ficha: P0_     Data e hora: __/12/2026, __h__     Quem conduziu: ____________
