@@ -1,162 +1,317 @@
-# Teste com 5 pessoas com mais de 50 anos: roteiro e fichas
+# Teste com 5 pessoas com mais de 50 anos: plano, roteiro e fichas
 
-**Para quem é este documento.** Para quem vai conduzir o teste: Gabriel e Murilo. Dá para seguir de ponta a ponta, sem ter lido mais nada. Base: seção 8, item 10, do `CLAUDE.md`.
+**Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada. Responsável pelo teste: Murilo. Qualquer integrante pode conduzir uma sessão com este roteiro.
 
-**Por que fazer.** É a evidência que mais pesa em Validação, mais do que qualquer teste automático. O resultado entra no resumo da página do projeto, no vídeo e no README, sempre como "x de 5".
-
-**Quem conduz.** Eram 2 com o Gabriel, 2 com o Nader e 1 com o Murilo. Com o Nader fora, a proposta é 3 com o Gabriel e 2 com o Murilo. O Murilo junta os resultados.
-
-**Quando.** A partir de quarta, 02/12, à noite, com a base publicada. Correções na quinta.
+**Versão.** 02/12, 20h30. Reescrito para as telas que entraram na demo em 02/12, 19h50 (PR 78), e conferido com o Edital, o catálogo dos desafios e o guia do D-5, lidos de novo em 02/12.
 
 ---
 
-## 1. Antes de começar
+## 1. Por que fazer e o que as regras pedem
 
-Preencher uma vez, e usar o mesmo em todos os testes:
+O teste não é obrigatório no D-5, mas é a melhor evidência que temos para dois critérios que têm nota mínima (média abaixo de 12 em qualquer um deles tira o projeto da classificação).
 
-| Item | Valor |
+| Fonte | O que diz | O que isso muda no teste |
+| --- | --- | --- |
+| Edital, Anexo III, Validação | "Se a solução é cientificamente viável, se entregará o que promete e se pode funcionar no mundo real." | Pessoas de verdade, no celular delas, na demo publicada |
+| Edital, Anexo III, Relevância | "[...] e quão amigável e usável é para o usuário." | Medir se a pessoa conclui a tarefa sozinha e em quanto tempo |
+| Edital, item 9.2 (vi) | Os detalhes do projeto trazem "testes realizados" | O resultado entra na página do projeto |
+| Edital, item 18.1 (ii) | "prestação de informação falsa, incompleta ou enganosa" desclassifica | Só número medido; o que conta como acerto é decidido antes (seção 6) |
+| Catálogo, D-5, nível Fácil | "Explicador interativo [...] com teste de compreensão em 5 pessoas." | Vêm daqui as 5 pessoas e a parte 3, sobre a página que explica a cota |
+| Catálogo, D-5, problema | O investidor não sabe "o que o token representa, onde ele fica, quem pode mexer nele nem como conferir que é dono" | São as perguntas de compreensão |
+| Catálogo, D-5, missão | "Quem quiser conferir a evidência técnica original deve conseguir chegar a ela com um clique." | Tarefa B3: chegar ao registro original |
+| Guia do D-5, "Como testar" | "Peça a uma pessoa que encontre uma movimentação no explorador sem ajuda e explique o que conseguiu confirmar." | Tarefas A2 e B3 |
+| Catálogo, D-1 e D-3 (o modelo de teste da organização) | "teste de compreensão antes e depois", "pessoas fora do time", "com o que funcionou e o que precisou mudar" | Antes e depois; ninguém do time; registrar o que mudou na tela |
+| Site, perguntas frequentes | No repositório público, "nunca inclua dados pessoais" | Fichas sem nome, sem telefone, sem foto |
+| Edital, item 15 | A autorização de imagem, voz e nome vale só para os participantes do evento | Nada de rosto, voz ou nome de quem testou, no vídeo ou em qualquer lugar |
+
+Os 50 anos são escolha nossa (a Maria, de 55), não exigência da organização. O catálogo pede "5 pessoas"; o modelo dos outros desafios é "do público escolhido" e "fora do time".
+
+---
+
+## 2. O plano em uma olhada
+
+| Quando | O quê | Quem |
+| --- | --- | --- |
+| Qua 02/12, noite | Checagem técnica com dois celulares (seção 3). Mandar os convites (seção 4). Sessão-piloto, se houver alguém em casa | Murilo |
+| Qua 02/12, noite | Combinar com o time: as telas do teste não mudam entre a primeira e a última sessão (seção 3) | Murilo, Gabriel e Nader |
+| Qui 03/12, até 17h | As 5 sessões, de 20 a 25 minutos cada. A ficha é passada a limpo logo depois de cada uma | Quem conduz |
+| Qui 03/12, 17h às 19h | Juntar as fichas, preencher a seção 9 e escolher até 3 correções | Murilo |
+| Qui 03/12, 19h às 21h | Mentoria: mostrar os números e perguntar se a evidência está no formato que a banca espera | Time |
+| Qui 03/12, noite | Fazer as correções (nos três idiomas), tirar os prints de antes e depois e passar os números para o vídeo | Murilo e o dono de cada tela |
+| Sex 04/12, até 12h | Reteste só do que mudou, com 1 ou 2 pessoas | Murilo |
+| Sex 04/12, até 14h | Números na página do projeto, no README e no fecho do vídeo | Murilo e Gabriel |
+| Sex 04/12, 20h | A demo congela | Time |
+
+**Convidar 6 pessoas para ter 5.** Sempre falta alguém.
+
+---
+
+## 3. Antes do primeiro teste
+
+### 3.1 Checagem técnica, com dois celulares (15 minutos)
+
+Sem isso, uma sessão pode falhar por um motivo que não tem nada a ver com a pessoa. Fazer hoje, com o seu celular e o de outra pessoa (ou o seu e um computador com WhatsApp Web).
+
+1. **O pedido e o comprovante passam pelo WhatsApp?** No celular de quem conduz, no navegador normal (não em aba anônima): abrir https://hacklab-glina.vercel.app/pt/pedir, deixar "aluguel" e 60000, tocar em "Criar pedido" e em "Enviar por WhatsApp", e mandar para o outro celular. No outro celular: abrir o link, tocar em "Gerar comprovante", depois em "Enviar por WhatsApp", e mandar de volta. No primeiro celular: abrir o link que voltou. Tem de aparecer "✓ Confirmado: tem pelo menos R$ 60.000 em cotas [...]".
+2. **Anotar:** o link de volta chegou inteiro e clicável? Quanto tempo levou o "Gerar comprovante"? Que aparelhos e navegadores foram usados?
+3. **O explorador abre no celular?** Abrir o endereço da parte A (seção 5). Às vezes o explorador pede uma confirmação de que você não é um robô. Ver onde o saldo aparece, para saber conferir a resposta.
+4. **O saldo certo.** Abrir o extrato da Maria e confirmar: 1.500 cotas, cerca de R$ 76.500,00.
+
+O link de volta tem 23.746 caracteres (medido em 02/12). Se ele chegar cortado, ou não abrir, **todas as sessões usam o caminho de um celular só** (parte 4, opção 2), e isso fica anotado no resultado.
+
+Conferido em 02/12, 20h22, na demo, com dois navegadores separados num computador: o ciclo inteiro confirma. Falta o que só o celular mostra: o WhatsApp de verdade.
+
+### 3.2 As telas não mudam durante o teste
+
+Se a tela muda entre uma sessão e outra, os números deixam de ser comparáveis. Combinado a pedir ao time: entre a primeira e a última sessão de quinta, nenhuma mudança em `/`, `/cota`, `/entenda`, `/pedir`, `/provar` e `/verificar`. Correção que nascer do teste entra depois da última sessão, e o reteste de sexta mede só ela.
+
+Em cada ficha vai a data e a hora da sessão. Com isso dá para saber qual versão da demo a pessoa usou.
+
+### 3.3 Sessão-piloto
+
+Uma sessão com qualquer pessoa de fora do time, só para ver se o roteiro cabe no tempo e se as frases estão claras. **O piloto só conta entre as 5 se a pessoa tiver mais de 50 anos e se nem o roteiro nem as telas mudarem depois dele.**
+
+---
+
+## 4. Quem convidar
+
+- Mais de 50 anos, de fora do time.
+- Usa celular e WhatsApp no dia a dia.
+- **Não** trabalha com tecnologia nem com mercado financeiro.
+- **Não** ouviu a explicação do projeto. Se ouviu, não serve.
+- Se der para escolher: pelo menos uma pessoa com mais de 60, homens e mulheres, iPhone e Android, e alguém que já alugou ou financiou um imóvel.
+
+Onde achar até quinta: pais, tios, avós, pais de amigos, vizinhos, porteiro do prédio, funcionários da faculdade.
+
+**Mensagem de convite** (pode copiar):
+
+> Oi! Estou num concurso de tecnologia e preciso de uma ajuda de 20 minutos, amanhã (quinta). É para testar uma página no celular: eu te peço algumas tarefas e faço umas perguntas. Não precisa entender de tecnologia nem de investimento, é justamente para ver se uma pessoa comum entende. Não tem nada para instalar, não vou anotar seu nome nem gravar nada, e tudo o que aparece na tela é de mentira. Que horário fica bom para você?
+
+**Se não der 5 pessoas com mais de 50 anos:** completar com adultos leigos de fora do time e escrever o que foi, por exemplo "5 pessoas de fora do time, 3 delas com mais de 50 anos". Nunca arredondar o perfil.
+
+**Sessão a distância.** Só se não houver outro jeito. Por chamada de voz, com a pessoa contando em voz alta o que vê e o que toca. Marcar "a distância" na ficha.
+
+---
+
+## 5. A sessão, parte por parte (20 a 25 minutos)
+
+### O que levar
+
+- O celular da própria pessoa, com internet. Ela só abre uma página pública: nada para instalar, nenhuma conta.
+- O celular de quem conduz, que faz o papel da imobiliária.
+- Um cronômetro (pode ser um relógio) e a ficha da seção 7, impressa ou em outra tela.
+
+Endereços, para mandar à pessoa pelo WhatsApp antes de começar:
+
+| Para quê | Endereço |
 | --- | --- |
-| Endereço da demo | https://hacklab-glina.vercel.app |
-| Carteira de exemplo usada | a "Carteira com aportes", `0xb57008298531c3b24c2f747b43eac31e1d0eabcd`. Extrato direto: https://hacklab-glina.vercel.app/pt/cota?carteira=0xb57008298531c3b24c2f747b43eac31e1d0eabcd |
-| Endereço dessa carteira no explorador | https://sepolia.etherscan.io/token/0xbd22b28d7c385d2beff628c93584759f0abee8b4?a=0xb57008298531c3b24c2f747b43eac31e1d0eabcd |
-| Saldo certo dessa carteira, em cotas | 1.500 cotas (lido em 01/12; confira na demo no dia do teste, porque o setup pode mudar) |
+| Parte A, o explorador | https://sepolia.etherscan.io/token/0xbd22b28d7c385d2beff628c93584759f0abee8b4?a=0xb57008298531c3b24c2f747b43eac31e1d0eabcd |
+| Parte B, a nossa página | https://hacklab-glina.vercel.app/pt |
+| Parte 3, como a cota funciona | https://hacklab-glina.vercel.app/pt/entenda |
 
-**Quem convidar.** Pessoas com mais de 50 anos, de fora do time, que não trabalhem com tecnologia nem com mercado financeiro. Vale pai, mãe, tia, vizinho. Não vale quem já ouviu a explicação do projeto.
+A conta usada em todas as sessões é a "Conta de Maria" (`0xb570…abcd`): **1.500 cotas, cerca de R$ 76.500,00** (conferido em 02/12; confira no dia). A página do explorador já abre filtrada nessa conta, que é o jeito mais favorável ao explorador.
 
-**O que levar.**
-- Um celular com a demo aberta em aba anônima. De preferência o celular da própria pessoa.
-- Um cronômetro, que pode ser outro celular.
-- Esta ficha, impressa ou em outra tela, para anotar.
+### Regras de quem conduz
 
-**Regras de quem conduz.**
-- **Não ajudar.** Não apontar o botão, não explicar a palavra, não dizer "quase". Se a pessoa perguntar, responder: "Faça como você faria se estivesse sozinha."
+- **Não ajudar.** Não apontar o botão, não explicar a palavra, não dizer "quase". Se a pessoa perguntar, a única resposta é: "Faça como você faria se estivesse sozinha." Qualquer coisa além disso é ajuda, e a tarefa é anotada como "com ajuda".
 - **Anotar onde travou**, com as palavras da pessoa. É a parte mais valiosa.
-- **Não corrigir a resposta.** Anotar o que a pessoa disse, certo ou errado.
-- **Não gravar voz nem rosto.** Print só da tela, e sem nada que identifique a pessoa.
-- **Parar se a pessoa quiser parar.** Anotar onde parou; esse teste conta como "não concluiu".
+- **Não corrigir a resposta.** Anotar o que ela disse, certo ou errado.
+- **Não gravar voz nem rosto.** Print só da nossa tela, sem nada que identifique a pessoa.
+- **Parar se a pessoa quiser parar.** Anotar onde parou; o que faltou conta como "não concluiu".
+- **Se o tempo acabar**, cortar primeiro a parte 3.
 
-**O que dizer no começo** (pode ler):
+### Parte 0. Abertura (1 minuto)
 
-> Obrigado por ajudar. Estou testando uma página, não você: se algo ficar difícil, o defeito é da página. Vou te pedir algumas tarefas no celular e fazer umas perguntas. Leva uns 15 minutos. Não vou anotar seu nome nem gravar nada. Tudo o que aparece na tela é de mentira, é só uma demonstração. Pode parar quando quiser. Tudo bem?
+Pode ler:
 
-Se a pessoa não concordar, não fazer o teste.
+> Obrigado por ajudar. Estou testando uma página, não você: se algo ficar difícil, o defeito é da página. Vou te pedir algumas tarefas no celular e fazer umas perguntas. Leva uns 20 minutos. Não vou anotar seu nome nem gravar nada. Tudo o que aparece na tela é de mentira, é só uma demonstração. Pode parar quando quiser. Tudo bem?
 
----
+Se a pessoa não concordar, não fazer o teste. Depois, preencher o cabeçalho da ficha.
 
-## 2. As quatro partes
+### Parte A. Antes: o explorador (até 3 minutos e meio)
 
-### Parte A. Antes: achar o saldo no explorador (limite de 2 minutos)
+Sem tela, uma pergunta:
 
-Abrir no celular o endereço da carteira no explorador. Dizer:
+> Você já ouviu falar em "cota tokenizada" ou em "blockchain"? Se te dissessem que o seu investimento está registrado numa blockchain, você saberia conferir sozinha se ele é seu?
 
-> Imagine que você investiu num fundo e te disseram que o seu investimento está registrado nesta página. Quantas cotas você tem?
+Anotar a resposta. Depois, abrir no celular dela o endereço do explorador e dizer:
 
-Ligar o cronômetro. Parar quando a pessoa disser um número, desistir, ou der 2 minutos.
+> Imagine que você investiu num fundo e te disseram que o seu investimento está registrado nesta página.
 
-Anotar: achou o saldo certo? Em quanto tempo? O que ela disse enquanto procurava?
+- **A1 (limite de 2 minutos).** "Quantas cotas você tem?" Parar o cronômetro quando ela disser um número, desistir ou der o tempo. Certo: 1.500.
+- **A2 (limite de 1 minuto).** "Ache uma movimentação nesta página e me diga o que aconteceu nela." Certo: apontar uma linha e dizer, do jeito dela, que cotas entraram ou saíram, com a quantidade.
 
-### Parte B. Depois: o extrato na nossa página
+### Parte B. Depois: o extrato na nossa página (5 minutos)
 
-Abrir a demo no extrato da mesma carteira. Dizer:
+Abrir no celular dela https://hacklab-glina.vercel.app/pt e dizer:
 
-> Agora a mesma informação, em outra página. Quantas cotas você tem?
+> Agora a mesma informação, em outra página. Nesta demonstração, você é a Maria.
 
-Ligar o cronômetro e parar quando ela responder. Depois, sem cronômetro, três perguntas:
+- **B1 (cronômetro; limite de 2 minutos).** "Quantas cotas você tem, e quanto isso vale em reais?" O tempo corre desde a página inicial: ela precisa achar "Ver o extrato". Certo: 1.500 cotas e cerca de R$ 76.500.
+- **B2.** "O que aconteceu na sua conta? Me conte uma movimentação." Certo: uma movimentação da lista, com as palavras dela (recebeu cotas, enviou, resgatou, uma tentativa recusada). Anotar se ela tocou na linha para abrir ou se respondeu só pelo título da linha.
+- **B3 (limite de 1 minuto).** "Escolha uma movimentação e me mostre onde ela está registrada de verdade, fora desta página." Certo: chegar à transação no explorador. Hoje são dois toques: tocar na linha e, dentro dela, em "Ver registro original". Depois: "O que você consegue confirmar aí?" Anotar a frase.
+- **B4.** "Pelo que você leu, o que este registro garante e o que ele não garante?" Certo: garante que as cotas são dela e por onde passaram; **não** garante que houve pagamento, que o fundo tem lastro, nem quanto vai render. Meio certo se citar só um dos lados; anotar qual.
 
-1. **"Quanto você tem?"** Certo: o número de cotas da tela, ou o valor em reais.
-2. **"O que mudou na sua conta?"** Certo: citar pelo menos uma movimentação da linha do tempo, com as palavras dela.
-3. **"Olhando esta página, o que a blockchain confirma e o que ela não confirma?"** Certo: dizer, do jeito dela, que confirma que as cotas são dela e por onde passaram, e que **não** confirma pagamento, lastro ou quanto vai render. Vale meio certo se ela citar só um dos lados; anotar qual.
+Para fechar a parte: "De 1 a 5, quanto foi fácil entender o seu extrato? 1 é muito difícil, 5 é muito fácil."
 
-### Parte C. O comprovante
+### Parte 3. Como a cota funciona (4 minutos)
+
+Abrir https://hacklab-glina.vercel.app/pt/entenda e dizer:
+
+> Esta página explica como uma cota funciona. Leia do seu jeito, pelo tempo que quiser. Depois eu te faço três perguntas, e você pode olhar a página para responder.
+
+Dar até 3 minutos. Depois, com as palavras dela:
+
+- **E1.** "Como uma cota nasce?" Certo: a gestora emite (cria) cotas novas e entrega a uma conta.
+- **E2.** "O que acontece com a cota quando ela é resgatada?" Certo: ela sai da conta e deixa de existir.
+- **E3.** "Além de você, quem pode mexer nas suas cotas, e o que essa pessoa pode fazer?" Certo: a gestora, que pode emitir e bloquear, e tudo o que ela faz fica registrado.
+
+### Parte 4. O comprovante (5 minutos)
+
+**Opção 1, com dois celulares e WhatsApp (a de verdade).** Usar se a checagem da seção 3.1 passou.
+
+Quem conduz, no próprio celular, **no navegador normal, não em aba anônima**: abrir `/pt/pedir`, deixar "aluguel" e 60000, não preencher o campo de contato, tocar em "Criar pedido" e em "Enviar por WhatsApp", e mandar para a pessoa. Cada sessão precisa de um pedido novo: o pedido vale 24 horas e aceita um comprovante só.
 
 Dizer:
 
-> Você vai alugar um apartamento. A imobiliária pediu uma prova de que você tem pelo menos 60 mil reais guardados. Mostre isso à imobiliária, sem mandar o seu extrato.
+> Você vai alugar um apartamento. Eu sou a imobiliária, e acabei de te mandar uma mensagem pedindo uma prova de que você tem pelo menos 60 mil reais guardados. Responda à imobiliária, sem mandar o seu extrato.
 
-Ligar o cronômetro. A tarefa termina quando aparecer "Confirmado" na tela de quem pediu, ou quando a pessoa desistir.
+Ligar o cronômetro quando ela abrir a mensagem. O caminho dela: abrir o link, "Gerar comprovante", "Enviar por WhatsApp", escolher a conversa e enviar. Quem conduz abre o link que voltou, **no mesmo navegador em que criou o pedido**. A tarefa termina quando aparecer "✓ Confirmado" no celular de quem conduz, quando ela desistir, ou em 5 minutos.
 
-Como a pessoa precisa de um pedido, quem conduz faz o papel da imobiliária **antes** de entregar o celular: no mesmo celular, abre "Conferir um comprovante" e gera o pedido de aluguel de R$ 60 mil. Depois volta ao extrato da carteira e entrega o celular. O caminho da pessoa é: botão "Comprovar este patrimônio para alguém", logo abaixo do saldo (ou "Comprovar meu patrimônio sem mostrar meu extrato", no fim do extrato), "Usar este pedido", "Gerar comprovante" e "Abrir como quem pediu, nesta tela". Caminho conferido na demo publicada em 01/12 por um roteiro de navegador (`jornada-do-extrato.mjs`, 6 de 6). Se o fluxo mudar antes do teste (o PR 41 do Nader mexe nele), confira de novo.
+Abrir o link que voltou faz parte do papel da imobiliária e não é ajuda. Se o link abrir em outro navegador, aparece "Este comprovante não responde a um pedido feito neste navegador": é erro de quem conduz, não da pessoa.
 
-Anotar: concluiu sozinha? Em quanto tempo? Onde travou?
+**Opção 2, com um celular só.** Usar em todas as sessões se a checagem falhou.
 
-### Parte D. Ela entendeu o resultado?
+No celular dela, no extrato da Maria, dizer:
 
-Duas perguntas, depois do "Confirmado":
+> Você vai alugar um apartamento. A imobiliária pediu uma prova de que você tem pelo menos 60 mil reais guardados. Mostre isso sem mostrar o seu extrato. A imobiliária vai conferir aqui mesmo, neste celular.
 
-1. **"A imobiliária ficou sabendo quanto você tem?"** Certo: não. Ela sabe só que é pelo menos 60 mil.
-2. **"Outra pessoa conseguiria fazer isso no seu lugar, só sabendo o número da sua conta?"** Certo: não, precisa de algo que só ela tem. Aceitar qualquer forma de dizer isso.
+O caminho dela: "Comprovar patrimônio", conferir "aluguel" e 60000 (já vêm preenchidos), "Continuar", "Gerar comprovante" e "Abrir como quem pediu, nesta tela". Termina no "✓ Confirmado".
 
-Para fechar, uma pergunta aberta: **"O que foi mais confuso?"** Anotar a frase.
+Nas duas opções, anotar: concluiu sozinha? Em quanto tempo? Onde travou? E a nota: "De 1 a 5, quanto foi fácil?"
+
+### Parte 5. Ela entendeu o resultado? (2 minutos)
+
+Mostrar a tela do "✓ Confirmado" e perguntar:
+
+- **D1.** "A imobiliária ficou sabendo quanto você tem?" Certo: não. Ela sabe só que é pelo menos 60 mil.
+- **D2.** "Outra pessoa conseguiria fazer isso no seu lugar, só sabendo o número da sua conta?" Certo: não, precisa de algo que só ela tem. Aceitar qualquer forma de dizer isso.
+- **Aberta.** "O que foi mais confuso?" e "Você usaria isto em vez de mandar o extrato inteiro? Por quê?" Anotar as frases.
+
+Agradecer. Lembrar que tudo era de mentira e que nada dela ficou guardado.
 
 ---
 
-## 3. Ficha (uma por pessoa, P01 a P05)
+## 6. O que conta como acerto (decidido antes do primeiro teste)
+
+Estes são os números que vão para a página do projeto e para o vídeo, qualquer que seja o resultado. A tabela inteira vai para o README.
+
+| Medida | Conta quando |
+| --- | --- |
+| Achou o saldo no explorador | Disse 1.500 em até 2 minutos (A1) |
+| **Entendeu o extrato** | Disse o saldo certo (B1) **e** contou certo uma movimentação (B2), sem ajuda |
+| **Chegou sozinha ao registro original** | Abriu a transação no explorador em até 1 minuto (B3), sem ajuda |
+| Compreendeu como a cota funciona | Acertou pelo menos 2 das 3 perguntas (E1 a E3) |
+| **Gerou o comprovante sozinha** | Apareceu "✓ Confirmado" em até 5 minutos, sem ajuda |
+| **Entendeu o que a imobiliária vê** | Respondeu certo a D1 |
+
+Regras de contagem:
+
+- Sempre "x de 5" (ou o número real de pessoas), nunca porcentagem.
+- Tarefa com ajuda não conta como "sozinha". Tarefa que a pessoa não fez conta como não concluída.
+- Tempos: do menor ao maior, só de quem concluiu.
+- Se as sessões não usaram todas a mesma opção na parte 4, dizer quantas usaram cada uma.
+- Não mudar estas regras depois de ver os resultados.
+
+---
+
+## 7. Ficha (uma por pessoa, P01 a P05)
 
 Copiar este bloco para cada pessoa. Sem nome, sem telefone, sem foto.
 
 ```
-Ficha: P0_            Data: __/12/2026        Quem conduziu: ____________
-Faixa de idade: ( ) 50 a 59   ( ) 60 a 69   ( ) 70 ou mais
-Usa aplicativo de banco no celular? ( ) sim  ( ) não
+Ficha: P0_     Data e hora: __/12/2026, __h__     Quem conduziu: ____________
+Presencial ( )  A distância ( )
+Faixa de idade: ( ) 50 a 59   ( ) 60 a 69   ( ) 70 ou mais   ( ) menos de 50
+Usa aplicativo de banco no celular? ( ) sim ( ) não     Já investiu em fundo? ( ) sim ( ) não
 Aparelho e navegador: ______________________________
 
-A. Explorador (limite 2 min)
-   Achou o saldo certo?  ( ) sim  ( ) não  ( ) desistiu     Tempo: ___ s
-   O que disse: ______________________________________________
+A. Antes
+   Saberia conferir sozinha? ( ) sim ( ) não    O que disse: __________________________
+   A1. Saldo no explorador (2 min):  ( ) certo  ( ) errado  ( ) desistiu     Tempo: ___ s
+   A2. Uma movimentação (1 min):     ( ) certo  ( ) errado  ( ) desistiu
+   O que disse enquanto procurava: _____________________________________________
 
 B. Extrato
-   Tempo até dizer o saldo: ___ s        Saldo certo? ( ) sim ( ) não
-   1. Quanto você tem?          ( ) certo  ( ) errado
-   2. O que mudou?              ( ) certo  ( ) errado
-   3. Confirma e não confirma?  ( ) certo  ( ) meio certo: só ________  ( ) errado
-   Onde travou: ______________________________________________
+   B1. Saldo e valor em reais:  ( ) certo ( ) errado ( ) com ajuda     Tempo: ___ s
+   B2. Contou uma movimentação: ( ) certo ( ) errado ( ) com ajuda     Abriu a linha? ( ) sim ( ) não
+   B3. Registro original (1 min): ( ) chegou ( ) não chegou ( ) com ajuda     Tempo: ___ s
+       O que conseguiu confirmar: ______________________________________________
+   B4. Garante e não garante:   ( ) certo ( ) meio certo, só: __________ ( ) errado
+   Facilidade (1 a 5): ___      Onde travou: ___________________________________
 
-C. Comprovante
-   Concluiu sozinha?  ( ) sim  ( ) não, parou em: ________________   Tempo: ___ s
-   Onde travou: ______________________________________________
+3. Como a cota funciona
+   E1. Como nasce:         ( ) certo ( ) errado
+   E2. Resgate:            ( ) certo ( ) errado
+   E3. Quem pode mexer:    ( ) certo ( ) errado
+   Palavra ou trecho que não entendeu: _________________________________________
 
-D. Entendimento
-   1. A imobiliária sabe quanto você tem?   ( ) certo  ( ) errado
-   2. Outra pessoa faria no seu lugar?      ( ) certo  ( ) errado
-   O que foi mais confuso (frase dela): ________________________
+4. Comprovante        Opção: ( ) 1, dois celulares e WhatsApp   ( ) 2, um celular
+   Concluiu sozinha? ( ) sim  ( ) com ajuda  ( ) não, parou em: ________________   Tempo: ___ s
+   Tempo do "Gerar comprovante": ___ s      Facilidade (1 a 5): ___
+   Onde travou: ________________________________________________________________
 
-Erro ou tela quebrada que apareceu: ___________________________
+5. Entendimento
+   D1. A imobiliária sabe quanto você tem?   ( ) certo ( ) errado
+   D2. Outra pessoa faria no seu lugar?      ( ) certo ( ) errado
+   O que foi mais confuso (frase dela): ________________________________________
+   Usaria em vez de mandar o extrato? ( ) sim ( ) não   Por quê: _________________
+
+Erro ou tela quebrada que apareceu: ___________________________________________
 ```
 
 ---
 
-## 4. Depois de cada teste
+## 8. Depois de cada sessão
 
-- Passar a ficha a limpo no mesmo dia, enquanto a memória está fresca.
-- Para cada ponto em que a pessoa travou, tirar um print da tela **como estava**. Se a tela mudar por causa disso, tirar outro print depois. É o "antes e depois" que a seção 8 pede.
-- Se duas pessoas travarem no mesmo ponto, isso vira correção de quinta-feira.
+- Passar a ficha a limpo no mesmo dia e mandar ao Murilo. Sem nome e sem dizer de quem a pessoa é parente.
+- Para cada ponto em que a pessoa travou, tirar um print da nossa tela **como estava**. Se a tela mudar por causa disso, tirar outro depois. É o "antes e depois".
+- Se duas pessoas travarem no mesmo ponto, isso vira correção de quinta à noite.
+- As fichas originais ficam com quem conduziu. No repositório entra só a seção 9.
 
 ---
 
-## 5. Resultado consolidado (o Murilo preenche)
+## 9. Resultado consolidado (o Murilo preenche)
 
-Sempre numerador e denominador. Nunca porcentagem. Só o que foi medido de verdade.
+Só o que foi medido de verdade.
+
+**Quem participou:** `_` pessoas de fora do time, `_` com mais de 50 anos. Convidadas entre conhecidos e familiares dos integrantes. Sessões em `__/12`, `_` presenciais e `_` a distância. Parte 4: `_` com dois celulares e WhatsApp, `_` com um celular.
 
 | Medida | Resultado |
 | --- | --- |
+| Disseram, antes, que saberiam conferir sozinhas | `_ de 5` |
 | Acharam o saldo no explorador em até 2 minutos | `_ de 5` |
-| Disseram o saldo certo na nossa página | `_ de 5` |
-| Tempo no explorador, de quem achou | `de _ s a _ s` |
-| Tempo na nossa página | `de _ s a _ s` |
-| Responderam certo "quanto você tem?" | `_ de 5` |
-| Responderam certo "o que mudou?" | `_ de 5` |
-| Responderam certo "o que confirma e o que não confirma?" | `_ de 5` (meio certo: `_`) |
-| Geraram o comprovante sozinhas | `_ de 5` |
-| Tempo para gerar o comprovante, de quem concluiu | `de _ s a _ s` |
-| Responderam certo "a imobiliária sabe quanto você tem?" | `_ de 5` |
+| Acharam e explicaram uma movimentação no explorador | `_ de 5` |
+| **Entenderam o extrato** (saldo e uma movimentação) | `_ de 5` |
+| Tempo até dizer o saldo: no explorador, de quem achou | `de _ s a _ s` |
+| Tempo até dizer o saldo: na nossa página | `de _ s a _ s` |
+| **Chegaram sozinhas ao registro original** | `_ de 5` |
+| Responderam certo "o que garante e o que não garante" | `_ de 5` (meio certo: `_`) |
+| Compreenderam como a cota funciona (2 de 3 perguntas) | `_ de 5` |
+| **Geraram o comprovante sozinhas** | `_ de 5` |
+| Tempo até o "✓ Confirmado", de quem concluiu | `de _ s a _ s` |
+| **Entenderam que a imobiliária não sabe quanto elas têm** | `_ de 5` |
 | Responderam certo "outra pessoa faria no seu lugar?" | `_ de 5` |
+| Facilidade do extrato, de 1 a 5 | `de _ a _` |
+| Facilidade do comprovante, de 1 a 5 | `de _ a _` |
+| Usariam em vez de mandar o extrato | `_ de 5` |
 
-**Onde travaram e o que mudou na tela:**
+**O que funcionou e o que precisou mudar:**
 
-| Onde travou | Quantas pessoas | O que mudamos | Print antes | Print depois |
-| --- | --- | --- | --- | --- |
-| | `_ de 5` | | | |
+| Onde travou | Quantas pessoas | O que mudamos | Print antes | Print depois | Reteste |
+| --- | --- | --- | --- | --- | --- |
+| | `_ de 5` | | | | `_ de _` |
 
-**Para onde vão estes números:** resumo e "Testes feitos" da página do projeto (`docs/entrega/pagina-do-projeto.md`, pendência P8), fecho do vídeo (seção 14 do `CLAUDE.md`) e seção de testes do README.
+**Para onde vão estes números:** resumo e "Testes feitos" da página do projeto (`docs/entrega/pagina-do-projeto.md`, pendência P8; sobram poucos caracteres, então uma frase só, com os números em negrito da seção 6), fecho do vídeo (`docs/entrega/roteiro-do-video.md`, cena 6) e seção de testes do README, com esta tabela inteira.
 
-**Se o teste for feito com menos de 5 pessoas,** escrever o número real ("3 de 3"), e não completar com palpite. Informação falsa desclassifica (Edital, item 18.1).
+**Se o teste for feito com menos de 5 pessoas,** escrever o número real ("3 de 3"), e não completar com palpite.
