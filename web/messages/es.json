@@ -179,6 +179,7 @@
     "titulo": "Pedir un comprobante",
     "explicacao": "Pide a alguien que compruebe un patrimonio mínimo en cuotas, sin que tenga que mostrar su extracto. Tú recibes solo la confirmación: no ves su cuenta, su saldo ni su historial.",
     "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
+    "preenchido": "Esta solicitud vino completada por el enlace que abriste. Revisa el motivo y el valor antes de crearla.",
     "passo1": "1. ¿Qué necesitas confirmar?",
     "valor": "Valor mínimo en reales",
     "contato": "Tu WhatsApp o correo (opcional)",

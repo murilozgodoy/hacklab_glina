@@ -179,6 +179,7 @@
     "titulo": "Request a certificate",
     "explicacao": "Ask someone to prove a minimum amount of fund shares without showing their statement. You only receive the confirmation: you do not see their account, balance or history.",
     "estadoPronto": "Ready. The check happens on this device.",
+    "preenchido": "This request came filled in by the link you opened. Check the reason and the amount before creating it.",
     "passo1": "1. What do you need to confirm?",
     "valor": "Minimum amount in reais",
     "contato": "Your WhatsApp or email (optional)",

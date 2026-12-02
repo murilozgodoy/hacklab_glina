@@ -179,6 +179,7 @@
     "titulo": "Pedir um comprovante",
     "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você recebe só a confirmação: não vê a carteira, o saldo nem o histórico dela.",
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
+    "preenchido": "Este pedido veio preenchido pelo link que você abriu. Confira o motivo e o valor antes de criar.",
     "passo1": "1. O que você precisa confirmar?",
     "valor": "Valor mínimo em reais",
     "contato": "Seu WhatsApp ou e-mail (opcional)",
