@@ -16,6 +16,7 @@ import { Papeis } from "./Papeis";
 import { Resumo } from "./Resumo";
 import { Selo } from "./Selo";
 import s from "./cota.module.css";
+import { Palco } from "@/components/Palco";
 
 // Extrato da cota (seção 3.1): o produto principal do desafio D-5.
 // A página é montada no servidor: o celular recebe tudo pronto, sem depender de JavaScript.
@@ -265,15 +266,17 @@ async function ExtratoNaTela({
   return (
     <div className={s.extrato}>
       {/* Conta de exemplo com nome: a pessoa sabe de quem são os números que está vendo. */}
-      {pessoa && (
-        <div className={s.pessoa} data-campo="pessoa">
-          <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
-          <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
-          <p className={s.pessoaAviso}>{t("exemplo.aviso")}</p>
-        </div>
-      )}
-      {/* A resposta primeiro: saldo e valor. */}
-      <Resumo extrato={extrato} idioma={idioma} />
+      {/* "Lina conduz": o palco traz de quem é a conta e a resposta (saldo e valor), com a Lina ao lado. */}
+      <Palco pose="prancheta">
+        {pessoa && (
+          <div className={s.pessoa} data-campo="pessoa">
+            <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
+            <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
+            <p className={s.pessoaAviso}>{t("exemplo.aviso")}</p>
+          </div>
+        )}
+        <Resumo extrato={extrato} idioma={idioma} />
+      </Palco>
       {extrato.podeComprovar && (
         // O próximo passo, à vista, sem precisar rolar o extrato inteiro. <a> comum (ADR 0011);
         // a carteira vai no fragmento e sem Referer (seção 5.2).

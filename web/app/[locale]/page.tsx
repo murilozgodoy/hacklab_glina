@@ -3,6 +3,7 @@ import { exemplosDoCiclo, PASSOS } from "./_explicador/ciclo";
 import { carregarDados, escolherFonte } from "./cota/dados";
 import { hojeEmBrasilia } from "./cota/formatar";
 import s from "./_explicador/explicador.module.css";
+import { Palco } from "@/components/Palco";
 
 // Página inicial (Caderneta, 02/12): uma tela, uma porta. A pergunta do desafio, o extrato da Maria
 // e a demonstração guiada. O ciclo da cota aparece como um índice curto que leva às linhas reais do
@@ -24,9 +25,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
 
   return (
     <main id="conteudo" className={s.inicio}>
-      <section className={s.abertura} aria-labelledby="titulo">
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagem local pequena (25 KB) */}
-        <img className={s.linaAbertura} src="/lina/lina-ola.webp" width={220} height={330} alt="" />
+      <Palco pose="ola" grande>
         <h1 id="titulo" className={s.titulo}>
           {t("titulo")}
         </h1>
@@ -40,7 +39,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
             <span className={s.demoDica}>{tc("entrarDica")}</span>
           </a>
         </div>
-      </section>
+      </Palco>
 
       <section className={s.indice} aria-labelledby="titulo-ciclo">
         <h2 id="titulo-ciclo">{t("ciclo.titulo")}</h2>

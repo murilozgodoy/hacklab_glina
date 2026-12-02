@@ -24,8 +24,15 @@
   --borda-forte: oklch(0.78 0.012 80);
 
   /* texto: tinta azul-acinzentada, nunca preto */
-  --texto: oklch(0.255 0.022 240);
-  --suave: oklch(0.46 0.02 240);
+  --tinta: oklch(0.255 0.022 240);
+  --tinta-suave: oklch(0.46 0.02 240);
+  --texto: var(--tinta);
+  --suave: var(--tinta-suave);
+
+  /* palco: o jeans da Lina em bloco sólido, no topo de cada tela */
+  --jeans: oklch(0.43 0.09 232);
+  --jeans-escuro: oklch(0.36 0.085 232);
+  --papel: oklch(0.985 0.006 80);
 
   /* marca: jeans da Lina */
   --destaque: oklch(0.47 0.085 228);
@@ -422,11 +429,20 @@ ul {
   position: sticky;
   top: var(--altura-cabecalho, 60px);
   z-index: 15;
-  background: var(--texto);
+  background: var(--tinta);
   color: var(--fundo);
 }
-.trilho[data-papel="imobiliaria"] {
-  background: var(--destaque-forte);
+/* o papel vira uma etiqueta: jeans para a Maria, papel para a imobiliária */
+.trilho-papel strong {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--jeans);
+  color: var(--papel);
+}
+.trilho[data-papel="imobiliaria"] .trilho-papel strong {
+  background: var(--papel);
+  color: var(--tinta);
 }
 .trilho-dentro {
   max-width: var(--largura);
@@ -945,4 +961,98 @@ body:has(.trilho) [data-campo="colar-pedido"],
 body:has(.trilho) [data-campo="duas-partes"],
 body:has(.trilho) [data-campo="barra-comprovar"] {
   display: none !important;
+}
+
+/* ---------- Lina conduz (02/12) ----------
+ * O palco é o topo de cada tela: bloco sólido do jeans da Lina, de borda a borda, com a Lina
+ * ao lado da resposta. Dentro dele os tokens viram claros, então qualquer componente (números,
+ * links, "Entenda este número") se ajusta sozinho. Os selos mantêm as próprias cores.
+ */
+.palco {
+  --texto: oklch(0.985 0.006 230);
+  --suave: oklch(0.88 0.035 230);
+  --borda: oklch(1 0 0 / 22%);
+  --borda-forte: oklch(1 0 0 / 40%);
+  --destaque: oklch(0.94 0.04 230);
+  --destaque-fundo: oklch(1 0 0 / 12%);
+  --foco: oklch(0.9 0.12 90);
+  position: relative;
+  margin: calc(-1 * var(--e5)) calc(50% - 50vw) var(--e5);
+  background: var(--jeans);
+  color: var(--texto);
+  overflow: hidden;
+}
+.palco-dentro {
+  position: relative;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: var(--e6) var(--lateral-dir) var(--e6) var(--lateral-esq);
+}
+.palco-texto > :last-child {
+  margin-bottom: 0;
+}
+/* a Lina fica no canto de cima, ao lado do título; o título abre espaço para ela */
+.palco-texto > :first-child {
+  padding-right: 96px;
+}
+.palco-grande .palco-texto > :first-child,
+.palco-grande .palco-texto > :nth-child(2) {
+  padding-right: 128px;
+}
+.palco h1,
+.palco p {
+  color: var(--texto);
+}
+.palco-lina {
+  position: absolute;
+  top: var(--e5);
+  right: var(--lateral-dir);
+  width: 84px;
+  height: auto;
+  pointer-events: none;
+}
+.palco-grande .palco-lina {
+  width: 130px;
+  top: var(--e4);
+}
+@media (min-width: 640px) {
+  .palco-texto > :first-child {
+    padding-right: 140px;
+  }
+  .palco-grande .palco-texto > :first-child,
+  .palco-grande .palco-texto > :nth-child(2) {
+    padding-right: 220px;
+  }
+  .palco-lina {
+    width: 120px;
+  }
+  .palco-grande .palco-lina {
+    width: 200px;
+  }
+}
+/* botão principal dentro do palco: papel sobre o jeans */
+.palco .botao-primario {
+  background: var(--papel);
+  color: var(--jeans-escuro);
+}
+.palco .botao-primario:hover:not(:disabled) {
+  background: oklch(1 0 0);
+}
+/* avisos dentro do palco voltam à tinta normal, sobre papel */
+.palco .caixa-aviso {
+  --texto: var(--tinta);
+  --suave: var(--tinta-suave);
+  --borda-forte: oklch(0.78 0.012 80);
+  color: var(--tinta);
+  background: var(--papel);
+}
+.palco .caixa-aviso a {
+  color: var(--jeans);
+}
+/* o selo fica legível sobre o jeans: fundo claro próprio, borda branca suave */
+.palco .selo {
+  border-color: oklch(1 0 0 / 60%);
+}
+.palco .selo.selo-discreto {
+  border: 0;
 }

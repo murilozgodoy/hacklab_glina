@@ -23,6 +23,7 @@ import { ecoDoValor, valorDoPedido } from "./valor";
 // modo demonstração (TrilhoDemo). O formulário de pedido continua aqui, desligado, para voltar com uma linha.
 const PEDIR_AQUI = false;
 import { linksDaTela, txDaFotoPublica } from "./registro";
+import { Palco } from "@/components/Palco";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -374,8 +375,10 @@ export function Verificador({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="comparando">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
       {semDados ? (
         <p role="alert" className="caixa-aviso" data-campo="sem-dados">

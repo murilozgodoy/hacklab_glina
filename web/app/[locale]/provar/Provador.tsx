@@ -16,6 +16,7 @@ import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaInt
 import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
+import { Palco } from "@/components/Palco";
 
 type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
@@ -365,8 +366,10 @@ export function Provador({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="explicando">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
       {semDados ? (
         <p role="alert" className="caixa-aviso" data-campo="sem-dados">

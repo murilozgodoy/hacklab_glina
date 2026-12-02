@@ -260,7 +260,13 @@
 
 /* ---------- página inicial (Caderneta, 02/12): uma tela, uma porta ---------- */
 .inicio {
-  padding-top: var(--e6);
+  padding-top: var(--e5);
+}
+.inicio :global(.palco) .demo {
+  color: var(--texto);
+}
+.inicio :global(.palco) .demoDica {
+  color: var(--suave);
 }
 .inicio .abertura {
   border-bottom: 0;
@@ -275,6 +281,7 @@
 .inicio .subtitulo {
   font-size: 1.2rem;
   color: var(--texto);
+  max-width: 34ch;
 }
 /* a demonstração é uma porta de verdade, mas abaixo da principal: texto, sem segunda caixa */
 .demo {

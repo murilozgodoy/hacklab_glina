@@ -10,6 +10,7 @@ import { Selo } from "../cota/Selo";
 import { linkDeProva, linkDoCodigo } from "../verificar/registro";
 import c from "../cota/cota.module.css";
 import s from "../_explicador/explicador.module.css";
+import { Palco } from "@/components/Palco";
 
 // /entenda (Caderneta, 02/12): a explicação longa que antes ficava na página inicial.
 // Explicador do ciclo de vida da cota (seção 3.2): parte central, não enfeite. Responde à
@@ -57,8 +58,10 @@ export default async function Entenda({ params }: { params: Promise<{ locale: st
 
   return (
     <main id="conteudo" className={c.pagina}>
-      <h1 className={s.titulo}>{t("entenda.titulo")}</h1>
-      <p className={s.subtitulo}>{t("entenda.intro")}</p>
+      <Palco pose="prancheta">
+        <h1 className={s.titulo}>{t("entenda.titulo")}</h1>
+        <p className={s.subtitulo}>{t("entenda.intro")}</p>
+      </Palco>
 
       <section className={c.secao} aria-labelledby="titulo-ciclo">
         <h2 id="titulo-ciclo" className={c.secaoTitulo}>

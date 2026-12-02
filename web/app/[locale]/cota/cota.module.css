@@ -912,3 +912,24 @@
 .extrato:has(.barraComprovar:not([hidden])) {
   padding-bottom: 120px;
 }
+
+/* Lina conduz: o resumo dentro do palco. Linhas brancas suaves no lugar das cinzas. */
+.extrato {
+  margin-top: 0;
+}
+.extrato > :global(.palco):first-child {
+  margin-top: calc(-1 * var(--e5));
+}
+:global(.palco) {
+  --linha: 1px solid var(--borda);
+}
+:global(.palco) .resumo {
+  border-bottom: 0;
+}
+:global(.palco) .figura:first-child {
+  padding-top: var(--e3);
+}
+:global(.palco) .pessoaAviso,
+:global(.palco) .pessoaSituacao {
+  color: var(--suave);
+}
