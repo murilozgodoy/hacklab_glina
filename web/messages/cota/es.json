@@ -163,7 +163,9 @@
       "verAtencao": "Ver el punto de atención",
       "vazia": "Ningún movimiento en el historial de esta cuenta.",
       "semMovimento": "No se movió nada",
-      "posicao": "≈ {valor}"
+      "posicao": "≈ {valor}",
+      "comprovadoTudo": "Cada línea con ✓ está comprobada en la blockchain. Las marcas amarillas o rojas piden atención.",
+      "registro": "Registro"
     },
     "historico": {
       "titulo": "Historial del valor de la cuota",
@@ -250,18 +252,18 @@
     "limites": {
       "titulo": "Lo que el registro público confirma y lo que no tiene cómo confirmar",
       "sim": {
-        "titulo": "El registro confirma",
         "1": "que la cuenta tiene las cuotas",
         "2": "por dónde pasaron las cuotas, con fecha y cantidad",
-        "3": "quién puede emitir y bloquear cuotas"
+        "3": "quién puede emitir y bloquear cuotas",
+        "titulo": "El registro confirma"
       },
       "nao": {
-        "titulo": "El registro no tiene cómo confirmar",
-        "explica": "Esto no queda grabado en el registro público. No es algo que falte en esta página: para saberlo, hay que consultar a la gestora y el reglamento del fondo.",
         "1": "si se pagaron las cuotas",
         "2": "si los bienes del fondo existen o fueron auditados",
         "3": "cuánto va a rendir la cuota",
-        "4": "cuáles son tus derechos como cuotista"
+        "4": "cuáles son tus derechos como cuotista",
+        "titulo": "El registro no tiene cómo confirmar",
+        "explica": "Esto no queda grabado en el registro público. No es algo que falte en esta página: para saberlo, hay que consultar a la gestora y el reglamento del fondo."
       }
     },
     "glossario": {
@@ -343,6 +345,7 @@
     "contrato": {
       "texto": "Contrato del fondo: {contrato}, en la red de prueba {rede}.",
       "link": "Ver el contrato en el registro público"
-    }
+    },
+    "maisSobre": "Más sobre esta cuenta"
   }
 }

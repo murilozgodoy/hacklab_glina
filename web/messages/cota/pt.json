@@ -163,7 +163,9 @@
       "verAtencao": "Ver o ponto de atenção",
       "vazia": "Nenhuma movimentação no histórico desta carteira.",
       "semMovimento": "Nada foi movido",
-      "posicao": "≈ {valor}"
+      "posicao": "≈ {valor}",
+      "comprovadoTudo": "Cada linha com ✓ está comprovada pela blockchain. Marcas amarelas ou vermelhas pedem atenção.",
+      "registro": "Registro"
     },
     "historico": {
       "titulo": "Histórico do valor da cota",
@@ -250,18 +252,18 @@
     "limites": {
       "titulo": "O que o registro público confirma e o que ele não tem como confirmar",
       "sim": {
-        "titulo": "O registro confirma",
         "1": "que a carteira tem as cotas",
         "2": "por onde as cotas passaram, com data e quantidade",
-        "3": "quem pode emitir e bloquear cotas"
+        "3": "quem pode emitir e bloquear cotas",
+        "titulo": "O registro confirma"
       },
       "nao": {
-        "titulo": "O registro não tem como confirmar",
-        "explica": "Isso não fica gravado no registro público. Não é algo que falta nesta página: para saber, é preciso consultar a gestora e o regulamento do fundo.",
         "1": "se houve pagamento pelas cotas",
         "2": "se os bens do fundo existem ou foram auditados",
         "3": "quanto a cota vai render",
-        "4": "quais são os seus direitos de cotista"
+        "4": "quais são os seus direitos de cotista",
+        "titulo": "O registro não tem como confirmar",
+        "explica": "Isso não fica gravado no registro público. Não é algo que falta nesta página: para saber, é preciso consultar a gestora e o regulamento do fundo."
       }
     },
     "glossario": {
@@ -343,6 +345,7 @@
     "contrato": {
       "texto": "Contrato do fundo: {contrato}, na rede de teste {rede}.",
       "link": "Ver o contrato no registro público"
-    }
+    },
+    "maisSobre": "Mais sobre esta conta"
   }
 }

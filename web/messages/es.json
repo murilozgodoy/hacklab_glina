@@ -7,7 +7,8 @@
       "titulo": "Esta es una demostración",
       "rede": "Los movimientos quedan grabados en una red de prueba, que funciona como la red pública de verdad, pero sin dinero real.",
       "dados": "Las cuentas, las cantidades, el precio de la cuota y el tipo de cambio son inventados para la demostración.",
-      "investimento": "Nada de esto es una inversión real ni una recomendación."
+      "investimento": "Nada de esto es una inversión real ni una recomendación.",
+      "curto": "Datos ficticios"
     },
     "idioma": "Idioma",
     "marca": "Verifica tu cuota",
@@ -18,6 +19,29 @@
     "noRegistro": {
       "rotulo": "Comprobar en el registro público",
       "novaAba": "(se abre en otra pestaña)"
+    },
+    "demo": {
+      "rotulo": "Demostración",
+      "passo": "Paso {n} de 4",
+      "sair": "Salir",
+      "papel": {
+        "maria": "Eres María",
+        "imobiliaria": "Eres la inmobiliaria"
+      },
+      "p1": "Este es el extracto de María. La inmobiliaria le pidió que muestre que tiene al menos R$ 60.000, sin enviar este extracto.",
+      "a1": "Siguiente: la solicitud",
+      "p2": "La inmobiliaria pide: alquiler, al menos R$ 60.000. En la vida real, la solicitud llega por WhatsApp o correo.",
+      "a2": "Hacer la solicitud",
+      "p3": "Llegó la solicitud. María genera el comprobante aquí en el celular. Su extracto no sale de aquí.",
+      "a3": "Generar el comprobante",
+      "p3b": "Comprobante listo. María envía el enlace de vuelta a la inmobiliaria.",
+      "a3b": "Ver lo que recibe la inmobiliaria",
+      "p4": "La inmobiliaria ve solo la confirmación. No ve la cuenta, el saldo ni el historial de María.",
+      "a4": "Terminar",
+      "entrar": "Ver la demostración completa",
+      "entrarDica": "4 pasos, cerca de 1 minuto",
+      "fora": "¿Aún no recibiste una solicitud?",
+      "foraLink": "Ve la demostración completa"
     }
   },
   "provar": {
@@ -90,7 +114,7 @@
   },
   "verificar": {
     "titulo": "Revisar un comprobante",
-    "explicacao": "Pide a alguien que compruebe un patrimonio mínimo en cuotas, sin que tenga que mostrar su extracto. No ves su cuenta, su saldo ni su historial.",
+    "explicacao": "Revisa el comprobante que alguien te envió. Ves solo la confirmación: no la cuenta, el saldo ni el historial de la persona.",
     "passo1": "1. Haz la solicitud",
     "motivo": "¿Para qué es el comprobante?",
     "valor": "Valor en reales",
@@ -173,7 +197,10 @@
       "codigo": "Las reglas del contrato, con el código publicado y verificado",
       "arquivo": "Descargar la instantánea pública completa, para recalcular el resumen",
       "novaAba": "(se abre en otra pestaña)"
-    }
+    },
+    "pedirAqui": "¿Quieres pedir un comprobante a alguien?",
+    "pedirAquiLink": "Hacer una solicitud",
+    "conferirTitulo": "Revisa el comprobante"
   },
   "pedir": {
     "titulo": "Pedir un comprobante",

@@ -98,6 +98,19 @@
       "titulo": "No hace falta que te fíes solo de nuestra palabra",
       "texto": "Rehaz tú mismo la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras. Todo ocurre en tu dispositivo.",
       "botao": "Auditar e intentar hacer trampa"
+    },
+    "portas": {
+      "pedir": "¿Quieres pedir un comprobante a alguien?",
+      "pedirLink": "Hacer una solicitud",
+      "conferir": "¿Recibiste un comprobante?",
+      "conferirLink": "Revisar"
+    },
+    "entender": "Lo que el registro confirma y lo que no",
+    "auditarCurto": "Audita e intenta hacer trampa",
+    "verNoExtrato": "Verlo en el extracto de María",
+    "entenda": {
+      "titulo": "Cómo funciona tu cuota",
+      "intro": "El ciclo de la cuota, qué cambia frente a la cuota de siempre y cómo leer los sellos."
     }
   }
 }

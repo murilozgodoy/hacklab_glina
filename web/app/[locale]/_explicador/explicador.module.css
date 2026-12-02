@@ -178,8 +178,8 @@
   background: var(--superficie-2);
 }
 .compRegistro {
-  background: var(--destaque-fundo);
-  box-shadow: inset 3px 0 0 var(--destaque);
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
 }
 .compRotulo {
   margin: 0 0 var(--e1);
@@ -256,4 +256,102 @@
   font-size: 1.15rem;
   font-weight: 650;
   margin: 0 0 var(--e3);
+}
+
+/* ---------- página inicial (Caderneta, 02/12): uma tela, uma porta ---------- */
+.inicio {
+  padding-top: var(--e6);
+}
+.inicio .abertura {
+  border-bottom: 0;
+  padding-bottom: var(--e5);
+}
+.inicio .titulo {
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.inicio .subtitulo {
+  font-size: 1.2rem;
+  color: var(--texto);
+}
+/* a demonstração é uma porta de verdade, mas abaixo da principal: texto, sem segunda caixa */
+.demo {
+  display: grid;
+  min-height: var(--toque);
+  padding: var(--e2) 0;
+  font-weight: 650;
+  text-decoration: none;
+}
+.demo span:first-child {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+.demoDica {
+  color: var(--suave);
+  font-weight: 400;
+  font-size: var(--t-apoio);
+}
+@media (min-width: 560px) {
+  .demo {
+    padding: var(--e2) var(--e4);
+  }
+}
+
+/* índice do ciclo: cinco linhas, número grande à esquerda, sem cartão e sem miniatura da Lina */
+.indice {
+  margin-top: var(--e5);
+  border-top: 2px solid var(--texto);
+  padding-top: var(--e4);
+}
+.indice h2 {
+  font-size: 1.15rem;
+  margin-bottom: var(--e2);
+}
+.indice ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.indice li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: var(--e3);
+  padding: var(--e4) 0;
+  border-bottom: 1px solid var(--borda);
+}
+.indiceNumero {
+  font-family: var(--titulo);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--destaque);
+}
+.indice h3 {
+  font-size: 1.1rem;
+  margin: 0 0 var(--e1);
+}
+.indice p {
+  margin: 0 0 var(--e1);
+  color: var(--suave);
+  max-width: 60ch;
+}
+.indice a {
+  font-weight: 600;
+}
+
+.portas {
+  margin-top: var(--e6);
+}
+.portas p {
+  margin: 0 0 var(--e3);
+}
+.portas a {
+  font-weight: 650;
+}
+
+.fimEntenda {
+  margin-top: var(--e6);
 }

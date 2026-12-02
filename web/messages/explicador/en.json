@@ -98,6 +98,19 @@
       "titulo": "You do not have to take our word for it",
       "texto": "Redo the math of the daily snapshot yourself and try to fool the certificate in four ways. Everything happens on your device.",
       "botao": "Audit it and try to cheat"
+    },
+    "portas": {
+      "pedir": "Want to ask someone for a certificate?",
+      "pedirLink": "Make a request",
+      "conferir": "Received a certificate?",
+      "conferirLink": "Check it"
+    },
+    "entender": "What the record confirms and what it does not",
+    "auditarCurto": "Audit it and try to cheat",
+    "verNoExtrato": "See it in Maria's statement",
+    "entenda": {
+      "titulo": "How your fund share works",
+      "intro": "The life of a share, what changes from a traditional share and how to read the labels."
     }
   }
 }

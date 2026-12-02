@@ -14,6 +14,7 @@ import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaIntl } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
+import { emDemonstracao } from "@/lib/demo";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 
@@ -76,6 +77,7 @@ function levarAte(seletor: string) {
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
   const tc = useTranslations("comprovante");
+  const tcomum = useTranslations("comum");
   const tm = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
@@ -101,6 +103,9 @@ export function Provador({ locale }: { locale: string }) {
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
   const [simulando, setSimulando] = useState(false);
   const [podeGuardar, setPodeGuardar] = useState(false);
+  // O pedido de exemplo só aparece no modo demonstração (TrilhoDemo): fora dele, a tela é só do produto.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => setDemo(emDemonstracao()), []);
   useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
@@ -371,7 +376,8 @@ export function Provador({ locale }: { locale: string }) {
           <span>{tc("semDados")}</span>
         </p>
       ) : (
-        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+        // Pronto não precisa de frase: só a espera é dita. O leitor de tela ouve os dois.
+        <p role="status" className={pronto ? "so-leitor" : "carregando"}>
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
       )}
@@ -387,7 +393,7 @@ export function Provador({ locale }: { locale: string }) {
       )}
 
       {/* O pedido de exemplo precisa ficar guardado para quem confere achar: sem isso, não é oferecido. */}
-      {!aberto && !semDados && podeGuardar && (
+      {!aberto && !semDados && podeGuardar && demo && (
         <section className="cartao" data-campo="simular">
           <div className={estilos.bloco}>
             <h2>{t("simular.titulo")}</h2>
@@ -413,7 +419,7 @@ export function Provador({ locale }: { locale: string }) {
       )}
 
       {!aberto && (
-        <section className="cartao">
+        <section className="cartao" data-campo="colar-pedido">
           <h2>{t("jaRecebeu")}</h2>
           <form
             className={estilos.bloco}
@@ -462,10 +468,13 @@ export function Provador({ locale }: { locale: string }) {
               ))}
             </div>
           )}
-          {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
-          <p>
-            <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
-          </p>
+          {/* Sem pedido, o caminho é a demonstração guiada. <a> comum (ADR 0011). */}
+          {!demo && (
+            <p>
+              {tcomum("demo.fora")}{" "}
+              <a href={`/${locale}/cota?demo=1${exemplos?.[0] ? `&carteira=${exemplos[0].carteira}` : ""}`}>{tcomum("demo.foraLink")}</a>
+            </p>
+          )}
         </section>
       )}
 
@@ -559,7 +568,7 @@ export function Provador({ locale }: { locale: string }) {
                   ))}
                 </fieldset>
                 <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
-                <p className={estilos.acao}>
+                <p className={estilos.acao} data-campo="gerar">
                   <button
                     type="button"
                     className="botao botao-primario"

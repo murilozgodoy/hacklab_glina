@@ -18,6 +18,10 @@ import { cotasInteirasDoPedido, extrairCodigo, formatarData, formatarReais, form
 import { useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
+
+// Caderneta (02/12): /verificar só confere. O pedido é feito em /pedir, e o ciclo de exemplo vive no
+// modo demonstração (TrilhoDemo). O formulário de pedido continua aqui, desligado, para voltar com uma linha.
+const PEDIR_AQUI = false;
 import { linksDaTela, txDaFotoPublica } from "./registro";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
@@ -376,7 +380,7 @@ export function Verificador({ locale }: { locale: string }) {
           <span>{tc("semDados")}</span>
         </p>
       ) : (
-        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+        <p role="status" className={pronto ? "so-leitor" : "carregando"}>
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
       )}
@@ -392,7 +396,7 @@ export function Verificador({ locale }: { locale: string }) {
       )}
 
       {/* Sem onde guardar o pedido, o "fazer as duas partes" não é oferecido: o atalho também não. */}
-      {!semDados && podeGuardar && (
+      {PEDIR_AQUI && !semDados && podeGuardar && (
         <section className={estilos.atalho} aria-labelledby="atalho">
           <h2 id="atalho">{t("atalho.titulo")}</h2>
           <p>{t("atalho.texto")}</p>
@@ -402,6 +406,7 @@ export function Verificador({ locale }: { locale: string }) {
         </section>
       )}
 
+      {PEDIR_AQUI && (
       <section className="cartao" aria-labelledby="passo-1">
         <form className={estilos.bloco} onSubmit={gerarPedido} noValidate>
           <h2 id="passo-1">{t("passo1")}</h2>
@@ -537,6 +542,7 @@ export function Verificador({ locale }: { locale: string }) {
           </div>
         )}
       </section>
+      )}
 
       <section className="cartao" aria-labelledby="passo-2">
         <form
@@ -546,7 +552,7 @@ export function Verificador({ locale }: { locale: string }) {
             if (pronto && !semDados && !conferindo && colado.trim() !== "") void conferir(colado);
           }}
         >
-          <h2 id="passo-2">{t("passo2")}</h2>
+          <h2 id="passo-2">{PEDIR_AQUI ? t("passo2") : t("conferirTitulo")}</h2>
           <div className={estilos.campo}>
             <label htmlFor="colado">{t("colar")}</label>
             <textarea id="colado" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
@@ -757,6 +763,12 @@ export function Verificador({ locale }: { locale: string }) {
       </div>
 
       {conferido && conferido.veredito !== "indeterminado" && <NaoMostra />}
+      {/* O pedido mora em /pedir. <a> comum (ADR 0011). */}
+      {!PEDIR_AQUI && !conferido && (
+        <p className={estilos.suave}>
+          {t("pedirAqui")} <a href={`/${locale}/pedir`}>{t("pedirAquiLink")}</a>
+        </p>
+      )}
     </div>
   );
 }

@@ -163,7 +163,9 @@
       "verAtencao": "See the point of attention",
       "vazia": "No movements in this account's history.",
       "semMovimento": "Nothing was moved",
-      "posicao": "≈ {valor}"
+      "posicao": "≈ {valor}",
+      "comprovadoTudo": "Every line with ✓ is proven on the blockchain. Yellow or red marks need attention.",
+      "registro": "Record"
     },
     "historico": {
       "titulo": "Share value history",
@@ -250,18 +252,18 @@
     "limites": {
       "titulo": "What the public record confirms and what it cannot confirm",
       "sim": {
-        "titulo": "The record confirms",
         "1": "that the account holds the shares",
         "2": "where the shares have been, with date and amount",
-        "3": "who can issue and freeze shares"
+        "3": "who can issue and freeze shares",
+        "titulo": "The record confirms"
       },
       "nao": {
-        "titulo": "The record cannot confirm",
-        "explica": "This is not stored in the public record. It is not something missing from this page: to know it, you need to ask the fund manager and read the fund's rules.",
         "1": "whether the shares were paid for",
         "2": "whether the fund's assets exist or were audited",
         "3": "how much the share will earn",
-        "4": "what your rights as a shareholder are"
+        "4": "what your rights as a shareholder are",
+        "titulo": "The record cannot confirm",
+        "explica": "This is not stored in the public record. It is not something missing from this page: to know it, you need to ask the fund manager and read the fund's rules."
       }
     },
     "glossario": {
@@ -343,6 +345,7 @@
     "contrato": {
       "texto": "Fund contract: {contrato}, on the {rede} test network.",
       "link": "See the contract in the public record"
-    }
+    },
+    "maisSobre": "More about this account"
   }
 }

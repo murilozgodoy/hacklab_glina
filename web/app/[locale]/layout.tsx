@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { Icone } from "@/components/Icone";
+import { TrilhoDemo } from "@/components/TrilhoDemo";
 import { previaDoSite } from "@/lib/metadados";
 import "../globals.css";
 
@@ -64,35 +65,31 @@ export default async function Layout({
               <Icone nome="escudo" tamanho={28} />
               <span>{t("marca")}</span>
             </a>
+            {/* FICTÍCIO sempre visível (seção 2.7), agora no cabeçalho: nunca cobre o conteúdo nem o
+                botão principal. <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
+            <details className="ficticio">
+              <summary>{t("ficticio.curto")}</summary>
+              <div className="ficticio-painel">
+                <h2>{t("ficticio.titulo")}</h2>
+                <ul>
+                  <li>{t("ficticio.rede")}</li>
+                  <li>{t("ficticio.dados")}</li>
+                  <li>{t("ficticio.investimento")}</li>
+                </ul>
+              </div>
+            </details>
             <SeletorIdioma atual={locale} rotulo={t("idioma")} />
           </div>
         </header>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <TrilhoDemo />
+          {children}
+        </NextIntlClientProvider>
         <footer className="rodape">
           <div className="rodape-dentro">
             <p>{t("rodape")}</p>
           </div>
         </footer>
-        {/* FICTÍCIO sempre visível (seção 2.7): linha fina fixa no pé da tela, fora do caminho.
-            <details> nativo, sem JavaScript, para valer também em /provar e /verificar. */}
-        <div className="ficticio-barra">
-          <details className="ficticio">
-            <summary>
-              <span>
-                {t("ficticio.etiqueta")} <span className="ficticio-extra">{t("ficticio.extra")}</span>
-              </span>
-              <span className="ficticio-mais">{t("ficticio.mais")}</span>
-            </summary>
-            <div className="ficticio-painel">
-              <h2>{t("ficticio.titulo")}</h2>
-              <ul>
-                <li>{t("ficticio.rede")}</li>
-                <li>{t("ficticio.dados")}</li>
-                <li>{t("ficticio.investimento")}</li>
-              </ul>
-            </div>
-          </details>
-        </div>
       </body>
     </html>
   );

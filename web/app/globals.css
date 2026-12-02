@@ -95,13 +95,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 80px;
-  /* a linha fixa do FICTÍCIO no pé nunca cobre o campo ou o botão em foco (teclado aberto) */
-  scroll-padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
-}
-/* O Chrome rola o textarea até o cursor, não até a borda de baixo: a margem garante a caixa inteira. */
-textarea {
-  scroll-margin-bottom: calc(var(--toque) + env(safe-area-inset-bottom) + var(--e4));
+  scroll-padding-top: 120px;
+  /* o botão fixo de comprovar (/cota) nunca cobre o campo ou o link em foco */
+  scroll-padding-bottom: 96px;
 }
 
 body {
@@ -304,6 +300,8 @@ ul {
   max-width: var(--largura);
   margin: 0 auto;
   min-height: 60px;
+  flex-wrap: wrap;
+  row-gap: 0;
   padding: var(--e2) var(--lateral-dir) var(--e2) var(--lateral-esq);
   display: flex;
   align-items: center;
@@ -334,77 +332,74 @@ ul {
 }
 
 /*
- * FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela). Linha fina fixa no pé da tela,
- * em todas as páginas, sem disputar com o cabeçalho nem com os selos. Toque abre a explicação,
- * que sobe a partir da linha. <details> nativo: funciona sem JavaScript e com COEP.
+ * FICTÍCIO (seção 2.7: dados marcados como FICTÍCIO na tela). Etiqueta no cabeçalho fixo:
+ * sempre à vista e nunca por cima do conteúdo. No celular ocupa uma linha fina própria, logo
+ * abaixo da marca. Neutra, para não ser confundida com o selo amarelo. <details> nativo.
  */
-.ficticio-barra {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  background: var(--superficie);
-  border-top: 1px solid var(--borda);
-  padding: 0 var(--lateral-dir) env(safe-area-inset-bottom) var(--lateral-esq);
-}
-body {
-  padding-bottom: calc(var(--toque) + env(safe-area-inset-bottom)); /* a linha nunca cobre o rodapé */
-}
 .ficticio {
-  max-width: var(--largura);
-  margin: 0 auto;
+  position: relative;
+  order: 3;
+  flex: 1 0 100%;
 }
 .ficticio > summary {
   list-style: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--e3);
-  min-height: var(--toque);
+  gap: var(--e2);
+  min-height: 24px;
+  margin-bottom: var(--e1);
   color: var(--suave);
-  font-size: 16px;
-  line-height: 1.3;
-  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
   user-select: none;
-  touch-action: manipulation;
+}
+.ficticio > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.ficticio > summary::after {
+  content: "›";
+  font-size: 1.1em;
+  transition: transform var(--rapido) var(--curva);
+}
+.ficticio[open] > summary::after {
+  transform: rotate(90deg);
 }
 .ficticio > summary::-webkit-details-marker {
   display: none;
 }
-.ficticio-mais {
-  flex: none;
-  color: var(--destaque);
-  font-weight: 650;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
-  text-underline-offset: 0.18em;
-}
-.ficticio[open] .ficticio-mais,
-.ficticio > summary:hover .ficticio-mais {
-  text-decoration-color: currentColor;
-}
-@media (max-width: 420px) {
-  .ficticio-extra {
-    display: none;
+@media (min-width: 640px) {
+  .ficticio {
+    order: 0;
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 }
 .ficticio-painel {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + var(--e2));
-  transform: translateX(-50%);
-  width: min(var(--largura) - 2 * var(--e4), calc(100% - 2 * var(--e4)));
+  left: 0;
+  top: calc(100% + var(--e2));
+  z-index: 40;
+  width: min(420px, calc(100vw - 2 * var(--e4)));
   padding: var(--e4) var(--e5);
   border: 1px solid var(--borda);
-  border-radius: var(--raio);
+  border-radius: var(--raio-p);
   background: var(--superficie);
   box-shadow: var(--sombra-alta);
   color: var(--texto);
   font-size: 1rem;
   line-height: 1.5;
-  text-align: left;
+}
+@media (min-width: 640px) {
+  .ficticio-painel {
+    left: auto;
+    right: 0;
+  }
 }
 .ficticio-painel h2 {
   font-size: 1.1rem;
@@ -414,14 +409,93 @@ body {
   margin: 0;
   padding-left: 1.1em;
   color: var(--suave);
-  max-width: 65ch;
 }
 .ficticio-painel li + li {
   margin-top: var(--e1);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ficticio[open] .ficticio-painel {
-    animation: painel-abre 260ms var(--curva-expo) both;
+
+/*
+ * Trilho da demonstração (components/TrilhoDemo.tsx). Fica colado embaixo do cabeçalho e diz o
+ * passo e o papel. A cor de fundo muda com o papel: quem está na tela é sempre óbvio.
+ */
+.trilho {
+  position: sticky;
+  top: var(--altura-cabecalho, 60px);
+  z-index: 15;
+  background: var(--texto);
+  color: var(--fundo);
+}
+.trilho[data-papel="imobiliaria"] {
+  background: var(--destaque-forte);
+}
+.trilho-dentro {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: var(--e3) var(--lateral-dir) var(--e3) var(--lateral-esq);
+  display: grid;
+  gap: var(--e2);
+}
+.trilho-pontos {
+  display: flex;
+  gap: var(--e1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trilho-pontos li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklch, currentColor 25%, transparent);
+}
+.trilho-pontos li[data-estado="feito"],
+.trilho-pontos li[data-estado="agora"] {
+  background: currentColor;
+}
+.trilho-papel,
+.trilho-texto {
+  margin: 0;
+}
+.trilho-papel {
+  font-size: 15px;
+  opacity: 0.85;
+}
+.trilho-papel strong {
+  opacity: 1;
+  font-weight: 750;
+}
+.trilho-texto {
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+.trilho-acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+.trilho .botao-primario {
+  flex: 1;
+  min-height: var(--toque);
+  background: var(--fundo);
+  color: var(--texto);
+}
+.trilho .botao-primario:hover:not(:disabled) {
+  background: var(--superficie);
+}
+.trilho-sair {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+  padding: 0 var(--e3);
+}
+button.trilho-sair:hover:not(:disabled) {
+  background: transparent;
+}
+@media (min-width: 640px) {
+  .trilho .botao-primario {
+    flex: 0 0 auto;
   }
 }
 
@@ -498,16 +572,11 @@ main {
 /* ---------- componentes ---------- */
 
 /* cartão: borda fina e respiro, sem sombra (a mesma linguagem do extrato) */
+/* "cartão" sem caixa (Caderneta, 02/12): uma linha fina em cima e respiro. Nada de cartão
+   dentro de cartão; a única superfície destacada do site é o resultado do comprovante. */
 .cartao {
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  padding: var(--e5);
-}
-@media (min-width: 640px) {
-  .cartao {
-    padding: var(--e6);
-  }
+  border-top: 1px solid var(--borda-forte);
+  padding: var(--e5) 0 var(--e2);
 }
 .cartao + .cartao {
   margin-top: var(--e5);
@@ -843,4 +912,37 @@ main {
   min-width: 2.75rem;
   min-height: 2.75rem;
   justify-content: center;
+}
+
+/* altura do cabeçalho fixo, para o trilho da demonstração colar logo abaixo dele */
+:root {
+  --altura-cabecalho: 85px;
+}
+@media (min-width: 640px) {
+  :root {
+    --altura-cabecalho: 61px;
+  }
+}
+
+/* selo discreto: só o ✓ (texto para leitor de tela e no title). Ver cota/Selo.tsx. */
+.selo.selo-discreto {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 0;
+}
+.selo.selo-discreto::before {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+/* No modo demonstração o trilho é quem conduz: os atalhos que ele aciona saem da tela, para o
+   mesmo passo não aparecer duas vezes (o trilho continua clicando neles). */
+body:has(.trilho) [data-campo="simular"],
+body:has(.trilho) [data-campo="colar-pedido"],
+body:has(.trilho) [data-campo="duas-partes"],
+body:has(.trilho) [data-campo="barra-comprovar"] {
+  display: none !important;
 }

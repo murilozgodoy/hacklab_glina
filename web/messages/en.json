@@ -7,7 +7,8 @@
       "titulo": "This is a demo",
       "rede": "Movements are recorded on a test network, which works like the real public network, but without real money.",
       "dados": "Accounts, amounts, share price and exchange rate are made up for the demo.",
-      "investimento": "Nothing here is a real investment or a recommendation."
+      "investimento": "Nothing here is a real investment or a recommendation.",
+      "curto": "Fictitious data"
     },
     "idioma": "Language",
     "marca": "Check your fund shares",
@@ -18,6 +19,29 @@
     "noRegistro": {
       "rotulo": "Check on the public record",
       "novaAba": "(opens in a new tab)"
+    },
+    "demo": {
+      "rotulo": "Demo",
+      "passo": "Step {n} of 4",
+      "sair": "Exit",
+      "papel": {
+        "maria": "You are Maria",
+        "imobiliaria": "You are the landlord"
+      },
+      "p1": "This is Maria's statement. The rental agency asked her to show she has at least R$ 60,000, without sending this statement.",
+      "a1": "Next: the request",
+      "p2": "The agency asks: rent, at least R$ 60,000. In real life, the request arrives by WhatsApp or email.",
+      "a2": "Make the request",
+      "p3": "The request arrived. Maria creates the certificate here on her phone. Her statement never leaves it.",
+      "a3": "Create the certificate",
+      "p3b": "Certificate ready. Maria sends the link back to the agency.",
+      "a3b": "See what the agency receives",
+      "p4": "The agency sees only the confirmation. Not Maria's account, balance or history.",
+      "a4": "Finish",
+      "entrar": "See the full demo",
+      "entrarDica": "4 steps, about 1 minute",
+      "fora": "Haven't received a request yet?",
+      "foraLink": "See the full demo"
     }
   },
   "provar": {
@@ -90,7 +114,7 @@
   },
   "verificar": {
     "titulo": "Check a certificate",
-    "explicacao": "Ask someone to prove a minimum amount of assets in fund shares, without that person having to show their statement. You do not see their account, balance or history.",
+    "explicacao": "Check the certificate someone sent you. You see only the confirmation: not the account, the balance or the history.",
     "passo1": "1. Make the request",
     "motivo": "What is the certificate for?",
     "valor": "Amount in reais",
@@ -173,7 +197,10 @@
       "codigo": "The contract rules, with the published and verified code",
       "arquivo": "Download the full public snapshot to recompute the summary",
       "novaAba": "(opens in a new tab)"
-    }
+    },
+    "pedirAqui": "Want to ask someone for a certificate?",
+    "pedirAquiLink": "Make a request",
+    "conferirTitulo": "Check the certificate"
   },
   "pedir": {
     "titulo": "Request a certificate",

@@ -98,6 +98,19 @@
       "titulo": "Não precisa confiar só na nossa palavra",
       "texto": "Refaça você mesmo a conta da foto do dia e tente enganar o comprovante de quatro jeitos. Tudo acontece no seu aparelho.",
       "botao": "Auditar e tentar fraudar"
+    },
+    "portas": {
+      "pedir": "Quer pedir um comprovante a alguém?",
+      "pedirLink": "Fazer um pedido",
+      "conferir": "Recebeu um comprovante?",
+      "conferirLink": "Conferir"
+    },
+    "entender": "O que o registro confirma e o que não confirma",
+    "auditarCurto": "Audite e tente fraudar",
+    "verNoExtrato": "Ver no extrato da Maria",
+    "entenda": {
+      "titulo": "Como funciona a sua cota",
+      "intro": "O ciclo da cota, o que muda em relação à cota de sempre e como ler os selos."
     }
   }
 }
