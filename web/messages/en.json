@@ -7,7 +7,8 @@
       "titulo": "This is a demo",
       "rede": "Movements are recorded on a test network, which works like the real public network, but without real money.",
       "dados": "Accounts, amounts, share price and exchange rate are made up for the demo.",
-      "investimento": "Nothing here is a real investment or a recommendation."
+      "investimento": "Nothing here is a real investment or a recommendation.",
+      "curto": "Fictitious data"
     },
     "idioma": "Language",
     "marca": "Check your fund shares",
@@ -18,19 +19,48 @@
     "noRegistro": {
       "rotulo": "Check on the public record",
       "novaAba": "(opens in a new tab)"
-    }
+    },
+    "demo": {
+      "rotulo": "Demo",
+      "passo": "Step {n} of 4",
+      "sair": "Exit",
+      "papel": {
+        "maria": "You are Maria",
+        "imobiliaria": "You are the landlord"
+      },
+      "p1": "This is Maria's statement. The rental agency asked her to show she has at least R$ 60,000, without sending this statement.",
+      "a1": "Next: the request",
+      "p2": "The agency asks: rent, at least R$ 60,000. In real life, the request arrives by WhatsApp or email.",
+      "a2": "Make the request",
+      "p3": "The request arrived. Maria creates the certificate here on her phone. Her statement never leaves it.",
+      "a3": "Create the certificate",
+      "p3b": "Certificate ready. Maria sends the link back to the agency.",
+      "a3b": "See what the agency receives",
+      "p4": "The agency sees only the confirmation. Not Maria's account, balance or history.",
+      "a4": "Finish",
+      "entrar": "See the full demo",
+      "entrarDica": "4 steps, about 1 minute",
+      "fora": "Haven't received a request yet?",
+      "foraLink": "See the full demo"
+    },
+    "demorou": "Getting ready is taking longer than usual.",
+    "recarregar": "Reload the page",
+    "conferirOutro": "Check another certificate",
+    "comoFunciona": "How does this work?"
   },
   "provar": {
-    "titulo": "Prove my assets without showing my statement",
-    "explicacao": "You prove that you have at least a certain amount in fund shares. The person who asked does not see your account, your exact balance or your history. Everything is calculated on this device.",
+    "titulo": "Prove my assets",
+    "explicacao": "The requester sees only the confirmation. Your statement stays with you.",
     "simular": {
-      "titulo": "Haven't received a request yet?",
-      "texto": "See how it works with a sample request: a rental agency asking you to show at least R$ 60,000 in fund shares to rent a home.",
-      "botao": "Use a sample request",
-      "abrindo": "Preparing the sample request…"
+      "titulo": "Create a certificate",
+      "texto": "Choose what it is for and the minimum amount. Then pick the account and create it.",
+      "botao": "Continue",
+      "abrindo": "Preparing the sample request…",
+      "motivo": "What it is for",
+      "valor": "Minimum amount in reais"
     },
     "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
-    "jaRecebeu": "Already received a request?",
+    "jaRecebeu": "Got a request? Paste the link here.",
     "colarPedido": "Request link or code",
     "abrirPedido": "Open request",
     "criarPedido": "Don't have a request? Create one to try it out.",
@@ -90,7 +120,7 @@
   },
   "verificar": {
     "titulo": "Check a certificate",
-    "explicacao": "Ask someone to prove a minimum amount of assets in fund shares, without that person having to show their statement. You do not see their account, balance or history.",
+    "explicacao": "Paste the link you received. You see only the confirmation.",
     "passo1": "1. Make the request",
     "motivo": "What is the certificate for?",
     "valor": "Amount in reais",
@@ -173,11 +203,14 @@
       "codigo": "The contract rules, with the published and verified code",
       "arquivo": "Download the full public snapshot to recompute the summary",
       "novaAba": "(opens in a new tab)"
-    }
+    },
+    "pedirAqui": "Want to ask someone for a certificate?",
+    "pedirAquiLink": "Make a request",
+    "conferirTitulo": "Check the certificate"
   },
   "pedir": {
     "titulo": "Request a certificate",
-    "explicacao": "Ask someone to prove a minimum amount of fund shares without showing their statement. You only receive the confirmation: you do not see their account, balance or history.",
+    "explicacao": "Ask someone to show they have at least an amount in fund shares. You receive only the confirmation.",
     "estadoPronto": "Ready. The check happens on this device.",
     "preenchido": "This request came filled in by the link you opened. Check the reason and the amount before creating it.",
     "passo1": "1. What do you need to confirm?",

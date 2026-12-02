@@ -7,7 +7,8 @@
       "titulo": "Esta é uma demonstração",
       "rede": "As movimentações ficam gravadas numa rede de teste, que funciona como a rede pública de verdade, mas sem dinheiro real.",
       "dados": "Carteiras, quantidades, preço da cota e câmbio são inventados para a demonstração.",
-      "investimento": "Nada aqui é investimento real nem recomendação."
+      "investimento": "Nada aqui é investimento real nem recomendação.",
+      "curto": "Dados fictícios"
     },
     "idioma": "Idioma",
     "marca": "Verifique sua cota",
@@ -18,19 +19,48 @@
     "noRegistro": {
       "rotulo": "Conferir no registro público",
       "novaAba": "(abre em outra aba)"
-    }
+    },
+    "demo": {
+      "rotulo": "Demonstração",
+      "passo": "Passo {n} de 4",
+      "sair": "Sair",
+      "papel": {
+        "maria": "Você é a Maria",
+        "imobiliaria": "Você é a imobiliária"
+      },
+      "p1": "Este é o extrato da Maria. A imobiliária pediu que ela mostre que tem pelo menos R$ 60 mil, sem mandar este extrato.",
+      "a1": "Próximo: o pedido",
+      "p2": "A imobiliária pede: aluguel, pelo menos R$ 60 mil. Na vida real, o pedido chega por WhatsApp ou e-mail.",
+      "a2": "Fazer o pedido",
+      "p3": "O pedido chegou. A Maria gera o comprovante aqui no celular. O extrato dela não sai daqui.",
+      "a3": "Gerar o comprovante",
+      "p3b": "Comprovante pronto. A Maria manda o link de volta para a imobiliária.",
+      "a3b": "Ver o que a imobiliária recebe",
+      "p4": "A imobiliária vê só a confirmação. Não vê a carteira, o saldo nem o histórico da Maria.",
+      "a4": "Terminar",
+      "entrar": "Ver a demonstração completa",
+      "entrarDica": "4 passos, cerca de 1 minuto",
+      "fora": "Ainda não recebeu um pedido?",
+      "foraLink": "Veja a demonstração completa"
+    },
+    "demorou": "Está demorando mais que o normal para preparar o cálculo.",
+    "recarregar": "Recarregar a página",
+    "conferirOutro": "Conferir outro comprovante",
+    "comoFunciona": "Como isso funciona?"
   },
   "provar": {
-    "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
-    "explicacao": "Você comprova que tem pelo menos um valor em cotas. Quem pediu não vê sua carteira, seu saldo exato nem seu histórico. Tudo é calculado neste aparelho.",
+    "titulo": "Comprovar patrimônio",
+    "explicacao": "Quem pediu vê só a confirmação. Seu extrato fica com você.",
     "simular": {
-      "titulo": "Ainda não recebeu um pedido?",
-      "texto": "Veja como funciona com um pedido de exemplo: uma imobiliária pedindo que você comprove pelo menos R$ 60.000 em cotas para alugar um imóvel.",
-      "botao": "Usar um pedido de exemplo",
-      "abrindo": "Preparando o pedido de exemplo…"
+      "titulo": "Gerar um comprovante",
+      "texto": "Escolha para que é e o valor mínimo. Depois, escolha a conta e gere.",
+      "botao": "Continuar",
+      "abrindo": "Preparando o pedido de exemplo…",
+      "motivo": "Para que é",
+      "valor": "Valor mínimo em reais"
     },
     "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
-    "jaRecebeu": "Já recebeu um pedido?",
+    "jaRecebeu": "Recebeu um pedido? Cole o link aqui.",
     "colarPedido": "Link ou código do pedido",
     "abrirPedido": "Abrir pedido",
     "criarPedido": "Não tem um pedido? Crie um para testar.",
@@ -89,8 +119,8 @@
     "vencido": "Este pedido venceu em {data}. Peça um novo a quem pediu."
   },
   "verificar": {
-    "titulo": "Conferir um comprovante",
-    "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você não vê a carteira, o saldo nem o histórico dela.",
+    "titulo": "Conferir comprovante",
+    "explicacao": "Cole o link que você recebeu. Você vê só a confirmação.",
     "passo1": "1. Faça o pedido",
     "motivo": "Para que é o comprovante?",
     "valor": "Valor em reais",
@@ -173,11 +203,14 @@
       "codigo": "As regras do contrato, com o código publicado e verificado",
       "arquivo": "Baixar a foto pública completa, para recalcular o resumo",
       "novaAba": "(abre em outra aba)"
-    }
+    },
+    "pedirAqui": "Quer pedir um comprovante a alguém?",
+    "pedirAquiLink": "Fazer um pedido",
+    "conferirTitulo": "Confira o comprovante"
   },
   "pedir": {
-    "titulo": "Pedir um comprovante",
-    "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você recebe só a confirmação: não vê a carteira, o saldo nem o histórico dela.",
+    "titulo": "Pedir comprovante",
+    "explicacao": "Peça a alguém que mostre que tem pelo menos um valor em cotas. Você recebe só a confirmação.",
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
     "preenchido": "Este pedido veio preenchido pelo link que você abriu. Confira o motivo e o valor antes de criar.",
     "passo1": "1. O que você precisa confirmar?",

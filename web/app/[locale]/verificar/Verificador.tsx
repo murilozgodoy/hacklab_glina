@@ -15,10 +15,15 @@ import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
 import { cotasInteirasDoPedido, extrairCodigo, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
-import { useIsolamento } from "@/lib/isolamento";
+import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
+
+// Caderneta (02/12): /verificar só confere. O pedido é feito em /pedir, e o ciclo de exemplo vive no
+// modo demonstração (TrilhoDemo). O formulário de pedido continua aqui, desligado, para voltar com uma linha.
+const PEDIR_AQUI = false;
 import { linksDaTela, txDaFotoPublica } from "./registro";
+import { Palco } from "@/components/Palco";
 
 const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
@@ -108,8 +113,10 @@ function levarAte(seletor: string) {
 export function Verificador({ locale }: { locale: string }) {
   const t = useTranslations("verificar");
   const tc = useTranslations("comprovante");
+  const tcomum = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
+  const demorou = useDemorou(pronto);
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
   // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
@@ -368,17 +375,29 @@ export function Verificador({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="comparando">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
       {semDados ? (
         <p role="alert" className="caixa-aviso" data-campo="sem-dados">
           <span>{tc("semDados")}</span>
         </p>
       ) : (
-        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+        <p role="status" className={pronto ? "so-leitor" : "carregando"}>
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
+      )}
+      {!pronto && !semDados && demorou && (
+        <div className="caixa-aviso" role="alert" data-campo="demorou">
+          <p>{tcomum("demorou")}</p>
+          <p>
+            <button type="button" className="botao botao-secundario" onClick={() => location.reload()}>
+              {tcomum("recarregar")}
+            </button>
+          </p>
+        </div>
       )}
       {origem === "desenvolvimento" && (
         <p className="caixa-aviso">
@@ -392,7 +411,7 @@ export function Verificador({ locale }: { locale: string }) {
       )}
 
       {/* Sem onde guardar o pedido, o "fazer as duas partes" não é oferecido: o atalho também não. */}
-      {!semDados && podeGuardar && (
+      {PEDIR_AQUI && !semDados && podeGuardar && (
         <section className={estilos.atalho} aria-labelledby="atalho">
           <h2 id="atalho">{t("atalho.titulo")}</h2>
           <p>{t("atalho.texto")}</p>
@@ -402,6 +421,7 @@ export function Verificador({ locale }: { locale: string }) {
         </section>
       )}
 
+      {PEDIR_AQUI && (
       <section className="cartao" aria-labelledby="passo-1">
         <form className={estilos.bloco} onSubmit={gerarPedido} noValidate>
           <h2 id="passo-1">{t("passo1")}</h2>
@@ -537,7 +557,9 @@ export function Verificador({ locale }: { locale: string }) {
           </div>
         )}
       </section>
+      )}
 
+      {!fim && (
       <section className="cartao" aria-labelledby="passo-2">
         <form
           className={estilos.bloco}
@@ -546,7 +568,7 @@ export function Verificador({ locale }: { locale: string }) {
             if (pronto && !semDados && !conferindo && colado.trim() !== "") void conferir(colado);
           }}
         >
-          <h2 id="passo-2">{t("passo2")}</h2>
+          <h2 id="passo-2">{PEDIR_AQUI ? t("passo2") : t("conferirTitulo")}</h2>
           <div className={estilos.campo}>
             <label htmlFor="colado">{t("colar")}</label>
             <textarea id="colado" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
@@ -574,6 +596,7 @@ export function Verificador({ locale }: { locale: string }) {
           </div>
         )}
       </section>
+      )}
 
       {/* O resultado mora sempre dentro desta região: assim o leitor de tela anuncia quando ele chega. */}
       <div aria-live="polite">
@@ -615,22 +638,6 @@ export function Verificador({ locale }: { locale: string }) {
                   })}
                 </p>
               )}
-              {fim.veredito === "sim" && dados && (
-                <dl className={estilos.carimbo}>
-                  {dados.dataISO && (
-                    <div>
-                      <dt>{t("certidao.data")}</dt>
-                      <dd>
-                        {formatarData(dados.dataISO, locale)} <NoRegistro compacto href={registro?.foto} rotulo={tc("noRegistro.data")} />
-                      </dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t("certidao.motivo")}</dt>
-                    <dd>{tc(`motivo.${dados.motivo}`)}</dd>
-                  </div>
-                </dl>
-              )}
               {fim.veredito === "nao" && (
                 <>
                   <p className={estilos.frase}>{t.rich("naoConfirmado", { marca })}</p>
@@ -655,33 +662,6 @@ export function Verificador({ locale }: { locale: string }) {
               </p>
             ))}
 
-            {conferido && registro && dados && (
-              <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
-                <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
-                <p className={estilos.suave}>{t("registro.explicacao")}</p>
-                <ul className={estilos.lista}>
-                  {/* O mesmo atalho de toda a tela (ícone da lupa com ✓), com o texto longo que quebra a linha. */}
-                  <li data-link="foto">
-                    <NoRegistro
-                      href={registro.foto}
-                      rotulo={t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
-                      className={estilos.registroLongo}
-                    />
-                  </li>
-                  <li data-link="preco">
-                    <NoRegistro href={registro.preco} rotulo={t("registro.preco")} className={estilos.registroLongo} />
-                  </li>
-                  <li data-link="codigo">
-                    <NoRegistro href={registro.codigo} rotulo={t("registro.codigo")} className={estilos.registroLongo} />
-                  </li>
-                  <li>
-                    <a href={registro.arquivoDaFoto} download data-link="arquivo">
-                      {t("registro.arquivo")}
-                    </a>
-                  </li>
-                </ul>
-              </section>
-            )}
 
             {conferido && (
               <details className={estilos.detalhes}>
@@ -748,7 +728,33 @@ export function Verificador({ locale }: { locale: string }) {
                       {t("comoFunciona.auditar")}
                     </a>
                   </p>
-                  {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
+                  {registro && dados && (
+                    <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
+                      <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
+                      <p className={estilos.suave}>{t("registro.explicacao")}</p>
+                      <ul className={estilos.lista}>
+                        {/* O mesmo atalho de toda a tela (ícone da lupa com ✓), com o texto longo que quebra a linha. */}
+                        <li data-link="foto">
+                          <NoRegistro
+                            href={registro.foto}
+                            rotulo={t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                            className={estilos.registroLongo}
+                          />
+                        </li>
+                        <li data-link="preco">
+                          <NoRegistro href={registro.preco} rotulo={t("registro.preco")} className={estilos.registroLongo} />
+                        </li>
+                        <li data-link="codigo">
+                          <NoRegistro href={registro.codigo} rotulo={t("registro.codigo")} className={estilos.registroLongo} />
+                        </li>
+                        <li>
+                          <a href={registro.arquivoDaFoto} download data-link="arquivo">
+                            {t("registro.arquivo")}
+                          </a>
+                        </li>
+                      </ul>
+                    </section>
+                  )}
                 </div>
               </details>
             )}
@@ -757,6 +763,18 @@ export function Verificador({ locale }: { locale: string }) {
       </div>
 
       {conferido && conferido.veredito !== "indeterminado" && <NaoMostra />}
+      {/* Com o resultado na tela, o campo de colar sai; para conferir outro, a página volta limpa. */}
+      {fim && (
+        <p>
+          <a href={`/${locale}/verificar`}>{tcomum("conferirOutro")}</a>
+        </p>
+      )}
+      {/* O pedido mora em /pedir. <a> comum (ADR 0011). */}
+      {!PEDIR_AQUI && !conferido && (
+        <p className={estilos.suave}>
+          {t("pedirAqui")} <a href={`/${locale}/pedir`}>{t("pedirAquiLink")}</a>
+        </p>
+      )}
     </div>
   );
 }

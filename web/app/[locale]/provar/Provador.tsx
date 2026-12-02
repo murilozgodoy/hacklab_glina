@@ -7,15 +7,17 @@
 // Tela principal sem palavra técnica (seção 4.2).
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { CodigoFalha, Contato, DadosDaConferencia, Pedido } from "@hacklab/nucleo";
+import type { CodigoFalha, Contato, DadosDaConferencia, Motivo, Pedido } from "@hacklab/nucleo";
+import { valorDoPedido } from "../verificar/valor";
 import { AtalhosDoPedido, CampoDeCodigo, ConversaoDoPedido, NaoMostra } from "@/components/Comprovante";
 import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaIntl } from "@/lib/formatos";
-import { useIsolamento } from "@/lib/isolamento";
+import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
+import { Palco } from "@/components/Palco";
 
 type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
@@ -76,9 +78,11 @@ function levarAte(seletor: string) {
 export function Provador({ locale }: { locale: string }) {
   const t = useTranslations("provar");
   const tc = useTranslations("comprovante");
+  const tcomum = useTranslations("comum");
   const tm = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
+  const demorou = useDemorou(pronto);
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
   // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
@@ -100,6 +104,9 @@ export function Provador({ locale }: { locale: string }) {
   const [pedidosDaqui, setPedidosDaqui] = useState<{ pedido: Pedido; codigo: string }[]>([]);
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
   const [simulando, setSimulando] = useState(false);
+  // Comprovante sem pedido (02/12): a própria pessoa escolhe o motivo e o valor mínimo.
+  const [motivoProprio, setMotivoProprio] = useState<Motivo>("ALUGUEL");
+  const [valorProprio, setValorProprio] = useState("60000");
   const [podeGuardar, setPodeGuardar] = useState(false);
   useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
@@ -228,9 +235,10 @@ export function Provador({ locale }: { locale: string }) {
         setFalha("VALOR_AUSENTE");
         return;
       }
+      const valorBRL6 = valorDoPedido(valorProprio, locale) ?? VALOR_DE_EXEMPLO_BRL6;
       const pedido = await nucleo.criarPedido({
-        motivo: "ALUGUEL",
-        valorBRL6: VALOR_DE_EXEMPLO_BRL6,
+        motivo: motivoProprio,
+        valorBRL6,
         snapshotId: foto,
         valor: publicado,
       });
@@ -363,17 +371,30 @@ export function Provador({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="explicando">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       {/* Linha de estado com a mesma altura antes e depois de pronta: a página não pula. */}
       {semDados ? (
         <p role="alert" className="caixa-aviso" data-campo="sem-dados">
           <span>{tc("semDados")}</span>
         </p>
       ) : (
-        <p role="status" className={pronto ? estilos.estado : "carregando"}>
+        // Pronto não precisa de frase: só a espera é dita. O leitor de tela ouve os dois.
+        <p role="status" className={pronto ? "so-leitor" : "carregando"}>
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
+      )}
+      {!pronto && !semDados && demorou && (
+        <div className="caixa-aviso" role="alert" data-campo="demorou">
+          <p>{tcomum("demorou")}</p>
+          <p>
+            <button type="button" className="botao botao-secundario" onClick={() => location.reload()}>
+              {tcomum("recarregar")}
+            </button>
+          </p>
+        </div>
       )}
       {origem === "desenvolvimento" && (
         <p className="caixa-aviso">
@@ -392,6 +413,27 @@ export function Provador({ locale }: { locale: string }) {
           <div className={estilos.bloco}>
             <h2>{t("simular.titulo")}</h2>
             <p>{t("simular.texto")}</p>
+            <fieldset className={estilos.opcoes}>
+              <legend>{t("simular.motivo")}</legend>
+              {(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"] as const).map((m) => (
+                <label key={m} className="escolha">
+                  <input
+                    type="radio"
+                    name="motivo-proprio"
+                    checked={motivoProprio === m}
+                    onChange={() => {
+                      setMotivoProprio(m);
+                      setValorProprio(m === "INVESTIDOR_QUALIFICADO" ? "1000000" : "60000");
+                    }}
+                  />
+                  {tc(`motivo.${m}`)}
+                </label>
+              ))}
+            </fieldset>
+            <div className={estilos.campo}>
+              <label htmlFor="valor-proprio">{t("simular.valor")}</label>
+              <input id="valor-proprio" inputMode="decimal" autoComplete="off" value={valorProprio} onChange={(e) => setValorProprio(e.target.value)} />
+            </div>
             <p className={estilos.acao}>
               <button
                 type="button"
@@ -413,7 +455,7 @@ export function Provador({ locale }: { locale: string }) {
       )}
 
       {!aberto && (
-        <section className="cartao">
+        <section className="cartao" data-campo="colar-pedido">
           <h2>{t("jaRecebeu")}</h2>
           <form
             className={estilos.bloco}
@@ -422,7 +464,6 @@ export function Provador({ locale }: { locale: string }) {
               if (pronto && !semDados && colado.trim() !== "") void abrirPedido(colado);
             }}
           >
-            <p>{t("semPedido")}</p>
             <div className={estilos.campo}>
               <label htmlFor="pedido">{t("colarPedido")}</label>
               <textarea id="pedido" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
@@ -462,10 +503,6 @@ export function Provador({ locale }: { locale: string }) {
               ))}
             </div>
           )}
-          {/* <a> comum: /verificar precisa carregar o documento de novo (ADR 0011). */}
-          <p>
-            <a href={`/${locale}/verificar`}>{t("criarPedido")}</a>
-          </p>
         </section>
       )}
 
@@ -486,6 +523,9 @@ export function Provador({ locale }: { locale: string }) {
                 motivo: tc(`motivo.${aberto.dados.motivo}`),
               })}
             </p>
+            {/* Conta, atalhos para o registro e grupo de anonimato: a um toque, para quem quer conferir. */}
+            <details className={estilos.detalhes}>
+              <summary>{tcomum("comoFunciona")}</summary>
             {aberto.dados.minimo !== null &&
               aberto.dados.precoCotaUSD6 !== null &&
               aberto.dados.cambioBRLporUSD6 !== null &&
@@ -501,8 +541,9 @@ export function Provador({ locale }: { locale: string }) {
                 />
               )}
             <AtalhosDoPedido foto={registro?.foto} preco={registro?.preco} />
+            </details>
             {grupo !== null && (
-              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.suave}>
+              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.soLeitor}>
                 <span>
                   {t("grupo", { n: grupo })}
                   {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
@@ -558,8 +599,7 @@ export function Provador({ locale }: { locale: string }) {
                     </label>
                   ))}
                 </fieldset>
-                <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
-                <p className={estilos.acao}>
+                <p className={estilos.acao} data-campo="gerar">
                   <button
                     type="button"
                     className="botao botao-primario"
@@ -599,11 +639,6 @@ export function Provador({ locale }: { locale: string }) {
             <div className={estilos.bloco}>
               <h2>{t("pronto")}</h2>
               <p>{t("prontoExplicacao")}</p>
-              {dataDoPedido && (
-                <p>
-                  <NoRegistro href={registro?.foto} rotulo={tc("noRegistro.dataUsada", { data: dataDoPedido })} className={estilos.registroLongo} />
-                </p>
-              )}
               {/* Volta para quem pediu, pelo canal que veio no link. <a> comuns: quem envia é a própria pessoa. */}
               <h3>{t("responder.titulo")}</h3>
               <p className={estilos.acao}>
@@ -634,7 +669,6 @@ export function Provador({ locale }: { locale: string }) {
                   <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
                 </div>
               </details>
-              <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { tempo: formatarSegundos(feito.ms, locale) })}</p>
             </div>
           </section>
         )}

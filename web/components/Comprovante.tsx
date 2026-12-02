@@ -11,14 +11,15 @@ import estilos from "./comprovante.module.css";
 export function NaoMostra() {
   const t = useTranslations("comprovante.naoMostra");
   return (
-    <section className="cartao" aria-labelledby="nao-mostra">
-      <h2 id="nao-mostra">{t("titulo")}</h2>
+    // Recolhido (02/12): a lista continua a um toque, sem empurrar o resultado para baixo.
+    <details className={estilos.detalhes} aria-labelledby="nao-mostra">
+      <summary id="nao-mostra">{t("titulo")}</summary>
       <ul className={estilos.lista}>
         {(["lastro", "pagamento", "renda", "foraDoFundo", "pessoa", "preco", "variosPedidos"] as const).map((item) => (
           <li key={item}>{t(item)}</li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }
 

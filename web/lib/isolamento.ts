@@ -58,3 +58,21 @@ export function useIsolamento(): EstadoIsolamento {
   }, []);
   return estado;
 }
+
+/**
+ * Se a tela continua "preparando" depois de alguns segundos (primeira compilação no modo de
+ * desenvolvimento, rede lenta, script bloqueado), a pessoa precisa de uma saída: a tela mostra
+ * um aviso com "Recarregar a página" em vez de girar para sempre.
+ */
+export function useDemorou(pronto: boolean, ms = 10_000): boolean {
+  const [demorou, setDemorou] = useState(false);
+  useEffect(() => {
+    if (pronto) {
+      setDemorou(false);
+      return;
+    }
+    const id = setTimeout(() => setDemorou(true), ms);
+    return () => clearTimeout(id);
+  }, [pronto, ms]);
+  return demorou;
+}
