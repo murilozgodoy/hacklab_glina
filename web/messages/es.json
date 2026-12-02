@@ -42,7 +42,9 @@
       "entrarDica": "4 pasos, cerca de 1 minuto",
       "fora": "¿Aún no recibiste una solicitud?",
       "foraLink": "Ve la demostración completa"
-    }
+    },
+    "demorou": "Preparar el cálculo está tardando más de lo normal.",
+    "recarregar": "Recargar la página"
   },
   "provar": {
     "titulo": "Comprobar mi patrimonio sin mostrar mi extracto",

@@ -42,7 +42,9 @@
       "entrarDica": "4 steps, about 1 minute",
       "fora": "Haven't received a request yet?",
       "foraLink": "See the full demo"
-    }
+    },
+    "demorou": "Getting ready is taking longer than usual.",
+    "recarregar": "Reload the page"
   },
   "provar": {
     "titulo": "Prove my assets without showing my statement",

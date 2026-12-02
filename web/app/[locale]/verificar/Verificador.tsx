@@ -15,7 +15,7 @@ import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, podeGuardarNesteNavegador, ehSemDados, obterDados, type OrigemDosDados } from "@/lib/dados";
 import { cotasInteirasDoPedido, extrairCodigo, formatarData, formatarReais, formatarSegundos, formatarUnidades } from "@/lib/formatos";
-import { useIsolamento } from "@/lib/isolamento";
+import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { ecoDoValor, valorDoPedido } from "./valor";
 
@@ -112,8 +112,10 @@ function levarAte(seletor: string) {
 export function Verificador({ locale }: { locale: string }) {
   const t = useTranslations("verificar");
   const tc = useTranslations("comprovante");
+  const tcomum = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
+  const demorou = useDemorou(pronto);
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
   // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
@@ -383,6 +385,16 @@ export function Verificador({ locale }: { locale: string }) {
         <p role="status" className={pronto ? "so-leitor" : "carregando"}>
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
+      )}
+      {!pronto && !semDados && demorou && (
+        <div className="caixa-aviso" role="alert" data-campo="demorou">
+          <p>{tcomum("demorou")}</p>
+          <p>
+            <button type="button" className="botao botao-secundario" onClick={() => location.reload()}>
+              {tcomum("recarregar")}
+            </button>
+          </p>
+        </div>
       )}
       {origem === "desenvolvimento" && (
         <p className="caixa-aviso">

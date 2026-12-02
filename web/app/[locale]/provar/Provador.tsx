@@ -13,8 +13,7 @@ import { NoRegistro } from "@/components/NoRegistro";
 import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, podeGuardarNesteNavegador, obterDados, type Exemplo, type OrigemDosDados } from "@/lib/dados";
 import { extrairCodigo, formatarData, formatarReais, formatarSegundos, idiomaIntl } from "@/lib/formatos";
-import { useIsolamento } from "@/lib/isolamento";
-import { emDemonstracao } from "@/lib/demo";
+import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 
@@ -81,6 +80,7 @@ export function Provador({ locale }: { locale: string }) {
   const tm = useTranslations("comum");
   const isolamento = useIsolamento();
   const pronto = isolamento === "isolado" || isolamento === "sem-isolamento";
+  const demorou = useDemorou(pronto);
 
   const [origem, setOrigem] = useState<OrigemDosDados | null>(null);
   // Produção sem contratos publicados: a tela diz isso e não oferece nada (nunca dado fictício).
@@ -103,9 +103,6 @@ export function Provador({ locale }: { locale: string }) {
   // Atalho da demonstração: um pedido de exemplo (aluguel, R$ 60 mil) feito aqui mesmo, com um toque.
   const [simulando, setSimulando] = useState(false);
   const [podeGuardar, setPodeGuardar] = useState(false);
-  // O pedido de exemplo só aparece no modo demonstração (TrilhoDemo): fora dele, a tela é só do produto.
-  const [demo, setDemo] = useState(false);
-  useEffect(() => setDemo(emDemonstracao()), []);
   useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
   const [etapa, setEtapa] = useState<EtapaMotor | null>(null);
@@ -381,6 +378,16 @@ export function Provador({ locale }: { locale: string }) {
           {pronto ? t("estadoPronto") : t("estadoPreparando")}
         </p>
       )}
+      {!pronto && !semDados && demorou && (
+        <div className="caixa-aviso" role="alert" data-campo="demorou">
+          <p>{tcomum("demorou")}</p>
+          <p>
+            <button type="button" className="botao botao-secundario" onClick={() => location.reload()}>
+              {tcomum("recarregar")}
+            </button>
+          </p>
+        </div>
+      )}
       {origem === "desenvolvimento" && (
         <p className="caixa-aviso">
           <span>{tc("dadosDeDesenvolvimento")}</span>
@@ -393,7 +400,7 @@ export function Provador({ locale }: { locale: string }) {
       )}
 
       {/* O pedido de exemplo precisa ficar guardado para quem confere achar: sem isso, não é oferecido. */}
-      {!aberto && !semDados && podeGuardar && demo && (
+      {!aberto && !semDados && podeGuardar && (
         <section className="cartao" data-campo="simular">
           <div className={estilos.bloco}>
             <h2>{t("simular.titulo")}</h2>
@@ -467,13 +474,6 @@ export function Provador({ locale }: { locale: string }) {
                 </p>
               ))}
             </div>
-          )}
-          {/* Sem pedido, o caminho é a demonstração guiada. <a> comum (ADR 0011). */}
-          {!demo && (
-            <p>
-              {tcomum("demo.fora")}{" "}
-              <a href={`/${locale}/cota?demo=1${exemplos?.[0] ? `&carteira=${exemplos[0].carteira}` : ""}`}>{tcomum("demo.foraLink")}</a>
-            </p>
           )}
         </section>
       )}

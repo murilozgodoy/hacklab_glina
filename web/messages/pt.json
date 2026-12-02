@@ -42,7 +42,9 @@
       "entrarDica": "4 passos, cerca de 1 minuto",
       "fora": "Ainda não recebeu um pedido?",
       "foraLink": "Veja a demonstração completa"
-    }
+    },
+    "demorou": "Está demorando mais que o normal para preparar o cálculo.",
+    "recarregar": "Recarregar a página"
   },
   "provar": {
     "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
