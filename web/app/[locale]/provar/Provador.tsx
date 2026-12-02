@@ -438,7 +438,6 @@ export function Provador({ locale }: { locale: string }) {
               if (pronto && !semDados && colado.trim() !== "") void abrirPedido(colado);
             }}
           >
-            <p>{t("semPedido")}</p>
             <div className={estilos.campo}>
               <label htmlFor="pedido">{t("colarPedido")}</label>
               <textarea id="pedido" className={`${estilos.texto} ${estilos.codigo}`} value={colado} onChange={(evento) => setColado(evento.target.value)} />
@@ -498,6 +497,9 @@ export function Provador({ locale }: { locale: string }) {
                 motivo: tc(`motivo.${aberto.dados.motivo}`),
               })}
             </p>
+            {/* Conta, atalhos para o registro e grupo de anonimato: a um toque, para quem quer conferir. */}
+            <details className={estilos.detalhes}>
+              <summary>{tcomum("comoFunciona")}</summary>
             {aberto.dados.minimo !== null &&
               aberto.dados.precoCotaUSD6 !== null &&
               aberto.dados.cambioBRLporUSD6 !== null &&
@@ -513,8 +515,9 @@ export function Provador({ locale }: { locale: string }) {
                 />
               )}
             <AtalhosDoPedido foto={registro?.foto} preco={registro?.preco} />
+            </details>
             {grupo !== null && (
-              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.suave}>
+              <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.soLeitor}>
                 <span>
                   {t("grupo", { n: grupo })}
                   {grupo < 5 && <strong> {t("grupoPequeno")}</strong>}
@@ -570,7 +573,6 @@ export function Provador({ locale }: { locale: string }) {
                     </label>
                   ))}
                 </fieldset>
-                <p className={estilos.suave}>{t("escolhaExplicacao")}</p>
                 <p className={estilos.acao} data-campo="gerar">
                   <button
                     type="button"
@@ -611,11 +613,6 @@ export function Provador({ locale }: { locale: string }) {
             <div className={estilos.bloco}>
               <h2>{t("pronto")}</h2>
               <p>{t("prontoExplicacao")}</p>
-              {dataDoPedido && (
-                <p>
-                  <NoRegistro href={registro?.foto} rotulo={tc("noRegistro.dataUsada", { data: dataDoPedido })} className={estilos.registroLongo} />
-                </p>
-              )}
               {/* Volta para quem pediu, pelo canal que veio no link. <a> comuns: quem envia é a própria pessoa. */}
               <h3>{t("responder.titulo")}</h3>
               <p className={estilos.acao}>
@@ -646,7 +643,6 @@ export function Provador({ locale }: { locale: string }) {
                   <CampoDeCodigo id="texto-do-comprovante" rotulo={t("comprovante")} valor={feito.codigo} />
                 </div>
               </details>
-              <p className={estilos.suave}>{feito.ms === null ? t("tempoSemMedida") : t("tempo", { tempo: formatarSegundos(feito.ms, locale) })}</p>
             </div>
           </section>
         )}

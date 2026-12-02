@@ -44,19 +44,21 @@
       "foraLink": "Veja a demonstração completa"
     },
     "demorou": "Está demorando mais que o normal para preparar o cálculo.",
-    "recarregar": "Recarregar a página"
+    "recarregar": "Recarregar a página",
+    "conferirOutro": "Conferir outro comprovante",
+    "comoFunciona": "Como isso funciona?"
   },
   "provar": {
-    "titulo": "Comprovar meu patrimônio sem mostrar meu extrato",
-    "explicacao": "Você comprova que tem pelo menos um valor em cotas. Quem pediu não vê sua carteira, seu saldo exato nem seu histórico. Tudo é calculado neste aparelho.",
+    "titulo": "Comprovar patrimônio",
+    "explicacao": "Quem pediu vê só a confirmação. Seu extrato fica com você.",
     "simular": {
-      "titulo": "Ainda não recebeu um pedido?",
-      "texto": "Veja como funciona com um pedido de exemplo: uma imobiliária pedindo que você comprove pelo menos R$ 60.000 em cotas para alugar um imóvel.",
-      "botao": "Usar um pedido de exemplo",
+      "titulo": "Testar agora, sem pedido",
+      "texto": "Escolha uma conta de exemplo e gere um comprovante de pelo menos R$ 60.000. Tudo acontece neste aparelho.",
+      "botao": "Testar agora",
       "abrindo": "Preparando o pedido de exemplo…"
     },
     "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
-    "jaRecebeu": "Já recebeu um pedido?",
+    "jaRecebeu": "Recebeu um pedido? Cole o link aqui.",
     "colarPedido": "Link ou código do pedido",
     "abrirPedido": "Abrir pedido",
     "criarPedido": "Não tem um pedido? Crie um para testar.",
@@ -115,8 +117,8 @@
     "vencido": "Este pedido venceu em {data}. Peça um novo a quem pediu."
   },
   "verificar": {
-    "titulo": "Conferir um comprovante",
-    "explicacao": "Confira o comprovante que alguém mandou para você. Você vê só a confirmação: não vê a carteira, o saldo nem o histórico da pessoa.",
+    "titulo": "Conferir comprovante",
+    "explicacao": "Cole o link que você recebeu. Você vê só a confirmação.",
     "passo1": "1. Faça o pedido",
     "motivo": "Para que é o comprovante?",
     "valor": "Valor em reais",
@@ -205,8 +207,8 @@
     "conferirTitulo": "Confira o comprovante"
   },
   "pedir": {
-    "titulo": "Pedir um comprovante",
-    "explicacao": "Peça a alguém que comprove um patrimônio mínimo em cotas, sem que a pessoa precise mostrar o extrato. Você recebe só a confirmação: não vê a carteira, o saldo nem o histórico dela.",
+    "titulo": "Pedir comprovante",
+    "explicacao": "Peça a alguém que mostre que tem pelo menos um valor em cotas. Você recebe só a confirmação.",
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
     "passo1": "1. O que você precisa confirmar?",
     "valor": "Valor mínimo em reais",

@@ -44,19 +44,21 @@
       "foraLink": "See the full demo"
     },
     "demorou": "Getting ready is taking longer than usual.",
-    "recarregar": "Reload the page"
+    "recarregar": "Reload the page",
+    "conferirOutro": "Check another certificate",
+    "comoFunciona": "How does this work?"
   },
   "provar": {
-    "titulo": "Prove my assets without showing my statement",
-    "explicacao": "You prove that you have at least a certain amount in fund shares. The person who asked does not see your account, your exact balance or your history. Everything is calculated on this device.",
+    "titulo": "Prove my assets",
+    "explicacao": "The requester sees only the confirmation. Your statement stays with you.",
     "simular": {
-      "titulo": "Haven't received a request yet?",
-      "texto": "See how it works with a sample request: a rental agency asking you to show at least R$ 60,000 in fund shares to rent a home.",
-      "botao": "Use a sample request",
+      "titulo": "Try it now, no request needed",
+      "texto": "Pick an example account and create a certificate for at least R$ 60,000. Everything happens on this device.",
+      "botao": "Try it now",
       "abrindo": "Preparing the sample request…"
     },
     "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
-    "jaRecebeu": "Already received a request?",
+    "jaRecebeu": "Got a request? Paste the link here.",
     "colarPedido": "Request link or code",
     "abrirPedido": "Open request",
     "criarPedido": "Don't have a request? Create one to try it out.",
@@ -116,7 +118,7 @@
   },
   "verificar": {
     "titulo": "Check a certificate",
-    "explicacao": "Check the certificate someone sent you. You see only the confirmation: not the account, the balance or the history.",
+    "explicacao": "Paste the link you received. You see only the confirmation.",
     "passo1": "1. Make the request",
     "motivo": "What is the certificate for?",
     "valor": "Amount in reais",
@@ -206,7 +208,7 @@
   },
   "pedir": {
     "titulo": "Request a certificate",
-    "explicacao": "Ask someone to prove a minimum amount of fund shares without showing their statement. You only receive the confirmation: you do not see their account, balance or history.",
+    "explicacao": "Ask someone to show they have at least an amount in fund shares. You receive only the confirmation.",
     "estadoPronto": "Ready. The check happens on this device.",
     "passo1": "1. What do you need to confirm?",
     "valor": "Minimum amount in reais",

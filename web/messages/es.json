@@ -44,19 +44,21 @@
       "foraLink": "Ve la demostración completa"
     },
     "demorou": "Preparar el cálculo está tardando más de lo normal.",
-    "recarregar": "Recargar la página"
+    "recarregar": "Recargar la página",
+    "conferirOutro": "Revisar otro comprobante",
+    "comoFunciona": "¿Cómo funciona?"
   },
   "provar": {
-    "titulo": "Comprobar mi patrimonio sin mostrar mi extracto",
-    "explicacao": "Compruebas que tienes al menos un valor en cuotas. Quien lo pidió no ve tu cuenta, tu saldo exacto ni tu historial. Todo se calcula en este dispositivo.",
+    "titulo": "Comprobar patrimonio",
+    "explicacao": "Quien lo pidió ve solo la confirmación. Tu extracto se queda contigo.",
     "simular": {
-      "titulo": "¿Todavía no recibiste una solicitud?",
-      "texto": "Mira cómo funciona con una solicitud de ejemplo: una inmobiliaria que te pide comprobar al menos R$ 60.000 en cuotas para alquilar una vivienda.",
-      "botao": "Usar una solicitud de ejemplo",
+      "titulo": "Probar ahora, sin solicitud",
+      "texto": "Elige una cuenta de ejemplo y genera un comprobante de al menos R$ 60.000. Todo ocurre en este dispositivo.",
+      "botao": "Probar ahora",
       "abrindo": "Preparando la solicitud de ejemplo…"
     },
     "semPedido": "Para comprobar, necesitas una solicitud. Pega aquí el enlace o el código que recibiste.",
-    "jaRecebeu": "¿Ya recibiste una solicitud?",
+    "jaRecebeu": "¿Recibiste una solicitud? Pega el enlace aquí.",
     "colarPedido": "Enlace o código de la solicitud",
     "abrirPedido": "Abrir solicitud",
     "criarPedido": "¿No tienes una solicitud? Crea una para probar.",
@@ -115,8 +117,8 @@
     "vencido": "Esta solicitud venció el {data}. Pide una nueva a quien la envió."
   },
   "verificar": {
-    "titulo": "Revisar un comprobante",
-    "explicacao": "Revisa el comprobante que alguien te envió. Ves solo la confirmación: no la cuenta, el saldo ni el historial de la persona.",
+    "titulo": "Revisar comprobante",
+    "explicacao": "Pega el enlace que recibiste. Ves solo la confirmación.",
     "passo1": "1. Haz la solicitud",
     "motivo": "¿Para qué es el comprobante?",
     "valor": "Valor en reales",
@@ -205,8 +207,8 @@
     "conferirTitulo": "Revisa el comprobante"
   },
   "pedir": {
-    "titulo": "Pedir un comprobante",
-    "explicacao": "Pide a alguien que compruebe un patrimonio mínimo en cuotas, sin que tenga que mostrar su extracto. Tú recibes solo la confirmación: no ves su cuenta, su saldo ni su historial.",
+    "titulo": "Pedir comprobante",
+    "explicacao": "Pide a alguien que muestre que tiene al menos un valor en cuotas. Recibes solo la confirmación.",
     "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
     "passo1": "1. ¿Qué necesitas confirmar?",
     "valor": "Valor mínimo en reales",

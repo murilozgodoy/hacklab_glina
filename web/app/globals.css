@@ -969,24 +969,110 @@ body:has(.trilho) [data-campo="barra-comprovar"] {
  * links, "Entenda este número") se ajusta sozinho. Os selos mantêm as próprias cores.
  */
 .palco {
-  --texto: oklch(0.985 0.006 230);
-  --suave: oklch(0.88 0.035 230);
-  --borda: oklch(1 0 0 / 22%);
-  --borda-forte: oklch(1 0 0 / 40%);
-  --destaque: oklch(0.94 0.04 230);
-  --destaque-fundo: oklch(1 0 0 / 12%);
-  --foco: oklch(0.9 0.12 90);
   position: relative;
-  margin: calc(-1 * var(--e5)) calc(50% - 50vw) var(--e5);
-  background: var(--jeans);
-  color: var(--texto);
-  overflow: hidden;
+  margin: calc(-1 * var(--e5)) calc(50% - 50vw) var(--e4);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
 }
 .palco-dentro {
   position: relative;
   max-width: var(--largura);
   margin: 0 auto;
-  padding: var(--e6) var(--lateral-dir) var(--e6) var(--lateral-esq);
+  padding: var(--e5) var(--lateral-dir) var(--e5) var(--lateral-esq);
+}
+.palco-texto > :last-child {
+  margin-bottom: 0;
+}
+/* a Lina fica no canto de cima, ao lado do título; o título abre espaço para ela */
+.palco-texto > :first-child,
+.palco-texto > :nth-child(2) {
+  padding-right: 96px;
+}
+.palco-grande .palco-texto > :first-child,
+.palco-grande .palco-texto > :nth-child(2) {
+  padding-right: 128px;
+}
+.palco h1,
+.palco p {
+  color: var(--texto);
+}
+.palco-lina {
+  position: absolute;
+  top: var(--e5);
+  right: var(--lateral-dir);
+  width: 84px;
+  height: auto;
+  pointer-events: none;
+}
+.palco-grande .palco-lina {
+  width: 130px;
+  top: var(--e4);
+}
+@media (min-width: 640px) {
+  .palco-texto > :first-child,
+  .palco-texto > :nth-child(2) {
+    padding-right: 140px;
+  }
+  .palco-grande .palco-texto > :first-child,
+  .palco-grande .palco-texto > :nth-child(2) {
+    padding-right: 220px;
+  }
+  .palco-lina {
+    width: 120px;
+  }
+  .palco-grande .palco-lina {
+    width: 200px;
+  }
+}
+/* altura do cabeçalho fixo, para o trilho da demonstração colar logo abaixo dele */
+:root {
+  --altura-cabecalho: 85px;
+}
+@media (min-width: 640px) {
+  :root {
+    --altura-cabecalho: 61px;
+  }
+}
+
+/* selo discreto: só o ✓ (texto para leitor de tela e no title). Ver cota/Selo.tsx. */
+.selo.selo-discreto {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 0;
+}
+.selo.selo-discreto::before {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+/* No modo demonstração o trilho é quem conduz: os atalhos que ele aciona saem da tela, para o
+   mesmo passo não aparecer duas vezes (o trilho continua clicando neles). */
+body:has(.trilho) [data-campo="simular"],
+body:has(.trilho) [data-campo="colar-pedido"],
+body:has(.trilho) [data-campo="duas-partes"],
+body:has(.trilho) [data-campo="barra-comprovar"] {
+  display: none !important;
+}
+
+/* ---------- Lina conduz (02/12) ----------
+ * O palco é o topo de cada tela: bloco sólido do jeans da Lina, de borda a borda, com a Lina
+ * ao lado da resposta. Dentro dele os tokens viram claros, então qualquer componente (números,
+ * links, "Entenda este número") se ajusta sozinho. Os selos mantêm as próprias cores.
+ */
+.palco {
+  position: relative;
+  margin: calc(-1 * var(--e5)) calc(50% - 50vw) var(--e4);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+.palco-dentro {
+  position: relative;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: var(--e5) var(--lateral-dir) var(--e5) var(--lateral-esq);
 }
 .palco-texto > :last-child {
   margin-bottom: 0;

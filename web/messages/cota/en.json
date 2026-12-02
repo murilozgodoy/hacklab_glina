@@ -282,7 +282,8 @@
       "naoConfere": "The balance of this account was not confirmed. Until this is resolved, the certificate is not offered.",
       "semCadeado": "This account has not been set up to issue certificates yet. The setup is done once, by the account itself.",
       "bloqueada": "This account is frozen. While the freeze lasts, the certificate is not offered.",
-      "dica": "The recipient sees only the confirmation. Your statement stays with you."
+      "dica": "The recipient sees only the confirmation. Your statement stays with you.",
+      "curto": "Prove my assets"
     },
     "aoVivo": {
       "conferindo": "Checking the network now…",
@@ -346,6 +347,48 @@
       "texto": "Fund contract: {contrato}, on the {rede} test network.",
       "link": "See the contract in the public record"
     },
-    "maisSobre": "More about this account"
+    "maisSobre": "More about this account",
+    "curto": {
+      "emissao": {
+        "recebida": "Shares issued",
+        "semReferencia": "Shares issued",
+        "semMovimentacao": "Issuance not in history"
+      },
+      "transferencia": {
+        "enviada": "Sent to {contraparte}",
+        "recebida": "Received from {contraparte}",
+        "paraSiMesma": "Sent to own account"
+      },
+      "bloqueio": {
+        "comMotivo": "Account frozen",
+        "semMotivo": "Account frozen"
+      },
+      "desbloqueio": {
+        "feito": "Account unfrozen"
+      },
+      "resgate": {
+        "feito": "Redemption",
+        "semMovimentacao": "Redemption not in history"
+      },
+      "tentativa": {
+        "suaCarteiraBloqueada": "Transfer refused: account frozen",
+        "destinoBloqueado": "Transfer refused: recipient frozen",
+        "recebimentoRecusado": "Receipt refused: account frozen",
+        "origemBloqueada": "Receipt refused: sender frozen",
+        "emissaoRecusada": "Issuance refused: account frozen",
+        "resgateRecusado": "Redemption refused: account frozen"
+      },
+      "valor": {
+        "publicado": "Share price: {preco}",
+        "corrigido": "Price corrected: {preco}",
+        "publicadoMenosDeUmReal": "Share price: {preco}",
+        "corrigidoMenosDeUmReal": "Price corrected: {preco}"
+      }
+    },
+    "legenda": "✓ proven on the blockchain · i reported by the manager",
+    "entendaNumeros": "Understand these numbers",
+    "precoDe": "price of {data}",
+    "atencaoResumo": "{n, plural, one {# point of attention} other {# points of attention}}",
+    "toque": "Tap a line to see the details."
   }
 }

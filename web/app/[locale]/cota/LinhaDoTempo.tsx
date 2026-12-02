@@ -54,6 +54,14 @@ function porDia(frases: FraseNaTela[], idioma: string): { dia: string; frases: F
   return grupos;
 }
 
+/** O ícone da linha: entrada, saída, preço publicado ou nada movido. */
+function iconeDe(f: FraseNaTela): "entrada" | "saida" | "preco" | "nada" {
+  if (f.chave.startsWith("evento.valor.")) return "preco";
+  if (f.movimento === "ENTRADA") return "entrada";
+  if (f.movimento === "SAIDA") return "saida";
+  return "nada";
+}
+
 /** "+1.000", "−100" ou "—". O sinal é o caractere de menos de verdade, não o hífen. */
 function quantidadeComSinal(f: FraseNaTela, idioma: string): string {
   const q = f.params["quantidade"];
@@ -75,88 +83,76 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
         <p className={s.tranquilo}>{te("linha.vazia")}</p>
       ) : (
         <>
-          {/* Legenda uma vez só: o ✓ de cada linha é pequeno; o amarelo e o vermelho ficam cheios. */}
+          {/* Legenda uma vez só; a lista vem da mais recente para a mais antiga, como num extrato de banco. */}
           <p className={s.secaoIntro}>
-            {te("linha.intro")} {te("linha.comprovadoTudo")}
+            {te("legenda")} · {te("toque")}
           </p>
-          {porDia(frases, idioma).map((grupo) => (
+          {porDia([...frases].reverse(), idioma).map((grupo) => (
             <section key={grupo.dia || "sem-data"} className={s.dia} aria-label={grupo.dia || undefined}>
               {grupo.dia && <h3 className={s.diaTitulo}>{grupo.dia}</h3>}
               <ol className={s.movimentos}>
                 {grupo.frases.map((f) => (
                   <li key={f.eventoId} id={`evento-${f.eventoId}`} className={s.mov}>
-                    <div className={s.movLinha}>
-                      <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
-                      {/* A frase já diz a quantidade; a coluna é só para o olho, como num extrato. */}
-                      <p className={s.movValor} aria-hidden="true">
-                        {f.params["valorPosicao"] !== undefined ? (
-                          <span className={`${s.qtd} ${s.qtdNENHUM}`}>
-                            {te("linha.posicao", { valor: paramsDaFrase(f.params, idioma)["valorPosicao"]! })}
+                    {/* A linha inteira é o toque: título curto, hora e marca do selo; o valor à direita.
+                        A frase completa, os complementos, a Lina e o registro original abrem embaixo. */}
+                    <details className={s.movDetalhes}>
+                      <summary className={s.movResumo}>
+                        <span className={s.movIcone} data-tipo={iconeDe(f)} aria-hidden="true" />
+                        <span className={s.movMeio}>
+                          <span className={s.movTitulo}>{t(`extrato.curto.${f.chave.slice("evento.".length)}`, paramsDaFrase(f.params, idioma))}</span>
+                          <span className={s.movSub}>
+                            {f.params["dataHora"] && <time dateTime={f.params["dataHora"]}>{horaDe(f.params["dataHora"], idioma)}</time>}
+                            <Selo selo={f.selo} discreto />
+                            {f.complementos
+                              ?.filter((c) => c.selo !== f.selo)
+                              .map((c) => <Selo key={c.chave} selo={c.selo} discreto />)}
+                            {!f.confirmada && <span className={s.pendente}>{te("linha.aguardando")}</span>}
                           </span>
-                        ) : (
-                          <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""} ${f.movimento === "ENTRADA" ? s.qtdEntrada : ""}`}>
-                            {quantidadeComSinal(f, idioma)}
-                          </span>
-                        )}
-                        {f.params["saldoDepois"] !== undefined && (
-                          <span className={s.saldoApos}>
-                            {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    {/* Uma linha só: hora, selo, dicas dos complementos e a evidência original a um clique. */}
-                    <div className={s.movSelo}>
-                      {f.params["dataHora"] && (
-                        <time className={s.movHora} dateTime={f.params["dataHora"]}>
-                          {horaDe(f.params["dataHora"], idioma)}
-                        </time>
-                      )}
-                      <Selo selo={f.selo} discreto />
-                      {f.complementos
-                        ?.filter((c) => c.selo !== f.selo)
-                        .map((c, i) => {
-                          const id = `dica-${f.eventoId.replace(/[^a-zA-Z0-9]/g, "")}-${i}`;
-                          return (
-                            <span key={c.chave} className={s.dica} data-complemento={c.selo}>
-                              <button type="button" className={s.dicaBotao} aria-describedby={id}>
-                                <Selo selo={c.selo} />
-                              </button>
-                              <span id={id} role="tooltip" className={s.dicaTexto}>
-                                {t(c.chave, paramsDaFrase(c.params, idioma))}
-                              </span>
-                            </span>
-                          );
-                        })}
-                      {!f.confirmada && (
-                        <span className={s.pendente} title={te("linha.aguardandoExplica")}>
-                          {te("linha.aguardando")}
                         </span>
-                      )}
-                      <NoRegistro href={f.linkProva} rotulo={te("linha.registro")} className={s.movRegistro} />
-                      {f.anomalias.map((id) => (
-                        <a key={id} href={`#atencao-${id}`} className={s.alerta}>
-                          {te("linha.verAtencao")}
-                        </a>
-                      ))}
-                    </div>
-                    {/* O resto abre no toque: complementos com o mesmo selo, notas, a Lina e o registro bruto. */}
-                    <details className={s.detalhesMov}>
-                      <summary>{te("verDetalhes")}</summary>
-                      {f.complementos
-                        ?.filter((c) => c.selo === f.selo)
-                        .map((c) => (
+                        <span className={s.movValor}>
+                          {f.params["valorPosicao"] !== undefined ? (
+                            <span className={`${s.qtd} ${s.qtdNENHUM}`}>
+                              {te("linha.posicao", { valor: paramsDaFrase(f.params, idioma)["valorPosicao"]! })}
+                            </span>
+                          ) : (
+                            <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""} ${f.movimento === "ENTRADA" ? s.qtdEntrada : ""}`}>
+                              {quantidadeComSinal(f, idioma)}
+                            </span>
+                          )}
+                          {f.params["saldoDepois"] !== undefined && (
+                            <span className={s.saldoApos}>
+                              {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
+                            </span>
+                          )}
+                        </span>
+                      </summary>
+                      <div className={s.movAberto}>
+                        <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
+                        <p className={s.movSelos}>
+                          <Selo selo={f.selo} />
+                        </p>
+                        {f.complementos?.map((c) => (
                           <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
-                            {t(c.chave, paramsDaFrase(c.params, idioma))}
+                            <Selo selo={c.selo} discreto /> {t(c.chave, paramsDaFrase(c.params, idioma))}
                           </p>
                         ))}
-                      {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
-                      {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
-                      <LinaExplica chave={f.chave} />
-                      <p className={s.movNota}>
-                        {te(f.chave.startsWith("evento.valor.") ? "bruto.explicaValor" : "bruto.explica")}
-                      </p>
-                      <TabelaBruta frase={f} />
+                        {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
+                        {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
+                        <NoRegistro href={f.linkProva} rotulo={te("linha.verRegistro")} />
+                        {f.anomalias.map((id) => (
+                          <a key={id} href={`#atencao-${id}`} className={s.alerta}>
+                            {te("linha.verAtencao")}
+                          </a>
+                        ))}
+                        <LinaExplica chave={f.chave} />
+                        <details className={s.bruto}>
+                          <summary>{te("verDetalhes")}</summary>
+                          <p className={s.movNota}>
+                            {te(f.chave.startsWith("evento.valor.") ? "bruto.explicaValor" : "bruto.explica")}
+                          </p>
+                          <TabelaBruta frase={f} />
+                        </details>
+                      </div>
                     </details>
                   </li>
                 ))}

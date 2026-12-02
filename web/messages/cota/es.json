@@ -282,7 +282,8 @@
       "naoConfere": "El saldo de esta cuenta no se confirmó. Mientras eso no se resuelva, no se ofrece el comprobante.",
       "semCadeado": "Esta cuenta todavía no está preparada para emitir comprobantes. La preparación se hace una sola vez, desde la propia cuenta.",
       "bloqueada": "Esta cuenta está bloqueada. Mientras dure el bloqueo, no se ofrece el comprobante.",
-      "dica": "Quien lo recibe solo ve la confirmación. Tu extracto se queda contigo."
+      "dica": "Quien lo recibe solo ve la confirmación. Tu extracto se queda contigo.",
+      "curto": "Comprobar patrimonio"
     },
     "aoVivo": {
       "conferindo": "Revisando ahora en la red…",
@@ -346,6 +347,48 @@
       "texto": "Contrato del fondo: {contrato}, en la red de prueba {rede}.",
       "link": "Ver el contrato en el registro público"
     },
-    "maisSobre": "Más sobre esta cuenta"
+    "maisSobre": "Más sobre esta cuenta",
+    "curto": {
+      "emissao": {
+        "recebida": "Emisión de cuotas",
+        "semReferencia": "Emisión de cuotas",
+        "semMovimentacao": "Emisión sin entrada en el historial"
+      },
+      "transferencia": {
+        "enviada": "Enviaste a {contraparte}",
+        "recebida": "Recibiste de {contraparte}",
+        "paraSiMesma": "Enviaste a tu propia cuenta"
+      },
+      "bloqueio": {
+        "comMotivo": "Cuenta bloqueada",
+        "semMotivo": "Cuenta bloqueada"
+      },
+      "desbloqueio": {
+        "feito": "Cuenta desbloqueada"
+      },
+      "resgate": {
+        "feito": "Rescate",
+        "semMovimentacao": "Rescate sin salida en el historial"
+      },
+      "tentativa": {
+        "suaCarteiraBloqueada": "Envío rechazado: cuenta bloqueada",
+        "destinoBloqueado": "Envío rechazado: destino bloqueado",
+        "recebimentoRecusado": "Recepción rechazada: cuenta bloqueada",
+        "origemBloqueada": "Recepción rechazada: origen bloqueado",
+        "emissaoRecusada": "Emisión rechazada: cuenta bloqueada",
+        "resgateRecusado": "Rescate rechazado: cuenta bloqueada"
+      },
+      "valor": {
+        "publicado": "Precio de la cuota: {preco}",
+        "corrigido": "Precio corregido: {preco}",
+        "publicadoMenosDeUmReal": "Precio de la cuota: {preco}",
+        "corrigidoMenosDeUmReal": "Precio corregido: {preco}"
+      }
+    },
+    "legenda": "✓ comprobado en la blockchain · i informado por la gestora",
+    "entendaNumeros": "Entiende estos números",
+    "precoDe": "precio del {data}",
+    "atencaoResumo": "{n, plural, one {# punto de atención} other {# puntos de atención}}",
+    "toque": "Toca una línea para ver los detalles."
   }
 }

@@ -559,6 +559,7 @@ export function Verificador({ locale }: { locale: string }) {
       </section>
       )}
 
+      {!fim && (
       <section className="cartao" aria-labelledby="passo-2">
         <form
           className={estilos.bloco}
@@ -595,6 +596,7 @@ export function Verificador({ locale }: { locale: string }) {
           </div>
         )}
       </section>
+      )}
 
       {/* O resultado mora sempre dentro desta região: assim o leitor de tela anuncia quando ele chega. */}
       <div aria-live="polite">
@@ -636,22 +638,6 @@ export function Verificador({ locale }: { locale: string }) {
                   })}
                 </p>
               )}
-              {fim.veredito === "sim" && dados && (
-                <dl className={estilos.carimbo}>
-                  {dados.dataISO && (
-                    <div>
-                      <dt>{t("certidao.data")}</dt>
-                      <dd>
-                        {formatarData(dados.dataISO, locale)} <NoRegistro compacto href={registro?.foto} rotulo={tc("noRegistro.data")} />
-                      </dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t("certidao.motivo")}</dt>
-                    <dd>{tc(`motivo.${dados.motivo}`)}</dd>
-                  </div>
-                </dl>
-              )}
               {fim.veredito === "nao" && (
                 <>
                   <p className={estilos.frase}>{t.rich("naoConfirmado", { marca })}</p>
@@ -676,33 +662,6 @@ export function Verificador({ locale }: { locale: string }) {
               </p>
             ))}
 
-            {conferido && registro && dados && (
-              <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
-                <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
-                <p className={estilos.suave}>{t("registro.explicacao")}</p>
-                <ul className={estilos.lista}>
-                  {/* O mesmo atalho de toda a tela (ícone da lupa com ✓), com o texto longo que quebra a linha. */}
-                  <li data-link="foto">
-                    <NoRegistro
-                      href={registro.foto}
-                      rotulo={t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
-                      className={estilos.registroLongo}
-                    />
-                  </li>
-                  <li data-link="preco">
-                    <NoRegistro href={registro.preco} rotulo={t("registro.preco")} className={estilos.registroLongo} />
-                  </li>
-                  <li data-link="codigo">
-                    <NoRegistro href={registro.codigo} rotulo={t("registro.codigo")} className={estilos.registroLongo} />
-                  </li>
-                  <li>
-                    <a href={registro.arquivoDaFoto} download data-link="arquivo">
-                      {t("registro.arquivo")}
-                    </a>
-                  </li>
-                </ul>
-              </section>
-            )}
 
             {conferido && (
               <details className={estilos.detalhes}>
@@ -769,7 +728,33 @@ export function Verificador({ locale }: { locale: string }) {
                       {t("comoFunciona.auditar")}
                     </a>
                   </p>
-                  {dados && <p className={estilos.suave}>{t("comoFunciona.auditar", { foto: dados.snapshotId })}</p>}
+                  {registro && dados && (
+                    <section data-campo="registro-publico" aria-labelledby="registro-publico-titulo">
+                      <h3 id="registro-publico-titulo">{t("registro.titulo")}</h3>
+                      <p className={estilos.suave}>{t("registro.explicacao")}</p>
+                      <ul className={estilos.lista}>
+                        {/* O mesmo atalho de toda a tela (ícone da lupa com ✓), com o texto longo que quebra a linha. */}
+                        <li data-link="foto">
+                          <NoRegistro
+                            href={registro.foto}
+                            rotulo={t("registro.foto", { foto: dados.snapshotId, data: dados.dataISO ? formatarData(dados.dataISO, locale) : "" })}
+                            className={estilos.registroLongo}
+                          />
+                        </li>
+                        <li data-link="preco">
+                          <NoRegistro href={registro.preco} rotulo={t("registro.preco")} className={estilos.registroLongo} />
+                        </li>
+                        <li data-link="codigo">
+                          <NoRegistro href={registro.codigo} rotulo={t("registro.codigo")} className={estilos.registroLongo} />
+                        </li>
+                        <li>
+                          <a href={registro.arquivoDaFoto} download data-link="arquivo">
+                            {t("registro.arquivo")}
+                          </a>
+                        </li>
+                      </ul>
+                    </section>
+                  )}
                 </div>
               </details>
             )}
@@ -778,6 +763,12 @@ export function Verificador({ locale }: { locale: string }) {
       </div>
 
       {conferido && conferido.veredito !== "indeterminado" && <NaoMostra />}
+      {/* Com o resultado na tela, o campo de colar sai; para conferir outro, a página volta limpa. */}
+      {fim && (
+        <p>
+          <a href={`/${locale}/verificar`}>{tcomum("conferirOutro")}</a>
+        </p>
+      )}
       {/* O pedido mora em /pedir. <a> comum (ADR 0011). */}
       {!PEDIR_AQUI && !conferido && (
         <p className={estilos.suave}>

@@ -53,7 +53,6 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
                 </span>
                 <div>
                   <h3>{t(`ciclo.passo.${passo}.titulo`)}</h3>
-                  <p>{t(`ciclo.passo.${passo}.texto`)}</p>
                   {exemplo?.frase && (
                     <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${exemplo.frase.eventoId}`}>
                       {t("verNoExtrato")}
