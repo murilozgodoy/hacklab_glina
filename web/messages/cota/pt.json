@@ -163,7 +163,9 @@
       "verAtencao": "Ver o ponto de atenção",
       "vazia": "Nenhuma movimentação no histórico desta carteira.",
       "semMovimento": "Nada foi movido",
-      "posicao": "≈ {valor}"
+      "posicao": "≈ {valor}",
+      "comprovadoTudo": "Cada linha com ✓ está comprovada pela blockchain. Marcas amarelas ou vermelhas pedem atenção.",
+      "registro": "Registro"
     },
     "historico": {
       "titulo": "Histórico do valor da cota",
@@ -250,18 +252,18 @@
     "limites": {
       "titulo": "O que o registro público confirma e o que ele não tem como confirmar",
       "sim": {
-        "titulo": "O registro confirma",
         "1": "que a carteira tem as cotas",
         "2": "por onde as cotas passaram, com data e quantidade",
-        "3": "quem pode emitir e bloquear cotas"
+        "3": "quem pode emitir e bloquear cotas",
+        "titulo": "O registro confirma"
       },
       "nao": {
-        "titulo": "O registro não tem como confirmar",
-        "explica": "Isso não fica gravado no registro público. Não é algo que falta nesta página: para saber, é preciso consultar a gestora e o regulamento do fundo.",
         "1": "se houve pagamento pelas cotas",
         "2": "se os bens do fundo existem ou foram auditados",
         "3": "quanto a cota vai render",
-        "4": "quais são os seus direitos de cotista"
+        "4": "quais são os seus direitos de cotista",
+        "titulo": "O registro não tem como confirmar",
+        "explica": "Isso não fica gravado no registro público. Não é algo que falta nesta página: para saber, é preciso consultar a gestora e o regulamento do fundo."
       }
     },
     "glossario": {
@@ -280,7 +282,8 @@
       "naoConfere": "O saldo desta carteira não foi confirmado. Enquanto isso não for resolvido, o comprovante não é oferecido.",
       "semCadeado": "Esta carteira ainda não foi preparada para emitir comprovantes. A preparação é feita uma vez, pela própria carteira.",
       "bloqueada": "Esta carteira está bloqueada. Enquanto o bloqueio durar, o comprovante não é oferecido.",
-      "dica": "Quem recebe vê só a confirmação. Seu extrato fica com você."
+      "dica": "Quem recebe vê só a confirmação. Seu extrato fica com você.",
+      "curto": "Comprovar patrimônio"
     },
     "aoVivo": {
       "conferindo": "Conferindo agora na rede…",
@@ -343,6 +346,49 @@
     "contrato": {
       "texto": "Contrato do fundo: {contrato}, na rede de teste {rede}.",
       "link": "Ver o contrato no registro público"
-    }
+    },
+    "maisSobre": "Mais sobre esta conta",
+    "curto": {
+      "emissao": {
+        "recebida": "Emissão de cotas",
+        "semReferencia": "Emissão de cotas",
+        "semMovimentacao": "Emissão sem entrada no histórico"
+      },
+      "transferencia": {
+        "enviada": "Enviou para {contraparte}",
+        "recebida": "Recebeu de {contraparte}",
+        "paraSiMesma": "Enviou para a própria carteira"
+      },
+      "bloqueio": {
+        "comMotivo": "Carteira bloqueada",
+        "semMotivo": "Carteira bloqueada"
+      },
+      "desbloqueio": {
+        "feito": "Carteira desbloqueada"
+      },
+      "resgate": {
+        "feito": "Resgate",
+        "semMovimentacao": "Resgate sem saída no histórico"
+      },
+      "tentativa": {
+        "suaCarteiraBloqueada": "Envio recusado: carteira bloqueada",
+        "destinoBloqueado": "Envio recusado: destino bloqueado",
+        "recebimentoRecusado": "Recebimento recusado: carteira bloqueada",
+        "origemBloqueada": "Recebimento recusado: origem bloqueada",
+        "emissaoRecusada": "Emissão recusada: carteira bloqueada",
+        "resgateRecusado": "Resgate recusado: carteira bloqueada"
+      },
+      "valor": {
+        "publicado": "Preço da cota: {preco}",
+        "corrigido": "Preço corrigido: {preco}",
+        "publicadoMenosDeUmReal": "Preço da cota: {preco}",
+        "corrigidoMenosDeUmReal": "Preço corrigido: {preco}"
+      }
+    },
+    "legenda": "✓ comprovado pela blockchain · i informado pela gestora",
+    "entendaNumeros": "Entenda estes números",
+    "precoDe": "preço de {data}",
+    "atencaoResumo": "{n, plural, one {# ponto de atenção} other {# pontos de atenção}}",
+    "toque": "Toque numa linha para ver os detalhes."
   }
 }

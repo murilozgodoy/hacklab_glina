@@ -17,6 +17,7 @@ import { obterMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 import s from "./auditar.module.css";
 import { placarDasTentativas, textoDaTentativa, vistaDaTentativa } from "./vista";
+import { Palco } from "@/components/Palco";
 
 const ORDEM: readonly Tentativa[] = ["SEM_O_SEGREDO", "UMA_LETRA_TROCADA", "OUTRO_PEDIDO", "SALDO_TROCADO_NA_FOTO"];
 
@@ -144,8 +145,10 @@ export function Auditor({ locale }: { locale: string }) {
 
   return (
     <div className={estilos.bloco}>
-      <h1>{t("titulo")}</h1>
-      <p>{t("explicacao")}</p>
+      <Palco pose="alerta">
+        <h1>{t("titulo")}</h1>
+        <p>{t("explicacao")}</p>
+      </Palco>
       <p className={estilos.suave} data-campo="independente">
         {t("independente")} {links && <NoRegistro href={links.codigo} rotulo={t("verContrato")} />}
       </p>

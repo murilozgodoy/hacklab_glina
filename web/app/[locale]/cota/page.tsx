@@ -76,7 +76,7 @@ export default async function Cota({ params, searchParams }: Props) {
 
   return (
     <main id="conteudo" className={s.pagina}>
-      <h1 className={s.titulo}>{t("titulo")}</h1>
+      <h1 className={temResposta ? "so-leitor" : s.titulo}>{t("titulo")}</h1>
       {!temResposta && (
         <>
           <p className={s.intro}>{t("intro")}</p>
@@ -265,39 +265,41 @@ async function ExtratoNaTela({
   return (
     <div className={s.extrato}>
       {/* Conta de exemplo com nome: a pessoa sabe de quem são os números que está vendo. */}
-      {pessoa && (
-        <div className={s.pessoa} data-campo="pessoa">
-          <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
-          <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
-          <p className={s.pessoaAviso}>{t("exemplo.aviso")}</p>
-        </div>
-      )}
-      {/* A resposta primeiro: saldo e valor. */}
-      <Resumo extrato={extrato} idioma={idioma} />
+      {/* Redesenho de 02/12: de quem é a conta, os dois números, os pontos de atenção e a lista. */}
+      <div className={s.topo}>
+        {pessoa && (
+          <div className={s.pessoa} data-campo="pessoa">
+            <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
+            <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
+          </div>
+        )}
+        <Resumo extrato={extrato} idioma={idioma} />
+      </div>
+      <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {extrato.podeComprovar && (
         // O próximo passo, à vista, sem precisar rolar o extrato inteiro. <a> comum (ADR 0011);
         // a carteira vai no fragmento e sem Referer (seção 5.2).
-        <div className={s.atalhoComprovar}>
+        // Caderneta (02/12): o botão fica fixo no pé da tela enquanto a pessoa lê o extrato inteiro.
+        <div className={s.barraComprovar} data-campo="barra-comprovar">
           <a
             className="botao botao-primario"
             href={`/${locale}/provar#carteira=${extrato.carteira}`}
             referrerPolicy="no-referrer"
             rel="noreferrer"
           >
-            {t("comprovar.botao")}
+            {t("comprovar.curto")}
           </a>
           <p className={s.dicaComprovar}>{t("comprovar.dica")}</p>
         </div>
       )}
-      {aoVivo}
-      {busca}
       <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
-      {/* Só existe quando o cache traz o histórico do valor (seção 6.2, historicoValor). */}
-      {extrato.historicoValor && <HistoricoDoValor fotos={extrato.historicoValor} idioma={idioma} />}
-      <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {/* Endereço, origem dos dados e quem pode mexer nas cotas: para quem quer auditar. */}
       <details className={s.recolhido}>
-        <summary>{t("sobre")}</summary>
+        <summary>{t("maisSobre")}</summary>
+        {/* A conferência ao vivo é para quem audita: fica aqui, fora da leitura da Maria. */}
+        {aoVivo}
+        {/* O histórico do valor repete as linhas de preço da lista: fica aqui, para quem audita. */}
+        {extrato.historicoValor && <HistoricoDoValor fotos={extrato.historicoValor} idioma={idioma} />}
         <div className={s.cabecalho}>
           <p className={s.conta}>
             <span className={s.rotulo}>{t("carteira.rotulo")}</span>
@@ -319,6 +321,10 @@ async function ExtratoNaTela({
         {papeis}
       </details>
 
+      {busca}
+
+      {/* Com o botão fixo no pé, o fim do extrato só fala quando não dá para comprovar, e diz por quê. */}
+      {!extrato.podeComprovar && (
       <section className={s.comprovar} aria-labelledby="titulo-comprovar">
         <h2 id="titulo-comprovar">{t("comprovar.titulo")}</h2>
         {extrato.podeComprovar ? (
@@ -342,6 +348,7 @@ async function ExtratoNaTela({
           extrato.semComprovante && <p>{t(semComprovante[extrato.semComprovante])}</p>
         )}
       </section>
+      )}
     </div>
   );
 }
