@@ -2,6 +2,7 @@
 // tela /cota, para o assistente receber exatamente o que a página mostra. Aqui não se calcula nada:
 // os números chegam prontos do núcleo e do extrato.ts.
 import { formatarMoeda6, paramsParaTela } from "@hacklab/nucleo/tradutor";
+import { valorEmBRL6 } from "@hacklab/nucleo";
 import type { Selo } from "@hacklab/nucleo";
 import type { ErroDaFonte } from "@/app/[locale]/cota/dados";
 import {
@@ -67,8 +68,46 @@ export function erroDaFonte(e: Escrita, erro: ErroDaFonte): Bloco {
   return blocoDeErro(e, "erro", e.t(`extrato.erro.${erro}.titulo`), e.t(`extrato.erro.${erro}.texto`));
 }
 
+/**
+ * Cotas em texto exato ("1505.5", como o núcleo escreve com `unidadesParaCotas`) -> unidades mínimas.
+ * Só manipulação de texto e BigInt: nada de ponto flutuante. Texto fora do formato vira `null`.
+ */
+export function cotasEmUnidades(cotas: string, decimals: number): bigint | null {
+  const m = /^(\d+)(?:\.(\d+))?$/.exec(cotas);
+  if (!m || (m[2] ?? "").length > decimals) return null;
+  return BigInt(m[1]!) * 10n ** BigInt(decimals) + BigInt((m[2] ?? "").padEnd(decimals, "0") || "0");
+}
+
+/** O preço em uso no "valor estimado" do extrato: serve para dizer quanto o saldo de cada linha vale por ele. */
+export type PrecoEmUso = { precoCotaUSD6: string; cambioBRLporUSD6: string; dataISO: string; decimals: number };
+
+/**
+ * "Pelo preço publicado para <data>, esse saldo vale cerca de R$ X": a mesma conta do valor estimado
+ * (`valorEmBRL6` do núcleo), em reais inteiros. Não é o valor pago nem o do dia da movimentação.
+ * Sem preço, com saldo ilegível ou valendo menos de R$ 1, não há frase.
+ */
+function saldoEmReais(e: Escrita, saldoEmCotas: string, preco: PrecoEmUso): Item | null {
+  const unidades = cotasEmUnidades(saldoEmCotas, preco.decimals);
+  if (unidades === null || !/^\d+$/.test(preco.precoCotaUSD6) || !/^\d+$/.test(preco.cambioBRLporUSD6)) return null;
+  let brl6: bigint;
+  try {
+    brl6 = valorEmBRL6(unidades, BigInt(preco.precoCotaUSD6), BigInt(preco.cambioBRLporUSD6));
+  } catch {
+    return null;
+  }
+  if (brl6 < 1_000_000n) return null;
+  return comSelo(
+    e,
+    e.t("assistente.extrato.saldoEmReais", {
+      data: dataCurta(preco.dataISO, e.intl),
+      valor: formatarMoeda6(brl6.toString(), "BRL", e.intl, { inteiro: true }),
+    }),
+    "INFORMADO",
+  );
+}
+
 /** Uma movimentação da linha do tempo: número, data, frase, selo, link e os complementos, cada um com o seu selo. */
-export function itemDaFrase(e: Escrita, f: FraseNaTela, numero: number): Item {
+export function itemDaFrase(e: Escrita, f: FraseNaTela, numero: number, preco: PrecoEmUso | null = null): Item {
   const frase = e.t(f.chave, paramsDaFrase(f.params, e.intl));
   const dataHora = f.params["dataHora"] ? dataHoraLonga(f.params["dataHora"], e.intl) : "";
   const texto = dataHora
@@ -77,6 +116,9 @@ export function itemDaFrase(e: Escrita, f: FraseNaTela, numero: number): Item {
   const sub: Item[] = (f.complementos ?? []).map((c) => comSelo(e, e.t(c.chave, paramsDaFrase(c.params, e.intl)), c.selo));
   if (f.params["saldoDepois"] !== undefined) {
     sub.push({ texto: e.t("extrato.linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, e.intl)) });
+    // A linha do valor da cota já diz quanto as cotas valiam naquele momento: não ganha outro número.
+    const emReais = preco !== null && !f.chave.startsWith("evento.valor.") ? saldoEmReais(e, f.params["saldoDepois"], preco) : null;
+    if (emReais) sub.push(emReais);
   }
   if (!f.confirmada) sub.push({ texto: `${e.t("extrato.linha.aguardando")}. ${e.t("extrato.linha.aguardandoExplica")}` });
   if (f.chave.startsWith("evento.tentativa.")) sub.push({ texto: e.t("extrato.linha.tentativa") });
@@ -173,6 +215,15 @@ const SEM_COMPROVANTE: Record<MotivoSemComprovante, string> = {
 
 /** O extrato inteiro de uma carteira, na ordem da tela: conta, saldo, valor, bloqueio, movimentações, atenção, comprovar, limites. */
 export function blocosDoExtrato(e: Escrita, extrato: Extrato, exemplo: string | null, dados: DadosDaCota): Bloco[] {
+  const preco: PrecoEmUso | null =
+    extrato.valor.situacao === "PUBLICADO"
+      ? {
+          precoCotaUSD6: extrato.valor.precoCotaUSD6,
+          cambioBRLporUSD6: extrato.valor.cambioBRLporUSD6,
+          dataISO: extrato.valor.dataISO,
+          decimals: dados.cache.decimals,
+        }
+      : null;
   const blocos: Bloco[] = [blocoAviso(e), blocoDaConta(e, extrato.carteira, exemplo, dados, extrato.links.copia), blocoDoSaldo(e, extrato), blocoDoValor(e, extrato)];
 
   if (extrato.bloqueio) {
@@ -198,7 +249,8 @@ export function blocosDoExtrato(e: Escrita, extrato: Extrato, exemplo: string | 
         ? [{ texto: e.t("extrato.linha.vazia") }]
         : [
             { texto: e.t("extrato.linha.intro") },
-            ...extrato.frases.map((f, n) => itemDaFrase(e, f, n + 1)),
+            ...(preco ? [{ texto: e.t("assistente.extrato.valorDasLinhas", { data: dataCurta(preco.dataISO, e.intl) }) }] : []),
+            ...extrato.frases.map((f, n) => itemDaFrase(e, f, n + 1, preco)),
             { texto: e.t("assistente.extrato.maisDetalhes") },
           ],
   });

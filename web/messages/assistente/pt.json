@@ -78,7 +78,9 @@
       "linkPagina": "Abrir este extrato na página",
       "linkComprovar": "Abrir a página do comprovante com esta conta",
       "semComprovantePeloAssistente": "O comprovante é gerado no aparelho da pessoa, nessa página. O assistente só entrega o link.",
-      "maisDetalhes": "Para ver como uma movimentação está escrita no registro, peça o registro original pelo número dela."
+      "maisDetalhes": "Para ver como uma movimentação está escrita no registro, peça o registro original pelo número dela.",
+      "saldoEmReais": "Pelo preço publicado para {data}, esse saldo vale cerca de {valor}.",
+      "valorDasLinhas": "O valor em reais de cada linha usa o preço da cota e o dólar publicados pela gestora para {data}, os mesmos do valor estimado acima. Não são o valor pago nem o valor do dia da movimentação."
     },
     "bruto": {
       "linha": "{campo} = {valor} (na frase: {trecho})",

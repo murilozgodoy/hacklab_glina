@@ -13,7 +13,7 @@ O risco é conhecido: uma IA que escreve números pode inventar. Por isso o ADR 
 
 ## Decisão
 1. **O site continua sem IA.** Nenhuma IA escreve frase nem calcula número nas páginas. Não há chave de IA no nosso servidor, e o servidor não chama nenhum modelo.
-2. **Há um conector opcional**, no padrão aberto MCP, na rota `web/app/api/mcp/route.ts`. Sem login, sem estado, só de leitura. Por ele, o assistente que a pessoa já usa recebe as **mesmas frases, selos e links** da página `/cota`, vindos do mesmo código (`consultarCarteira`, os mesmos catálogos e os mesmos auxiliares `paramsDaFrase` e `paramsDaAnomalia`). Um teste compara, frase por frase, a saída da ferramenta com a da tela.
+2. **Há um conector opcional**, no padrão aberto MCP, na rota `web/app/api/mcp/route.ts`. Sem login, sem estado, só de leitura. Por ele, o assistente que a pessoa já usa recebe as **mesmas frases, selos e links** da página `/cota`, vindos do mesmo código (`consultarCarteira`, os mesmos catálogos e os mesmos auxiliares `paramsDaFrase` e `paramsDaAnomalia`). Um teste compara, frase por frase, a saída da ferramenta com a da tela. A única coisa que o conector acrescenta à tela é o saldo de cada movimentação em reais, pelo preço e pelo dólar em uso no valor estimado (a mesma função `valorEmBRL6` do núcleo, com o selo da gestora e a frase "não são o valor pago nem o valor do dia da movimentação"): assim o assistente não precisa fazer essa conta.
 3. **O comprovante não passa pelo conector.** O segredo do cadeado nunca é parâmetro. O assistente entrega um link (`/pedir#motivo=…&valor=…` para quem pede; `/provar#…` para quem comprova) e o aparelho gera, como hoje. O conector **não gera, não recebe e não confere comprovante**: são cerca de 20 mil caracteres que o modelo teria de copiar, e um caractere errado faria um comprovante verdadeiro parecer falso.
 4. **Nada de novo é guardado.** O ADR 0012 continua valendo: nenhum pedido ou comprovante vai para o servidor. As ferramentas leem só o que já está publicado com o site (`cache.json`, `fotos/`), sem chamada ao RPC. Assim ninguém consegue usar o conector para esgotar o RPC durante a avaliação.
 5. **A banca testa sem conta.** A página `/assistente` mostra o que o assistente recebe, com botões de perguntas prontas que chamam a mesma rota. O conector fica fora do "como testar em 1 minuto".
@@ -24,7 +24,7 @@ Todas com `readOnlyHint`, parâmetro `idioma` (pt, en, es) e formato estrito (ar
 | Ferramenta | O que devolve |
 | --- | --- |
 | `listar_contas_de_exemplo` | Nome, situação e endereço das contas de exemplo |
-| `consultar_extrato` | Saldo, valor estimado, bloqueio, movimentações com selo e link, pontos de atenção, e o que o registro não tem como confirmar |
+| `consultar_extrato` | Saldo, valor estimado, bloqueio, movimentações com selo e link, o saldo de cada linha em reais pelo preço publicado (selo da gestora; não é o valor pago), pontos de atenção, e o que o registro não tem como confirmar |
 | `ver_registro_original` | Uma movimentação ao lado do registro como ele é, campo por campo |
 | `consultar_fundo` | Histórico do valor da cota e quem pode emitir, bloquear e mudar regras |
 | `explicar` | Textos fixos da página: selos, ciclo, limites, comprovante, privacidade |

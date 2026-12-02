@@ -78,7 +78,9 @@
       "linkPagina": "Open this statement on the page",
       "linkComprovar": "Open the certificate page with this account",
       "semComprovantePeloAssistente": "The certificate is generated on the person's device, on that page. The assistant only hands over the link.",
-      "maisDetalhes": "To see how a movement is written in the record, ask for the original record by its number."
+      "maisDetalhes": "To see how a movement is written in the record, ask for the original record by its number.",
+      "saldoEmReais": "At the price published for {data}, this balance is worth about {valor}.",
+      "valorDasLinhas": "The value in Brazilian reais on each line uses the share price and the dollar rate published by the manager for {data}, the same ones as the estimated value above. They are not the amount paid nor the value on the day of the movement."
     },
     "bruto": {
       "linha": "{campo} = {valor} (in the sentence: {trecho})",

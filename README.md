@@ -210,7 +210,7 @@ O conector segue o padrão aberto MCP (Model Context Protocol), não guarda esta
 | Ferramenta | O que devolve |
 | --- | --- |
 | `listar_contas_de_exemplo` | Nome, situação e endereço das contas de exemplo |
-| `consultar_extrato` | Saldo, valor estimado, bloqueio, movimentações com selo e link, pontos de atenção, e o que o registro não tem como confirmar |
+| `consultar_extrato` | Saldo, valor estimado, bloqueio, movimentações com selo e link, o saldo de cada linha em reais pelo preço publicado (selo da gestora; não é o valor pago), pontos de atenção, e o que o registro não tem como confirmar |
 | `ver_registro_original` | Uma movimentação ao lado do registro como ele é, campo por campo |
 | `consultar_fundo` | Histórico do valor da cota e quem pode emitir, bloquear e mudar regras |
 | `explicar` | Textos fixos da página: selos, ciclo da cota, limites, comprovante, privacidade |

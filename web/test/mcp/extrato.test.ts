@@ -1,13 +1,14 @@
 // A ferramenta do extrato devolve as MESMAS frases da tela /cota, com o selo e o link de cada fato.
 import { describe, expect, it } from "vitest";
-import { paramsParaTela } from "@hacklab/nucleo";
+import { formatarMoeda6, paramsParaTela, unidadesParaCotas, valorEmBRL6 } from "@hacklab/nucleo";
 import cacheDev from "../../public/dev/cache.json";
 import { carregarDados, fonteDeDesenvolvimento, type FonteDaCota } from "../../app/[locale]/cota/dados";
 import { consultarCarteira, type Extrato } from "../../app/[locale]/cota/extrato";
-import { idiomaDosNumeros, paramsDaFrase } from "../../app/[locale]/cota/formatar";
+import { dataCurta, idiomaDosNumeros, paramsDaFrase } from "../../app/[locale]/cota/formatar";
 import { tradutorDe } from "../../lib/assistente/catalogo";
 import { executarFerramenta } from "../../lib/assistente/ferramentas";
 import { emTexto } from "../../lib/assistente/render";
+import { cotasEmUnidades } from "../../lib/assistente/texto";
 import { IDIOMAS } from "../../lib/assistente/tipos";
 import { HOJE, ORIGEM, bloco, contexto, ctxComLinks, ctxFicticio, fonteComLinks, itens, links, textos } from "./apoio";
 
@@ -72,6 +73,53 @@ describe("consultar_extrato", () => {
     expect(valor.texto).toMatch(/^R\$\s/);
     expect(textos(saida, "valor").join(" ")).toContain("publicados pela gestora");
     expect(textos(saida, "valor").join(" ")).toContain("O registro guarda o preço, mas não confere se ele está certo.");
+  });
+
+  it("cada movimentação traz o saldo em reais pelo preço publicado, com o selo da gestora, calculado pelo núcleo", async () => {
+    const maria = exemplos.find((e) => e.chave === "aportes")!;
+    const extrato = await extratoDe(fonteComLinks, maria.carteira);
+    if (extrato.valor.situacao !== "PUBLICADO") throw new Error("premissa: valor publicado");
+    const { precoCotaUSD6, cambioBRLporUSD6, dataISO } = extrato.valor;
+    const saida = await executarFerramenta("consultar_extrato", { conta: "Maria" }, ctxComLinks);
+    const movimentacoes = bloco(saida, "movimentacoes").itens.filter((i) => i.selo !== undefined);
+    let comValor = 0;
+    extrato.frases.forEach((f, n) => {
+      const emReais = (movimentacoes[n]!.sub ?? []).filter((s) => s.texto.includes("esse saldo vale"));
+      const saldo = f.params["saldoDepois"];
+      const unidades = saldo === undefined ? null : cotasEmUnidades(saldo, 6);
+      const brl6 = unidades === null ? 0n : valorEmBRL6(unidades, BigInt(precoCotaUSD6), BigInt(cambioBRLporUSD6));
+      // A linha do valor da cota já diz quanto as cotas valiam naquele momento: não ganha outro número.
+      if (f.chave.startsWith("evento.valor.") || brl6 < 1_000_000n) {
+        expect(emReais, `${n + 1}`).toHaveLength(0);
+        return;
+      }
+      expect(emReais, `${n + 1}`).toHaveLength(1);
+      expect(emReais[0]!.selo).toBe("INFORMADO");
+      expect(emReais[0]!.texto).toContain(formatarMoeda6(brl6.toString(), "BRL", "pt-BR", { inteiro: true }));
+      expect(emReais[0]!.texto).toContain(dataCurta(dataISO, "pt-BR"));
+      comValor++;
+    });
+    expect(comValor).toBeGreaterThan(2);
+    const aviso = textos(saida, "movimentacoes").join(" ");
+    expect(aviso).toContain("Não são o valor pago");
+  });
+
+  it("sem preço publicado, nenhuma movimentação ganha valor em reais", async () => {
+    const semPreco = structuredClone(cacheDev) as { valores: Record<string, unknown>; historicoValor?: unknown };
+    semPreco.valores = {};
+    delete semPreco.historicoValor;
+    const fonte: FonteDaCota = { lerCache: async () => semPreco, exemplos };
+    const saida = await executarFerramenta("consultar_extrato", { conta: "Maria" }, contexto(fonte));
+    expect(bloco(saida, "valor").itens[0]!.selo).toBe("NAO_CONFIRMADO");
+    expect(textos(saida, "movimentacoes").join(" ")).not.toContain("esse saldo vale");
+    expect(textos(saida, "movimentacoes").join(" ")).not.toContain("Não são o valor pago");
+  });
+
+  it("cotas escritas em texto voltam para unidades mínimas sem perder nada", () => {
+    for (const unidades of [0n, 1n, 999_999n, 1_000_000n, 1_500_000_000n, 1_505_500_000n, 25_000_000_001n]) {
+      expect(cotasEmUnidades(unidadesParaCotas(unidades, 6), 6)).toBe(unidades);
+    }
+    for (const ruim of ["", "abc", "-1", "1.2345678", "1,5", "1e3", " 1"]) expect(cotasEmUnidades(ruim, 6), ruim).toBeNull();
   });
 
   it("com o nome de uma conta de exemplo, diz de quem é e que os dados são fictícios", async () => {
