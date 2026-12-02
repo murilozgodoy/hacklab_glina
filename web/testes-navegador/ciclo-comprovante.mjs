@@ -3,8 +3,7 @@
 // projeto. Para rodar:
 //   cd web && NEXT_PUBLIC_DADOS_DEV=1 npm run build && npx next start -p 3111    (num terminal)
 //   (sem NEXT_PUBLIC_DADOS_DEV=1, o build de produção não mostra dados fictícios e o ciclo não roda)
-//   cd web/testes-navegador
-//   npm install --no-save playwright && npx playwright install chromium-headless-shell
+//   ./preparar-navegador.sh <pasta fora do repositório>      (monta o navegador e imprime como rodar)
 //   node ciclo-comprovante.mjs                                (BASE=http://... para outro endereço)
 // Usa os dados de desenvolvimento de web/public/dev. Com DADOS=rede, roda contra o site lendo os
 // contratos, como a demo publicada (ver dados-do-site.mjs). Grava capturas de tela em SAIDA (padrão: aqui).
@@ -33,18 +32,35 @@ pagina.on("request", (r) => pedidos.push(`${r.url()} ${r.postData() ?? ""}`));
 pagina.on("pageerror", (e) => errosDaPagina.push(String(e)));
 pagina.on("console", (m) => m.type() === "error" && errosDaPagina.push(m.text()));
 
+// Desde 02/12 (PR 78) o pedido nasce em /pedir; /verificar só confere.
+const pronta = () => pagina.waitForFunction(() => { const b = document.querySelector("button.botao-primario"); return b && !b.disabled; }, null, { timeout: 90000 });
+async function abrirPedir() {
+  await pagina.goto("about:blank");
+  await pagina.goto(`${BASE}/pt/pedir`);
+  await pagina.locator("button", { hasText: "Criar pedido" }).waitFor({ state: "visible" });
+  await pronta();
+}
 async function fazerPedido(motivo, reais) {
-  await pagina.goto(`${BASE}/pt/verificar`);
-  await pagina.locator("button", { hasText: "Gerar pedido" }).waitFor({ state: "visible" });
-  await pagina.waitForFunction(() => !document.querySelector("button.botao-primario")?.disabled);
+  await abrirPedir();
   if (motivo) await pagina.locator(`input[name=motivo][value=${motivo}]`).check();
   if (reais) await pagina.locator("#valor").fill(reais);
-  await pagina.locator("button", { hasText: "Gerar pedido" }).click();
+  await pagina.locator("button", { hasText: "Criar pedido" }).click();
   await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
-  return pagina.locator("#link-do-pedido").inputValue();
+  return pagina.locator("[data-campo=duas-partes]").evaluate((a) => a.href);
 }
+// Com o resultado na tela, o campo de colar sai: cada colagem começa numa /verificar limpa.
+async function colar(texto) {
+  await pagina.goto("about:blank");
+  await pagina.goto(`${BASE}/pt/verificar`);
+  await pagina.waitForFunction(() => { const c = document.querySelector("#colado"); return c && !c.disabled; }, null, { timeout: 90000 });
+  await pagina.locator("#colado").fill(texto);
+  await pronta();
+  await pagina.locator("button", { hasText: "Conferir" }).click();
+}
+const detalhes = () => pagina.locator("[data-campo=resultado] details > summary").first();
 async function gerar(rotulo) {
   await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
+  await pagina.locator(`input[name=exemplo][value=${rotulo}]`).waitFor({ timeout: 60000 });
   await pagina.locator(`input[name=exemplo][value=${rotulo}]`).check();
   await pagina.locator("button", { hasText: "Gerar comprovante" }).click();
   await pagina.locator("[data-campo=comprovante], [data-campo=situacao], [data-campo=falha]").first().waitFor({ timeout: 180000 });
@@ -53,7 +69,7 @@ async function gerar(rotulo) {
 // 1. Ciclo feliz: aluguel, R$ 60 mil, carteira A
 const link = await fazerPedido("ALUGUEL", "60000");
 ok("página isolada (várias threads possíveis)", await pagina.evaluate(() => crossOriginIsolated === true));
-ok("link do pedido aponta para /pt/provar com o código depois do #", /\/pt\/provar#p1\./.test(link), `${link.length} caracteres`);
+ok("link do pedido aponta para /pt/provar com o código depois do #, só com algarismos e pontos, e a validade", /\/pt\/provar#p2\.[0-9.]+&ate=\d+$/.test(link), `${link.length} caracteres`);
 await pagina.screenshot({ path: `${PASTA}/1-pedido.png`, fullPage: true });
 await pagina.locator("[data-campo=duas-partes]").click();
 await pagina.waitForURL(/\/pt\/provar/);
@@ -62,7 +78,7 @@ const pediram = await pagina.locator("[data-campo=pedido] p").first().innerText(
 ok("a tela de quem comprova mostra o que foi pedido", new RegExp(`pelo menos R\\$ 60\\.000 em cotas em ${DATA_RE}\\. Motivo: aluguel`).test(pediram), pediram);
 await gerar(dados.rotulo("passa-60-mil"));
 ok("comprovante gerado no navegador", await pagina.locator("[data-campo=comprovante]").count() === 1);
-const comprovante = await pagina.locator("#texto-do-comprovante").inputValue();
+const comprovante = await pagina.locator("#texto-do-comprovante").evaluate((e) => e.value); // fica recolhido em "Enviar por mensagem"
 const tempo = await pagina.locator("[data-campo=comprovante] p").last().innerText();
 ok("o comprovante tem o formato r1 e o tamanho esperado", /^r1\./.test(comprovante) && comprovante.length > 15000, `${comprovante.length} caracteres; ${tempo}`);
 await pagina.screenshot({ path: `${PASTA}/2-comprovante.png`, fullPage: true });
@@ -74,18 +90,18 @@ await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const frase = await pagina.locator("[data-campo=resultado] p").first().innerText();
 ok("quem pediu vê CONFIRMADO", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim", frase);
 ok("a frase é a da seção 4.7", new RegExp(`^✓ Confirmado: tem pelo menos R\\$ 60\\.000 em cotas em ${DATA_RE}\\. Motivo: aluguel\\.$`).test(frase), frase);
-ok("o bloco 'o que este comprovante não mostra' aparece com 7 itens", (await pagina.locator("#nao-mostra + ul li").count()) === 7);
+ok("o bloco 'o que este comprovante não mostra' está na tela, com 7 itens", (await pagina.locator("#nao-mostra").isVisible()) && (await pagina.locator("#nao-mostra + ul li").count()) === 7);
 const textoVerificar = await pagina.locator("main").innerText(); // detalhes fechados: só a tela principal
 const proibidas = /zero-knowledge|\bzk\b|merkle|\bprova\b|hash|nullifier|circuito|token|wallet/i;
 ok("tela principal de /verificar sem palavra técnica", !proibidas.test(textoVerificar), (textoVerificar.match(proibidas) ?? [""])[0]);
 ok("tela principal de /provar sem palavra técnica", !proibidas.test(textoProvar), (textoProvar.match(proibidas) ?? [""])[0]);
 await pagina.screenshot({ path: `${PASTA}/3-confirmado.png`, fullPage: true });
-await pagina.locator("main details summary").click();
+await detalhes().click();
 const itens = await pagina.locator("[data-item]").evaluateAll((l) => l.map((e) => `${e.dataset.item}:${e.dataset.ok}`));
 ok("as 5 conferências passaram", itens.length === 5 && itens.every((i) => i.endsWith(":sim")), itens.join(" "));
 const grupo = await pagina.locator("[data-campo=grupo]").getAttribute("data-tamanho");
 ok("mostra o tamanho do grupo de anonimato", Number(grupo) >= 5, `${grupo} cadeados`);
-const conversao = await pagina.locator("details p").nth(1).innerText();
+const conversao = await pagina.locator("[data-campo=conversao]").innerText();
 ok("mostra a conversão usada", /R\$ 60\.000 = 1\.176,470589 cotas, pelo preço de US\$ 10,20 e câmbio de R\$ 5,00/.test(conversao), conversao);
 await pagina.screenshot({ path: `${PASTA}/4-como-funciona.png`, fullPage: true });
 
@@ -113,41 +129,34 @@ await outraAba.close();
 // 3. Comprovante com um caractere trocado, colado na tela
 const meio = Math.floor(comprovante.length / 2);
 const adulterado = comprovante.slice(0, meio) + (comprovante[meio] === "A" ? "B" : "A") + comprovante.slice(meio + 1);
-await pagina.goto(`${BASE}/pt/verificar`);
-await pagina.waitForFunction(() => !document.querySelector("#colado")?.disabled);
-await pagina.locator("#colado").fill(adulterado);
-await pagina.locator("button", { hasText: "Conferir" }).click();
+await colar(adulterado);
 await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
 const codigoAdulterado = await pagina.locator("[data-campo=resultado] [data-codigo], [data-campo=resultado][data-codigo]").first().getAttribute("data-codigo");
 ok("comprovante adulterado: NÃO confirmado", (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "nao", codigoAdulterado);
 
 // 3b. Não confirmado não pode afirmar nada: sem a frase "conhece o segredo…" nem o grupo, nem aviso de repetição
-await pagina.locator("main details summary").click();
+await detalhes().click();
 ok("não confirmado: os detalhes não afirmam que a pessoa tem as cotas",
   (await pagina.locator("[data-campo=frase]").count()) === 0 && (await pagina.locator("[data-campo=grupo]").count()) === 0 && (await pagina.locator("[data-aviso=NULLIFIER_REPETIDO]").count()) === 0);
 
 // 3c. Comprovante colado no meio de uma mensagem, com palavra depois e uma quebra de linha no meio
 const metade = Math.floor(comprovante.length / 3);
-await pagina.locator("#colado").fill(`Segue meu comprovante: ${BASE}/pt/verificar#${comprovante.slice(0, metade)}\n${comprovante.slice(metade)}\nobrigado`);
-await pagina.locator("button", { hasText: "Conferir" }).click();
+await colar(`Segue meu comprovante: ${BASE}/pt/verificar#${comprovante.slice(0, metade)}\n${comprovante.slice(metade)}\nobrigado`);
 await pagina.waitForFunction(() => document.querySelector("[data-campo=resultado]")?.getAttribute("data-confirmado") === "sim", null, { timeout: 180000 });
 ok("comprovante colado dentro de uma mensagem, quebrado em linhas: confirmado", true);
 
 // 3d. Um pedido colado no lugar do comprovante: a tela explica a troca
-await pagina.locator("#colado").fill(link);
-await pagina.locator("button", { hasText: "Conferir" }).click();
+await colar(link);
 await pagina.locator("[data-campo=resultado][data-codigo=E_UM_PEDIDO]").waitFor({ timeout: 60000 });
 ok("pedido colado no lugar do comprovante: a tela diz que é um pedido", true);
 
 // 4. Comprovante colado inteiro (caminho de reserva do link longo): confirmado
-await pagina.locator("#colado").fill(comprovante);
-await pagina.locator("button", { hasText: "Conferir" }).click();
+await colar(comprovante);
 await pagina.waitForFunction(() => document.querySelector("[data-campo=resultado]")?.getAttribute("data-confirmado") === "sim", null, { timeout: 180000 });
 ok("comprovante colado (sem link): confirmado", true);
 
 // 5. Texto qualquer colado
-await pagina.locator("#colado").fill("isto não é um comprovante");
-await pagina.locator("button", { hasText: "Conferir" }).click();
+await colar("isto não é um comprovante");
 await pagina.locator("[data-campo=resultado][data-codigo=RESPOSTA_MALFORMADA]").waitFor({ timeout: 60000 });
 ok("texto qualquer: não confirmado, comprovante ilegível", true);
 
@@ -186,31 +195,28 @@ await pagina.locator("[data-campo=falha]").waitFor({ timeout: 60000 });
 ok("pedido adulterado: a tela de quem comprova recusa", ["PEDIDO_ADULTERADO", "MINIMO_DO_PEDIDO_DIFERENTE", "PEDIDO_MALFORMADO"].includes(await pagina.locator("[data-campo=falha]").getAttribute("data-codigo")), await pagina.locator("[data-campo=falha]").getAttribute("data-codigo"));
 
 // 9b. Valor escrito com ponto e centavos não vira cem vezes maior
-await pagina.goto(`${BASE}/pt/verificar`);
-await pagina.waitForFunction(() => !document.querySelector("button.botao-primario")?.disabled);
+await abrirPedir();
 await pagina.locator("#valor").fill("R$ 60.000,00");
-await pagina.locator("#valor").press("Enter"); // Enter no campo também gera o pedido
-await pagina.locator("[data-campo=pedido] h3", { hasText: "Pedido pronto" }).waitFor({ timeout: 60000 });
+await pagina.locator("#valor").press("Enter"); // Enter no campo também cria o pedido
+await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
 const resumoComCentavos = await pagina.locator("[data-campo=pedido] p").first().innerText();
 ok('"R$ 60.000,00" é lido como sessenta mil reais', /pelo menos R\$ 60\.000 em cotas/.test(resumoComCentavos), resumoComCentavos);
-// 9c. Recarregar depois de gerar o pedido: o link não some
-await pagina.reload();
-await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
-ok("recarregar: o último pedido continua na tela, com o link", /\/pt\/provar#p1\./.test(await pagina.locator("#link-do-pedido").inputValue()));
+// 9c saiu: a tela /pedir não traz de volta o último pedido ao recarregar (o /verificar antigo trazia).
 // 9d. Trocar de motivo não apaga o valor digitado
+await abrirPedir();
 await pagina.locator("#valor").fill("85000");
 await pagina.locator("input[name=motivo][value=FINANCIAMENTO]").check();
 ok("trocar o motivo mantém o valor digitado", (await pagina.locator("#valor").inputValue()) === "85000");
 // 9e. Investidor qualificado com valor baixo: recusado com explicação
 await pagina.locator("input[name=motivo][value=INVESTIDOR_QUALIFICADO]").check();
 await pagina.locator("#valor").fill("100");
-await pagina.locator("button", { hasText: "Gerar pedido" }).click();
-await pagina.locator("[data-campo=falha-do-pedido][data-codigo=VALOR_BAIXO_PARA_QUALIFICADO]").waitFor({ timeout: 30000 });
+await pagina.locator("button", { hasText: "Criar pedido" }).click();
+await pagina.locator("[data-campo=falha][data-codigo=VALOR_BAIXO_PARA_QUALIFICADO]").waitFor({ timeout: 30000 });
 ok("investidor qualificado com R$ 100: recusado", true);
 // 9f. Fragmento que não é código (atalho de pular para o conteúdo) não vira "ilegível"
 await pagina.goto("about:blank");
 await pagina.goto(`${BASE}/pt/verificar#conteudo`);
-await pagina.waitForFunction(() => !document.querySelector("button.botao-primario")?.disabled);
+await pagina.waitForFunction(() => { const c = document.querySelector("#colado"); return c && !c.disabled; }, null, { timeout: 90000 });
 ok("/verificar#conteudo: nenhum resultado na tela", (await pagina.locator("[data-campo=resultado]").count()) === 0);
 await pagina.goto("about:blank");
 await pagina.goto(`${BASE}/pt/provar#conteudo`);
