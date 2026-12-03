@@ -5,7 +5,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
-import { Icone } from "@/components/Icone";
 import { TrilhoDemo } from "@/components/TrilhoDemo";
 import { previaDoSite } from "@/lib/metadados";
 import "../globals.css";
@@ -70,7 +69,9 @@ export default async function Layout({
           <div className="cabecalho-dentro">
             {/* <a> comum: o layout também envolve /provar e /verificar (seção 5.2). */}
             <a className="marca" href={`/${locale}`}>
-              <Icone nome="escudo" tamanho={28} />
+              {/* Símbolo da marca VELO; alt vazio porque o nome vem escrito ao lado. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/velo-simbolo.svg" alt="" width={30} height={30} />
               <span>{t("marca")}</span>
             </a>
             {/* FICTÍCIO sempre visível (seção 2.7), agora no cabeçalho: nunca cobre o conteúdo nem o

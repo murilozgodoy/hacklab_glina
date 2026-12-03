@@ -58,7 +58,13 @@ describe("fonte de dados da tela /cota", () => {
   });
 });
 
-describe("simulação de falhas (só desenvolvimento)", () => {
+describe("simulação de falhas, também na demo publicada", () => {
+  it("só aceita as duas simulações conhecidas", async () => {
+    const { lerSimulacao } = await import("../../app/[locale]/cota/dados");
+    expect(lerSimulacao("fonte-fora")).toBe("fonte-fora");
+    expect(lerSimulacao("rede-errada")).toBe("rede-errada");
+    for (const v of ["", "outra", "FONTE-FORA", undefined, ["fonte-fora"]]) expect(lerSimulacao(v)).toBeNull();
+  });
   it("fonte fora e rede errada viram os erros certos; sem simulação, carrega normal", async () => {
     const { fonteSimulada } = await import("../../app/[locale]/cota/dados");
     expect(await carregarDados(fonteSimulada("fonte-fora", fonteDeDesenvolvimento), SEPOLIA)).toEqual({ ok: false, erro: "FONTE_INDISPONIVEL" });

@@ -122,8 +122,9 @@ describe("saldo e valor em reais", () => {
   });
 
   it("valor velho continua aparecendo, mas avisa o atraso", () => {
+    // Preço de 30/11 (segunda) visto em 05/12 (sábado): 4 dias úteis.
     const e = extratoDe(NORMAL, dados(), "2026-12-05");
-    expect(e.valor).toMatchObject({ situacao: "PUBLICADO", diasDeAtraso: 5 });
+    expect(e.valor).toMatchObject({ situacao: "PUBLICADO", diasDeAtraso: 4 });
   });
 
   it("usa a foto mais recente e marca a correção", () => {
@@ -318,7 +319,7 @@ describe("revisão: dados malformados viram DADOS_INVALIDOS, não erro 500", () 
 describe("revisão: valor da cota coerente com os pontos de atenção", () => {
   it("preço velho aparece no resumo e nos pontos de atenção, calculado com a data de hoje", () => {
     const e = extratoDe(NORMAL, dados(), "2026-12-05");
-    expect(e.valor).toMatchObject({ diasDeAtraso: 5 });
+    expect(e.valor).toMatchObject({ diasDeAtraso: 4 });
     expect(e.anomalias.map((a) => [a.tipo, a.params["situacao"]])).toEqual([["VALOR_DESATUALIZADO", "ATRASADO"]]);
   });
 

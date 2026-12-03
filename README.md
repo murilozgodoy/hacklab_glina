@@ -1,29 +1,50 @@
-# Hacklab Glina 2026 · D-5
+# Hacklab Glina 2026 · D-5 · "O que é a minha cota, afinal?"
 
-Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patrimônio mínimo sem mostrar o extrato. Rede de teste Sepolia. Todos os dados são **FICTÍCIOS** .
+Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e conta a história em português simples: cada frase com data, com um selo que diz o que a blockchain comprova e o que ela não comprova, e com o link da transação original. No fim do extrato, a investidora pode comprovar a uma imobiliária que tem pelo menos um valor em cotas, sem mostrar o extrato. Todos os dados são **FICTÍCIOS**.
 
-> **Demo: https://hacklab-glina.vercel.app** (rede de teste Sepolia, dados fictícios). Projeto em construção: o resultado do teste com pessoas entra até sexta, 04/12.
+> **Demo: https://hacklab-glina.vercel.app** · sem login, sem instalar nada, no celular ou no computador · português, inglês e espanhol.
+
+## Como testar em 1 minuto
+
+1. **Extrato.** Na página inicial, toque em **"Ver o extrato"**. O campo de endereço fica no alto: toque em "Maria: investe todo mês" (o endereço dela vai para o campo) e em **"Ver o extrato"**. Aparecem o saldo, o valor em reais e as movimentações, a mais recente primeiro. Toque numa linha: aparecem o selo, a explicação, **"Ver registro original"** (a transação no Etherscan da Sepolia) e **"Ver detalhes"**, com o registro como a rede o guarda, campo a campo.
+2. **Outras contas.** Em "Consultar outra carteira", no alto do extrato, toque em outra conta e em "Ver o extrato": o resultado troca na mesma página. Há João (bloqueado), Ana (pontos de atenção), Carlos (resgatou tudo), Lúcia (sem movimentação) e Roberto (mais de R$ 1 milhão). Na página inicial, cada passo de "Como a cota funciona" abre uma consulta com a movimentação daquele passo em evidência.
+3. **Erros.** No fim do extrato, **"Testar as mensagens de erro"** abre, com um toque cada: endereço inválido, carteira sem movimentação, dados de outra rede e registro fora do ar (os dois últimos simulados, e a página avisa).
+4. **Comprovante.** Na página inicial, **"Ver a demonstração guiada"**: em 4 passos, a imobiliária pede "pelo menos R$ 60 mil", a Maria gera o comprovante no aparelho e a imobiliária vê "✓ Confirmado", sem a carteira, o saldo exato nem o histórico.
+5. **Auditar.** Em https://hacklab-glina.vercel.app/pt/auditar, refaça no seu aparelho a conta da foto do dia e compare com o contrato; depois tente fraudar um comprovante de quatro jeitos.
+6. **Nada sai do aparelho.** Em "Gerar um comprovante", toque em "Continuar", desligue a internet (modo avião) e toque em "Gerar comprovante": funciona. Ligue a internet de novo para enviar.
+
+## O que o desafio pede e onde está
+
+| Pedido (enunciado e guia do D-5) | Onde ver |
+| --- | --- |
+| Página "verifique sua cota", lendo saldo e eventos de um contrato em rede de teste, a partir de uma carteira fictícia | `/pt/cota`. Saldo lido do contrato e conferido com a soma dos eventos, também ao vivo no navegador |
+| Linha do tempo em português simples, com link para a transação original | Cada movimentação, com "Ver registro original" |
+| Dados ausentes ou inconsistentes | Pontos de atenção: emissão sem referência de pagamento, origem ou destino fora do cadastro, tentativa recusada por bloqueio, saldo divergente, preço corrigido ou atrasado. Erros distintos para endereço inválido, rede errada, carteira sem eventos e registro fora do ar; zero nunca é confundido com erro |
+| Emissão, transferência, bloqueio e resgate | Eventos próprios no `CotaToken` (`Emissao`, `Bloqueio`, `Desbloqueio`, `Resgate`), além do `Transfer` do ERC-20. [Mapa de eventos](#mapa-de-eventos) |
+| Separar cota, registro, carteira e documento de direitos; dizer o que o registro não prova | Blocos "O que é cada coisa" e "O que o registro público confirma e o que ele não tem como confirmar", na `/cota` e em `/pt/entenda` |
+| Leitura em duas camadas | "Ver detalhes" em cada movimentação: o registro bruto, com o campo que vira cada trecho da frase e a conta das unidades mínimas (`decimals` 6) |
+| Quem pode mexer nas cotas | Papéis `ADMIN`, `EMISSOR` e `COMPLIANCE`, lidos dos eventos do contrato (OpenZeppelin 5.7.0) |
+| Id estável, bloco confirmado, repetidos e reorganizações | Id `txHash:logIndex`; o indexador só grava até o bloco final da rede; consulta repetida não duplica (testado) |
+| Pedido de comprovante em outra moeda e com o motivo "Outros" | Em "Gerar um comprovante" e em `/pedir`: o valor em euro, dólar etc. vira reais na hora do pedido (câmbio de mercado, arredondando para cima); o comprovante continua conferindo o valor em reais, e a tela mostra os dois |
+| Valor da posição na moeda que a pessoa escolher, conferido o tempo todo | Bloco "Em outra moeda" na `/cota`: preço e saldo relidos no contrato a cada minuto; câmbio de mercado real (Banco Central Europeu), com a fonte e a data |
+| Valor da cota (oráculo) com moeda, data, origem fictícia, histórico e correção auditável | Contrato `ValorCota`: uma foto por dia, preço e câmbio com data, correção com motivo e versão. Na linha do tempo, cada publicação e correção vira uma frase. A página avisa quando o preço tem mais de 1 dia útil |
+| chainId, endereços, ABI, bloco inicial, `decimals`; reproduzir sem chave privada | [Rede e endereços](#rede-e-endereços) e [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) |
+
+**Além do pedido:** o comprovante de patrimônio mínimo (prova de conhecimento zero gerada no navegador, conferida contra uma raiz publicada na rede), a auditoria no navegador e o site em três idiomas.
+
+## Números
+
+| O que | Resultado |
+| --- | --- |
+| Contratos na Sepolia | 3, com o código verificado no Etherscan; 36 carteiras de teste e 120 transações reais, 5 delas recusadas de propósito |
+| Fotos do dia publicadas | 01/12 (com preço corrigido) e 02/12; auditoria aprovada nas duas, 28 de 28 linhas |
+| Testes automatizados (02/12) | contratos 192 de 192; circuito 40 de 40; núcleo 752 de 752; site 495 passam e 13 pulados; scripts 268 de 268 no Linux |
+| Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
+| Teste com pessoas | em andamento; o resultado entra aqui até 04/12 |
 
 **In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
 
 **En español.** Un extracto claro para cuotas tokenizadas: la página lee saldos y eventos de un contrato en la red de prueba Sepolia y cuenta la historia en frases con fecha, cada parte con un sello (comprobado por la blockchain, informado por la gestora o no se pudo confirmar) y un enlace a la transacción original. Desde el extracto, la inversora puede demostrar a una inmobiliaria o a un banco que tiene al menos cierto monto en cuotas en una fecha, sin revelar su cuenta, su saldo exacto ni su historial: una prueba de conocimiento cero generada en su propio navegador y verificada contra una raíz publicada en la red. Demuestra patrimonio en una fecha, no ingresos, pago ni respaldo. Solo red de prueba; todos los datos son ficticios. El sitio está en español en https://hacklab-glina.vercel.app/es.
-
-## Como testar em 1 minuto
-
-Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. Demo: https://hacklab-glina.vercel.app
-
-1. Na página inicial, toque em "Ver o extrato". O campo de endereço fica no alto: toque na conta "Maria: investe todo mês" (o endereço dela vai para o campo) e em "Ver o extrato". Leia o saldo, o valor em reais e as movimentações.
-2. Toque numa movimentação: abrem a frase em português, os selos e o link "Ver registro original", que leva à transação no explorador da rede de teste.
-3. Em "Consultar outra carteira", no alto do extrato, toque em outra conta e em "Ver o extrato": o resultado troca na mesma página. Há uma bloqueada (João), uma com pontos de atenção (Ana), uma que resgatou tudo (Carlos), uma sem movimentação (Lúcia) e uma com mais de R$ 1 milhão (Roberto). Digite um endereço inválido para ver a mensagem de erro. Na página inicial, cada passo de "Como a cota funciona" abre uma consulta com a movimentação daquele passo em evidência.
-4. No extrato da Maria, toque em "Comprovar patrimônio", em "Continuar" (aluguel, pelo menos R$ 60.000), em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
-5. Repita o passo 4 escolhendo a conta "Ana: pontos de atenção", que tem menos que isso: a página explica que nada foi gerado.
-6. Para ver o pedido como numa conversa de verdade, toque em "Pedir um comprovante" na página inicial, em "Criar pedido" e em "Enviar por WhatsApp". Quem recebe abre o link, gera o comprovante e devolve pelo mesmo caminho.
-7. Para conferir que nada seu sai do aparelho: com um pedido aberto em "Gerar um comprovante", desligue a internet (modo avião) e toque em "Gerar comprovante". Funciona. Ligue a internet de novo para enviar.
-8. Na tela do "Confirmado", abra "Como isso funciona?" para ver as cinco conferências, a conta de reais para cotas e os links do registro público.
-9. Abra `/pt/auditar` (https://hacklab-glina.vercel.app/pt/auditar): toque em "Auditar a foto" para refazer no seu aparelho a conta da foto do dia e comparar com o contrato; depois gere um comprovante de verdade e tente fraudá-lo de quatro jeitos, um toque cada.
-10. Quem prefere ver tudo em sequência toca em "Ver a demonstração guiada", na página inicial.
-
-Para trocar o idioma, use o seletor no topo.
 
 ## Estrutura
 
@@ -335,6 +356,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 ## Limitações do extrato e da foto
 
+- **"Em outra moeda" usa um câmbio de fora.** É a taxa de mercado do dia (Banco Central Europeu, ou a ExchangeRate-API se a primeira falhar), não o câmbio da gestora nem algo comprovado pela blockchain. O valor em reais do topo e o comprovante continuam usando o câmbio publicado pela gestora no contrato. Se as duas fontes falharem, a tela diz que não conseguiu, sem inventar valor.
 - **O servidor vê o endereço consultado no extrato.** A tela `/cota` é montada no servidor, e a carteira vai no endereço da página, então fica nos registros de acesso da hospedagem (Vercel). A tela do comprovante não manda carteira nem segredo a servidor nenhum, mas quem lê esses registros poderia ligar os dois acessos do mesmo aparelho pelo IP.
 - **A página não descobre sozinha as transações recusadas.** Uma tentativa recusada por bloqueio não deixa evento. Elas vêm de uma lista publicada pelo script de setup, com link para a transação no explorador, e por isso levam o selo 🟡.
 - **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
@@ -360,6 +382,13 @@ Não estão sob essa licença, e seguem a de quem os fez: as bibliotecas instala
 | `nargo` 1.0.0 | Compilador e testes do circuito; não vai no site | github.com/noir-lang/noir | MIT ou Apache-2.0 (idem) |
 | `bb` 6.0.0 (Barretenberg) | Ferramenta que gera e confere provas fora do navegador; no site vai o `@aztec-foundation/bb.js` (MIT) | github.com/AztecProtocol/aztec-packages, pasta `barretenberg` | Apache-2.0 |
 | `web/public/lina/*.webp` (6 imagens, 75.014 bytes no total) | A Lina, personagem da Glina, no explicador da página inicial | Kit oficial dos participantes do Hacklab Glina 2026 (`Lina_kit_Hacklab_Glina.zip`, sha256 `f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005`) | Não é código aberto e **não está sob a licença MIT deste repositório**. O kit permite usar a Lina no projeto do Hacklab, mantendo as proporções e as cores |
+
+**Serviços de fora que a página chama (só a `/cota`, no bloco "Em outra moeda").** O preço da cota e o saldo vêm sempre do contrato; só a conversão do dólar para a moeda escolhida vem de fora. Nenhum pedido leva a carteira nem a página de origem (`referrerPolicy: no-referrer`, sem cookie):
+
+| Serviço | O que dá | Termos |
+| --- | --- | --- |
+| [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev`), fonte principal | Taxas de referência do Banco Central Europeu, publicadas nos dias úteis | Serviço gratuito, sem chave; código aberto (MIT) |
+| [ExchangeRate-API](https://www.exchangerate-api.com) (`open.er-api.com`), reserva | Taxas atualizadas uma vez por dia | Plano aberto, sem chave; pede o crédito "Rates By Exchange Rate API", que a tela mostra quando usa esta fonte |
 
 A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem cortar nem mudar proporções ou cores; os detalhes estão em `web/public/lina/ORIGEM.txt`.
 
@@ -406,7 +435,7 @@ O time usou o Claude Code (Anthropic) no desenvolvimento. No site, nenhuma IA ge
 - **Conector para assistentes e página `/assistente` (Gabriel):** código e testes escritos com o Claude Code, com os testes antes do código, em sessões paralelas coordenadas por uma sessão principal. A sessão principal leu o trecho que corta o contato do link do pedido e conferiu o build de produção antes de gravar.
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
-- **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; 9 foram corrigidos por inteiro, com teste, e 2 em parte (a lista de carteiras cadastradas ainda aceita qualquer endereço que apareça no arquivo, e dois testes antigos continuam fracos). As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+- **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; todos foram corrigidos, com teste: 9 no mesmo dia e os 2 restantes (a leitura da lista de carteiras cadastradas e dois testes fracos) logo depois. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
 - **Traduções (Nader e Murilo):** os catálogos em inglês e espanhol do site e os resumos em inglês e espanhol no topo deste README foram gerados com o Claude a partir do texto em português, seguindo o glossário do projeto (`CLAUDE.md`, seção 4.9). Nos catálogos, um teste confere que os três idiomas têm as mesmas chaves e os mesmos parâmetros; a revisão de uma pessoa do time ainda falta.
 
 ## Créditos

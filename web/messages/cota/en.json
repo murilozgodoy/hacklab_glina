@@ -60,7 +60,7 @@
       "escolhaExemplo": "Choose a sample account (fictitious)",
       "ouDigite": "Or type an account address",
       "exemplo": {
-        "aportes": "Maria: invests every month",
+        "aportes": "Maria: several investments",
         "bloqueio": "João: frozen account",
         "atencao": "Ana: points of attention",
         "zerada": "Carlos: redeemed everything",
@@ -132,7 +132,7 @@
       "rotulo": "Estimated value",
       "texto": "Share at {preco} and dollar at {cambio}, prices published by the fund manager for {data}. Fictitious in this demo.",
       "naoGarante": "The record stores the price, but does not check whether it is right.",
-      "atrasado": "This price is from {dias, plural, one {# day} other {# days}} ago. It may be out of date.",
+      "atrasado": "This price is from {dias, plural, one {# business day} other {# business days}} ago. It may be out of date.",
       "corrigido": "The fund manager corrected this price after publishing it. The value above already uses the correction.",
       "ausente": "The fund manager has not published the share price yet. Without it, we do not show the value in reais.",
       "semSaldo": "Without the balance from the contract, we do not calculate the value in reais.",
@@ -200,7 +200,8 @@
         "preco": "the share price",
         "cambio": "the dollar rate",
         "nenhum": "does not appear"
-      }
+      },
+      "emTexto": "as text: \"{texto}\""
     },
     "lina": {
       "rotulo": "Lina explains",
@@ -226,7 +227,7 @@
         "TENTATIVA_COM_BLOQUEIO": "There was an attempt to move the shares while your account was frozen. The network refused it and nothing was moved.",
         "SALDO_DIVERGENTE": "The contract balance does not match the sum of the history (contract: {onChain}; history: {reconstruido}, in shares).",
         "EVENTO_DUPLICADO": "A movement appeared twice in the reading. It was counted only once.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}",
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {The fund manager corrected a share price it had already published.} ATRASADO {The latest share price published by the fund manager is {dias} business days old.} AUSENTE {The fund manager has not published the share price.} other {The share price published by the fund manager has an invalid date.}}",
         "HISTORICO_VALOR_ILEGIVEL": "Part of the share value history could not be read. The timeline and the history show only what was read."
       }
     },
@@ -308,7 +309,7 @@
       "aviso": "Sample with fictitious data",
       "aportes": {
         "nome": "Maria",
-        "situacao": "Invests every month. Can prove her assets."
+        "situacao": "Made several investments. Can prove her assets."
       },
       "bloqueio": {
         "nome": "João",
@@ -392,6 +393,65 @@
     "precoDe": "price of {data}",
     "atencaoResumo": "{n, plural, one {# point of attention} other {# points of attention}}",
     "toque": "Tap a line to see the details.",
+    "simulacao": {
+      "aviso": "Simulation: this failure was triggered on purpose so you can see the message. Nothing is actually down.",
+      "titulo": "Try the error messages",
+      "explica": "Each link below shows how the page responds when something goes wrong. The last two failures are simulated: the page says so.",
+      "casos": {
+        "invalido": "Invalid address",
+        "semEventos": "Account with no activity (the lookup works and finds nothing)",
+        "redeErrada": "Data from another network (simulated)",
+        "foraDoAr": "Public record unavailable (simulated)"
+      }
+    },
+    "emOutraMoeda": {
+      "titulo": "Your assets in",
+      "escolher": "Choose the currency",
+      "moedas": {
+        "BRL": "Brazilian real",
+        "USD": "US dollar",
+        "EUR": "Euro",
+        "GBP": "British pound",
+        "CHF": "Swiss franc",
+        "JPY": "Japanese yen",
+        "CAD": "Canadian dollar",
+        "MXN": "Mexican peso",
+        "CNY": "Chinese yuan"
+      },
+      "buscando": "Getting the exchange rate…",
+      "semCambio": "Could not get the exchange rate right now. Try again in a moment.",
+      "conta": "Share at {preco}, price published by the fund manager for {data}.",
+      "cambio": "Market rate: 1 dollar = {taxa}, from {data} ({fonte}).",
+      "naoEDaGestora": "This rate comes from an outside source: it is not the fund manager's, and the blockchain does not prove it. It gives you an idea in your currency.",
+      "fontes": {
+        "FRANKFURTER": "European Central Bank, via Frankfurter",
+        "EXCHANGERATE_API": "ExchangeRate-API",
+        "IDENTIDADE": "no conversion"
+      },
+      "precoNovo": "The fund manager published a new price: {preco} per share, for {data}. The rest of the page still shows the copy; reload to update everything.",
+      "saldoNovo": "The balance changed since the copy. The value above already uses the current balance.",
+      "semRede": "Price and balance from the copy.",
+      "conferindo": "Checking the price and balance in the public record…",
+      "conferidoAs": "Price and balance checked in the public record at {hora}. The page checks again every minute.",
+      "redeFalhou": "Could not check the price and balance right now; the value uses the last one that worked.",
+      "cambioAs": "Exchange rate fetched at {hora}.",
+      "cambioAntigo": "Could not update the exchange rate right now; this is the last one that worked.",
+      "atualizar": "Update now",
+      "atualizando": "Updating…",
+      "verMais": "Understand these numbers",
+      "ficha": {
+        "preco": "Share price",
+        "cambio": "Exchange rate",
+        "umDolar": "US$1 = {taxa}",
+        "atualizado": "Updated at",
+        "cambioGestora": "Manager's rate"
+      },
+      "origem": {
+        "gestora": "Reported by the fund manager · at the manager's rate, the same as the certificate",
+        "mercado": "Reported by the fund manager · converted at the market rate"
+      },
+      "brlDaGestora": "In reais, the value uses the rate published by the fund manager ({cambio} per dollar), the same one the certificate uses."
+    },
     "lido": "Read from the public record, on the {rede} test network. The amounts are fictitious; the movements are real transactions on that network.",
     "passo": {
       "exemplo": "Below is a real lookup: the account looked up and, highlighted, the movement where this happens. Switch accounts to see it in another one.",

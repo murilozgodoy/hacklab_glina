@@ -23,24 +23,30 @@ export function idiomaDosNumeros(locale: string): string {
 const FUSO = "America/Sao_Paulo";
 
 /**
- * Valor com 6 casas decimais (texto, unidades mínimas) -> moeda formatada, com centavos
- * exatos e arredondando para baixo. O Intl recebe só a parte inteira, como BigInt;
- * os centavos são escritos à mão no lugar da fração.
+ * Valor com 6 casas decimais (texto, unidades mínimas) -> moeda formatada, com as casas exatas
+ * da moeda (2 no real, 0 no iene) e arredondando para baixo. O Intl recebe só a parte inteira,
+ * como BigInt; a fração é escrita à mão no lugar da do Intl.
  */
-export function moeda6(valor6: string, moeda: "BRL" | "USD", idioma: string): string {
+export function moeda6(valor6: string, moeda: string, idioma: string): string {
   if (!/^\d+$/.test(valor6)) return valor6;
   const v = BigInt(valor6);
-  const inteiro = v / 1_000_000n;
-  const centavos = ((v % 1_000_000n) / 10_000n).toString().padStart(2, "0");
-  const partes = new Intl.NumberFormat(idioma, {
+  const formato = new Intl.NumberFormat(idioma, {
     style: "currency",
     currency: moeda,
     // Em espanhol o padrão escreve "BRL"; narrowSymbol dá "R$". O dólar fica "US$", sem ambiguidade.
     currencyDisplay: moeda === "BRL" ? "narrowSymbol" : "symbol",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+  });
+  const casas = Math.min(6, formato.resolvedOptions().maximumFractionDigits ?? 2);
+  const inteiro = v / 1_000_000n;
+  const fracao = ((v % 1_000_000n) / 10n ** BigInt(6 - casas)).toString().padStart(casas, "0");
+  const partes = new Intl.NumberFormat(idioma, {
+    style: "currency",
+    currency: moeda,
+    currencyDisplay: moeda === "BRL" ? "narrowSymbol" : "symbol",
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
   }).formatToParts(inteiro);
-  return partes.map((p) => (p.type === "fraction" ? centavos : p.value)).join("");
+  return partes.map((p) => (p.type === "fraction" ? fracao : p.value)).join("");
 }
 
 /** ISO (UTC) -> data e hora em Brasília, no formato do idioma. */
@@ -129,4 +135,19 @@ export function paramsDaAnomalia(a: { params: Record<string, string> }, idioma: 
   p["situacao"] = a.params["situacao"] ?? "other";
   p["dias"] = a.params["dias"] ?? "";
   return p;
+}
+
+/**
+ * Texto gravado num bytes32 (a referência de pagamento da emissão), sem os zeros do fim.
+ * Só devolve o texto se ele for todo legível (letras, algarismos e sinais comuns); senão, null.
+ */
+export function textoDeBytes32(hex: string): string | null {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hex)) return null;
+  const bytes = hex.slice(2).match(/../g)!.map((b) => parseInt(b, 16));
+  let fim = bytes.length;
+  while (fim > 0 && bytes[fim - 1] === 0) fim -= 1;
+  if (fim === 0) return null;
+  const uteis = bytes.slice(0, fim);
+  if (!uteis.every((b) => b >= 0x20 && b <= 0x7e)) return null;
+  return String.fromCharCode(...uteis);
 }

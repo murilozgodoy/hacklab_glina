@@ -18,10 +18,15 @@ import { useDemorou, useIsolamento } from "@/lib/isolamento";
 import { obterMotor, type EtapaMotor } from "@/lib/motor";
 import { linksDaTela, txDaFotoPublica } from "../verificar/registro";
 import { Palco } from "@/components/Palco";
+import { CampoMoeda, EquivalenciaDaMoeda } from "@/components/MoedaDoPedido";
+import { prepararValorDoPedido, textoDoValorDoPedido, textoNaMoeda } from "@/lib/moeda-do-pedido";
+import { guardarMoedaDoPedido, moedaDoPedidoGuardada, type MoedaDoPedido } from "@hacklab/nucleo/moeda-do-pedido";
+import type { Moeda } from "@hacklab/nucleo/cambio";
 
-type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO";
+type FalhaDaTela = CodigoFalha | "FOTO_NAO_CONFERE" | "E_UM_COMPROVANTE" | "SEM_FOTO" | "SEM_CAMBIO";
 type Situacao = "FOTO_DE_OUTRA_DATA" | "CADEADO_FORA_DA_FOTO" | "SALDO_INSUFICIENTE";
-type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia };
+/** `moeda`: pedido feito em outra moeda (do link, ou guardado neste navegador); só para mostrar. */
+type PedidoAberto = { pedido: Pedido; dados: DadosDaConferencia; moeda: MoedaDoPedido | null };
 // Rótulos do dev-foto e do script de setup. Rótulo desconhecido vira "carteira de exemplo".
 const ROTULOS_CONHECIDOS = ["passa-60-mil", "nao-passa", "passa-1-milhao", "aportes", "bloqueio", "atencao", "zerada", "acima-de-1-milhao"];
 /** R$ 60.000,00 com 6 casas (seção 4.5): o pedido de exemplo de aluguel. */
@@ -107,6 +112,7 @@ export function Provador({ locale }: { locale: string }) {
   // Comprovante sem pedido (02/12): a própria pessoa escolhe o motivo e o valor mínimo.
   const [motivoProprio, setMotivoProprio] = useState<Motivo>("ALUGUEL");
   const [valorProprio, setValorProprio] = useState("60000");
+  const [moedaPropria, setMoedaPropria] = useState<Moeda>("BRL");
   const [podeGuardar, setPodeGuardar] = useState(false);
   useEffect(() => setPodeGuardar(podeGuardarNesteNavegador()), []);
 
@@ -117,7 +123,7 @@ export function Provador({ locale }: { locale: string }) {
   const [feito, setFeito] = useState<{ codigo: string; codigoLink: string; ms: number | null } | null>(null);
   // Do link do pedido (fluxo "pedido de comprovação"): até quando vale e para onde mandar a resposta.
   // O contato só existe no fragmento (#) do link: não é guardado nem enviado a servidor.
-  const extrasDoLink = useRef<{ codigo: string; validoAte: number | null; contato: Contato | null } | null>(null);
+  const extrasDoLink = useRef<{ codigo: string; validoAte: number | null; contato: Contato | null; moeda: MoedaDoPedido | null } | null>(null);
   const [extrasDoPedido, setExtrasDoPedido] = useState<{ validoAte: number | null; contato: Contato | null } | null>(null);
   const [vencidoEm, setVencidoEm] = useState<number | null>(null);
   const jaAbriuOLink = useRef(false);
@@ -178,9 +184,9 @@ export function Provador({ locale }: { locale: string }) {
         setFalha(conferencia.falha ?? "ERRO_INESPERADO");
         return;
       }
-      setAberto({ pedido, dados: conferencia.dados });
-      // Pedido que veio pelo link: a validade e o contato de quem pediu valem para ele.
+      // Pedido que veio pelo link: a validade, o contato e a moeda de quem pediu valem para ele.
       const extras = extrasDoLink.current?.codigo === achado.codigo ? extrasDoLink.current : null;
+      setAberto({ pedido, dados: conferencia.dados, moeda: extras?.moeda ?? moedaDoPedidoGuardada(armazenamentoLocal(), pedido.desafio) });
       setExtrasDoPedido(extras);
       if (extras && nucleo.pedidoVencido(extras.validoAte, Math.floor(Date.now() / 1000))) setVencidoEm(extras.validoAte);
 
@@ -252,7 +258,14 @@ export function Provador({ locale }: { locale: string }) {
         setFalha("VALOR_AUSENTE");
         return;
       }
-      const valorBRL6 = valorDoPedido(valorProprio, locale) ?? VALOR_DE_EXEMPLO_BRL6;
+      // Em outra moeda, o valor vira reais aqui, pelo câmbio de mercado de agora (lib/moeda-do-pedido.ts).
+      const moeda = motivoProprio === "INVESTIDOR_QUALIFICADO" ? "BRL" : moedaPropria;
+      const preparado = await prepararValorDoPedido({ texto: valorProprio, moeda, locale, cambioBRLporUSD6: BigInt(publicado.cambioBRLporUSD6) });
+      if (!preparado.ok && preparado.falha === "SEM_CAMBIO") {
+        setFalha("SEM_CAMBIO");
+        return;
+      }
+      const valorBRL6 = preparado.ok ? preparado.valorBRL6 : VALOR_DE_EXEMPLO_BRL6;
       const pedido = await nucleo.criarPedido({
         motivo: motivoProprio,
         valorBRL6,
@@ -260,6 +273,7 @@ export function Provador({ locale }: { locale: string }) {
         valor: publicado,
       });
       nucleo.criarRegistroLocal(armazenamentoLocal()).guardarPedido(pedido);
+      if (preparado.ok && preparado.moedaDoPedido) guardarMoedaDoPedido(armazenamentoLocal(), pedido.desafio, preparado.moedaDoPedido);
       const codigo = nucleo.codificarPedido(pedido);
       setColado(codigo);
       setSimulando(false);
@@ -440,7 +454,7 @@ export function Provador({ locale }: { locale: string }) {
             <p>{t("simular.texto")}</p>
             <fieldset className={estilos.opcoes}>
               <legend>{t("simular.motivo")}</legend>
-              {(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"] as const).map((m) => (
+              {(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"] as const).map((m) => (
                 <label key={m} className="escolha">
                   <input
                     type="radio"
@@ -456,8 +470,25 @@ export function Provador({ locale }: { locale: string }) {
               ))}
             </fieldset>
             <div className={estilos.campo}>
+              <CampoMoeda id="moeda-propria" moeda={moedaPropria} aoMudar={setMoedaPropria} soReais={motivoProprio === "INVESTIDOR_QUALIFICADO"} />
+            </div>
+            <div className={estilos.campo}>
               <label htmlFor="valor-proprio">{t("simular.valor")}</label>
-              <input id="valor-proprio" inputMode="decimal" autoComplete="off" value={valorProprio} onChange={(e) => setValorProprio(e.target.value)} />
+              <input
+                id="valor-proprio"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-describedby="valor-proprio-eco"
+                value={valorProprio}
+                onChange={(e) => setValorProprio(e.target.value)}
+              />
+              <p id="valor-proprio-eco" className={estilos.eco} data-campo="valor-proprio-eco">
+                {(() => {
+                  const lido = valorDoPedido(valorProprio, locale);
+                  const m = motivoProprio === "INVESTIDOR_QUALIFICADO" ? "BRL" : moedaPropria;
+                  return lido === null ? null : t("simular.valorLido", { valor: textoNaMoeda(lido, m, locale) });
+                })()}
+              </p>
             </div>
             <p className={estilos.acao}>
               <button
@@ -517,7 +548,7 @@ export function Provador({ locale }: { locale: string }) {
                   <span>
                     {t("pedidoCurto", {
                       comparacao: comparacao(pedido.motivo === "INVESTIDOR_QUALIFICADO"),
-                      valor: formatarReais(BigInt(pedido.valorBRL6), locale),
+                      valor: textoDoValorDoPedido(BigInt(pedido.valorBRL6), moedaDoPedidoGuardada(armazenamentoLocal(), pedido.desafio), locale),
                       motivo: tc(`motivo.${pedido.motivo}`),
                     })}
                   </span>
@@ -543,11 +574,12 @@ export function Provador({ locale }: { locale: string }) {
             <p className={estilos.resumoDoPedido}>
               {t("pediram", {
                 comparacao: comparacao(aberto.dados.estrito),
-                valor: formatarReais(aberto.dados.valorBRL6, locale),
+                valor: textoDoValorDoPedido(aberto.dados.valorBRL6, aberto.moeda, locale),
                 data: aberto.dados.dataISO ? formatarData(aberto.dados.dataISO, locale) : "",
                 motivo: tc(`motivo.${aberto.dados.motivo}`),
               })}
             </p>
+            <EquivalenciaDaMoeda valorBRL6={aberto.dados.valorBRL6} moeda={aberto.moeda} locale={locale} />
             {/* Conta, atalhos para o registro e grupo de anonimato: a um toque, para quem quer conferir. */}
             <details className={estilos.detalhes}>
               <summary>{tcomum("comoFunciona")}</summary>

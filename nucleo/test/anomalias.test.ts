@@ -200,12 +200,26 @@ describe("detectarAnomalias", () => {
       {
         id: "A1",
         tipo: "VALOR_DESATUALIZADO",
-        detalhe: "situacao=ATRASADO;snapshotId=2;dataISO=2026-12-03;dias=4",
+        detalhe: "situacao=ATRASADO;snapshotId=2;dataISO=2026-12-03;dias=2",
       },
     ]);
     expect(
-      detectar(normal, { valores, opcoes: { hojeISO: "2026-12-07", diasValidadeValor: 5 } }),
+      detectar(normal, { valores, opcoes: { hojeISO: "2026-12-07", diasValidadeValor: 2 } }),
     ).toEqual([]);
+  });
+
+  it("o fim de semana não atrasa o valor: o preço de sexta vale na segunda", () => {
+    const valores = { "4": { ...valorOk, dataISO: "2026-12-04" } };
+    for (const hojeISO of ["2026-12-05", "2026-12-06", "2026-12-07"]) {
+      expect(detectar(normal, { valores, opcoes: { hojeISO } })).toEqual([]);
+    }
+    expect(detectar(normal, { valores, opcoes: { hojeISO: "2026-12-08" } })).toEqual([
+      {
+        id: "A1",
+        tipo: "VALOR_DESATUALIZADO",
+        detalhe: "situacao=ATRASADO;snapshotId=4;dataISO=2026-12-04;dias=2",
+      },
+    ]);
   });
 
   it("nenhum valor publicado, com a data de hoje informada", () => {

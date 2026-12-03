@@ -23,15 +23,19 @@ import { ecoDoValor, valorDoPedido } from "./valor";
 // modo demonstração (TrilhoDemo). O formulário de pedido continua aqui, desligado, para voltar com uma linha.
 const PEDIR_AQUI = false;
 import { linksDaTela, txDaFotoPublica } from "./registro";
+import { EquivalenciaDaMoeda } from "@/components/MoedaDoPedido";
+import { textoDoValorDoPedido } from "@/lib/moeda-do-pedido";
+import { moedaDoPedidoGuardada, type MoedaDoPedido } from "@hacklab/nucleo/moeda-do-pedido";
 import { Palco } from "@/components/Palco";
 
-const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
+const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"];
 /** Sugestões de valor em reais para cada motivo (seção 4.3). */
 const SUGESTOES: Record<Motivo, string[]> = {
   ALUGUEL: ["60000"],
   FINANCIAMENTO: ["60000", "150000"],
   EMPRESTIMO: ["60000", "150000"],
   INVESTIDOR_QUALIFICADO: ["1000000"],
+  OUTRO: ["60000"],
 };
 /** Investidor qualificado: mais de R$ 1 milhão (Resolução CVM 30). Abaixo disso o pedido não faz sentido. */
 const PISO_QUALIFICADO_BRL6 = 1_000_000_000_000n;
@@ -72,6 +76,8 @@ type Conferido = {
   ms: number;
   /** Hash da transação que publicou a raiz, lido da foto pública já conferida (seção 6.3). */
   txDaFoto?: string | undefined;
+  /** Pedido em outra moeda: a que ESTE navegador guardou ao fazer o pedido (nunca a do link de volta). */
+  moeda: MoedaDoPedido | null;
 };
 
 function julgar(resultado: ResultadoConferencia): { veredito: Veredito; codigo: FalhaDaTela | null } {
@@ -302,7 +308,8 @@ export function Verificador({ locale }: { locale: string }) {
           grupo = null;
         }
       }
-      setConferido({ resultado, veredito, codigo, avisos, grupo, ms, txDaFoto });
+      const moeda = moedaDoPedidoGuardada(armazenamentoLocal(), pedido.desafio);
+      setConferido({ resultado, veredito, codigo, avisos, grupo, ms, txDaFoto, moeda });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalhaDaConferencia({ veredito: "indeterminado", codigo: "ERRO_INESPERADO" });
@@ -632,12 +639,13 @@ export function Verificador({ locale }: { locale: string }) {
                   {t.rich("confirmado", {
                     marca,
                     comparacao: comparacao(dados.estrito),
-                    valor: formatarReais(dados.valorBRL6, locale),
+                    valor: textoDoValorDoPedido(dados.valorBRL6, conferido?.moeda, locale),
                     data: dados.dataISO ? formatarData(dados.dataISO, locale) : "",
                     motivo: tc(`motivo.${dados.motivo}`),
                   })}
                 </p>
               )}
+              {fim.veredito === "sim" && dados && <EquivalenciaDaMoeda valorBRL6={dados.valorBRL6} moeda={conferido?.moeda} locale={locale} />}
               {fim.veredito === "nao" && (
                 <>
                   <p className={estilos.frase}>{t.rich("naoConfirmado", { marca })}</p>

@@ -327,15 +327,17 @@ ul {
   text-decoration: none;
   overflow-wrap: normal;
 }
-.marca svg {
+.marca img {
   flex: none;
-  color: var(--destaque);
+  display: block;
+  width: 30px;
+  height: 30px;
 }
 .marca span {
   font-family: var(--titulo);
-  font-size: 1.12rem;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 /*
@@ -1179,11 +1181,8 @@ body:has(.trilho) [data-campo="barra-comprovar"] {
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 0;
 }
-.marca svg {
-  color: var(--tinta);
-}
 .marca span {
-  font-weight: 750;
+  font-weight: 800;
 }
 .ficticio > summary {
   padding: 2px 10px;

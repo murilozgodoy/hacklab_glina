@@ -186,6 +186,8 @@ Preços fictícios combinados, perto dos de 01/12 e conferidos para manter os gr
 | 03/12 | 3 | US$ 10,18 (`10180000`) | R$ 4,99 (`4990000`) |
 | 04/12 | 4 | US$ 10,25 (`10250000`) | R$ 5,01 (`5010000`) |
 
+**Agendamento automático (02/12).** O arquivo `.github/workflows/foto-do-dia.yml` faz os passos 1 a 6 acima sozinho, às 10h de Brasília, de segunda a sexta, nos dias que têm preço em `scripts/precos-do-dia.json` (03 e 04/12). Ele precisa do segredo `ADMIN_PRIVATE_KEY` no GitHub (Settings > Secrets and variables > Actions). Na aba Actions, "Run workflow" roda à mão: sem marcar "publicar", é só o ensaio. Quem publicar à mão no mesmo dia faz o agendamento parar sem publicar nada (uma foto por dia). Para parar o agendamento: Actions > "Foto do dia na Sepolia" > "..." > Disable workflow.
+
 **Uma foto por dia.** O snapshot recusa uma segunda foto no mesmo dia (em Brasília) da anterior, porque ela deslocaria esta tabela: a foto 3 deixaria de ser a de 03/12. Se a foto do dia ficou para depois da meia-noite, ela é do dia seguinte, e a tabela anda junto. Só com a opção `--mesmo-dia` (no fim do comando, depois do `--`) o snapshot aceita uma segunda foto no mesmo dia; usar só depois de conversar, e corrigir a tabela.
 
 A foto do dia precisa sair **antes** de gravar o vídeo final e antes de alguém gerar um pedido para a demonstração. Um pedido guarda a foto e a versão do preço; uma foto nova não o invalida. Em 04/12, fazer a foto do dia de manhã e congelar o deploy às 20h, como manda o cronograma. Entre 05 e 07/12 não se publica nada.

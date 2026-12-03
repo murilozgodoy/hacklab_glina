@@ -6,7 +6,7 @@
 import type { Motivo } from "@hacklab/nucleo";
 
 /** Os quatro motivos que o formulário da /pedir oferece. */
-export const MOTIVOS_DO_PEDIR: readonly Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
+export const MOTIVOS_DO_PEDIR: readonly Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"];
 
 const IDIOMAS = ["pt", "en", "es"];
 /** Reais inteiros: só algarismos, sem zero à esquerda, até 12 algarismos (o máximo do campo de valor). */

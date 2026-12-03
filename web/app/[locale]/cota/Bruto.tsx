@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { trechoUsado, type FraseNaTela } from "./extrato";
+import { textoDeBytes32 } from "./formatar";
 
 export { trechoUsado };
 import s from "./cota.module.css";
@@ -27,6 +28,12 @@ export async function TabelaBruta({ frase }: { frase: FraseNaTela }) {
               </td>
               <td>
                 <code>{b.valor}</code>
+                {b.campo.endsWith(".refPagamento") && textoDeBytes32(b.valor) && (
+                  <>
+                    <br />
+                    {te("bruto.emTexto", { texto: textoDeBytes32(b.valor)! })}
+                  </>
+                )}
               </td>
               <td data-rotulo={te("bruto.naFrase")}>{te(`bruto.trecho.${usado ? b.trecho : "nenhum"}`)}</td>
             </tr>

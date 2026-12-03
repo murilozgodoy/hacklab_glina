@@ -1,0 +1,7 @@
+{
+  "aviso": "Preço da cota e câmbio FICTÍCIOS de cada foto do dia, em unidades com 6 casas (10180000 = 10,18). Combinados no roteiro docs/entrega/rodar-na-sepolia.md, seção 'A foto do dia', para manter os grupos de anonimato em 18 e 9. Dia sem linha aqui: o agendamento não publica nada.",
+  "dias": {
+    "2026-12-03": { "precoCotaUSD6": "10180000", "cambioBRLporUSD6": "4990000" },
+    "2026-12-04": { "precoCotaUSD6": "10250000", "cambioBRLporUSD6": "5010000" }
+  }
+}
