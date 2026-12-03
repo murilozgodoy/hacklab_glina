@@ -212,6 +212,7 @@
     "titulo": "Pedir comprovante",
     "explicacao": "Peça a alguém que mostre que tem pelo menos um valor em cotas. Você recebe só a confirmação.",
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
+    "preenchido": "Este pedido veio preenchido pelo link que você abriu. Confira o motivo e o valor antes de criar.",
     "passo1": "1. O que você precisa confirmar?",
     "valor": "Valor mínimo em reais",
     "contato": "Seu WhatsApp ou e-mail (opcional)",

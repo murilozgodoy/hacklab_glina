@@ -99,6 +99,12 @@
       "texto": "Refaça você mesmo a conta da foto do dia e tente enganar o comprovante de quatro jeitos. Tudo acontece no seu aparelho.",
       "botao": "Auditar e tentar fraudar"
     },
+    "assistente": {
+      "titulo": "Já usa um assistente de IA?",
+      "texto": "Dá para ligar este extrato a ele e perguntar com as suas palavras. Veja aqui mesmo, sem conta, o que o assistente recebe: as mesmas frases, os mesmos selos e os mesmos links. É opcional.",
+      "botao": "Pergunte ao seu assistente",
+      "detalhe": "No Claude ou em outro assistente de IA"
+    },
     "portas": {
       "pedir": "Quer pedir um comprovante a alguém?",
       "pedirLink": "Fazer um pedido",

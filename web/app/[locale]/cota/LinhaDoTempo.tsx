@@ -2,17 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { NoRegistro } from "@/components/NoRegistro";
 import { formatarCotas, paramsParaTela } from "@hacklab/nucleo";
 import { tipoParaALina, type FraseNaTela } from "./extrato";
-import { encurtarEndereco } from "./formatar";
+import { paramsDaFrase } from "./formatar";
 import { Selo } from "./Selo";
 import { TabelaBruta } from "./Bruto";
 import s from "./cota.module.css";
-
-/** Parâmetros prontos para o catálogo: quantidades no idioma e a outra carteira encurtada. */
-function paramsDaFrase(params: Record<string, string>, idioma: string): Record<string, string | number> {
-  const p = paramsParaTela(params, idioma);
-  if (typeof params["contraparte"] === "string") p["contraparte"] = encurtarEndereco(params["contraparte"]);
-  return p;
-}
 
 /** A Lina explica o tipo da frase, na camada expandida. Explica e não recomenda (seção 7.3). */
 async function LinaExplica({ chave }: { chave: string }) {

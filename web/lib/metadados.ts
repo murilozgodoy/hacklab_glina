@@ -5,7 +5,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-export type TelaComPrevia = "provar" | "verificar" | "pedir" | "auditar";
+// "assistente.pagina": os textos da página /assistente ficam dentro do bloco `assistente` do catálogo.
+export type TelaComPrevia = "provar" | "verificar" | "pedir" | "auditar" | "assistente.pagina";
 
 export async function metadadosDaTela(locale: string, tela: TelaComPrevia): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: tela });

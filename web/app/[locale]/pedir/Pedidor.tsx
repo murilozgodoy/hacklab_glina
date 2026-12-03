@@ -16,6 +16,7 @@ import estilos from "@/components/comprovante.module.css";
 import { armazenamentoLocal, ehSemDados, obterDados, podeGuardarNesteNavegador, type OrigemDosDados } from "@/lib/dados";
 import { formatarReais, idiomaIntl } from "@/lib/formatos";
 import { useIsolamento } from "@/lib/isolamento";
+import { lerPreenchimentoDoPedir } from "@/lib/link-do-pedir";
 import { ecoDoValor, valorDoPedido } from "../verificar/valor";
 import { Palco } from "@/components/Palco";
 
@@ -43,10 +44,21 @@ export function Pedidor({ locale }: { locale: string }) {
   const [falha, setFalha] = useState<Falha | null>(null);
   const [feito, setFeito] = useState<Feito | null>(null);
   const [podeGuardar, setPodeGuardar] = useState(true);
+  const [preenchido, setPreenchido] = useState(false);
 
   useEffect(() => {
     if (!pronto) return;
     setPodeGuardar(podeGuardarNesteNavegador());
+    // Link "…/pedir#motivo=…&valor=…": só preenche o formulário. Nada é criado sozinho: quem cria o
+    // pedido é a pessoa, no botão. Lido depois de `pronto`, porque a recarga do isolamento mantém o "#".
+    const doLink = lerPreenchimentoDoPedir(window.location.hash);
+    if (doLink) {
+      setMotivo(doLink.motivo);
+      setValor(doLink.valor);
+      // Conta como valor digitado: trocar o motivo não põe a sugestão por cima do valor do link.
+      valorDigitado.current = true;
+      setPreenchido(true);
+    }
     obterDados()
       .then((d) => setOrigem(d.origem))
       .catch((erro) => ehSemDados(erro) && setSemDados(true));
@@ -133,6 +145,11 @@ export function Pedidor({ locale }: { locale: string }) {
       {!podeGuardar && (
         <p className="caixa-aviso" data-campo="nao-guarda">
           <span>{t("naoGuarda")}</span>
+        </p>
+      )}
+      {preenchido && !feito && (
+        <p className="caixa-aviso" data-campo="preenchido">
+          <span>{t("preenchido")}</span>
         </p>
       )}
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { metadadosDaTela } from "@/lib/metadados";
 import { setRequestLocale } from "next-intl/server";
+import { RecarregarAoTrocarLink } from "@/components/RecarregarAoTrocarLink";
 import { Pedidor } from "./Pedidor";
 
 // Quem pede o comprovante (fluxo "pedido de comprovação"). Página isolada com COOP/COEP (next.config.ts),
@@ -16,6 +17,8 @@ export default async function Pedir({ params }: { params: Promise<{ locale: stri
   setRequestLocale(locale);
   return (
     <main id="conteudo">
+      {/* Link novo na mesma aba ("#motivo=…&valor=…"): recarrega, para o formulário ler o preenchimento novo. */}
+      <RecarregarAoTrocarLink />
       <Pedidor locale={locale} />
     </main>
   );

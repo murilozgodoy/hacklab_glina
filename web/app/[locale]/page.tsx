@@ -3,6 +3,7 @@ import { exemplosDoCiclo, PASSOS } from "./_explicador/ciclo";
 import { carregarDados, escolherFonte } from "./cota/dados";
 import { hojeEmBrasilia } from "./cota/formatar";
 import { Palco } from "@/components/Palco";
+import { BotaoAssistente } from "./_explicador/BotaoAssistente";
 import s from "./_explicador/explicador.module.css";
 
 // Página inicial (v3, 02/12): um menu de app. Cada coisa que a pessoa pode fazer é uma linha,
@@ -89,7 +90,11 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
             {t("auditarCurto")}
           </a>
         </p>
+
       </section>
+
+      {/* Opcional: leva à página que explica como ligar o extrato ao assistente de IA da pessoa. */}
+      <BotaoAssistente href={`/${locale}/assistente`} titulo={t("assistente.botao")} detalhe={t("assistente.detalhe")} />
     </main>
   );
 }

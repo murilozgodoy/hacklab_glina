@@ -15,6 +15,10 @@ describe("troca do # na mesma aba", () => {
     expect(trocaPedeRecarga("#carteira=0xb57008298531c3b24c2f747b43eac31e1d0eabcd", ehAncora)).toBe(true);
   });
 
+  it("link da /pedir já preenchida (motivo e valor): recarrega", () => {
+    expect(trocaPedeRecarga("#motivo=ALUGUEL&valor=60000", ehAncora)).toBe(true);
+  });
+
   it("âncora da própria página (o atalho de pular para o conteúdo) ou # vazio: não recarrega", () => {
     expect(trocaPedeRecarga("#conteudo", ehAncora)).toBe(false);
     expect(trocaPedeRecarga("#", ehAncora)).toBe(false);

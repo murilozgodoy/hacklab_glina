@@ -379,3 +379,75 @@
 .fimEntenda {
   margin-top: var(--e6);
 }
+
+/* Botão flutuante "Pergunte ao seu assistente" (só na inicial). Claro, para não se confundir com o
+   cartão escuro da demonstração. No alto da página mostra o texto; ao rolar, fica só o ícone no canto;
+   some ao chegar no rodapé (BotaoAssistente.tsx). */
+.flutuante {
+  position: fixed;
+  right: max(var(--e4), env(safe-area-inset-right));
+  bottom: max(var(--e4), env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  max-width: calc(100vw - 2 * var(--e4));
+  min-height: 56px;
+  padding: var(--e2) var(--e4) var(--e2) var(--e2);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--tinta);
+  text-decoration: none;
+  box-shadow: var(--sombra-alta);
+  transition:
+    opacity var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva),
+    padding var(--rapido) var(--curva);
+}
+.flutuante:hover {
+  border-color: var(--borda-forte);
+}
+.flutuante[data-escondido] {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.flutuante[data-compacto] {
+  gap: 0;
+  padding: var(--e2);
+}
+.flutuante[data-compacto] .flutuanteTexto {
+  display: none;
+}
+.flutuanteIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--sobre-primario);
+}
+.flutuanteTexto {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.flutuanteTexto strong {
+  font-size: 0.95rem;
+}
+.flutuanteTexto span {
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+/* Espaço no fim da inicial, para o botão não cobrir a última linha antes do rodapé. */
+.inicio {
+  padding-bottom: 88px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flutuante {
+    transition: none;
+  }
+}

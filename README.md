@@ -197,6 +197,45 @@ A página `/auditar` deixa qualquer pessoa conferir o que este README afirma, se
 
 Conferido em 01/12 num navegador de 390 px (`web/testes-navegador/auditar-e-fraudar.mjs`, 15 de 15): a raiz refeita é a publicada, as 4 tentativas são barradas, nenhum pedido de rede leva carteira ou segredo, e com a fonte fora do ar a página não diz "iguais". Acessibilidade (axe-core) em pt, en e es: 0 problemas. Contra a demo publicada, lendo a Sepolia (01/12): 16 de 16. A raiz refeita no navegador para a foto 1 (28 linhas) é `0x04ca7011…5cc9`, a mesma que o comando `auditar-raiz` confere no contrato.
 
+## Pergunte ao seu assistente (conector opcional)
+
+Quem já usa um assistente de IA pode ligar o extrato a ele e perguntar com as próprias palavras. O site continua sem IA: o conector entrega ao assistente as **mesmas frases, selos e links** da página `/cota`, vindos do mesmo código, e o assistente só conversa. É um extra: não é preciso para usar nem para testar a demo.
+
+**Para ver sem conta nenhuma:** abra `/pt/assistente` e toque numa pergunta pronta. A página mostra o que o assistente recebe.
+
+**Para ligar a um assistente:** adicione um conector personalizado com o endereço `<endereço do site>/api/mcp` (para respostas em inglês ou espanhol, `?idioma=en` ou `?idioma=es`), sem login. Isso exige uma conta no serviço do assistente, que é de terceiros. No Claude Code: `claude mcp add --transport http extrato-cotas <endereço do site>/api/mcp`.
+
+O conector segue o padrão aberto MCP (Model Context Protocol), não guarda estado e só lê. São oito ferramentas:
+
+| Ferramenta | O que devolve |
+| --- | --- |
+| `listar_contas_de_exemplo` | Nome, situação e endereço das contas de exemplo |
+| `consultar_extrato` | Saldo, valor estimado, bloqueio, movimentações com selo e link, o saldo de cada linha em reais pelo preço publicado (selo da gestora; não é o valor pago), pontos de atenção, e o que o registro não tem como confirmar |
+| `ver_registro_original` | Uma movimentação ao lado do registro como ele é, campo por campo |
+| `consultar_fundo` | Histórico do valor da cota e quem pode emitir, bloquear e mudar regras |
+| `explicar` | Textos fixos da página: selos, ciclo da cota, limites, comprovante, privacidade |
+| `preparar_pedido_de_comprovacao` | Prévia da conversão de reais para cotas e o link da `/pedir` já preenchida |
+| `ler_pedido_recebido` | O que um pedido recebido pede e se o mínimo em cotas bate com o preço publicado |
+| `foto_do_dia` | Data, linhas e links da foto do dia; a conta é refeita no aparelho, em `/auditar` |
+
+Além das ferramentas, o conector oferece cinco **perguntas prontas** para quem não sabe por onde começar ("Ver o extrato de uma conta de exemplo", "Ela pagou por essas cotas?", "Pedir a alguém que comprove um patrimônio", "Recebi um pedido de comprovação", "Como conferir tudo sozinho"). Na página inicial, um botão no canto leva à página `/assistente`. O ícone é nosso: o logo do Claude é marca da Anthropic e só pode ser usado com aprovação prévia.
+
+O que o conector não faz, por decisão (ADR 0027):
+
+- **Não gera, não recebe e não confere comprovante.** O segredo nunca é parâmetro. O assistente entrega um link, e o aparelho gera o comprovante, como na demo.
+- **Não chama IA e não tem chave de IA.** O servidor só responde com frases dos catálogos.
+- **Não consulta a rede.** As ferramentas leem a cópia do registro e as fotos que já saem com o site.
+- **Não recebe telefone nem e-mail.** O link de um pedido pode trazer o contato de quem pediu; a ferramenta corta o texto antes de ler essa parte.
+- **Não guarda nem registra as consultas.**
+
+Limitações, ditas com todas as letras:
+
+- **O que o assistente escreve em volta das frases é dele**, e nós não testamos. Ele pode resumir mal ou trocar um número. Vale a página e o registro original, a um clique.
+- **Privacidade:** quem usa o conector mostra ao fornecedor do assistente e ao nosso servidor a conta consultada e as perguntas.
+- **Conferido em 02/12:** a rota no build de produção local, com a cópia real da Sepolia, e uma conversa no Claude Code ("mostre o extrato da Maria"), que repetiu o saldo, o valor e os selos da página. Depois, na Vercel: o conector ligado ao aplicativo do Claude no celular funcionou (02/12). O cartão dentro do chat é um experimento, só no endereço `/api/mcp?cartao=1`.
+
+Código em `web/lib/assistente/` e `web/app/api/mcp/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`: um deles compara, frase por frase e nos três idiomas, a saída da ferramenta com a da tela; outro garante que nenhuma resposta traz as palavras técnicas que a tela principal evita, nem os segredos de demonstração. Site: 491 testes passam e 13 pulados (02/12).
+
 ## Audite a foto você mesmo, no terminal
 
 Qualquer pessoa confere, só com dados públicos, que a raiz publicada no contrato é a da foto que o site usa. Não precisa de chave, de carteira nem de Foundry, só de Node 22 ou mais novo:
@@ -326,11 +365,11 @@ Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepoli
 
 ## Licenças: saída do verificador
 
-`npx license-checker --summary`, em 01/12/2026, no Linux:
+`npx license-checker --summary`, em 02/12/2026, no Linux, já com os três pacotes do conector (`@modelcontextprotocol/server` e `core`, Apache-2.0, e `zod`, MIT):
 
 ```
-├─ MIT: 91
-├─ Apache-2.0: 10
+├─ MIT: 92
+├─ Apache-2.0: 12
 ├─ UNLICENSED: 5
 ├─ (MIT OR Apache-2.0): 3
 ├─ BSD-3-Clause: 2
@@ -358,7 +397,9 @@ No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o buil
 
 ## Uso de IA
 
-O time usou o Claude Code (Anthropic) no desenvolvimento. Nenhuma IA roda na demo: as frases vêm de modelos fixos e testados.
+O time usou o Claude Code (Anthropic) no desenvolvimento. No site, nenhuma IA gera texto nem calcula números: as frases vêm de modelos fixos e testados. Há um conector opcional (protocolo MCP, código nosso) que entrega essas mesmas frases ao assistente de IA que o usuário escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta do usuário, fora do que entregamos.
+
+- **Conector para assistentes e página `/assistente` (Gabriel):** código e testes escritos com o Claude Code, com os testes antes do código, em sessões paralelas coordenadas por uma sessão principal. A sessão principal leu o trecho que corta o contato do link do pedido e conferiu o build de produção antes de gravar.
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; 9 foram corrigidos por inteiro, com teste, e 2 em parte (a lista de carteiras cadastradas ainda aceita qualquer endereço que apareça no arquivo, e dois testes antigos continuam fracos). As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.

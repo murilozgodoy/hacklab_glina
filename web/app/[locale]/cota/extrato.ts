@@ -640,3 +640,14 @@ function montar(dados: DadosDaCota, carteira: Endereco, hojeISO: string): Consul
     },
   };
 }
+
+/** Nome do parâmetro que o campo explica -> rótulo no catálogo. */
+const TRECHOS = new Set(["quantidade", "voce", "contraparte", "data", "motivo", "refPagamento", "dataFoto", "preco", "cambio"]);
+
+/** O trecho que a frase de fato usa (o tradutor marca alguns que a frase não cita). */
+export function trechoUsado(f: FraseNaTela, trecho: string): boolean {
+  if (!TRECHOS.has(trecho)) return false;
+  if (trecho === "voce" || trecho === "data") return true;
+  if (trecho === "refPagamento") return false; // nenhuma frase cita a referência
+  return trecho in f.params;
+}

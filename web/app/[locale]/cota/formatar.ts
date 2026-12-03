@@ -1,5 +1,5 @@
 // Formatação da tela /cota. Tudo com Intl e BigInt: nada de ponto flutuante em valor.
-import { formatarDataLonga, formatarMoeda6 } from "@hacklab/nucleo/tradutor";
+import { formatarCotas, formatarDataLonga, formatarMoeda6, paramsParaTela } from "@hacklab/nucleo/tradutor";
 
 const IDIOMAS_INTL: Record<string, string> = { pt: "pt-BR", en: "en-US", es: "es" };
 
@@ -105,4 +105,28 @@ export function paramsDaVariacao(
     data: formatarDataLonga(dataISO, idioma),
     dataAnterior: formatarDataLonga(v.dataISOAnterior, idioma),
   };
+}
+
+/**
+ * Parâmetros de uma frase da linha do tempo, prontos para o catálogo: quantidades no idioma e a
+ * outra carteira encurtada. A tela (LinhaDoTempo) e o conector para assistentes usam esta mesma
+ * função, para a frase sair igual nos dois.
+ */
+export function paramsDaFrase(params: Record<string, string>, idioma: string): Record<string, string | number> {
+  const p = paramsParaTela(params, idioma);
+  if (typeof params["contraparte"] === "string") p["contraparte"] = encurtarEndereco(params["contraparte"]);
+  return p;
+}
+
+/** Parâmetros de um ponto de atenção, prontos para o catálogo `extrato.atencao.tipo`. A tela e o conector usam esta mesma função. */
+export function paramsDaAnomalia(a: { params: Record<string, string> }, idioma: string): Record<string, string | number> {
+  const p: Record<string, string | number> = { ...a.params };
+  if (a.params["contraparte"]) p["contraparte"] = encurtarEndereco(a.params["contraparte"]);
+  for (const nome of ["onChain", "reconstruido"]) {
+    if (a.params[nome]) p[nome] = formatarCotas(a.params[nome], idioma);
+  }
+  // O catálogo escolhe a frase pela situação; "other" cobre qualquer valor novo.
+  p["situacao"] = a.params["situacao"] ?? "other";
+  p["dias"] = a.params["dias"] ?? "";
+  return p;
 }

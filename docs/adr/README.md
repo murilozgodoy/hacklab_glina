@@ -34,6 +34,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0024](0024-crs-servido-pelo-site.md) | Parâmetros de criptografia (CRS) servidos pelo próprio site, mantidos no repositório e declarados | Aceita |
 | [0025](0025-pedido-resposta-e-conferencia.md) | Formato do link do pedido e da resposta, "mais de" = piso + 1, nullifier repetido sinaliza, investidor confere o pedido | Aceita |
 | [0026](0026-rpcs-publicos-da-sepolia.md) | RPCs públicos da Sepolia medidos: cache como fonte do histórico, leitura até o bloco `finalized`, reserva trocada | Proposta |
+| [0027](0027-conector-para-assistentes.md) | Conector para assistentes de IA (MCP), opcional e só de leitura; o site segue sem IA e o comprovante não passa por ele | Proposta |
 
 ## Ainda sem decisão (sem ADR)
 

@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { trocaPedeRecarga } from "@/lib/link-novo";
 
 /**
- * Em /provar e /verificar: se um link novo for aberto na mesma aba (só o "#" muda), recarrega a
- * página, para a tela ler o pedido ou o comprovante novo. Âncoras da página não recarregam.
+ * Em /provar, /verificar e /pedir: se um link novo for aberto na mesma aba (só o "#" muda), recarrega
+ * a página, para a tela ler o pedido, o comprovante ou o preenchimento novo. Âncoras da página não recarregam.
  */
 export function RecarregarAoTrocarLink() {
   useEffect(() => {
