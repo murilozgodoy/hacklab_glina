@@ -18,11 +18,20 @@ const QUAL: Record<Exclude<Passo, "confere">, (f: FraseNaTela) => boolean> = {
   resgate: (f) => f.chave === "evento.resgate.feito" && f.selo === "COMPROVADO",
 };
 
+/** A movimentação de uma carteira que ilustra o passo, ou `null` se ela não tem nenhuma desse tipo. */
+export function fraseDoPasso(frases: FraseNaTela[], passo: Passo): FraseNaTela | null {
+  const achada = frases.find(QUAL[passo === "confere" ? "nasce" : passo]);
+  if (achada) return achada;
+  // Como em exemplosDoCiclo: sem bloqueio com motivo, qualquer bloqueio da carteira serve.
+  return passo === "bloqueio" ? (frases.find((f) => f.chave.startsWith("evento.bloqueio.")) ?? null) : null;
+}
+
 /**
- * Procura, nas carteiras dos dados (em ordem de endereço), a primeira frase de cada tipo.
+ * Procura a primeira frase de cada tipo: primeiro nas carteiras de `primeiro` (as contas de exemplo
+ * com nome, na ordem dada), depois nas outras, em ordem de endereço.
  * `dados` nulo (fonte indisponível) devolve todos os passos sem exemplo.
  */
-export function exemplosDoCiclo(dados: DadosDaCota | null, hojeISO: string): Record<Passo, ExemploDoPasso | null> {
+export function exemplosDoCiclo(dados: DadosDaCota | null, hojeISO: string, primeiro: string[] = []): Record<Passo, ExemploDoPasso | null> {
   const achados: Record<Passo, ExemploDoPasso | null> = {
     nasce: null,
     muda: null,
@@ -32,7 +41,9 @@ export function exemplosDoCiclo(dados: DadosDaCota | null, hojeISO: string): Rec
   };
   if (dados === null) return achados;
 
-  const carteiras = Object.keys(dados.cache.carteiras).sort() as Endereco[];
+  const todas = Object.keys(dados.cache.carteiras).sort() as Endereco[];
+  const comNome = primeiro.map((c) => c.toLowerCase()).filter((c) => todas.includes(c as Endereco)) as Endereco[];
+  const carteiras = [...comNome, ...todas.filter((c) => !comNome.includes(c))];
   for (const carteira of carteiras) {
     const r = consultarCarteira(dados, carteira, hojeISO);
     if (r.tipo !== "EXTRATO") continue;

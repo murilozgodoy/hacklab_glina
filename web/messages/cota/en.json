@@ -49,7 +49,7 @@
   },
   "extrato": {
     "titulo": "Check your fund shares",
-    "intro": "Choose a sample account to see its fund share statement in plain language. Every transaction can be checked in the public record.",
+    "intro": "Look up an account by its address, or choose a sample account, and see the fund share statement in plain language. Every movement can be checked on the public record.",
     "busca": {
       "uma": "Look up an account",
       "outra": "Look up another account",
@@ -66,7 +66,8 @@
         "zerada": "Carlos: redeemed everything",
         "sem-movimentacao": "Lúcia: no transactions",
         "acima-de-1-milhao": "Roberto: over R$ 1 million"
-      }
+      },
+      "ouEscolha": "Or choose a sample account (fictitious). Its address goes into the field; then tap “See the statement”."
     },
     "erro": {
       "ENDERECO_INVALIDO": {
@@ -329,7 +330,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Has more than R$ 1 million in shares."
-      }
+      },
+      "semNome": "Account looked up"
     },
     "entenda": "What this number means",
     "verDetalhes": "See details",
@@ -449,6 +451,13 @@
         "mercado": "Reported by the fund manager · converted at the market rate"
       },
       "brlDaGestora": "In reais, the value uses the rate published by the fund manager ({cambio} per dollar), the same one the certificate uses."
+    },
+    "lido": "Read from the public record, on the {rede} test network. The amounts are fictitious; the movements are real transactions on that network.",
+    "passo": {
+      "exemplo": "Below is a real lookup: the account looked up and, highlighted, the movement where this happens. Switch accounts to see it in another one.",
+      "todos": "See the five steps",
+      "semExemplo": "This account has no movement of this kind. Choose another account below.",
+      "naConta": "Where this shows up in this account"
     }
   }
 }

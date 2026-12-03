@@ -460,3 +460,10 @@
     transition: none;
   }
 }
+
+/* 02/12: a linha que diz de onde vêm os dados, na página inicial. */
+.real {
+  margin: var(--e4) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}

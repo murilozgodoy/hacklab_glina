@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { exemplosDoCiclo, PASSOS } from "./_explicador/ciclo";
 import { carregarDados, escolherFonte } from "./cota/dados";
 import { hojeEmBrasilia } from "./cota/formatar";
+import { NoRegistro } from "@/components/NoRegistro";
 import { Palco } from "@/components/Palco";
 import { BotaoAssistente } from "./_explicador/BotaoAssistente";
 import s from "./_explicador/explicador.module.css";
@@ -17,10 +18,16 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
 
   const fonte = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
   const carga = await carregarDados(fonte);
-  const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
+  // Cada passo abre uma consulta de verdade, de preferência numa conta de exemplo com nome (a Maria primeiro).
+  const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia(), carga.ok ? carga.exemplos.map((e) => e.carteira) : []);
   const primeiroExemplo = carga.ok ? carga.exemplos[0]?.carteira : undefined;
-  const hrefExtrato = primeiroExemplo ? `/${locale}/cota?carteira=${primeiroExemplo}` : `/${locale}/cota`;
-  const hrefDemo = `${hrefExtrato}${primeiroExemplo ? "&" : "?"}demo=1`;
+  // "Ver o extrato" abre a escolha de conta (as contas de exemplo e o campo de endereço): fica claro
+  // que a página lê qualquer carteira e que a Maria é só uma delas. A demonstração guiada segue na Maria.
+  const hrefExtrato = `/${locale}/cota`;
+  const hrefDemo = primeiroExemplo ? `/${locale}/cota?carteira=${primeiroExemplo}&demo=1` : `/${locale}/cota?demo=1`;
+  // De onde vêm os dados: o contrato do fundo no registro público (só com os dados da rede).
+  const explorador = carga.ok ? carga.dados.cache.rede.explorador.replace(/[/]+$/, "") : "";
+  const linkDoContrato = carga.ok && explorador ? `${explorador}/address/${carga.dados.cache.contratos.cotaToken}` : null;
   const acoes = [
     { chave: "extrato", href: hrefExtrato, icone: "≡" },
     { chave: "gerar", href: `/${locale}/provar`, icone: "✓" },
@@ -62,6 +69,13 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
         </span>
       </a>
 
+      {/* Nada aqui é digitado à mão: dizer isso, com o contrato a um toque. */}
+      {linkDoContrato && (
+        <p className={s.real} data-campo="dados-reais">
+          {t("home.real")} <NoRegistro href={linkDoContrato} rotulo={t("home.realLink")} />
+        </p>
+      )}
+
       <section className={s.indice} aria-labelledby="titulo-ciclo">
         <h2 id="titulo-ciclo">{t("home.cicloCurto")}</h2>
         <ol>
@@ -74,7 +88,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
                   {i + 1}
                 </span>
                 {exemplo?.frase ? (
-                  <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${exemplo.frase.eventoId}`}>{titulo}</a>
+                  <a href={`/${locale}/cota?carteira=${exemplo.carteira}&passo=${passo}`}>{titulo}</a>
                 ) : (
                   <span>{titulo}</span>
                 )}

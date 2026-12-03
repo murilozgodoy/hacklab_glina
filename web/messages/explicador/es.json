@@ -125,7 +125,7 @@
       "acoes": {
         "extrato": {
           "t": "Ver el extracto",
-          "d": "La cuenta de ejemplo de María, en lenguaje simple"
+          "d": "Elige una cuenta de ejemplo o escribe una dirección"
         },
         "gerar": {
           "t": "Generar un comprobante",
@@ -144,7 +144,9 @@
         "t": "Ver la demostración guiada",
         "d": "Todo el ciclo en 4 pasos, cerca de 1 minuto"
       },
-      "cicloCurto": "Cómo funciona una cuota"
+      "cicloCurto": "Cómo funciona una cuota",
+      "real": "Nada aquí se escribe a mano: el sitio lee los contratos de un fondo ficticio, publicados en una red de prueba, y cada línea lleva al registro original.",
+      "realLink": "Ver el contrato en el registro público"
     }
   }
 }

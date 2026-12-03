@@ -49,7 +49,7 @@
   },
   "extrato": {
     "titulo": "Verifica tu cuota",
-    "intro": "Elige una cuenta de ejemplo para ver el extracto de tus cuotas en lenguaje sencillo. Cada movimiento se puede revisar en el registro público.",
+    "intro": "Consulta una cuenta por su dirección, o elige una cuenta de ejemplo, y mira el extracto de las cuotas en lenguaje sencillo. Cada movimiento se puede revisar en el registro público.",
     "busca": {
       "uma": "Consultar una cuenta",
       "outra": "Consultar otra cuenta",
@@ -66,7 +66,8 @@
         "zerada": "Carlos: rescató todo",
         "sem-movimentacao": "Lúcia: sin movimientos",
         "acima-de-1-milhao": "Roberto: más de R$ 1 millón"
-      }
+      },
+      "ouEscolha": "O elige una cuenta de ejemplo (ficticia). Su dirección va al campo; después, toca “Ver el extracto”."
     },
     "erro": {
       "ENDERECO_INVALIDO": {
@@ -329,7 +330,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Tiene más de R$ 1 millón en cuotas."
-      }
+      },
+      "semNome": "Cuenta consultada"
     },
     "entenda": "Entiende este número",
     "verDetalhes": "Ver detalles",
@@ -449,6 +451,13 @@
         "mercado": "Informado por la gestora · convertido al tipo de cambio de mercado"
       },
       "brlDaGestora": "En reales, el valor usa el tipo de cambio publicado por la gestora ({cambio} por dólar), el mismo del comprobante."
+    },
+    "lido": "Leído del registro público, en la red de prueba {rede}. Los valores son ficticios; los movimientos son transacciones reales en esa red.",
+    "passo": {
+      "exemplo": "Abajo hay una consulta real: la cuenta consultada y, destacado, el movimiento en el que esto ocurre. Cambia de cuenta para verlo en otra.",
+      "todos": "Ver los cinco pasos",
+      "semExemplo": "Esta cuenta no tiene un movimiento de este tipo. Elige otra cuenta abajo.",
+      "naConta": "Dónde aparece en esta cuenta"
     }
   }
 }

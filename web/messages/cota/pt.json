@@ -49,7 +49,7 @@
   },
   "extrato": {
     "titulo": "Verifique sua cota",
-    "intro": "Escolha uma conta de exemplo para ver o extrato das cotas em português simples. Cada movimentação pode ser conferida no registro público.",
+    "intro": "Consulte uma carteira pelo endereço, ou escolha uma conta de exemplo, e veja o extrato das cotas em português simples. Cada movimentação pode ser conferida no registro público.",
     "busca": {
       "uma": "Consultar uma carteira",
       "outra": "Consultar outra carteira",
@@ -66,7 +66,8 @@
         "zerada": "Carlos: resgatou tudo",
         "sem-movimentacao": "Lúcia: sem movimentação",
         "acima-de-1-milhao": "Roberto: mais de R$ 1 milhão"
-      }
+      },
+      "ouEscolha": "Ou escolha uma conta de exemplo (fictícia). O endereço dela vai para o campo; depois, toque em “Ver o extrato”."
     },
     "erro": {
       "ENDERECO_INVALIDO": {
@@ -329,7 +330,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Tem mais de R$ 1 milhão em cotas."
-      }
+      },
+      "semNome": "Carteira consultada"
     },
     "entenda": "Entenda este número",
     "verDetalhes": "Ver detalhes",
@@ -449,6 +451,13 @@
         "mercado": "Informado pela gestora · convertido pelo câmbio de mercado"
       },
       "brlDaGestora": "Em reais, o valor usa o câmbio publicado pela gestora ({cambio} por dólar), o mesmo do comprovante."
+    },
+    "lido": "Lido do registro público, na rede de teste {rede}. Os valores são fictícios; as movimentações são transações de verdade nessa rede.",
+    "passo": {
+      "exemplo": "Abaixo está uma consulta de verdade: a carteira consultada e, em evidência, a movimentação em que isso acontece. Troque de conta para ver em outra.",
+      "todos": "Ver os cinco passos",
+      "semExemplo": "Esta carteira não tem uma movimentação deste tipo. Escolha outra conta abaixo.",
+      "naConta": "Onde isso aparece nesta carteira"
     }
   }
 }

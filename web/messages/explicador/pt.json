@@ -125,7 +125,7 @@
       "acoes": {
         "extrato": {
           "t": "Ver o extrato",
-          "d": "A conta de exemplo da Maria, em português simples"
+          "d": "Escolha uma conta de exemplo ou digite um endereço"
         },
         "gerar": {
           "t": "Gerar um comprovante",
@@ -144,7 +144,9 @@
         "t": "Ver a demonstração guiada",
         "d": "O ciclo inteiro em 4 passos, cerca de 1 minuto"
       },
-      "cicloCurto": "Como a cota funciona"
+      "cicloCurto": "Como a cota funciona",
+      "real": "Nada aqui é digitado à mão: o site lê os contratos de um fundo fictício, publicados numa rede de teste, e cada linha leva ao registro original.",
+      "realLink": "Ver o contrato no registro público"
     }
   }
 }
