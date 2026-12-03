@@ -15,7 +15,7 @@ export type TipoAnomalia =
   | "EVENTO_DUPLICADO"
   | "VALOR_DESATUALIZADO";
 
-export type Motivo = "ALUGUEL" | "FINANCIAMENTO" | "EMPRESTIMO" | "INVESTIDOR_QUALIFICADO";
+export type Motivo = "ALUGUEL" | "FINANCIAMENTO" | "EMPRESTIMO" | "INVESTIDOR_QUALIFICADO" | "OUTRO";
 
 export type Endereco = `0x${string}`;
 

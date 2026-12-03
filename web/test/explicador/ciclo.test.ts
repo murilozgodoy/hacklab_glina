@@ -33,6 +33,18 @@ describe("exemplos do ciclo de vida", () => {
     expect(ex.nasce?.frase.selo).toBe("COMPROVADO");
   });
 
+  it("o bloqueio prefere uma frase com o motivo informado pela gestora", () => {
+    const cache = structuredClone(cacheDev) as unknown as Cache;
+    const original = cache.eventos.find((e) => e.tipo === "BLOQUEIO")!;
+    // Uma carteira de endereço menor, bloqueada sem motivo: vem antes na busca, mas não deve ganhar.
+    const outra = "0x0000000000000000000000000000000000000abc";
+    cache.eventos.push({ ...original, id: "0xsemmotivo:0", txHash: "0xsemmotivo", para: outra, extra: { motivo: "" } });
+    cache.carteiras[outra] = { ...cache.carteiras[original.para!]! };
+    const ex = exemplosDoCiclo(dados(cache), "2026-11-30");
+    expect(ex.bloqueio?.frase.chave).toBe("evento.bloqueio.comMotivo");
+    expect(ex.bloqueio?.carteira).toBe(original.para);
+  });
+
   it("sem dados, nenhum passo inventa exemplo", () => {
     const vazio = structuredClone(cacheDev) as unknown as Cache;
     vazio.eventos = [];

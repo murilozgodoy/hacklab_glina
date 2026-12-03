@@ -46,7 +46,7 @@
       "movimentacao": "Número del movimiento, como aparece en el extracto (1 es el más antiguo).",
       "parte": "Qué parte mostrar: valor (historial del valor de la cuota), papeis (quién puede emitir, bloquear y cambiar las reglas) o tudo (todo).",
       "tema": "Tema: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade o carta_da_gestora.",
-      "motivo": "Para qué es el comprobante: ALUGUEL (alquiler), FINANCIAMENTO (financiamiento), EMPRESTIMO (garantía de préstamo) o INVESTIDOR_QUALIFICADO (inversor calificado).",
+      "motivo": "Para qué es el comprobante: ALUGUEL (alquiler), FINANCIAMENTO (financiamiento), EMPRESTIMO (garantía de préstamo), INVESTIDOR_QUALIFICADO (inversor calificado) u OUTRO (otro motivo).",
       "valor_reais": "Valor mínimo en reales: número entero, sin centavos y sin puntos (por ejemplo, 60000). Para inversor calificado, al menos 1000000.",
       "pedido": "El enlace o el código de la solicitud recibida, completo, tal como llegó. Nunca envíes un comprobante, la cuenta, el secreto, un teléfono ni un correo.",
       "foto": "Número de la instantánea del día (1 es la primera). Sin esto, llega la más reciente publicada con el sitio."

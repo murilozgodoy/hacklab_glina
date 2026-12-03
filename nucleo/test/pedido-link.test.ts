@@ -15,6 +15,22 @@ describe("codificarPedidoParaLink (p2)", () => {
     expect(texto).toMatch(/^p2(\.[0-9]+){7}$/);
     expect(decodificarPedido(texto)).toEqual(p);
   });
+  it("motivo 'Outros' (código 5) vai e volta nos dois formatos, e muda o código do pedido", async () => {
+    const outro = await criarPedido({ motivo: "OUTRO", valorBRL6: 60_000_000_000n, snapshotId: 1, valor: VALOR, aleatorio: 123456789n });
+    expect(codificarPedidoParaLink(outro).split(".")[1]).toBe("5");
+    expect(decodificarPedido(codificarPedidoParaLink(outro))).toEqual(outro);
+    expect(decodificarPedido(codificarPedido(outro))).toEqual(outro);
+    expect(outro.desafio).not.toBe((await pedido()).desafio);
+  });
+  it("o link de um pedido em euro leva a moeda e não estraga o código", async () => {
+    const p = await pedido();
+    const moeda = { moeda: "EUR" as const, valor6: 10_000_000_000n, taxa6: 921_150n, dataISO: "2026-12-02", fonte: "FRANKFURTER" as const };
+    const fragmento = montarFragmentoDoPedido({ codigo: codificarPedidoParaLink(p), validoAte: null, moeda });
+    expect(fragmento).not.toMatch(/[_*~`\s-]/);
+    const lido = lerFragmentoDoPedido("#" + fragmento);
+    expect(lido?.moeda).toEqual(moeda);
+    expect(decodificarPedido(lido!.codigo)).toEqual(p);
+  });
   it("o p1 continua valendo", async () => {
     const p = await pedido();
     expect(decodificarPedido(codificarPedido(p))).toEqual(p);

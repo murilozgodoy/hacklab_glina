@@ -46,7 +46,7 @@
       "movimentacao": "Número da movimentação, como aparece no extrato (1 é a mais antiga).",
       "parte": "Que parte mostrar: valor (histórico do valor da cota), papeis (quem pode emitir, bloquear e mudar regras) ou tudo.",
       "tema": "Assunto: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade ou carta_da_gestora.",
-      "motivo": "Para que é o comprovante: ALUGUEL, FINANCIAMENTO, EMPRESTIMO (garantia de empréstimo) ou INVESTIDOR_QUALIFICADO.",
+      "motivo": "Para que é o comprovante: ALUGUEL, FINANCIAMENTO, EMPRESTIMO (garantia de empréstimo), INVESTIDOR_QUALIFICADO ou OUTRO (outro motivo).",
       "valor_reais": "Valor mínimo em reais: número inteiro, sem centavos e sem pontos (por exemplo, 60000). Para investidor qualificado, pelo menos 1000000.",
       "pedido": "O link ou o código do pedido recebido, inteiro, como chegou. Nunca envie um comprovante, a conta, o segredo, telefone ou e-mail.",
       "foto": "Número da foto do dia (1 é a primeira). Sem isso, vem a mais recente publicada com o site."

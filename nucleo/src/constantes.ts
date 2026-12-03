@@ -10,6 +10,8 @@ export const CODIGO_MOTIVO = {
   FINANCIAMENTO: 2n,
   EMPRESTIMO: 3n,
   INVESTIDOR_QUALIFICADO: 4n,
+  /** "Outros" (02/12): qualquer outro motivo. Os quatro de antes não mudam. */
+  OUTRO: 5n,
 } as const;
 
 /** Módulo do campo BN254: todo valor que entra no Poseidon2 ou no circuito precisa ser menor. */

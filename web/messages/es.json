@@ -6,12 +6,12 @@
       "mais": "Más información",
       "titulo": "Esta es una demostración",
       "rede": "Los movimientos quedan grabados en una red de prueba, que funciona como la red pública de verdad, pero sin dinero real.",
-      "dados": "Las cuentas, las cantidades, el precio de la cuota y el tipo de cambio son inventados para la demostración.",
+      "dados": "Las cuentas, las cantidades, el precio de la cuota y el tipo de cambio son inventados para la demostración. Las fechas son las reales de la red de prueba: toda la historia se grabó esta semana.",
       "investimento": "Nada de esto es una inversión real ni una recomendación.",
       "curto": "Datos ficticios"
     },
     "idioma": "Idioma",
-    "marca": "Verifica tu cuota",
+    "marca": "VELO",
     "descricao": "Entiende tu cuota en palabras simples y revisa cada movimiento en el registro público.",
     "pular": "Saltar al contenido",
     "voltar": "Inicio",
@@ -57,7 +57,8 @@
       "botao": "Continuar",
       "abrindo": "Preparando la solicitud de ejemplo…",
       "motivo": "Para qué es",
-      "valor": "Valor mínimo en reales"
+      "valor": "Monto mínimo",
+      "valorLido": "Monto pedido: {valor}"
     },
     "semPedido": "Para comprobar, necesitas una solicitud. Pega aquí el enlace o el código que recibiste.",
     "jaRecebeu": "¿Recibiste una solicitud? Pega el enlace aquí.",
@@ -215,7 +216,7 @@
     "estadoPronto": "Listo. La revisión se hace en este dispositivo.",
     "preenchido": "Esta solicitud vino completada por el enlace que abriste. Revisa el motivo y el valor antes de crearla.",
     "passo1": "1. ¿Qué necesitas confirmar?",
-    "valor": "Valor mínimo en reales",
+    "valor": "Monto mínimo",
     "contato": "Tu WhatsApp o correo (opcional)",
     "contatoDica": "Para que la persona te envíe la respuesta directamente. Va dentro del enlace y no se guarda en ningún lugar, ni en nuestro sitio.",
     "contatoInvalido": "No entendimos el contacto. Escribe un celular con código de área, como +55 11 98765-4321, o un correo.",
@@ -357,7 +358,8 @@
       "ALUGUEL": "alquiler",
       "FINANCIAMENTO": "financiamiento",
       "EMPRESTIMO": "garantía de préstamo",
-      "INVESTIDOR_QUALIFICADO": "inversor calificado"
+      "INVESTIDOR_QUALIFICADO": "inversor calificado",
+      "OUTRO": "otros"
     },
     "dadosDeDesenvolvimento": "Datos de desarrollo, ficticios. Esta pantalla todavía no está leyendo la red de prueba.",
     "semIsolamento": "Este navegador abrió la página en el modo más lento. Todo funciona, pero puede tardar más.",
@@ -405,7 +407,8 @@
       "E_UM_PEDIDO": "Esto es una solicitud, no un comprobante. Quien comprueba abre este enlace; aquí va lo que recibiste de vuelta.",
       "E_UM_COMPROVANTE": "Esto es un comprobante, no una solicitud. Debe abrirlo quien hizo la solicitud.",
       "PEDIDO_VENCIDO": "La solicitud ya había vencido cuando llegó el comprobante. Crea una nueva solicitud.",
-      "PEDIDO_JA_USADO": "Esta solicitud ya se usó: otro comprobante fue aceptado antes. Cada solicitud vale para un solo comprobante."
+      "PEDIDO_JA_USADO": "Esta solicitud ya se usó: otro comprobante fue aceptado antes. Cada solicitud vale para un solo comprobante.",
+      "SEM_CAMBIO": "No se pudo obtener el tipo de cambio de esta moneda ahora. Inténtalo de nuevo en un momento o haz la solicitud en reales."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "La gestora corrigió el precio de la cuota después de que se hizo la solicitud. La revisión usó el precio vigente en la solicitud.",
@@ -425,6 +428,12 @@
     "conversao": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}).",
     "conversaoEstrita": "{valor} = {cotas} cuotas, al precio de US$ {preco} y tipo de cambio de R$ {cambio} publicados el {data} (versión {versao}). El comprobante exige más que eso.",
     "conversaoTela": "{valor} equivalen a unas {cotas} cuotas, al precio de US$ {preco} y el dólar a R$ {cambio}, publicados para el {data}.",
-    "conversaoTelaEstrita": "Más de {valor} equivale a más de unas {cotas} cuotas, al precio de US$ {preco} y el dólar a R$ {cambio}, publicados para el {data}."
+    "conversaoTelaEstrita": "Más de {valor} equivale a más de unas {cotas} cuotas, al precio de US$ {preco} y el dólar a R$ {cambio}, publicados para el {data}.",
+    "moeda": {
+      "rotulo": "Moneda",
+      "soReais": "Para un inversor calificado, el monto es siempre en reales: la regla de la CVM es en reales.",
+      "equivale": "{valor} equivalen a {reais} (tipo de cambio de mercado del {data}: 1 dólar = {taxa}, {fonte}). El comprobante revisa el monto en reales, al tipo de cambio de la gestora.",
+      "equivaleDolar": "{valor} equivalen a {reais} al tipo de cambio de la gestora. El comprobante revisa el monto en reales."
+    }
   }
 }

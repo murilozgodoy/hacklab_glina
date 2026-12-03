@@ -156,10 +156,18 @@ export async function carregarDados(
   };
 }
 
+export type Simulacao = "fonte-fora" | "rede-errada";
+
 /**
- * Só em desenvolvimento: `?simular=fonte-fora` ou `?simular=rede-errada` mostram as telas de erro
- * sem derrubar nada de verdade. Em produção a página nunca chama isto.
+ * `?simular=fonte-fora` ou `?simular=rede-errada` mostram as telas de erro sem derrubar nada de
+ * verdade. Vale também na demo publicada (auditoria de 02/12): sem isto, quem avalia não tem como
+ * ver as mensagens de "rede errada" e "registro fora do ar" que o guia do D-5 manda testar. A tela
+ * diz que é uma simulação. Qualquer outro valor é ignorado.
  */
+export function lerSimulacao(valor: unknown): Simulacao | null {
+  return valor === "fonte-fora" || valor === "rede-errada" ? valor : null;
+}
+
 export function fonteSimulada(simular: string | null, base: FonteDaCota): FonteDaCota {
   if (simular === "fonte-fora") {
     return { ...base, lerCache: () => Promise.reject(new Error("falha simulada")) };

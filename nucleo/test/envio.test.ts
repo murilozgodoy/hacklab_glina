@@ -38,20 +38,20 @@ describe("fragmento do pedido", () => {
     const contato = { tipo: "WHATSAPP" as const, numero: "5511987654321" };
     const f = montarFragmentoDoPedido({ codigo: CODIGO, validoAte: 1_764_800_000, contato });
     expect(f.startsWith(CODIGO + "&")).toBe(true);
-    expect(lerFragmentoDoPedido("#" + f)).toEqual({ codigo: CODIGO, validoAte: 1_764_800_000, contato });
+    expect(lerFragmentoDoPedido("#" + f)).toEqual({ codigo: CODIGO, validoAte: 1_764_800_000, contato, moeda: null });
   });
   it("e-mail vai codificado e volta igual", () => {
     const contato = { tipo: "EMAIL" as const, endereco: "a+b@exemplo.com" };
     const f = montarFragmentoDoPedido({ codigo: CODIGO, validoAte: 10, contato });
     expect(f).not.toContain("+b@"); // o "+" e o "@" vão codificados
-    expect(lerFragmentoDoPedido(f)).toEqual({ codigo: CODIGO, validoAte: 10, contato });
+    expect(lerFragmentoDoPedido(f)).toEqual({ codigo: CODIGO, validoAte: 10, contato, moeda: null });
   });
   it("sem contato e sem validade: o link antigo continua valendo", () => {
-    expect(lerFragmentoDoPedido("#" + CODIGO)).toEqual({ codigo: CODIGO, validoAte: null, contato: null });
+    expect(lerFragmentoDoPedido("#" + CODIGO)).toEqual({ codigo: CODIGO, validoAte: null, contato: null, moeda: null });
   });
   it("contato ou validade estragados somem, o pedido fica", () => {
-    expect(lerFragmentoDoPedido(`#${CODIGO}&ate=amanha&wa=123`)).toEqual({ codigo: CODIGO, validoAte: null, contato: null });
-    expect(lerFragmentoDoPedido(`#${CODIGO}&email=nao-e-email`)).toEqual({ codigo: CODIGO, validoAte: null, contato: null });
+    expect(lerFragmentoDoPedido(`#${CODIGO}&ate=amanha&wa=123`)).toEqual({ codigo: CODIGO, validoAte: null, contato: null, moeda: null });
+    expect(lerFragmentoDoPedido(`#${CODIGO}&email=nao-e-email`)).toEqual({ codigo: CODIGO, validoAte: null, contato: null, moeda: null });
   });
   it("fragmento sem pedido devolve null", () => {
     expect(lerFragmentoDoPedido("#conteudo")).toBeNull();

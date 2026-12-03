@@ -6,7 +6,7 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 
 - Mostrar a solução, não o rosto.
 - A demo roda de verdade, no link público, com os dados da Sepolia. Nada de slide no lugar da tela.
-- Nenhuma palavra técnica até 2:05: nada de "prova", "ZK", "hash", "token", "wallet", "Merkle", "circuito".
+- Nenhuma palavra técnica até 2:15: nada de "prova", "ZK", "hash", "token", "wallet", "Merkle", "circuito".
 - Só números reais. Onde ainda não há número, o roteiro deixa um `[PENDENTE]`, e o vídeo **não sai** com ele.
 - Publicar como **não listado** no YouTube; nunca privado.
 
@@ -29,6 +29,8 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 
 ## Cenas
 
+**Revisão de 02/12 (auditoria do ponto de vista da banca).** O enunciado do D-5 pede o extrato, não o comprovante. Por isso o extrato ganhou tempo: as cenas 1 a 3 vão até 1:40 (cerca de 60% do vídeo), com os pontos de atenção e as mensagens de erro; o comprovante ficou com 35 s e a parte técnica com 20 s. Com a foto de 02/12, o valor da carteira "aportes" passou a cerca de **R$ 77 mil** (1.500 × US$ 10,23 × R$ 5,02); ler o número que aparecer na tela no dia da gravação.
+
 As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo de cada cena já conta a fala.
 
 ### 1. 0:00–0:20 · A Maria e o problema
@@ -41,10 +43,10 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 - **Fala:** "E quando ela tenta conferir as próprias cotas nesse registro público, é isto que encontra."
 - **Se o teste cronometrado já tiver número:** "Das 5 pessoas que testaram, `[PENDENTE]` acharam o saldo aqui em 2 minutos."
 
-### 3. 0:35–1:20 · O extrato que ela entende
+### 3. 0:35–1:40 · O extrato que ela entende
 - **Tela:** `/pt/cota`, botão da carteira "aportes".
 - **Fala:**
-  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 76 mil reais, e o site confere sozinho, na hora, se o registro público ainda diz o mesmo. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 1.000 cotas emitidas neste contrato'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque em 'Ver registro original' abre a transação no explorador; em 'Ver detalhes', ela vê a frase lado a lado com o registro."
+  > "Na nossa página, ela vê o mesmo registro em português simples. Tem 1.500 cotas, cerca de 77 mil reais, e o site confere sozinho, na hora, se o registro público ainda diz o mesmo. Cada frase tem um selo: o verde é o que o próprio registro garante, como 'você recebeu 1.000 cotas emitidas neste contrato'. O amarelo é o que a gestora informa, como o preço da cota, que inclusive foi corrigido, e o motivo está aqui. Um toque em 'Ver registro original' abre a transação no explorador; em 'Ver detalhes', ela vê a frase lado a lado com o registro."
 - **Ações na tela, nesta ordem:**
   1. o saldo e o valor em reais;
   2. a linha do tempo com os selos;
@@ -52,12 +54,15 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
   4. o preço corrigido com o motivo;
   5. "Ver registro original", à vista em cada frase, que abre o Etherscan, e voltar.
 - **Corte rápido para a carteira "bloqueio":** "Se a carteira for bloqueada, ela vê quando, o motivo informado, e as tentativas de movimentação que o contrato recusou."
-- **Legenda de apoio:** "✅ o registro garante · 🟡 a gestora informa".
+- **Corte rápido para a carteira "Ana: pontos de atenção":** "E quando algo não bate, a página diz: cotas emitidas sem referência de pagamento, cotas vindas de quem não é do fundo. O que não dá para confirmar aparece como não confirmado, nunca como certo."
+- **Corte rápido para "Testar as mensagens de erro"**, no fim do extrato, tocando em "Registro público fora do ar": "Se a consulta falhar, ela vê que falhou. Uma falha nunca vira saldo zero."
+- **Legenda de apoio:** "✅ o registro garante · 🟡 a gestora informa · ⚠️ não deu para confirmar".
 
-### 4. 1:20–2:05 · Comprovar sem mostrar o extrato
+### 4. 1:40–2:15 · Comprovar sem mostrar o extrato
 - **Tela:** o fim do extrato da "aportes", o botão "Comprovar meu patrimônio sem mostrar meu extrato", e depois `/pt/verificar`.
 - **Fala:**
-  > "Agora, a imobiliária. Em vez do extrato, ela faz um pedido: aluguel, pelo menos 60 mil reais. A Maria abre o pedido, toca em gerar, e em cerca de 2 segundos devolve um link. A imobiliária vê: confirmado, tem pelo menos 60 mil reais em cotas em [data da foto]. Não vê a carteira, nem o saldo, nem o histórico."
+  > "E a imobiliária? Em vez do extrato, ela pede: pelo menos 60 mil reais. A Maria toca em gerar e devolve um link. A imobiliária vê: confirmado. Não vê a carteira, nem o saldo, nem o histórico."
+  - **Caminho mais curto na tela:** "Ver a demonstração guiada", na página inicial: 4 toques do pedido ao "✓ Confirmado".
   - **A data é a da foto mais recente:** com as fotos de 02 a 04/12, quem gravar na quarta ou na quinta vê outra data na tela. Ler a que aparecer.
 - **Ações na tela:**
   1. "Gerar pedido" com aluguel e R$ 60.000;
@@ -70,10 +75,10 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
   - Por isso: sempre "mais de" (nunca "ou mais"); "em cotas", porque a regra fala de todos os investimentos financeiros e o comprovante só cobre este fundo; e nunca dizer que o comprovante torna alguém qualificado ou substitui o termo escrito.
 - **Legenda de apoio:** "A imobiliária vê o 'sim'. Não vê o extrato."
 
-### 5. 2:05–2:35 · Como isso funciona (os únicos 30 s técnicos)
+### 5. 2:15–2:35 · Como isso funciona (os únicos 20 s técnicos)
 - **Tela:** "Como isso funciona?" aberto no resultado.
 - **Fala:**
-  > "Por baixo, cada investidor tem um cadeado que só ele abre. Todo dia a gestora tira uma foto pública dos cadeados e saldos e grava um resumo dela na rede: hoje são 28 cadeados. O comprovante é uma prova de conhecimento zero, gerada no próprio aparelho: diz que quem gerou abre um dos cadeados da foto, com pelo menos aquele valor, sem dizer qual. Quem sabe a carteira e o saldo da Maria, mas não o segredo, não consegue gerar. E qualquer pessoa pode refazer a foto com os dados públicos e conferir o resumo."
+  > "Por baixo, é uma prova de conhecimento zero, gerada no aparelho dela, contra uma foto diária publicada na rede. Quem sabe a carteira e o saldo da Maria, mas não o segredo dela, não consegue gerar. E qualquer pessoa pode refazer a foto e conferir."
 - **Uma frase opcional**, se sobrar tempo: "Por que não uma carta da gestora? Porque aqui ninguém precisa confiar na assinatura de ninguém: confere direto no registro público."
 - **Legenda de apoio:** "Prova de conhecimento zero · gerada no aparelho · auditável".
 
@@ -106,6 +111,6 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 - [x] A frase do investidor qualificado conferida com o texto da CVM (01/12, art. 12, II)
 - [ ] Nenhum número inventado: cada número da fala está na tabela de fatos, com fonte
 - [ ] Notificações do sistema desligadas, aba limpa, zoom do navegador em 100% ou 125%
-- [ ] Nenhuma palavra técnica até 2:05
+- [ ] Nenhuma palavra técnica até 2:15
 - [ ] Duração final abaixo de 3:00
 - [ ] YouTube: não listado; abrir o link em aba anônima antes de colar na plataforma

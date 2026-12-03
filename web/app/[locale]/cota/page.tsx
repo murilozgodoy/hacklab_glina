@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Endereco } from "@hacklab/nucleo";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NoRegistro } from "@/components/NoRegistro";
@@ -6,7 +7,9 @@ import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
 import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
-import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
+import { ValorAoVivo } from "./ValorAoVivo";
+import { moedaPadrao } from "./valorAgora";
+import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, lerSimulacao, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { HistoricoDoValor } from "./HistoricoDoValor";
@@ -49,8 +52,8 @@ export default async function Cota({ params, searchParams }: Props) {
   const idioma = idiomaDosNumeros(locale);
 
   const digitado = texto(consultaNaUrl["carteira"]);
-  // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
-  const simular = process.env.NODE_ENV === "development" ? texto(consultaNaUrl["simular"]) || null : null;
+  // ?simular=fonte-fora ou ?simular=rede-errada: mostra a mensagem de erro, avisando que é simulação.
+  const simular = lerSimulacao(consultaNaUrl["simular"]);
   const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
   const fonte = fonteSimulada(simular, fonteBase);
   // Com os dados fictícios, os contratos não existem na rede: não há o que conferir ao vivo.
@@ -100,6 +103,11 @@ export default async function Cota({ params, searchParams }: Props) {
         )
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
+          {simular && (
+            <p className={s.acaoAviso} data-campo="simulacao">
+              <strong>{t("simulacao.aviso")}</strong>
+            </p>
+          )}
           <p className={s.acaoAviso}>
             <Selo selo="NAO_CONFIRMADO" />
           </p>
@@ -112,7 +120,63 @@ export default async function Cota({ params, searchParams }: Props) {
       )}
 
       <Limites />
+      <TestarErros locale={locale} />
     </main>
+  );
+}
+
+/** O topo do cartão (seletor de moeda e valor) para um extrato com saldo lido e preço publicado; senão, null. */
+function montarValorAoVivo(
+  extrato: Extrato,
+  o: { idioma: string; locale: string; decimals: number; rede: { rpcs: string[]; chainId: number; valorCota: Endereco; cotaToken: Endereco } | null },
+): ((saldo: ReactNode, entenda: ReactNode) => ReactNode) | null {
+  const { valor, saldo } = extrato;
+  if (saldo.situacao !== "LIDO" || valor.situacao !== "PUBLICADO") return null;
+  const copia = {
+    snapshotId: valor.snapshotId,
+    versao: valor.versao,
+    dataISO: valor.dataISO,
+    precoCotaUSD6: valor.precoCotaUSD6,
+    cambioBRLporUSD6: valor.cambioBRLporUSD6,
+    saldo: saldo.unidades,
+  };
+  return (saldoNaTela: ReactNode, entenda: ReactNode) => (
+    <ValorAoVivo
+      idioma={o.idioma}
+      moedaInicial={moedaPadrao(o.locale)}
+      carteira={extrato.carteira}
+      decimals={o.decimals}
+      copia={copia}
+      rede={o.rede}
+      entenda={entenda}
+    >
+      {saldoNaTela}
+    </ValorAoVivo>
+  );
+}
+
+// Para quem avalia: cada mensagem de erro que o guia do D-5 manda testar, a um toque.
+async function TestarErros({ locale }: { locale: string }) {
+  const t = await getTranslations("extrato.simulacao");
+  const base = `/${locale}/cota`;
+  const casos: [string, string][] = [
+    ["invalido", `${base}?carteira=0x123`],
+    ["semEventos", `${base}?carteira=0x0000000000000000000000000000000000000001`],
+    ["redeErrada", `${base}?carteira=0x0000000000000000000000000000000000000001&simular=rede-errada`],
+    ["foraDoAr", `${base}?carteira=0x0000000000000000000000000000000000000001&simular=fonte-fora`],
+  ];
+  return (
+    <details className={s.glossario} data-campo="testar-erros">
+      <summary>{t("titulo")}</summary>
+      <p>{t("explica")}</p>
+      <ul>
+        {casos.map(([k, href]) => (
+          <li key={k}>
+            <a href={href}>{t(`casos.${k}`)}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -201,6 +265,16 @@ async function Resultado({
           contrato={cache.contratos.cotaToken}
           busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
+          valorAoVivo={montarValorAoVivo(consulta.extrato, {
+            idioma,
+            locale,
+            decimals: cache.decimals,
+            // Só com dados reais e RPC configurado; sem isso, preço e saldo ficam os da cópia.
+            rede:
+              conferirNaRede && RPCS.length > 0 && cache.contratos.valorCota
+                ? { rpcs: RPCS, chainId: CHAIN_ID_ESPERADO, valorCota: cache.contratos.valorCota, cotaToken: cache.contratos.cotaToken }
+                : null,
+          })}
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
             conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
@@ -238,6 +312,7 @@ async function ExtratoNaTela({
   contrato,
   papeis,
   aoVivo,
+  valorAoVivo,
   busca,
   pessoa,
 }: {
@@ -251,6 +326,8 @@ async function ExtratoNaTela({
   contrato: string;
   papeis: ReactNode;
   aoVivo: ReactNode;
+  /** Topo do cartão: seletor de moeda e valor, conferido o tempo todo (ValorAoVivo); recebe o saldo. */
+  valorAoVivo: ((saldo: ReactNode, entenda: ReactNode) => ReactNode) | null;
   busca: ReactNode;
   /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
   pessoa: string | null;
@@ -273,7 +350,7 @@ async function ExtratoNaTela({
             <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
           </div>
         )}
-        <Resumo extrato={extrato} idioma={idioma} />
+        <Resumo extrato={extrato} idioma={idioma} valorAoVivo={valorAoVivo} />
       </div>
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {extrato.podeComprovar && (

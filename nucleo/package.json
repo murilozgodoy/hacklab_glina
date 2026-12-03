@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./arvore": "./src/arvore.ts",
     "./abis": "./src/abis.ts",
+    "./cambio": "./src/cambio.ts",
+    "./moeda-do-pedido": "./src/moeda-do-pedido.ts",
     "./eventos": "./src/eventos.ts",
     "./tradutor": "./src/tradutor.ts"
   },

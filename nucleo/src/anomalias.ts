@@ -9,6 +9,7 @@ import {
   organizarEventos,
   temReferencia,
 } from "./movimentos";
+import { diasUteisEntre } from "./dias-uteis";
 import type { Anomalia, Endereco, Evento, TentativaRecusada, TipoAnomalia, ValorPublicado } from "./tipos";
 
 export type SaldoParaConferir = {
@@ -25,7 +26,7 @@ export type OpcoesAnomalias = {
   cadastradas?: readonly string[];
   /** Data de hoje (AAAA-MM-DD). Sem ela, não se confere se o valor da cota está atrasado. */
   hojeISO?: string;
-  /** Quantos dias o último valor publicado pode ter. Padrão: 1 (valor diário). */
+  /** Quantos dias úteis o último valor publicado pode ter. Padrão: 1 (valor diário, em dias úteis). */
   diasValidadeValor?: number;
 };
 
@@ -203,7 +204,7 @@ export function detectarAnomalias(
       achadas.push({ tipo: "VALOR_DESATUALIZADO", detalhe: detalhe({ situacao: "AUSENTE" }) });
     } else {
       const [snapshotId, v] = ultimo;
-      const dias = diasEntre(v.dataISO, opcoes.hojeISO);
+      const dias = diasUteisEntre(v.dataISO, opcoes.hojeISO);
       if (Number.isNaN(dias)) {
         achadas.push({
           tipo: "VALOR_DESATUALIZADO",

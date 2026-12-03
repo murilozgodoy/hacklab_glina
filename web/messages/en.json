@@ -6,12 +6,12 @@
       "mais": "Learn more",
       "titulo": "This is a demo",
       "rede": "Movements are recorded on a test network, which works like the real public network, but without real money.",
-      "dados": "Accounts, amounts, share price and exchange rate are made up for the demo.",
+      "dados": "Accounts, amounts, share price and exchange rate are made up for the demo. Dates are the real ones on the test network: the whole story was recorded this week.",
       "investimento": "Nothing here is a real investment or a recommendation.",
       "curto": "Fictitious data"
     },
     "idioma": "Language",
-    "marca": "Check your fund shares",
+    "marca": "VELO",
     "descricao": "Understand your fund shares in plain language and check every movement in the public record.",
     "pular": "Skip to content",
     "voltar": "Home",
@@ -57,7 +57,8 @@
       "botao": "Continue",
       "abrindo": "Preparing the sample request…",
       "motivo": "What it is for",
-      "valor": "Minimum amount in reais"
+      "valor": "Minimum amount",
+      "valorLido": "Requested amount: {valor}"
     },
     "semPedido": "To prove it, you need a request. Paste here the link or the code you received.",
     "jaRecebeu": "Got a request? Paste the link here.",
@@ -215,7 +216,7 @@
     "estadoPronto": "Ready. The check happens on this device.",
     "preenchido": "This request came filled in by the link you opened. Check the reason and the amount before creating it.",
     "passo1": "1. What do you need to confirm?",
-    "valor": "Minimum amount in reais",
+    "valor": "Minimum amount",
     "contato": "Your WhatsApp or email (optional)",
     "contatoDica": "So the person can send the answer straight to you. It goes inside the link and is not stored anywhere, not even on our site.",
     "contatoInvalido": "We could not read the contact. Enter a phone number with area code, like +55 11 98765-4321, or an email.",
@@ -357,7 +358,8 @@
       "ALUGUEL": "rent",
       "FINANCIAMENTO": "mortgage",
       "EMPRESTIMO": "loan collateral",
-      "INVESTIDOR_QUALIFICADO": "qualified investor"
+      "INVESTIDOR_QUALIFICADO": "qualified investor",
+      "OUTRO": "other"
     },
     "dadosDeDesenvolvimento": "Development data, fictitious. This screen is not reading the test network yet.",
     "semIsolamento": "This browser opened the page in the slower mode. Everything works, but it may take longer.",
@@ -405,7 +407,8 @@
       "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
       "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request.",
       "PEDIDO_VENCIDO": "The request had already expired when the certificate arrived. Create a new request.",
-      "PEDIDO_JA_USADO": "This request was already used: another certificate was accepted first. Each request is valid for one certificate only."
+      "PEDIDO_JA_USADO": "This request was already used: another certificate was accepted first. Each request is valid for one certificate only.",
+      "SEM_CAMBIO": "Could not get the exchange rate for this currency right now. Try again in a moment, or make the request in reais."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "The fund manager corrected the share price after the request was made. The check used the price that was valid at the time of the request.",
@@ -425,6 +428,12 @@
     "conversao": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}).",
     "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
     "conversaoTela": "{valor} is about {cotas} fund shares, at the price of US$ {preco} and the dollar at R$ {cambio}, published for {data}.",
-    "conversaoTelaEstrita": "More than {valor} means more than about {cotas} fund shares, at the price of US$ {preco} and the dollar at R$ {cambio}, published for {data}."
+    "conversaoTelaEstrita": "More than {valor} means more than about {cotas} fund shares, at the price of US$ {preco} and the dollar at R$ {cambio}, published for {data}.",
+    "moeda": {
+      "rotulo": "Currency",
+      "soReais": "For a qualified investor the amount is always in reais: the CVM rule is in reais.",
+      "equivale": "{valor} equals {reais} (market rate of {data}: 1 dollar = {taxa}, {fonte}). The certificate checks the amount in reais, at the fund manager's rate.",
+      "equivaleDolar": "{valor} equals {reais} at the fund manager's rate. The certificate checks the amount in reais."
+    }
   }
 }
