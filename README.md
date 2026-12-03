@@ -12,9 +12,9 @@ Extrato claro da cota tokenizada, com selos de confiança, e comprovante de patr
 
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador. Demo: https://hacklab-glina.vercel.app
 
-1. Na página inicial, toque em "Ver o extrato" e escolha a conta "Maria: investe todo mês". Leia o saldo, o valor em reais e as movimentações.
+1. Na página inicial, toque em "Ver o extrato". O campo de endereço fica no alto: toque na conta "Maria: investe todo mês" (o endereço dela vai para o campo) e em "Ver o extrato". Leia o saldo, o valor em reais e as movimentações.
 2. Toque numa movimentação: abrem a frase em português, os selos e o link "Ver registro original", que leva à transação no explorador da rede de teste.
-3. Em "Consultar outra carteira", no alto do extrato, troque de conta: há uma bloqueada (João), uma com pontos de atenção (Ana), uma que resgatou tudo (Carlos), uma sem movimentação (Lúcia) e uma com mais de R$ 1 milhão (Roberto). Digite um endereço inválido para ver a mensagem de erro.
+3. Em "Consultar outra carteira", no alto do extrato, toque em outra conta e em "Ver o extrato": o resultado troca na mesma página. Há uma bloqueada (João), uma com pontos de atenção (Ana), uma que resgatou tudo (Carlos), uma sem movimentação (Lúcia) e uma com mais de R$ 1 milhão (Roberto). Digite um endereço inválido para ver a mensagem de erro. Na página inicial, cada passo de "Como a cota funciona" abre uma consulta com a movimentação daquele passo em evidência.
 4. No extrato da Maria, toque em "Comprovar patrimônio", em "Continuar" (aluguel, pelo menos R$ 60.000), em "Gerar comprovante" e em "Abrir como quem pediu, nesta tela". Veja o "Confirmado".
 5. Repita o passo 4 escolhendo a conta "Ana: pontos de atenção", que tem menos que isso: a página explica que nada foi gerado.
 6. Para ver o pedido como numa conversa de verdade, toque em "Pedir um comprovante" na página inicial, em "Criar pedido" e em "Enviar por WhatsApp". Quem recebe abre o link, gera o comprovante e devolve pelo mesmo caminho.
@@ -315,6 +315,7 @@ Dos 732 testes do núcleo, 208 são do motor de dados:
 | --- | --- | --- |
 | `ciclo-comprovante.mjs` | pedido (em `/pedir`), comprovante e conferência com os dados de desenvolvimento; comprovante com um caractere trocado; comprovante colado no meio de uma mensagem; saldo abaixo do pedido; "mais de R$ 1.000.000"; outro navegador sem o pedido; pedido com o valor trocado; valor digitado com centavos; fonte fora do ar; recarregar e trocar o idioma; **comprovante gerado com a rede desligada** depois de aberto o pedido, sem nenhum pedido de rede tentado, e confirmado por quem pediu; nenhum pedido de rede com carteira ou segredo | 40 de 40 |
 | `jornada-do-extrato.mjs` | do botão do extrato ao "confirmado", sem colar nada: o botão leva a carteira depois do `#`, um toque em "Continuar" abre o pedido já preenchido, a carteira do extrato continua escolhida | 8 de 8 |
+| `consulta-do-extrato.mjs` | a consulta do extrato, no celular e no computador, só com os dados da rede de teste: campo de endereço no alto; a conta de exemplo só preenche o campo; "Ver o extrato" troca o resultado na mesma página, sem recarregar; o passo de "Como a cota funciona" com a carteira consultada e a movimentação em evidência; seta de cada linha dentro da linha | 28 de 28 |
 | `pedido-de-comprovacao.mjs` | o pedido de comprovação por WhatsApp e e-mail (`/pedir`): mensagens prontas, link que o WhatsApp não quebra, contato que não vai a servidor, comprovante devolvido pelo mesmo canal, pedido já usado e pedido vencido dos dois lados | 15 de 15 |
 | `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
 

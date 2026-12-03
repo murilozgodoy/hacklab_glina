@@ -62,11 +62,99 @@ function quantidadeComSinal(f: FraseNaTela, idioma: string): string {
   return `${f.movimento === "ENTRADA" ? "+" : "−"}${formatarCotas(q, idioma)}`;
 }
 
-export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; idioma: string }) {
+export async function LinhaDoTempo({
+  frases,
+  idioma,
+  destaque = null,
+}: {
+  frases: FraseNaTela[];
+  idioma: string;
+  /** id da movimentação que mostra o passo pedido: vem em evidência, aberta, antes da lista */
+  destaque?: string | null;
+}) {
   const t = await getTranslations();
   const te = await getTranslations("extrato");
+  const emDestaque = destaque === null ? null : (frases.find((f) => f.eventoId === destaque) ?? null);
+
+  /** Uma linha do extrato. A do passo aparece duas vezes: em evidência (aberta, sem id) e na lista. */
+  const linha = (f: FraseNaTela, opcoes: { aberta: boolean; destacada: boolean; comId: boolean }) => (
+    <li key={f.eventoId} id={opcoes.comId ? `evento-${f.eventoId}` : undefined} className={s.mov} data-destaque={opcoes.destacada ? "" : undefined}>
+      {/* A linha inteira é o toque: título curto, hora e marca do selo; o valor à direita.
+          A frase completa, os complementos, a Lina e o registro original abrem embaixo. */}
+      <details className={s.movDetalhes} open={opcoes.aberta || undefined}>
+        <summary className={s.movResumo}>
+          <span className={s.movIcone} data-tipo={iconeDe(f)} aria-hidden="true" />
+          <span className={s.movMeio}>
+            <span className={s.movTitulo}>{t(`extrato.curto.${f.chave.slice("evento.".length)}`, paramsDaFrase(f.params, idioma))}</span>
+            <span className={s.movSub}>
+              {f.params["dataHora"] && <time dateTime={f.params["dataHora"]}>{horaDe(f.params["dataHora"], idioma)}</time>}
+              <Selo selo={f.selo} discreto />
+              {f.complementos
+                ?.filter((c) => c.selo !== f.selo)
+                .map((c) => <Selo key={c.chave} selo={c.selo} discreto />)}
+              {!f.confirmada && <span className={s.pendente}>{te("linha.aguardando")}</span>}
+            </span>
+          </span>
+          <span className={s.movValor}>
+            {f.params["valorPosicao"] !== undefined ? (
+              <span className={`${s.qtd} ${s.qtdNENHUM}`}>
+                {te("linha.posicao", { valor: paramsDaFrase(f.params, idioma)["valorPosicao"]! })}
+              </span>
+            ) : (
+              <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""} ${f.movimento === "ENTRADA" ? s.qtdEntrada : ""}`}>
+                {quantidadeComSinal(f, idioma)}
+              </span>
+            )}
+            {f.params["saldoDepois"] !== undefined && (
+              <span className={s.saldoApos}>
+                {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
+              </span>
+            )}
+          </span>
+          {/* A seta diz que o toque abre os detalhes; vira para baixo quando a linha está aberta. */}
+          <span className={s.movSeta} aria-hidden="true" />
+        </summary>
+        <div className={s.movAberto}>
+          <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
+          <p className={s.movSelos}>
+            <Selo selo={f.selo} />
+          </p>
+          {f.complementos?.map((c) => (
+            <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
+              <Selo selo={c.selo} discreto /> {t(c.chave, paramsDaFrase(c.params, idioma))}
+            </p>
+          ))}
+          {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
+          {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
+          <NoRegistro href={f.linkProva} rotulo={te("linha.verRegistro")} />
+          {f.anomalias.map((id) => (
+            <a key={id} href={`#atencao-${id}`} className={s.alerta}>
+              {te("linha.verAtencao")}
+            </a>
+          ))}
+          <LinaExplica chave={f.chave} />
+          <details className={s.bruto}>
+            <summary>{te("verDetalhes")}</summary>
+            <p className={s.movNota}>
+              {te(f.chave.startsWith("evento.valor.") ? "bruto.explicaValor" : "bruto.explica")}
+            </p>
+            <TabelaBruta frase={f} />
+          </details>
+        </div>
+      </details>
+    </li>
+  );
 
   return (
+    <>
+      {emDestaque && (
+        <section className={s.destaqueBloco} data-campo="movimentacao-do-passo" aria-labelledby="titulo-destaque">
+          <h2 id="titulo-destaque" className={s.destaqueTitulo}>
+            {te("passo.naConta")}
+          </h2>
+          <ol className={s.movimentos}>{linha(emDestaque, { aberta: true, destacada: false, comId: false })}</ol>
+        </section>
+      )}
     <section className={s.secao} aria-labelledby="titulo-linha">
       <h2 id="titulo-linha" className={s.secaoTitulo}>
         {te("linha.titulo")}
@@ -84,78 +172,13 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
             <section key={grupo.dia || "sem-data"} className={s.dia} aria-label={grupo.dia || undefined}>
               {grupo.dia && <h3 className={s.diaTitulo}>{grupo.dia}</h3>}
               <ol className={s.movimentos}>
-                {grupo.frases.map((f) => (
-                  <li key={f.eventoId} id={`evento-${f.eventoId}`} className={s.mov}>
-                    {/* A linha inteira é o toque: título curto, hora e marca do selo; o valor à direita.
-                        A frase completa, os complementos, a Lina e o registro original abrem embaixo. */}
-                    <details className={s.movDetalhes}>
-                      <summary className={s.movResumo}>
-                        <span className={s.movIcone} data-tipo={iconeDe(f)} aria-hidden="true" />
-                        <span className={s.movMeio}>
-                          <span className={s.movTitulo}>{t(`extrato.curto.${f.chave.slice("evento.".length)}`, paramsDaFrase(f.params, idioma))}</span>
-                          <span className={s.movSub}>
-                            {f.params["dataHora"] && <time dateTime={f.params["dataHora"]}>{horaDe(f.params["dataHora"], idioma)}</time>}
-                            <Selo selo={f.selo} discreto />
-                            {f.complementos
-                              ?.filter((c) => c.selo !== f.selo)
-                              .map((c) => <Selo key={c.chave} selo={c.selo} discreto />)}
-                            {!f.confirmada && <span className={s.pendente}>{te("linha.aguardando")}</span>}
-                          </span>
-                        </span>
-                        <span className={s.movValor}>
-                          {f.params["valorPosicao"] !== undefined ? (
-                            <span className={`${s.qtd} ${s.qtdNENHUM}`}>
-                              {te("linha.posicao", { valor: paramsDaFrase(f.params, idioma)["valorPosicao"]! })}
-                            </span>
-                          ) : (
-                            <span className={`${s.qtd} ${f.movimento === "NENHUM" ? s.qtdNENHUM : ""} ${f.movimento === "ENTRADA" ? s.qtdEntrada : ""}`}>
-                              {quantidadeComSinal(f, idioma)}
-                            </span>
-                          )}
-                          {f.params["saldoDepois"] !== undefined && (
-                            <span className={s.saldoApos}>
-                              {te("linha.saldoDepois", paramsParaTela({ quantidade: f.params["saldoDepois"] }, idioma))}
-                            </span>
-                          )}
-                        </span>
-                        {/* A seta diz que o toque abre os detalhes; vira para baixo quando a linha está aberta. */}
-                        <span className={s.movSeta} aria-hidden="true" />
-                      </summary>
-                      <div className={s.movAberto}>
-                        <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>
-                        <p className={s.movSelos}>
-                          <Selo selo={f.selo} />
-                        </p>
-                        {f.complementos?.map((c) => (
-                          <p key={c.chave} className={s.movComplemento} data-complemento={c.selo}>
-                            <Selo selo={c.selo} discreto /> {t(c.chave, paramsDaFrase(c.params, idioma))}
-                          </p>
-                        ))}
-                        {!f.confirmada && <p className={s.movNota}>{te("linha.aguardandoExplica")}</p>}
-                        {f.chave.startsWith("evento.tentativa.") && <p className={s.movNota}>{te("linha.tentativa")}</p>}
-                        <NoRegistro href={f.linkProva} rotulo={te("linha.verRegistro")} />
-                        {f.anomalias.map((id) => (
-                          <a key={id} href={`#atencao-${id}`} className={s.alerta}>
-                            {te("linha.verAtencao")}
-                          </a>
-                        ))}
-                        <LinaExplica chave={f.chave} />
-                        <details className={s.bruto}>
-                          <summary>{te("verDetalhes")}</summary>
-                          <p className={s.movNota}>
-                            {te(f.chave.startsWith("evento.valor.") ? "bruto.explicaValor" : "bruto.explica")}
-                          </p>
-                          <TabelaBruta frase={f} />
-                        </details>
-                      </div>
-                    </details>
-                  </li>
-                ))}
+                {grupo.frases.map((f) => linha(f, { aberta: false, destacada: f.eventoId === destaque, comId: true }))}
               </ol>
             </section>
           ))}
         </>
       )}
     </section>
+    </>
   );
 }

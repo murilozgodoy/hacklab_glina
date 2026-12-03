@@ -18,7 +18,8 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
 
   const fonte = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
   const carga = await carregarDados(fonte);
-  const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia());
+  // Cada passo abre uma consulta de verdade, de preferência numa conta de exemplo com nome (a Maria primeiro).
+  const exemplos = exemplosDoCiclo(carga.ok ? carga.dados : null, hojeEmBrasilia(), carga.ok ? carga.exemplos.map((e) => e.carteira) : []);
   const primeiroExemplo = carga.ok ? carga.exemplos[0]?.carteira : undefined;
   // "Ver o extrato" abre a escolha de conta (as contas de exemplo e o campo de endereço): fica claro
   // que a página lê qualquer carteira e que a Maria é só uma delas. A demonstração guiada segue na Maria.
@@ -87,7 +88,7 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
                   {i + 1}
                 </span>
                 {exemplo?.frase ? (
-                  <a href={`/${locale}/cota?carteira=${exemplo.carteira}&passo=${passo}#evento-${exemplo.frase.eventoId}`}>{titulo}</a>
+                  <a href={`/${locale}/cota?carteira=${exemplo.carteira}&passo=${passo}`}>{titulo}</a>
                 ) : (
                   <span>{titulo}</span>
                 )}

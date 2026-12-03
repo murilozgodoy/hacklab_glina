@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NoRegistro } from "@/components/NoRegistro";
-import { PASSOS, type Passo } from "../_explicador/ciclo";
+import { fraseDoPasso, PASSOS, type Passo } from "../_explicador/ciclo";
 import { AbrirAlvo } from "./AbrirAlvo";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
@@ -66,28 +66,25 @@ export default async function Cota({ params, searchParams }: Props) {
   const carga = enderecoErrado ? null : await carregarDados(fonte);
   const deNovo = `/${locale}/cota${digitado ? `?carteira=${encodeURIComponent(digitado)}` : ""}`;
   const consulta = carga?.ok ? consultarCarteira(carga.dados, digitado, hojeEmBrasilia()) : null;
-  // Com uma carteira consultada, a resposta (saldo e valor) vem primeiro e a busca fica recolhida.
   const temResposta = consulta?.tipo === "EXTRATO" || consulta?.tipo === "SEM_EVENTOS";
-  const busca = (
-    <Busca
-      locale={locale}
-      digitado={digitado}
-      exemplos={fonte.exemplos}
-      idErro={enderecoErrado ? "erro-carteira" : null}
-      aberta={!temResposta}
-      temResposta={temResposta}
-    />
-  );
+  // A movimentação desta carteira que mostra o passo pedido, se ela tiver alguma.
+  const doPasso = passo && consulta?.tipo === "EXTRATO" ? fraseDoPasso(consulta.extrato.frases, passo) : null;
 
   return (
     <main id="conteudo" className={s.pagina}>
       <h1 className={temResposta ? "so-leitor" : s.titulo}>{t("titulo")}</h1>
-      {!temResposta && (
-        <>
-          <p className={s.intro}>{t("intro")}</p>
-          {busca}
-        </>
-      )}
+      {!temResposta && <p className={s.intro}>{t("intro")}</p>}
+      {/* Quem veio de um passo do ciclo ("A cota nasce"…) lê primeiro o que é o passo. */}
+      {passo && temResposta && <AvisoDoPasso passo={passo} locale={locale} temExemplo={doPasso !== null} />}
+      {/* A consulta fica sempre no alto e aberta: o campo de endereço e as contas de exemplo (02/12). */}
+      <Busca
+        locale={locale}
+        digitado={digitado}
+        exemplos={fonte.exemplos}
+        idErro={enderecoErrado ? "erro-carteira" : null}
+        temResposta={temResposta}
+        passo={passo}
+      />
 
       {enderecoErrado ? (
         <Erro id="erro-carteira" titulo={t(`erro.${validacao.tipo}.titulo`)} texto={t(`erro.${validacao.tipo}.texto`)} />
@@ -100,8 +97,7 @@ export default async function Cota({ params, searchParams }: Props) {
             consulta={consulta}
             carga={carga}
             conferirNaRede={conferirNaRede}
-            busca={busca}
-            passo={passo}
+            destaque={doPasso?.eventoId ?? null}
           />
         )
       ) : (
@@ -122,6 +118,26 @@ export default async function Cota({ params, searchParams }: Props) {
   );
 }
 
+/** O que é o passo de "Como a cota funciona" que trouxe a pessoa até esta consulta. */
+async function AvisoDoPasso({ passo, locale, temExemplo }: { passo: Passo; locale: string; temExemplo: boolean }) {
+  const t = await getTranslations("extrato.passo");
+  const tp = await getTranslations("explicador.ciclo");
+  return (
+    <aside className={s.passoAviso} data-campo="passo" aria-labelledby="titulo-passo">
+      <h2 id="titulo-passo">
+        <span className={s.passoNumero} aria-hidden="true">
+          {PASSOS.indexOf(passo) + 1}
+        </span>
+        {tp(`passo.${passo}.titulo`)}
+      </h2>
+      <p>{tp(`passo.${passo}.texto`)}</p>
+      <p className={s.passoExemplo}>
+        {t(temExemplo ? "exemplo" : "semExemplo")} <a href={`/${locale}/entenda#passo-${passo}`}>{t("todos")}</a>
+      </p>
+    </aside>
+  );
+}
+
 function Erro({ id, titulo, texto, children }: { id?: string; titulo: string; texto: string; children?: ReactNode }) {
   return (
     <div id={id} className={`caixa-aviso caixa-aviso-erro ${s.aviso}`} role="alert">
@@ -138,16 +154,15 @@ async function Resultado({
   consulta,
   carga,
   conferirNaRede,
-  busca,
-  passo,
+  destaque,
 }: {
   locale: string;
   idioma: string;
   consulta: Consulta;
   carga: Extract<Carga, { ok: true }>;
   conferirNaRede: boolean;
-  busca: ReactNode;
-  passo: Passo | null;
+  /** id da movimentação que mostra o passo pedido, se houver */
+  destaque: string | null;
 }) {
   const t = await getTranslations("extrato");
   const { dados } = carga;
@@ -165,9 +180,7 @@ async function Resultado({
       return <Erro titulo={t(`erro.${consulta.tipo}.titulo`)} texto={t(`erro.${consulta.tipo}.texto`)} />;
     case "SEM_EVENTOS":
       return (
-        <section className={s.vazio} role="status" aria-labelledby="titulo-vazio">
-          {/* A troca de conta fica no alto, como no extrato: a página lê qualquer carteira. */}
-          {busca}
+        <section className={s.vazio} role="status" aria-labelledby="titulo-vazio" data-campo="resultado-da-consulta">
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
           <p>
             {t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}{" "}
@@ -208,9 +221,8 @@ async function Resultado({
           pessoa={carga.exemplos.find((e) => e.carteira === consulta.extrato.carteira)?.chave ?? null}
           rede={cache.rede.nome}
           contrato={cache.contratos.cotaToken}
-          busca={busca}
           daRede={conferirNaRede}
-          passo={passo}
+          destaque={destaque}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
@@ -249,10 +261,9 @@ async function ExtratoNaTela({
   contrato,
   papeis,
   aoVivo,
-  busca,
   pessoa,
   daRede,
-  passo,
+  destaque,
 }: {
   extrato: Extrato;
   locale: string;
@@ -264,16 +275,14 @@ async function ExtratoNaTela({
   contrato: string;
   papeis: ReactNode;
   aoVivo: ReactNode;
-  busca: ReactNode;
   /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
   pessoa: string | null;
   /** os dados vêm da rede de teste (e não dos arquivos fictícios de desenvolvimento) */
   daRede: boolean;
-  /** passo de "Como a cota funciona" que trouxe a pessoa até aqui, se houver */
-  passo: Passo | null;
+  /** id da movimentação que mostra o passo pedido: aparece em evidência, logo abaixo do resumo */
+  destaque: string | null;
 }) {
   const t = await getTranslations("extrato");
-  const tp = await getTranslations("explicador.ciclo");
   const semComprovante = {
     SEM_SALDO: "comprovar.semSaldo",
     NAO_CONFERE: "comprovar.naoConfere",
@@ -283,26 +292,8 @@ async function ExtratoNaTela({
   return (
     <div className={s.extrato}>
       <AbrirAlvo />
-      {/* Quem veio de um passo do ciclo ("A cota nasce"…) lê primeiro o que é o passo e por que está aqui. */}
-      {passo && (
-        <aside className={s.passoAviso} data-campo="passo" aria-labelledby="titulo-passo">
-          <h2 id="titulo-passo">
-            <span className={s.passoNumero} aria-hidden="true">
-              {PASSOS.indexOf(passo) + 1}
-            </span>
-            {tp(`passo.${passo}.titulo`)}
-          </h2>
-          <p>{tp(`passo.${passo}.texto`)}</p>
-          <p className={s.passoExemplo}>
-            {t("passo.exemplo")} <a href={`/${locale}/entenda#passo-${passo}`}>{t("passo.todos")}</a>
-          </p>
-        </aside>
-      )}
-      {/* Trocar de conta e digitar um endereço ficam no alto: a página lê qualquer carteira, e a
-          conta de exemplo é só uma delas (02/12). */}
-      {busca}
       {/* De quem é a conta, com o endereço: os números abaixo são desta carteira, lidos do registro. */}
-      <div className={s.topo}>
+      <div className={s.topo} data-campo="resultado-da-consulta">
         <div className={s.pessoa} data-campo="pessoa">
           <p className={s.pessoaNome}>
             {pessoa ? t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) }) : t("exemplo.semNome")}
@@ -338,7 +329,7 @@ async function ExtratoNaTela({
           <p className={s.dicaComprovar}>{t("comprovar.dica")}</p>
         </div>
       )}
-      <LinhaDoTempo frases={extrato.frases} idioma={idioma} />
+      <LinhaDoTempo frases={extrato.frases} idioma={idioma} destaque={destaque} />
       {/* Endereço, origem dos dados e quem pode mexer nas cotas: para quem quer auditar. */}
       <details className={s.recolhido}>
         <summary>{t("maisSobre")}</summary>
