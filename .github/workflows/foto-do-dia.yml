@@ -77,12 +77,12 @@ jobs:
           ADMIN_PRIVATE_KEY: ${{ secrets.ADMIN_PRIVATE_KEY }}
         run: |
           grep -E '^(CHAIN_ID|SEPOLIA_RPC_URL|SEPOLIA_RPC_URL_RESERVA|EXPLORADOR_URL|COTA_TOKEN_ADDRESS|CADEADOS_ADDRESS|VALOR_COTA_ADDRESS|BLOCO_INICIAL)=' .env.example > .env
-          if [ "$PUBLICAR" = "true" ]; then
-            if [ -z "$ADMIN_PRIVATE_KEY" ]; then
-              echo "::error::Falta o segredo ADMIN_PRIVATE_KEY (Settings > Secrets and variables > Actions)."
-              exit 1
-            fi
+          # Com a chave, o ensaio também confere se a carteira é ADMIN e tem saldo (sem enviar nada).
+          if [ -n "$ADMIN_PRIVATE_KEY" ]; then
             echo "ADMIN_PRIVATE_KEY=$ADMIN_PRIVATE_KEY" >> .env
+          elif [ "$PUBLICAR" = "true" ]; then
+            echo "::error::Falta o segredo ADMIN_PRIVATE_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
           fi
 
       - name: Os dois RPCs respondem?
