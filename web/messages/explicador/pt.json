@@ -103,7 +103,8 @@
       "titulo": "Já usa um assistente de IA?",
       "texto": "Dá para ligar este extrato a ele e perguntar com as suas palavras. Veja aqui mesmo, sem conta, o que o assistente recebe: as mesmas frases, os mesmos selos e os mesmos links. É opcional.",
       "botao": "Pergunte ao seu assistente",
-      "detalhe": "No Claude ou em outro assistente de IA"
+      "detalhe": "Use no Claude ou em outro assistente de IA",
+      "mcp": "Conector MCP"
     },
     "portas": {
       "pedir": "Quer pedir um comprovante a alguém?",

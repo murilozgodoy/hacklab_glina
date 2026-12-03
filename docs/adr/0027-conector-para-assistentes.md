@@ -75,5 +75,8 @@ A ferramenta `consultar_extrato` pode vir com um cartão (extensão MCP Apps): u
 - **Ícone desenhado por nós, não o logo do Claude.** O Gabriel pediu o logo; as diretrizes de marca da Anthropic (https://www.anthropic.com/legal/trademark-guidelines, lidas em 02/12) dizem que as marcas, inclusive os logos, só podem ser usadas "as specifically permitted by us and only in materials we approve beforehand", e o pedido de permissão é por e-mail para quem já tem relação comercial. Sem aprovação, fica o ícone próprio, e o nome aparece só no texto, para dizer com o que funciona. Se a Anthropic aprovar, a troca é num arquivo só (`BotaoAssistente.tsx`).
 - A página inicial e a `/pedir` estão entre as telas que o Murilo pediu para não mudar entre a primeira e a última sessão do teste com pessoas (03/12). O PR 80 entrou na main na noite anterior, antes das sessões.
 
+## Endereço com o cartão como principal e "MCP" no botão (02/12, 21h46)
+Decisão do Gabriel, depois de o cartão aparecer no Claude pela web: a página `/assistente` manda colar o endereço com o cartão (`/api/mcp?cartao=1`) e mostra o endereço sem o cartão como reserva, para quando o cartão não aparecer ou o assistente parar de responder em texto. O conector padrão (sem `?cartao=1`) continua só texto. O botão flutuante da inicial passa a dizer "Conector MCP" (ao rolar, o ícone e "MCP"): exceção, decidida por ele, à regra de não mostrar o nome técnico fora de "Como isso funciona?".
+
 ## Extras, só com o resto publicado
 Conferência ao vivo em dois RPCs (com cache e teto de chamadas); refazer a conta da foto no servidor (o WASM do Poseidon não carrega no servidor do Next como está; exige apontar o caminho e um autoteste com `Poseidon2(1, 2)` antes de qualquer uso); cartão do extrato dentro do chat.

@@ -268,6 +268,8 @@
         "3": "Ask, for example: “show me {nome}'s statement”.",
         "endereco": "Address to paste into the assistant",
         "copiar": "Copy the address",
+        "cartao": "At this address, the statement appears as a card inside the conversation, in assistants that show cards. In the others, it comes as text.",
+        "semCartao": "If the card does not appear or the assistant stops answering in text, use this address, without the card:",
         "conta": "This requires an account with the assistant's service, which belongs to another company with no ties to this site. We tested it with Claude, by Anthropic."
       },
       "naoFaz": {

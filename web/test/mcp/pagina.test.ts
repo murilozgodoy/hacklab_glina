@@ -123,6 +123,11 @@ describe("textos da página", () => {
       for (const [chave, texto] of textos) {
         expect(`${idioma} ${chave}: ${texto}`).not.toMatch(PROMESSAS);
         if (chave.startsWith("comoFunciona.") && chave !== "comoFunciona.titulo") continue;
+        // Exceção decidida pelo Gabriel (02/12): o botão flutuante da inicial é escrito "Conector MCP".
+        if (chave === "inicial.mcp") {
+          expect(texto).toMatch(/MCP/);
+          continue;
+        }
         expect(`${idioma} ${chave}: ${texto}`).not.toMatch(PROIBIDAS);
         expect(`${idioma} ${chave}: ${texto}`).not.toMatch(SO_NO_COMO_FUNCIONA);
       }
@@ -135,7 +140,7 @@ describe("textos da página", () => {
 
   it("o bloco da página inicial tem título, texto, botão e o detalhe do botão flutuante nos três idiomas", () => {
     for (const idioma of IDIOMAS) {
-      expect(Object.keys(blocoDaInicial(idioma)).sort()).toEqual(["botao", "detalhe", "texto", "titulo"]);
+      expect(Object.keys(blocoDaInicial(idioma)).sort()).toEqual(["botao", "detalhe", "mcp", "texto", "titulo"]);
       expect(blocoDaInicial(idioma)["botao"]).toBe(pagina(idioma)["titulo"]);
     }
   });

@@ -94,7 +94,12 @@ export default async function Inicio({ params }: { params: Promise<{ locale: str
       </section>
 
       {/* Opcional: leva à página que explica como ligar o extrato ao assistente de IA da pessoa. */}
-      <BotaoAssistente href={`/${locale}/assistente`} titulo={t("assistente.botao")} detalhe={t("assistente.detalhe")} />
+      <BotaoAssistente
+        href={`/${locale}/assistente`}
+        titulo={t("assistente.botao")}
+        sigla={t("assistente.mcp")}
+        detalhe={t("assistente.detalhe")}
+      />
     </main>
   );
 }

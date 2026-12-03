@@ -103,7 +103,8 @@
       "titulo": "Already use an AI assistant?",
       "texto": "You can link this statement to it and ask in your own words. See right here, with no account, what the assistant receives: the same sentences, the same labels and the same links. It is optional.",
       "botao": "Ask your assistant",
-      "detalhe": "In Claude or another AI assistant"
+      "detalhe": "Use it in Claude or another AI assistant",
+      "mcp": "MCP connector"
     },
     "portas": {
       "pedir": "Want to ask someone for a certificate?",

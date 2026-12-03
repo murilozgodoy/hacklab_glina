@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { BotaoCopiar } from "@/components/Comprovante";
-import { caminhoDoConector, chamarFerramenta, type RespostaDaFerramenta } from "@/lib/assistente/cliente";
+import { caminhoDoConector, caminhoParaColar, chamarFerramenta, type RespostaDaFerramenta } from "@/lib/assistente/cliente";
 import type { NomeDaFerramenta } from "@/lib/assistente/ferramentas";
 import type { Bloco, Idioma, Item } from "@/lib/assistente/tipos";
 import s from "./assistente.module.css";
@@ -456,7 +456,9 @@ export function EnderecoDoConector({ idioma }: { idioma: Idioma }) {
     () => window.location.origin,
     () => null,
   );
-  const endereco = origem === null ? "" : `${origem}${caminhoDoConector(idioma)}`;
+  // O principal traz o cartão do extrato dentro da conversa; o sem cartão fica como reserva.
+  const endereco = origem === null ? "" : `${origem}${caminhoParaColar(idioma)}`;
+  const semCartao = origem === null ? "" : `${origem}${caminhoDoConector(idioma)}`;
   return (
     <div className={s.endereco}>
       <span id="rotulo-do-endereco" className={s.enderecoRotulo}>
@@ -467,6 +469,13 @@ export function EnderecoDoConector({ idioma }: { idioma: Idioma }) {
         {endereco}
       </code>
       {endereco !== "" && <BotaoCopiar texto={endereco} rotulo={t("copiar")} />}
+      <p className={s.enderecoNota}>{t("cartao")}</p>
+      <p className={s.enderecoNota}>
+        {t("semCartao")}{" "}
+        <code className={s.enderecoReserva} data-campo="endereco-sem-cartao">
+          {semCartao}
+        </code>
+      </p>
     </div>
   );
 }

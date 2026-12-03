@@ -181,3 +181,13 @@ describe("chamarFerramenta: falhas nunca viram resposta vazia", () => {
     }
   });
 });
+
+describe("endereço para colar no assistente", () => {
+  it("o principal traz o cartão; o de reserva é o mesmo sem ele", async () => {
+    const { caminhoDoConector, caminhoParaColar } = await import("../../lib/assistente/cliente");
+    expect(caminhoParaColar("pt")).toBe("/api/mcp?cartao=1");
+    expect(caminhoParaColar("en")).toBe("/api/mcp?idioma=en&cartao=1");
+    expect(caminhoParaColar("es")).toBe("/api/mcp?idioma=es&cartao=1");
+    expect(caminhoDoConector("en")).toBe("/api/mcp?idioma=en");
+  });
+});
