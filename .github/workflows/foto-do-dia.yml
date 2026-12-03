@@ -1,0 +1,152 @@
+# Foto do dia na Sepolia, sozinha (pedido do Nader, 02/12).
+#
+# Faz, num horário fixo, o mesmo roteiro de docs/entrega/rodar-na-sepolia.md ("A foto do dia"):
+# indexador, ensaio, publicação da raiz e do valor, commit da foto na main (a Vercel publica
+# sozinha), auditoria e, quando o valor vira final na rede, o indexador de novo e o commit do cache.
+#
+# - Agendado para 10h de Brasília, de segunda a sexta. Só publica nos dias que têm preço em
+#   scripts/precos-do-dia.json (hoje: 03 e 04/12); nos outros, termina sem fazer nada.
+# - "Run workflow" na aba Actions roda à mão. Sem marcar "publicar", é só o ensaio: lê a rede e
+#   não envia nada.
+# - Precisa do segredo ADMIN_PRIVATE_KEY (chave de teste da carteira ADMIN). Ele nunca aparece no
+#   log: o GitHub esconde, e o .env é criado só dentro da máquina do agendamento.
+# - Uma foto por dia: se alguém já publicou à mão hoje, o snapshot recusa e o agendamento para,
+#   sem publicar nada.
+
+name: Foto do dia na Sepolia
+
+on:
+  schedule:
+    - cron: "0 13 * * 1-5" # 13h UTC = 10h em Brasília
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar de verdade na Sepolia (sem marcar: só o ensaio, nada é enviado)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: foto-do-dia
+  cancel-in-progress: false
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
+      CADASTRADAS_ARQUIVO: saida/11155111/cadastradas.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar
+        run: npm ci --no-audit --no-fund
+
+      - name: Preço de hoje
+        id: preco
+        run: node scripts/preco-do-dia.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Sem preço para hoje
+        if: steps.preco.outputs.preco == ''
+        run: echo "::notice::Sem preço combinado para ${{ steps.preco.outputs.data }} em scripts/precos-do-dia.json. Nada a publicar."
+
+      - name: Configuração (.env só nesta máquina)
+        if: steps.preco.outputs.preco != ''
+        env:
+          ADMIN_PRIVATE_KEY: ${{ secrets.ADMIN_PRIVATE_KEY }}
+        run: |
+          grep -E '^(CHAIN_ID|SEPOLIA_RPC_URL|SEPOLIA_RPC_URL_RESERVA|EXPLORADOR_URL|COTA_TOKEN_ADDRESS|CADEADOS_ADDRESS|VALOR_COTA_ADDRESS|BLOCO_INICIAL)=' .env.example > .env
+          if [ "$PUBLICAR" = "true" ]; then
+            if [ -z "$ADMIN_PRIVATE_KEY" ]; then
+              echo "::error::Falta o segredo ADMIN_PRIVATE_KEY (Settings > Secrets and variables > Actions)."
+              exit 1
+            fi
+            echo "ADMIN_PRIVATE_KEY=$ADMIN_PRIVATE_KEY" >> .env
+          fi
+
+      - name: Os dois RPCs respondem?
+        if: steps.preco.outputs.preco != ''
+        run: npm run conferir-leitura -w scripts
+
+      - name: Indexador
+        if: steps.preco.outputs.preco != ''
+        run: npm run indexador -w scripts
+
+      - name: Ensaio da foto (não publica)
+        if: steps.preco.outputs.preco != ''
+        env:
+          PRECO_COTA_USD6: ${{ steps.preco.outputs.preco }}
+          CAMBIO_BRL_POR_USD6: ${{ steps.preco.outputs.cambio }}
+        run: |
+          npm run snapshot -w scripts | tee ensaio.txt
+          if grep -q "AVISO: menos de 5" ensaio.txt; then
+            echo "::error::Grupo de anonimato com menos de 5 cadeados: não publico. Confira o preço da tabela."
+            exit 1
+          fi
+
+      - name: Publicar a raiz e o valor
+        id: publicar
+        if: steps.preco.outputs.preco != '' && env.PUBLICAR == 'true'
+        env:
+          PRECO_COTA_USD6: ${{ steps.preco.outputs.preco }}
+          CAMBIO_BRL_POR_USD6: ${{ steps.preco.outputs.cambio }}
+        run: |
+          # Se parar no meio (RPC lento, raiz ainda a caminho), o mesmo comando retoma o que faltou,
+          # sem publicar outra foto (roteiro, seção 3). Até 3 tentativas, sem rodar o indexador.
+          for tentativa in 1 2 3; do
+            if npm run snapshot -w scripts -- --publicar | tee publicar.txt; then break; fi
+            if [ "$tentativa" = 3 ]; then exit 1; fi
+            echo "Parou no meio; tentando de novo em 60 s ($tentativa de 3)."
+            sleep 60
+          done
+          foto=$(git status --porcelain web/public/fotos | sed -nE 's#.*web/public/fotos/([0-9]+)\.json$#\1#p' | head -1)
+          if [ -z "$foto" ]; then echo "::error::Não achei o arquivo da foto nova."; exit 1; fi
+          echo "foto=$foto" >> "$GITHUB_OUTPUT"
+
+      - name: Commit da foto na main (a Vercel publica sozinha)
+        if: steps.publicar.outputs.foto != ''
+        run: |
+          git config user.name "foto-do-dia[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/fotos/
+          git commit -m "Foto ${{ steps.publicar.outputs.foto }} (${{ steps.preco.outputs.data }}) na Sepolia, publicada pelo agendamento"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+      - name: Auditoria
+        if: steps.publicar.outputs.foto != ''
+        run: npm run auditar-raiz -w scripts -- ${{ steps.publicar.outputs.foto }} | tee auditoria.txt && grep -q "APROVADA" auditoria.txt
+
+      - name: Esperar o valor ficar final e atualizar o cache
+        if: steps.publicar.outputs.foto != ''
+        run: |
+          # O valor só entra no cache depois que o bloco dele vira final (cerca de 15 minutos).
+          foto=${{ steps.publicar.outputs.foto }}
+          for tentativa in 1 2 3 4 5 6 7 8; do
+            sleep 300
+            npm run indexador -w scripts || continue
+            if node -e "const c=require('./web/public/cache.json'); process.exit(c.valores && c.valores['$foto'] ? 0 : 1)"; then
+              git add web/public/cache.json
+              git commit -m "Cache com o valor da foto $foto (${{ steps.preco.outputs.data }}), pelo agendamento"
+              git pull --rebase --autostash origin main
+              git push origin HEAD:main
+              exit 0
+            fi
+            echo "O valor da foto $foto ainda não é final ($tentativa de 8)."
+          done
+          echo "::error::O valor da foto $foto não ficou final em 40 minutos. Rode o indexador à mão depois (roteiro, passo 6)."
+          exit 1
+
+      - name: Apagar o .env
+        if: always()
+        run: rm -f .env
