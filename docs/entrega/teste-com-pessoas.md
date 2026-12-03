@@ -145,9 +145,9 @@ Abrir no celular dela https://hacklab-glina.vercel.app/pt e dizer:
 
 > Agora a mesma informação, em outra página. Nesta demonstração, você é a Maria.
 
-- **B1 (cronômetro; limite de 2 minutos).** "Quantas cotas você tem, e quanto isso vale em reais?" O tempo corre desde a página inicial: ela precisa achar "Ver o extrato". Certo: 1.500 cotas e o valor em reais que a tela mostra no dia (cerca de R$ 77 mil).
+- **B1 (cronômetro; limite de 2 minutos).** "Quantas cotas você tem, e quanto isso vale em reais?" O tempo corre desde a página inicial: ela precisa tocar em "Ver o extrato" e escolher a conta da Maria. Certo: 1.500 cotas e o valor em reais que a tela mostra no dia (cerca de R$ 77 mil).
 - **B2.** "O que aconteceu na sua conta? Me conte uma movimentação." Certo: uma movimentação da lista, com as palavras dela (recebeu cotas, enviou, resgatou, uma tentativa recusada). Anotar se ela tocou na linha para abrir ou se respondeu só pelo título da linha.
-- **B3 (limite de 1 minuto).** "Escolha uma movimentação e me mostre onde ela está registrada de verdade, fora desta página." Certo: chegar à transação no explorador. Hoje são dois toques: tocar na linha e, dentro dela, em "Ver registro original". Depois: "O que você consegue confirmar aí?" Anotar a frase.
+- **B3 (limite de 1 minuto).** "Escolha uma movimentação e me mostre onde ela está registrada de verdade, fora desta página." Certo: chegar à transação no explorador. Hoje são dois toques: tocar na linha (a seta à direita indica que ela abre) e, dentro dela, em "Ver registro original". Depois: "O que você consegue confirmar aí?" Anotar a frase.
 - **B4.** "Pelo que você leu, o que este registro garante e o que ele não garante?" Certo: garante que as cotas são dela e por onde passaram; **não** garante que houve pagamento, que o fundo tem lastro, nem quanto vai render. Meio certo se citar só um dos lados; anotar qual.
 
 Para fechar a parte: "De 1 a 5, quanto foi fácil entender o seu extrato? 1 é muito difícil, 5 é muito fácil."

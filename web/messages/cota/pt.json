@@ -328,7 +328,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Tem mais de R$ 1 milhão em cotas."
-      }
+      },
+      "semNome": "Carteira consultada"
     },
     "entenda": "Entenda este número",
     "verDetalhes": "Ver detalhes",
@@ -389,6 +390,11 @@
     "entendaNumeros": "Entenda estes números",
     "precoDe": "preço de {data}",
     "atencaoResumo": "{n, plural, one {# ponto de atenção} other {# pontos de atenção}}",
-    "toque": "Toque numa linha para ver os detalhes."
+    "toque": "Toque numa linha para ver os detalhes.",
+    "lido": "Lido do registro público, na rede de teste {rede}. Os valores são fictícios; as movimentações são transações de verdade nessa rede.",
+    "passo": {
+      "exemplo": "Abaixo, um exemplo de verdade: a movimentação em destaque, nesta conta, já aberta. Dentro dela está o link para o registro original.",
+      "todos": "Ver os cinco passos"
+    }
   }
 }

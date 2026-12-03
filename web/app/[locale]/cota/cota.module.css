@@ -1203,3 +1203,79 @@
     display: none;
   }
 }
+
+/* ===== 02/12, melhorias pedidas pelo Murilo ===== */
+
+/* Seta à direita de cada linha do extrato: mostra que o toque abre os detalhes. Fica na margem
+   interna do cartão, fora da grade: não tira largura do título (a 390 px, uma coluna a mais fazia
+   os títulos quebrarem em mais linhas). */
+.movResumo {
+  position: relative;
+}
+.movSeta {
+  position: absolute;
+  right: -11px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border-right: 2px solid var(--suave);
+  border-bottom: 2px solid var(--suave);
+  transform: rotate(-45deg);
+  transition: transform var(--rapido) var(--curva);
+}
+.movDetalhes[open] > .movResumo .movSeta {
+  transform: rotate(45deg);
+}
+
+/* O endereço ao lado do nome da conta, e a linha que diz de onde vêm os dados. */
+.pessoaEndereco {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-weight: 500;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+.lido {
+  margin: var(--e4) 0 0;
+  padding-top: var(--e3);
+  border-top: var(--linha);
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}
+
+/* Quem chega de um passo de "Como a cota funciona": o que é o passo, antes do exemplo. */
+.passoAviso {
+  margin: var(--e2) 0 var(--e4);
+  padding: var(--e4) var(--e5);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+.passoAviso h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+  font-size: 1.1rem;
+}
+.passoAviso p {
+  margin: 0 0 var(--e2);
+}
+.passoAviso p:last-child {
+  margin-bottom: 0;
+}
+.passoNumero {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tinta, #14161d);
+  color: var(--superficie, #fff);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.passoExemplo {
+  color: var(--suave);
+  font-size: var(--t-apoio);
+}

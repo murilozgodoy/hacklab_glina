@@ -328,7 +328,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Tiene más de R$ 1 millón en cuotas."
-      }
+      },
+      "semNome": "Cuenta consultada"
     },
     "entenda": "Entiende este número",
     "verDetalhes": "Ver detalles",
@@ -389,6 +390,11 @@
     "entendaNumeros": "Entiende estos números",
     "precoDe": "precio del {data}",
     "atencaoResumo": "{n, plural, one {# punto de atención} other {# puntos de atención}}",
-    "toque": "Toca una línea para ver los detalles."
+    "toque": "Toca una línea para ver los detalles.",
+    "lido": "Leído del registro público, en la red de prueba {rede}. Los valores son ficticios; los movimientos son transacciones reales en esa red.",
+    "passo": {
+      "exemplo": "Abajo, un ejemplo real: el movimiento destacado, en esta cuenta, ya abierto. Dentro está el enlace al registro original.",
+      "todos": "Ver los cinco pasos"
+    }
   }
 }

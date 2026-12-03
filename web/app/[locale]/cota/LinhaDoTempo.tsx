@@ -118,6 +118,8 @@ export async function LinhaDoTempo({ frases, idioma }: { frases: FraseNaTela[]; 
                             </span>
                           )}
                         </span>
+                        {/* A seta diz que o toque abre os detalhes; vira para baixo quando a linha está aberta. */}
+                        <span className={s.movSeta} aria-hidden="true" />
                       </summary>
                       <div className={s.movAberto}>
                         <p className={s.movTexto}>{t(f.chave, paramsDaFrase(f.params, idioma))}</p>

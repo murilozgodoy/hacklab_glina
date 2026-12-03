@@ -264,7 +264,7 @@ async function PassoDoCiclo({
             </details>
 
             <div className={c.movPe}>
-              <a href={`/${locale}/cota?carteira=${exemplo.carteira}#evento-${f.eventoId}`}>{t("verNaCarteira")}</a>
+              <a href={`/${locale}/cota?carteira=${exemplo.carteira}&passo=${passo}#evento-${f.eventoId}`}>{t("verNaCarteira")}</a>
               <NoRegistro href={prova} rotulo={t("verRegistro")} />
             </div>
           </details>

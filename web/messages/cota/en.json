@@ -328,7 +328,8 @@
       "acima-de-1-milhao": {
         "nome": "Roberto",
         "situacao": "Has more than R$ 1 million in shares."
-      }
+      },
+      "semNome": "Account looked up"
     },
     "entenda": "What this number means",
     "verDetalhes": "See details",
@@ -389,6 +390,11 @@
     "entendaNumeros": "Understand these numbers",
     "precoDe": "price of {data}",
     "atencaoResumo": "{n, plural, one {# point of attention} other {# points of attention}}",
-    "toque": "Tap a line to see the details."
+    "toque": "Tap a line to see the details.",
+    "lido": "Read from the public record, on the {rede} test network. The amounts are fictitious; the movements are real transactions on that network.",
+    "passo": {
+      "exemplo": "Below is a real example: the highlighted movement, in this account, already open. Inside it is the link to the original record.",
+      "todos": "See the five steps"
+    }
   }
 }

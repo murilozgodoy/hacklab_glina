@@ -125,7 +125,7 @@
       "acoes": {
         "extrato": {
           "t": "See the statement",
-          "d": "Maria's example account, in plain language"
+          "d": "Choose an example account or type an address"
         },
         "gerar": {
           "t": "Create a certificate",
@@ -144,7 +144,9 @@
         "t": "Watch the guided demo",
         "d": "The whole cycle in 4 steps, about 1 minute"
       },
-      "cicloCurto": "How a fund share works"
+      "cicloCurto": "How a fund share works",
+      "real": "Nothing here is typed in by hand: the site reads the contracts of a fictitious fund, published on a test network, and every line links to the original record.",
+      "realLink": "See the contract on the public record"
     }
   }
 }

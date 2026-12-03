@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NoRegistro } from "@/components/NoRegistro";
+import { PASSOS, type Passo } from "../_explicador/ciclo";
+import { AbrirAlvo } from "./AbrirAlvo";
 import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
@@ -49,6 +51,9 @@ export default async function Cota({ params, searchParams }: Props) {
   const idioma = idiomaDosNumeros(locale);
 
   const digitado = texto(consultaNaUrl["carteira"]);
+  // Quem vem de um passo de "Como a cota funciona" traz ?passo=…: a tela explica o passo antes do exemplo.
+  const passoPedido = texto(consultaNaUrl["passo"]);
+  const passo = (PASSOS as readonly string[]).includes(passoPedido) ? (passoPedido as Passo) : null;
   // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
   const simular = process.env.NODE_ENV === "development" ? texto(consultaNaUrl["simular"]) || null : null;
   const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
@@ -96,6 +101,7 @@ export default async function Cota({ params, searchParams }: Props) {
             carga={carga}
             conferirNaRede={conferirNaRede}
             busca={busca}
+            passo={passo}
           />
         )
       ) : (
@@ -133,6 +139,7 @@ async function Resultado({
   carga,
   conferirNaRede,
   busca,
+  passo,
 }: {
   locale: string;
   idioma: string;
@@ -140,6 +147,7 @@ async function Resultado({
   carga: Extract<Carga, { ok: true }>;
   conferirNaRede: boolean;
   busca: ReactNode;
+  passo: Passo | null;
 }) {
   const t = await getTranslations("extrato");
   const { dados } = carga;
@@ -158,6 +166,8 @@ async function Resultado({
     case "SEM_EVENTOS":
       return (
         <section className={s.vazio} role="status" aria-labelledby="titulo-vazio">
+          {/* A troca de conta fica no alto, como no extrato: a página lê qualquer carteira. */}
+          {busca}
           <h2 id="titulo-vazio">{t("semEventos.titulo")}</h2>
           <p>
             {t("semEventos.texto", { carteira: encurtarEndereco(consulta.carteira), dataHora: quando })}{" "}
@@ -180,7 +190,6 @@ async function Resultado({
             />
           )}
           <NoRegistro href={linkDaCarteira(explorador, consulta.carteira)} rotulo={t("semEventos.link")} className={s.atalho} />
-          {busca}
         </section>
       );
     case "EXTRATO":
@@ -200,6 +209,8 @@ async function Resultado({
           rede={cache.rede.nome}
           contrato={cache.contratos.cotaToken}
           busca={busca}
+          daRede={conferirNaRede}
+          passo={passo}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
@@ -240,6 +251,8 @@ async function ExtratoNaTela({
   aoVivo,
   busca,
   pessoa,
+  daRede,
+  passo,
 }: {
   extrato: Extrato;
   locale: string;
@@ -254,8 +267,13 @@ async function ExtratoNaTela({
   busca: ReactNode;
   /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
   pessoa: string | null;
+  /** os dados vêm da rede de teste (e não dos arquivos fictícios de desenvolvimento) */
+  daRede: boolean;
+  /** passo de "Como a cota funciona" que trouxe a pessoa até aqui, se houver */
+  passo: Passo | null;
 }) {
   const t = await getTranslations("extrato");
+  const tp = await getTranslations("explicador.ciclo");
   const semComprovante = {
     SEM_SALDO: "comprovar.semSaldo",
     NAO_CONFERE: "comprovar.naoConfere",
@@ -264,16 +282,44 @@ async function ExtratoNaTela({
   } as const;
   return (
     <div className={s.extrato}>
-      {/* Conta de exemplo com nome: a pessoa sabe de quem são os números que está vendo. */}
-      {/* Redesenho de 02/12: de quem é a conta, os dois números, os pontos de atenção e a lista. */}
+      <AbrirAlvo />
+      {/* Quem veio de um passo do ciclo ("A cota nasce"…) lê primeiro o que é o passo e por que está aqui. */}
+      {passo && (
+        <aside className={s.passoAviso} data-campo="passo" aria-labelledby="titulo-passo">
+          <h2 id="titulo-passo">
+            <span className={s.passoNumero} aria-hidden="true">
+              {PASSOS.indexOf(passo) + 1}
+            </span>
+            {tp(`passo.${passo}.titulo`)}
+          </h2>
+          <p>{tp(`passo.${passo}.texto`)}</p>
+          <p className={s.passoExemplo}>
+            {t("passo.exemplo")} <a href={`/${locale}/entenda#passo-${passo}`}>{t("passo.todos")}</a>
+          </p>
+        </aside>
+      )}
+      {/* Trocar de conta e digitar um endereço ficam no alto: a página lê qualquer carteira, e a
+          conta de exemplo é só uma delas (02/12). */}
+      {busca}
+      {/* De quem é a conta, com o endereço: os números abaixo são desta carteira, lidos do registro. */}
       <div className={s.topo}>
-        {pessoa && (
-          <div className={s.pessoa} data-campo="pessoa">
-            <p className={s.pessoaNome}>{t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) })}</p>
-            <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
-          </div>
-        )}
+        <div className={s.pessoa} data-campo="pessoa">
+          <p className={s.pessoaNome}>
+            {pessoa ? t("exemplo.conta", { nome: t(`exemplo.${pessoa}.nome`) }) : t("exemplo.semNome")}
+            <span className={s.pessoaEndereco} title={extrato.carteira}>
+              {" · "}
+              {encurtarEndereco(extrato.carteira)}
+            </span>
+          </p>
+          {pessoa && <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>}
+        </div>
         <Resumo extrato={extrato} idioma={idioma} />
+        {/* Só com os dados da rede: com os arquivos de desenvolvimento, a frase não seria verdade. */}
+        {daRede && (
+          <p className={s.lido} data-campo="lido-da-rede">
+            {t("lido", { rede })} {origem}. <NoRegistro href={extrato.links.contrato} rotulo={t("contrato.link")} />
+          </p>
+        )}
       </div>
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {extrato.podeComprovar && (
@@ -320,8 +366,6 @@ async function ExtratoNaTela({
         </div>
         {papeis}
       </details>
-
-      {busca}
 
       {/* Com o botão fixo no pé, o fim do extrato só fala quando não dá para comprovar, e diz por quê. */}
       {!extrato.podeComprovar && (
