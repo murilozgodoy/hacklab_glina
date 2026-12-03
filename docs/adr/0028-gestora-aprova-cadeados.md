@@ -1,6 +1,6 @@
 # ADR 0028: A gestora aprova os cadeados, e um cadeado revogado não volta
 
-- **Situação:** Aceita pelo Nader em 03/12 (opção "aditiva"). Código e testes prontos; publicar na Sepolia e aprovar os cadeados depende do ok do Nader
+- **Situação:** Aceita pelo Nader em 03/12 (opção "aditiva"). Na Sepolia em `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` (bloco 12262788, verificado), com os 30 cadeados do cache aprovados no bloco 12262797
 - **Data:** 03/12/2026
 - **Quem:** Nader (B)
 - **No CLAUDE.md:** seções 4.4, 6.1, 6.2, 11.1, 12 e 13
