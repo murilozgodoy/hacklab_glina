@@ -60,7 +60,7 @@
       "escolhaExemplo": "Elige una cuenta de ejemplo (ficticia)",
       "ouDigite": "O escribe la dirección de una cuenta",
       "exemplo": {
-        "aportes": "María: invierte todos los meses",
+        "aportes": "María: varios aportes",
         "bloqueio": "João: cuenta bloqueada",
         "atencao": "Ana: puntos de atención",
         "zerada": "Carlos: rescató todo",
@@ -131,7 +131,7 @@
       "rotulo": "Valor estimado",
       "texto": "Cuota a {preco} y dólar a {cambio}, precios publicados por la gestora para el {data}. Ficticios en esta demostración.",
       "naoGarante": "El registro guarda el precio, pero no revisa si es correcto.",
-      "atrasado": "Este precio es de hace {dias, plural, one {# día} other {# días}}. Puede estar desactualizado.",
+      "atrasado": "Este precio es de hace {dias, plural, one {# día hábil} other {# días hábiles}}. Puede estar desactualizado.",
       "corrigido": "La gestora corrigió este precio después de publicarlo. El valor de arriba ya usa la corrección.",
       "ausente": "La gestora todavía no publicó el precio de la cuota. Sin él, no mostramos el valor en reales.",
       "semSaldo": "Sin el saldo del contrato, no calculamos el valor en reales.",
@@ -199,7 +199,8 @@
         "preco": "el precio de la cuota",
         "cambio": "el dólar",
         "nenhum": "no aparece"
-      }
+      },
+      "emTexto": "en letras: \"{texto}\""
     },
     "lina": {
       "rotulo": "Lina explica",
@@ -225,7 +226,7 @@
         "TENTATIVA_COM_BLOQUEIO": "Hubo un intento de mover las cuotas mientras tu cuenta estaba bloqueada. La red lo rechazó y no se movió nada.",
         "SALDO_DIVERGENTE": "El saldo del contrato no coincide con la suma del historial (contrato: {onChain}; historial: {reconstruido}, en cuotas).",
         "EVENTO_DUPLICADO": "Un movimiento apareció repetido en la lectura. Se contó una sola vez.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {La gestora corrigió un precio de la cuota que ya había publicado.} ATRASADO {El último precio de la cuota publicado por la gestora tiene {dias} días.} AUSENTE {La gestora no publicó el precio de la cuota.} other {El precio de la cuota publicado por la gestora tiene una fecha no válida.}}",
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {La gestora corrigió un precio de la cuota que ya había publicado.} ATRASADO {El último precio de la cuota publicado por la gestora tiene {dias} días hábiles.} AUSENTE {La gestora no publicó el precio de la cuota.} other {El precio de la cuota publicado por la gestora tiene una fecha no válida.}}",
         "HISTORICO_VALOR_ILEGIVEL": "No se pudo leer parte del historial del valor de la cuota. La línea de tiempo y el historial muestran solo lo que se leyó."
       }
     },
@@ -307,7 +308,7 @@
       "aviso": "Ejemplo con datos ficticios",
       "aportes": {
         "nome": "María",
-        "situacao": "Invierte todos los meses. Puede comprobar su patrimonio."
+        "situacao": "Hizo varios aportes. Puede comprobar su patrimonio."
       },
       "bloqueio": {
         "nome": "João",
@@ -389,6 +390,17 @@
     "entendaNumeros": "Entiende estos números",
     "precoDe": "precio del {data}",
     "atencaoResumo": "{n, plural, one {# punto de atención} other {# puntos de atención}}",
-    "toque": "Toca una línea para ver los detalles."
+    "toque": "Toca una línea para ver los detalles.",
+    "simulacao": {
+      "aviso": "Simulación: esta falla se provocó a propósito para que veas el mensaje. Nada está caído de verdad.",
+      "titulo": "Probar los mensajes de error",
+      "explica": "Cada enlace muestra cómo responde la página cuando algo sale mal. Las dos últimas fallas son simuladas: la página lo avisa.",
+      "casos": {
+        "invalido": "Dirección inválida",
+        "semEventos": "Cuenta sin ningún movimiento (la consulta funciona y no encuentra nada)",
+        "redeErrada": "Datos de otra red (simulado)",
+        "foraDoAr": "Registro público no disponible (simulado)"
+      }
+    }
   }
 }

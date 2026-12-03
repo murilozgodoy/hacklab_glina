@@ -20,6 +20,7 @@ import {
   type FraseTraduzida,
   type Selo,
   type TipoAnomalia,
+  diasUteisEntre,
 } from "@hacklab/nucleo";
 import {
   linkDaCarteira,
@@ -328,7 +329,8 @@ function valorDaPosicao(cache: Cache, unidades: bigint | null, hojeISO: string, 
   } catch {
     return ausente;
   }
-  const dias = Math.round((lerDia(hojeISO) - lerDia(v.dataISO)) / 86_400_000);
+  // Em dias úteis: o preço de sexta continua em dia na segunda (nucleo/src/dias-uteis.ts).
+  const dias = diasUteisEntre(v.dataISO, hojeISO);
   return {
     situacao: "PUBLICADO",
     selo: "INFORMADO",

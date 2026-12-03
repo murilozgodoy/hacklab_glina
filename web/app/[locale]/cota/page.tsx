@@ -6,7 +6,7 @@ import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
 import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
-import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, type Carga } from "./dados";
+import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, lerSimulacao, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
 import { HistoricoDoValor } from "./HistoricoDoValor";
@@ -49,8 +49,8 @@ export default async function Cota({ params, searchParams }: Props) {
   const idioma = idiomaDosNumeros(locale);
 
   const digitado = texto(consultaNaUrl["carteira"]);
-  // Só em desenvolvimento: ?simular=fonte-fora ou ?simular=rede-errada.
-  const simular = process.env.NODE_ENV === "development" ? texto(consultaNaUrl["simular"]) || null : null;
+  // ?simular=fonte-fora ou ?simular=rede-errada: mostra a mensagem de erro, avisando que é simulação.
+  const simular = lerSimulacao(consultaNaUrl["simular"]);
   const fonteBase = escolherFonte({ NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DADOS_DEV: process.env.NEXT_PUBLIC_DADOS_DEV });
   const fonte = fonteSimulada(simular, fonteBase);
   // Com os dados fictícios, os contratos não existem na rede: não há o que conferir ao vivo.
@@ -100,6 +100,11 @@ export default async function Cota({ params, searchParams }: Props) {
         )
       ) : (
         <Erro titulo={t(`erro.${carga.erro}.titulo`)} texto={t(`erro.${carga.erro}.texto`)}>
+          {simular && (
+            <p className={s.acaoAviso} data-campo="simulacao">
+              <strong>{t("simulacao.aviso")}</strong>
+            </p>
+          )}
           <p className={s.acaoAviso}>
             <Selo selo="NAO_CONFIRMADO" />
           </p>
@@ -112,7 +117,33 @@ export default async function Cota({ params, searchParams }: Props) {
       )}
 
       <Limites />
+      <TestarErros locale={locale} />
     </main>
+  );
+}
+
+// Para quem avalia: cada mensagem de erro que o guia do D-5 manda testar, a um toque.
+async function TestarErros({ locale }: { locale: string }) {
+  const t = await getTranslations("extrato.simulacao");
+  const base = `/${locale}/cota`;
+  const casos: [string, string][] = [
+    ["invalido", `${base}?carteira=0x123`],
+    ["semEventos", `${base}?carteira=0x0000000000000000000000000000000000000001`],
+    ["redeErrada", `${base}?carteira=0x0000000000000000000000000000000000000001&simular=rede-errada`],
+    ["foraDoAr", `${base}?carteira=0x0000000000000000000000000000000000000001&simular=fonte-fora`],
+  ];
+  return (
+    <details className={s.glossario} data-campo="testar-erros">
+      <summary>{t("titulo")}</summary>
+      <p>{t("explica")}</p>
+      <ul>
+        {casos.map(([k, href]) => (
+          <li key={k}>
+            <a href={href}>{t(`casos.${k}`)}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

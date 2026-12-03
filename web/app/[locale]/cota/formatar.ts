@@ -130,3 +130,18 @@ export function paramsDaAnomalia(a: { params: Record<string, string> }, idioma: 
   p["dias"] = a.params["dias"] ?? "";
   return p;
 }
+
+/**
+ * Texto gravado num bytes32 (a referência de pagamento da emissão), sem os zeros do fim.
+ * Só devolve o texto se ele for todo legível (letras, algarismos e sinais comuns); senão, null.
+ */
+export function textoDeBytes32(hex: string): string | null {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hex)) return null;
+  const bytes = hex.slice(2).match(/../g)!.map((b) => parseInt(b, 16));
+  let fim = bytes.length;
+  while (fim > 0 && bytes[fim - 1] === 0) fim -= 1;
+  if (fim === 0) return null;
+  const uteis = bytes.slice(0, fim);
+  if (!uteis.every((b) => b >= 0x20 && b <= 0x7e)) return null;
+  return String.fromCharCode(...uteis);
+}

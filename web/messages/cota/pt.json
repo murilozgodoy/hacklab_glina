@@ -60,7 +60,7 @@
       "escolhaExemplo": "Escolha uma conta de exemplo (fictícia)",
       "ouDigite": "Ou digite o endereço de uma carteira",
       "exemplo": {
-        "aportes": "Maria: investe todo mês",
+        "aportes": "Maria: vários aportes",
         "bloqueio": "João: conta bloqueada",
         "atencao": "Ana: pontos de atenção",
         "zerada": "Carlos: resgatou tudo",
@@ -131,7 +131,7 @@
       "rotulo": "Valor estimado",
       "texto": "Cota a {preco} e dólar a {cambio}, preços publicados pela gestora para {data}. Fictícios nesta demonstração.",
       "naoGarante": "O registro guarda o preço, mas não confere se ele está certo.",
-      "atrasado": "Este preço é de {dias, plural, one {# dia} other {# dias}} atrás. Pode estar desatualizado.",
+      "atrasado": "Este preço é de {dias, plural, one {# dia útil} other {# dias úteis}} atrás. Pode estar desatualizado.",
       "corrigido": "A gestora corrigiu este preço depois de publicar. O valor acima já usa a correção.",
       "ausente": "A gestora ainda não publicou o preço da cota. Sem ele, não mostramos o valor em reais.",
       "semSaldo": "Sem o saldo do contrato, não calculamos o valor em reais.",
@@ -199,7 +199,8 @@
         "preco": "o preço da cota",
         "cambio": "o dólar",
         "nenhum": "não aparece"
-      }
+      },
+      "emTexto": "em letras: \"{texto}\""
     },
     "lina": {
       "rotulo": "A Lina explica",
@@ -225,7 +226,7 @@
         "TENTATIVA_COM_BLOQUEIO": "Houve uma tentativa de mexer nas cotas enquanto a sua carteira estava bloqueada. A rede recusou e nada foi movido.",
         "SALDO_DIVERGENTE": "O saldo do contrato não bate com a soma do histórico (contrato: {onChain}; histórico: {reconstruido}, em cotas).",
         "EVENTO_DUPLICADO": "Uma movimentação apareceu repetida na leitura. Ela foi contada uma vez só.",
-        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {A gestora corrigiu um preço da cota que já tinha publicado.} ATRASADO {O último preço da cota publicado pela gestora tem {dias} dias.} AUSENTE {A gestora não publicou o preço da cota.} other {O preço da cota publicado pela gestora tem uma data inválida.}}",
+        "VALOR_DESATUALIZADO": "{situacao, select, CORRIGIDO {A gestora corrigiu um preço da cota que já tinha publicado.} ATRASADO {O último preço da cota publicado pela gestora tem {dias} dias úteis.} AUSENTE {A gestora não publicou o preço da cota.} other {O preço da cota publicado pela gestora tem uma data inválida.}}",
         "HISTORICO_VALOR_ILEGIVEL": "Parte do histórico do valor da cota não pôde ser lida. A linha do tempo e o histórico mostram só o que foi lido."
       }
     },
@@ -307,7 +308,7 @@
       "aviso": "Exemplo com dados fictícios",
       "aportes": {
         "nome": "Maria",
-        "situacao": "Investe todo mês. Pode comprovar o patrimônio."
+        "situacao": "Fez vários aportes. Pode comprovar o patrimônio."
       },
       "bloqueio": {
         "nome": "João",
@@ -389,6 +390,17 @@
     "entendaNumeros": "Entenda estes números",
     "precoDe": "preço de {data}",
     "atencaoResumo": "{n, plural, one {# ponto de atenção} other {# pontos de atenção}}",
-    "toque": "Toque numa linha para ver os detalhes."
+    "toque": "Toque numa linha para ver os detalhes.",
+    "simulacao": {
+      "aviso": "Simulação: esta falha foi provocada de propósito, para você ver a mensagem. Nada está fora do ar de verdade.",
+      "titulo": "Testar as mensagens de erro",
+      "explica": "Cada link abaixo mostra como a página responde quando algo dá errado. As duas últimas falhas são simuladas: a página avisa que é uma simulação.",
+      "casos": {
+        "invalido": "Endereço inválido",
+        "semEventos": "Carteira sem nenhuma movimentação (a consulta funciona e não acha nada)",
+        "redeErrada": "Dados vindos de outra rede (simulado)",
+        "foraDoAr": "Registro público fora do ar (simulado)"
+      }
+    }
   }
 }

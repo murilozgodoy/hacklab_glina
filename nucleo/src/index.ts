@@ -24,6 +24,7 @@ export * from "./movimentos";
 export * from "./saldos";
 export * from "./tradutor";
 export * from "./anomalias";
+export * from "./dias-uteis";
 export * from "./eventos";
 export * from "./cache";
 export * from "./indexar";

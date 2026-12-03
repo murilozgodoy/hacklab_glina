@@ -1122,6 +1122,14 @@ Recados antigos: `docs/historico/recados-01-12.md` (todos os recados de 01/12, n
 - **Sexta, 04/12:** foto do dia de manhã; deploy congelado às 20h; última versão salva às 23h. De 05 a 07/12, nenhum deploy.
 - **Decisões abertas:** nome do projeto (evitar "Cota Clara": um time do D-5 e um do D-2 já usam); "carteira" ou "conta" na tela; "baixar arquivo" do comprovante (hoje só existe copiar); divisão do teste com pessoas.
 
+**Do Nader (B) para todos, 02/12, 22h. Foto 2 publicada e ajustes de uma auditoria do ponto de vista da banca (branch `auditoria/ajustes-banca`).**
+- **Gabriel: a foto 2 (02/12) já está na Sepolia**, publicada da máquina do Nader com a chave do `.env`, pelo roteiro e com os números da tabela (US$ 10,23 e R$ 5,02). Bloco 12259870, 28 cadeados, grupos 18 e 9, raiz na transação `0xdf52e80b…5366`, valor na `0x209aa239…d3c3`, `auditar-raiz 2` APROVADA (28 de 28). `fotos/2.json` e `2.cache.json` já estão na main. Amanhã a sua é a foto 3.
+- **Preço atrasado conta dias úteis** (`nucleo/src/dias-uteis.ts`): o preço de sexta continua em dia no fim de semana e na segunda. Sem isso, entre 05 e 07/12 todo extrato mostraria "preço atrasado" para a banca.
+- **`/cota`:** `?simular=fonte-fora` e `?simular=rede-errada` passam a valer também em produção, sempre com o aviso "Simulação"; no fim do extrato, "Testar as mensagens de erro" leva aos quatro casos do guia. A referência de pagamento aparece também em letras ("PAGAMENTO-FICTICIO-0034") no registro bruto. "Maria: investe todo mês" virou "Maria: vários aportes", porque todo o histórico é de 01/12, e o aviso FICTÍCIO diz que as datas são as reais da rede de teste.
+- **Explicador:** o passo do bloqueio usa a frase com motivo (João), e não a da Ana, sem motivo.
+- **README:** topo reescrito (como testar com as telas de hoje, tabela "o que o desafio pede e onde está", números). **Roteiro do vídeo:** o extrato vai até 1:40; comprovante com 35 s; parte técnica com 20 s.
+- Testes: núcleo 752 de 752, site 495 passam e 13 pulados, contratos 192, circuito 40, scripts 265 de 268 no macOS (os 3 de `/proc`); tipos e build ok.
+
 Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/enderecos.json`): rede Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io, `CotaToken` `0xbd22b28d7c385d2beff628c93584759f0abee8b4`, `Cadeados` `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`, `ValorCota` `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`, bloco inicial 12249860, URL da demo https://hacklab-glina.vercel.app (Vercel, deploy do Murilo em 01/12), repositório https://github.com/murilozgodoy/hacklab_glina (público).
 
 ---
