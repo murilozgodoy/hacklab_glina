@@ -10,8 +10,8 @@
     "valorCota": "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004"
   },
   "blocoInicial": 12249860,
-  "blocoFinal": 12250857,
-  "geradoEm": "2026-12-01T15:03:53Z",
+  "blocoFinal": 12259982,
+  "geradoEm": "2026-12-03T00:59:22Z",
   "decimals": 6,
   "eventos": [
     {
@@ -1338,6 +1338,13 @@
       "cambioBRLporUSD6": "5000000",
       "corrigido": true,
       "motivo": "Erro de digitação no preço da cota (dado fictício)"
+    },
+    "2": {
+      "versao": 1,
+      "dataISO": "2026-12-02",
+      "precoCotaUSD6": "10230000",
+      "cambioBRLporUSD6": "5020000",
+      "corrigido": false
     }
   },
   "tentativasRecusadas": [
@@ -1501,6 +1508,20 @@
       "logIndex": 51,
       "timestamp": 1796130216,
       "txHash": "0x7cca95a54e5c1bc964d8c23acf381d7fd411cd79af9eecc5b3be368e5f6b3fda"
+    },
+    {
+      "id": "0x209aa2398a13a66beee712977ce113ca8e6f3370227ed4260ecc5aa5ed02d3c3:550",
+      "tipo": "PUBLICADO",
+      "snapshotId": 2,
+      "versao": 1,
+      "dataISO": "2026-12-02",
+      "precoCotaUSD6": "10230000",
+      "cambioBRLporUSD6": "5020000",
+      "motivo": null,
+      "bloco": 12259953,
+      "logIndex": 550,
+      "timestamp": 1796258400,
+      "txHash": "0x209aa2398a13a66beee712977ce113ca8e6f3370227ed4260ecc5aa5ed02d3c3"
     }
   ]
 }
