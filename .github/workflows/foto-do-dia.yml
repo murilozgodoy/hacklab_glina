@@ -24,6 +24,10 @@ on:
         description: "Publicar de verdade na Sepolia (sem marcar: só o ensaio, nada é enviado)"
         type: boolean
         default: false
+      data_de_teste:
+        description: "Só para o ensaio: usar o preço desta data (AAAA-MM-DD) da tabela. Nunca publica."
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -39,6 +43,7 @@ jobs:
     env:
       PUBLICAR: ${{ github.event_name == 'schedule' || inputs.publicar }}
       CADASTRADAS_ARQUIVO: saida/11155111/cadastradas.json
+      DATA_DE_TESTE: ${{ inputs.data_de_teste }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +59,13 @@ jobs:
 
       - name: Preço de hoje
         id: preco
-        run: node scripts/preco-do-dia.mjs >> "$GITHUB_OUTPUT"
+        run: |
+          if [ -n "$DATA_DE_TESTE" ]; then
+            if [ "$PUBLICAR" = "true" ]; then echo "::error::A data de teste só vale no ensaio, sem publicar."; exit 1; fi
+            node scripts/preco-do-dia.mjs "$DATA_DE_TESTE" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/preco-do-dia.mjs >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Sem preço para hoje
         if: steps.preco.outputs.preco == ''
@@ -88,7 +99,9 @@ jobs:
           PRECO_COTA_USD6: ${{ steps.preco.outputs.preco }}
           CAMBIO_BRL_POR_USD6: ${{ steps.preco.outputs.cambio }}
         run: |
-          npm run snapshot -w scripts | tee ensaio.txt
+          # Com a data de teste, a foto de hoje pode já existir: --mesmo-dia deixa o ENSAIO seguir (nada é publicado).
+          if [ -n "$DATA_DE_TESTE" ]; then extra="-- --mesmo-dia"; else extra=""; fi
+          npm run snapshot -w scripts $extra | tee ensaio.txt
           if grep -q "AVISO: menos de 5" ensaio.txt; then
             echo "::error::Grupo de anonimato com menos de 5 cadeados: não publico. Confira o preço da tabela."
             exit 1
