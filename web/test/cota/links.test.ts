@@ -145,7 +145,10 @@ describe("extrato: o link de cada dado da /cota", () => {
   });
 
   it("cache real da Sepolia, carteira aportes: cada bloco tem o seu atalho", () => {
+    // Cortado na foto 1 (com a correção dela): o cache real ganha uma foto por dia, de 02 a 04/12.
     const cache = real();
+    for (const id of Object.keys(cache.valores)) if (id !== "1") delete cache.valores[id];
+    cache.historicoValor = cache.historicoValor!.filter((v) => v.snapshotId === 1);
     const e = extratoDe(APORTES_REAL, cache);
     const correcao = cache.historicoValor!.find((v) => v.versao === 2)!;
     expect(e.links).toMatchObject({
@@ -159,5 +162,13 @@ describe("extrato: o link de cada dado da /cota", () => {
       copia: `${EX}/block/${cache.blocoFinal}`,
     });
     for (const f of e.frases) expect(f.linkProva).toMatch(/^https:\/\/sepolia\.etherscan\.io\/tx\/0x[0-9a-f]{64}$/);
+  });
+
+  it("cache real inteiro: com mais de uma foto, o valor anterior também tem atalho", () => {
+    const cache = real();
+    const fotos = Object.keys(cache.valores).map(Number);
+    const e = extratoDe(APORTES_REAL, cache);
+    if (fotos.length > 1) expect(e.links.valorAnterior).toMatch(/^https:\/\/sepolia\.etherscan\.io\/tx\/0x[0-9a-f]{64}$/);
+    else expect(e.links.valorAnterior).toBeNull();
   });
 });

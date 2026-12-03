@@ -401,6 +401,42 @@
         "redeErrada": "Dados vindos de outra rede (simulado)",
         "foraDoAr": "Registro público fora do ar (simulado)"
       }
+    },
+    "emOutraMoeda": {
+      "titulo": "Em outra moeda",
+      "escolher": "Escolha a moeda",
+      "moedas": {
+        "BRL": "Real",
+        "USD": "Dólar americano",
+        "EUR": "Euro",
+        "GBP": "Libra esterlina",
+        "CHF": "Franco suíço",
+        "JPY": "Iene",
+        "CAD": "Dólar canadense",
+        "MXN": "Peso mexicano",
+        "CNY": "Yuan chinês"
+      },
+      "buscando": "Buscando o câmbio…",
+      "semCambio": "Não foi possível obter o câmbio agora. Tente de novo em instantes.",
+      "conta": "Cota a {preco}, preço publicado pela gestora para {data}.",
+      "cambio": "Câmbio de mercado: 1 dólar = {taxa}, de {data} ({fonte}).",
+      "naoEDaGestora": "Este câmbio vem de fora: não é o da gestora nem é comprovado pela blockchain. Serve para você ter uma ideia na sua moeda.",
+      "brlDaGestora": "O valor em reais lá em cima usa o câmbio publicado pela gestora ({cambio} por dólar), que é o mesmo do comprovante.",
+      "fontes": {
+        "FRANKFURTER": "Banco Central Europeu, pelo Frankfurter",
+        "EXCHANGERATE_API": "ExchangeRate-API",
+        "IDENTIDADE": "sem conversão"
+      },
+      "precoNovo": "A gestora publicou um preço novo: {preco} por cota, de {data}. O resto da página ainda mostra a cópia; recarregue para atualizar tudo.",
+      "saldoNovo": "O saldo mudou desde a cópia. O valor acima já usa o saldo de agora.",
+      "semRede": "Preço e saldo da cópia.",
+      "conferindo": "Conferindo o preço e o saldo no registro público…",
+      "conferidoAs": "Preço e saldo conferidos no registro público às {hora}. A página confere de novo a cada minuto.",
+      "redeFalhou": "Não foi possível conferir o preço e o saldo agora; o valor usa o último que deu certo.",
+      "cambioAs": "Câmbio buscado às {hora}.",
+      "cambioAntigo": "Não deu para atualizar o câmbio agora; este é o último que deu certo.",
+      "atualizar": "Atualizar agora",
+      "atualizando": "Atualizando…"
     }
   }
 }

@@ -401,6 +401,42 @@
         "redeErrada": "Data from another network (simulated)",
         "foraDoAr": "Public record unavailable (simulated)"
       }
+    },
+    "emOutraMoeda": {
+      "titulo": "In another currency",
+      "escolher": "Choose the currency",
+      "moedas": {
+        "BRL": "Brazilian real",
+        "USD": "US dollar",
+        "EUR": "Euro",
+        "GBP": "British pound",
+        "CHF": "Swiss franc",
+        "JPY": "Japanese yen",
+        "CAD": "Canadian dollar",
+        "MXN": "Mexican peso",
+        "CNY": "Chinese yuan"
+      },
+      "buscando": "Getting the exchange rate…",
+      "semCambio": "Could not get the exchange rate right now. Try again in a moment.",
+      "conta": "Share at {preco}, price published by the fund manager for {data}.",
+      "cambio": "Market rate: 1 dollar = {taxa}, from {data} ({fonte}).",
+      "naoEDaGestora": "This rate comes from an outside source: it is not the fund manager's, and the blockchain does not prove it. It gives you an idea in your currency.",
+      "brlDaGestora": "The value in reais above uses the rate published by the fund manager ({cambio} per dollar), the same one the certificate uses.",
+      "fontes": {
+        "FRANKFURTER": "European Central Bank, via Frankfurter",
+        "EXCHANGERATE_API": "ExchangeRate-API",
+        "IDENTIDADE": "no conversion"
+      },
+      "precoNovo": "The fund manager published a new price: {preco} per share, for {data}. The rest of the page still shows the copy; reload to update everything.",
+      "saldoNovo": "The balance changed since the copy. The value above already uses the current balance.",
+      "semRede": "Price and balance from the copy.",
+      "conferindo": "Checking the price and balance in the public record…",
+      "conferidoAs": "Price and balance checked in the public record at {hora}. The page checks again every minute.",
+      "redeFalhou": "Could not check the price and balance right now; the value uses the last one that worked.",
+      "cambioAs": "Exchange rate fetched at {hora}.",
+      "cambioAntigo": "Could not update the exchange rate right now; this is the last one that worked.",
+      "atualizar": "Update now",
+      "atualizando": "Updating…"
     }
   }
 }

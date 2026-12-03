@@ -24,6 +24,7 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Leitura em duas camadas | "Ver detalhes" em cada movimentação: o registro bruto, com o campo que vira cada trecho da frase e a conta das unidades mínimas (`decimals` 6) |
 | Quem pode mexer nas cotas | Papéis `ADMIN`, `EMISSOR` e `COMPLIANCE`, lidos dos eventos do contrato (OpenZeppelin 5.7.0) |
 | Id estável, bloco confirmado, repetidos e reorganizações | Id `txHash:logIndex`; o indexador só grava até o bloco final da rede; consulta repetida não duplica (testado) |
+| Valor da posição na moeda que a pessoa escolher, conferido o tempo todo | Bloco "Em outra moeda" na `/cota`: preço e saldo relidos no contrato a cada minuto; câmbio de mercado real (Banco Central Europeu), com a fonte e a data |
 | Valor da cota (oráculo) com moeda, data, origem fictícia, histórico e correção auditável | Contrato `ValorCota`: uma foto por dia, preço e câmbio com data, correção com motivo e versão. Na linha do tempo, cada publicação e correção vira uma frase. A página avisa quando o preço tem mais de 1 dia útil |
 | chainId, endereços, ABI, bloco inicial, `decimals`; reproduzir sem chave privada | [Rede e endereços](#rede-e-endereços) e [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) |
 
@@ -352,6 +353,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 ## Limitações do extrato e da foto
 
+- **"Em outra moeda" usa um câmbio de fora.** É a taxa de mercado do dia (Banco Central Europeu, ou a ExchangeRate-API se a primeira falhar), não o câmbio da gestora nem algo comprovado pela blockchain. O valor em reais do topo e o comprovante continuam usando o câmbio publicado pela gestora no contrato. Se as duas fontes falharem, a tela diz que não conseguiu, sem inventar valor.
 - **O servidor vê o endereço consultado no extrato.** A tela `/cota` é montada no servidor, e a carteira vai no endereço da página, então fica nos registros de acesso da hospedagem (Vercel). A tela do comprovante não manda carteira nem segredo a servidor nenhum, mas quem lê esses registros poderia ligar os dois acessos do mesmo aparelho pelo IP.
 - **A página não descobre sozinha as transações recusadas.** Uma tentativa recusada por bloqueio não deixa evento. Elas vêm de uma lista publicada pelo script de setup, com link para a transação no explorador, e por isso levam o selo 🟡.
 - **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
@@ -377,6 +379,13 @@ Não estão sob essa licença, e seguem a de quem os fez: as bibliotecas instala
 | `nargo` 1.0.0 | Compilador e testes do circuito; não vai no site | github.com/noir-lang/noir | MIT ou Apache-2.0 (idem) |
 | `bb` 6.0.0 (Barretenberg) | Ferramenta que gera e confere provas fora do navegador; no site vai o `@aztec-foundation/bb.js` (MIT) | github.com/AztecProtocol/aztec-packages, pasta `barretenberg` | Apache-2.0 |
 | `web/public/lina/*.webp` (6 imagens, 75.014 bytes no total) | A Lina, personagem da Glina, no explicador da página inicial | Kit oficial dos participantes do Hacklab Glina 2026 (`Lina_kit_Hacklab_Glina.zip`, sha256 `f8edc2076a282d2c23f98f13afb3958dde50630db8a07f724b2eff8edf99e005`) | Não é código aberto e **não está sob a licença MIT deste repositório**. O kit permite usar a Lina no projeto do Hacklab, mantendo as proporções e as cores |
+
+**Serviços de fora que a página chama (só a `/cota`, no bloco "Em outra moeda").** O preço da cota e o saldo vêm sempre do contrato; só a conversão do dólar para a moeda escolhida vem de fora. Nenhum pedido leva a carteira nem a página de origem (`referrerPolicy: no-referrer`, sem cookie):
+
+| Serviço | O que dá | Termos |
+| --- | --- | --- |
+| [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev`), fonte principal | Taxas de referência do Banco Central Europeu, publicadas nos dias úteis | Serviço gratuito, sem chave; código aberto (MIT) |
+| [ExchangeRate-API](https://www.exchangerate-api.com) (`open.er-api.com`), reserva | Taxas atualizadas uma vez por dia | Plano aberto, sem chave; pede o crédito "Rates By Exchange Rate API", que a tela mostra quando usa esta fonte |
 
 A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem cortar nem mudar proporções ou cores; os detalhes estão em `web/public/lina/ORIGEM.txt`.
 

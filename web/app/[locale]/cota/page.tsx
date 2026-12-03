@@ -6,6 +6,8 @@ import { Atencao } from "./Atencao";
 import { Busca } from "./Busca";
 import { eventosDaCarteira } from "./aoVivo";
 import { ConferenciaAoVivo } from "./ConferenciaAoVivo";
+import { ValorAoVivo } from "./ValorAoVivo";
+import { moedaPadrao } from "./valorAgora";
 import { CHAIN_ID_ESPERADO, carregarDados, escolherFonte, fonteDeDesenvolvimento, fonteSimulada, lerSimulacao, type Carga } from "./dados";
 import { consultarCarteira, validarEndereco, type Consulta, type Extrato } from "./extrato";
 import { dataHoraEmBrasilia, encurtarEndereco, hojeEmBrasilia, idiomaDosNumeros } from "./formatar";
@@ -232,6 +234,30 @@ async function Resultado({
           contrato={cache.contratos.cotaToken}
           busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
+          emOutraMoeda={
+            consulta.extrato.saldo.situacao === "LIDO" && consulta.extrato.valor.situacao === "PUBLICADO" ? (
+              <ValorAoVivo
+                idioma={idioma}
+                moedaInicial={moedaPadrao(locale)}
+                carteira={consulta.extrato.carteira}
+                decimals={cache.decimals}
+                copia={{
+                  snapshotId: consulta.extrato.valor.snapshotId,
+                  versao: consulta.extrato.valor.versao,
+                  dataISO: consulta.extrato.valor.dataISO,
+                  precoCotaUSD6: consulta.extrato.valor.precoCotaUSD6,
+                  cambioBRLporUSD6: consulta.extrato.valor.cambioBRLporUSD6,
+                  saldo: consulta.extrato.saldo.unidades,
+                }}
+                // Só com dados reais e RPC configurado; sem isso, preço e saldo ficam os da cópia.
+                rede={
+                  conferirNaRede && RPCS.length > 0 && cache.contratos.valorCota
+                    ? { rpcs: RPCS, chainId: CHAIN_ID_ESPERADO, valorCota: cache.contratos.valorCota, cotaToken: cache.contratos.cotaToken }
+                    : null
+                }
+              />
+            ) : null
+          }
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
             conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
@@ -269,6 +295,7 @@ async function ExtratoNaTela({
   contrato,
   papeis,
   aoVivo,
+  emOutraMoeda,
   busca,
   pessoa,
 }: {
@@ -282,6 +309,8 @@ async function ExtratoNaTela({
   contrato: string;
   papeis: ReactNode;
   aoVivo: ReactNode;
+  /** Valor da posição na moeda escolhida, conferido o tempo todo (ValorAoVivo). */
+  emOutraMoeda: ReactNode;
   busca: ReactNode;
   /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
   pessoa: string | null;
@@ -305,6 +334,7 @@ async function ExtratoNaTela({
           </div>
         )}
         <Resumo extrato={extrato} idioma={idioma} />
+        {emOutraMoeda}
       </div>
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {extrato.podeComprovar && (

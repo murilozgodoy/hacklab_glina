@@ -86,3 +86,14 @@ describe("textoDeBytes32: a referência de pagamento em letras", () => {
     expect(textoDeBytes32("0x4142")).toBeNull();
   });
 });
+
+describe("moeda6 em outras moedas (valor em outra moeda, 02/12)", () => {
+  it("usa as casas decimais de cada moeda e arredonda para baixo", async () => {
+    const { moeda6 } = await import("../../app/[locale]/cota/formatar");
+    expect(limpo(moeda6("14135046750", "EUR", "pt-BR"))).toBe("€ 14.135,04");
+    expect(limpo(moeda6("14135046750", "EUR", "en-US"))).toBe("€14,135.04");
+    // o iene não tem centavos
+    expect(limpo(moeda6("2383425999999", "JPY", "pt-BR"))).toBe("JP¥ 2.383.425");
+    expect(limpo(moeda6("1999999", "GBP", "en-US"))).toBe("£1.99");
+  });
+});

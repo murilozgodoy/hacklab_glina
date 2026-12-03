@@ -1203,3 +1203,26 @@
     display: none;
   }
 }
+
+/* Em outra moeda (02/12): valor da posição na moeda escolhida, conferido o tempo todo. */
+.emOutraMoeda {
+  margin-top: var(--e4);
+  padding-top: var(--e4);
+  border-top: var(--linha);
+}
+.emOutraMoedaTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.emOutraMoedaTopo h2 {
+  margin: 0;
+}
+.escolhaMoeda select {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  font-size: var(--t-apoio);
+}

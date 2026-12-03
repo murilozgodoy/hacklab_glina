@@ -109,8 +109,9 @@ describe("variação no resumo (Valor estimado)", () => {
     );
   });
 
-  it("primeira foto: sem variação (cache real de hoje, com uma foto só e a correção dela)", () => {
-    const e = extratoDe(APORTES_REAL, structuredClone(cacheReal) as unknown as Cache);
+  it("primeira foto: sem variação (cache real, cortado na foto 1 e na correção dela)", () => {
+    // O cache real ganha uma foto por dia (02 a 04/12): fica só a foto 1, como era em 01/12.
+    const e = extratoDe(APORTES_REAL, soAFoto1(structuredClone(cacheReal) as unknown as Cache));
     expect(e.valor).toMatchObject({ situacao: "PUBLICADO", snapshotId: 1, versao: 2, variacao: null });
     // e nenhuma frase da linha do tempo ganha complemento de variação
     const chaves = e.frases.flatMap((f) => (f.complementos ?? []).map((c) => c.chave));
@@ -184,3 +185,10 @@ describe("textos da variação nos três idiomas", () => {
     expect(ptCota.extrato.valor.variacao.naoPromete).toMatch(/não é promessa de nada/);
   });
 });
+
+/** O cache real só até a foto 1 (com a correção dela): o mesmo cenário de 01/12. */
+function soAFoto1(cache: Cache): Cache {
+  for (const id of Object.keys(cache.valores)) if (id !== "1") delete cache.valores[id];
+  if (cache.historicoValor) cache.historicoValor = cache.historicoValor.filter((v) => v.snapshotId === 1);
+  return cache;
+}

@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./arvore": "./src/arvore.ts",
     "./abis": "./src/abis.ts",
+    "./cambio": "./src/cambio.ts",
     "./eventos": "./src/eventos.ts",
     "./tradutor": "./src/tradutor.ts"
   },

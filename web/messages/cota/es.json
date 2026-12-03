@@ -401,6 +401,42 @@
         "redeErrada": "Datos de otra red (simulado)",
         "foraDoAr": "Registro público no disponible (simulado)"
       }
+    },
+    "emOutraMoeda": {
+      "titulo": "En otra moneda",
+      "escolher": "Elige la moneda",
+      "moedas": {
+        "BRL": "Real brasileño",
+        "USD": "Dólar estadounidense",
+        "EUR": "Euro",
+        "GBP": "Libra esterlina",
+        "CHF": "Franco suizo",
+        "JPY": "Yen japonés",
+        "CAD": "Dólar canadiense",
+        "MXN": "Peso mexicano",
+        "CNY": "Yuan chino"
+      },
+      "buscando": "Buscando el tipo de cambio…",
+      "semCambio": "No se pudo obtener el tipo de cambio ahora. Inténtalo de nuevo en un momento.",
+      "conta": "Cuota a {preco}, precio publicado por la gestora para {data}.",
+      "cambio": "Tipo de cambio de mercado: 1 dólar = {taxa}, del {data} ({fonte}).",
+      "naoEDaGestora": "Este tipo de cambio viene de una fuente externa: no es el de la gestora y la blockchain no lo comprueba. Sirve para darte una idea en tu moneda.",
+      "brlDaGestora": "El valor en reales de arriba usa el tipo de cambio publicado por la gestora ({cambio} por dólar), el mismo del comprobante.",
+      "fontes": {
+        "FRANKFURTER": "Banco Central Europeo, vía Frankfurter",
+        "EXCHANGERATE_API": "ExchangeRate-API",
+        "IDENTIDADE": "sin conversión"
+      },
+      "precoNovo": "La gestora publicó un precio nuevo: {preco} por cuota, del {data}. El resto de la página aún muestra la copia; recarga para actualizar todo.",
+      "saldoNovo": "El saldo cambió desde la copia. El valor de arriba ya usa el saldo actual.",
+      "semRede": "Precio y saldo de la copia.",
+      "conferindo": "Revisando el precio y el saldo en el registro público…",
+      "conferidoAs": "Precio y saldo revisados en el registro público a las {hora}. La página revisa de nuevo cada minuto.",
+      "redeFalhou": "No se pudo revisar el precio y el saldo ahora; el valor usa el último que funcionó.",
+      "cambioAs": "Tipo de cambio obtenido a las {hora}.",
+      "cambioAntigo": "No se pudo actualizar el tipo de cambio ahora; este es el último que funcionó.",
+      "atualizar": "Actualizar ahora",
+      "atualizando": "Actualizando…"
     }
   }
 }
