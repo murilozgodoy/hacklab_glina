@@ -121,6 +121,11 @@ export function Provador({ locale }: { locale: string }) {
   const [extrasDoPedido, setExtrasDoPedido] = useState<{ validoAte: number | null; contato: Contato | null } | null>(null);
   const [vencidoEm, setVencidoEm] = useState<number | null>(null);
   const jaAbriuOLink = useRef(false);
+  // A foto do pedido, já baixada e conferida contra a raiz publicada quando o pedido foi aberto.
+  // O "Gerar" usa esta cópia e o motor já carregado: depois de aberto o pedido, o comprovante sai
+  // mesmo com a rede desligada. É a prova prática de que nada da pessoa sai do aparelho.
+  const fotoConferida = useRef<{ snapshotId: number; foto: unknown; raiz: bigint } | null>(null);
+  const [tudoNoAparelho, setTudoNoAparelho] = useState(false);
   // Vindo do extrato (/cota), o link traz "#carteira=0x...": fica depois do "#", que não vai
   // para o servidor, e serve só para já deixar escolhida a carteira de exemplo.
   const carteiraDoLink = useRef<string | null>(null);
@@ -145,6 +150,8 @@ export function Provador({ locale }: { locale: string }) {
     setVencidoEm(null);
     setExtrasDoPedido(null);
     setTxDaFoto(undefined);
+    fotoConferida.current = null;
+    setTudoNoAparelho(false);
     const achado = extrairCodigo(texto);
     if (achado === null) {
       setFalha("PEDIDO_MALFORMADO");
@@ -197,9 +204,19 @@ export function Provador({ locale }: { locale: string }) {
       // Tamanho do grupo, com a foto conferida contra a raiz publicada. Se não der, fica sem o número.
       try {
         const fotoBaixada = await dados.foto(pedido.snapshotId);
-        if (await nucleo.conferirFoto(fotoBaixada, await dados.fontes.raizPublicada(pedido.snapshotId))) {
+        const raiz = await dados.fontes.raizPublicada(pedido.snapshotId);
+        if (raiz !== null && (await nucleo.conferirFoto(fotoBaixada, raiz))) {
           setGrupo(nucleo.grupoDeAnonimato(nucleo.validarFoto(fotoBaixada), BigInt(pedido.minimo)));
           setTxDaFoto(txDaFotoPublica(fotoBaixada));
+          // Guarda a foto conferida e carrega o motor já, sem esperar o toque em "Gerar".
+          const guardada = { snapshotId: pedido.snapshotId, foto: fotoBaixada, raiz };
+          fotoConferida.current = guardada;
+          void obterMotor().then(
+            () => {
+              if (fotoConferida.current === guardada) setTudoNoAparelho(true);
+            },
+            () => {}, // sem o motor agora, o "Gerar" tenta de novo e avisa se não conseguir
+          );
         }
       } catch {
         setGrupo(null);
@@ -270,12 +287,20 @@ export function Provador({ locale }: { locale: string }) {
       // "Não consegui baixar" e "não existe" são respostas diferentes de "não confere".
       let fotoBaixada: unknown;
       let raizPublicada: bigint | null;
-      try {
-        fotoBaixada = await dados.foto(pedido.snapshotId);
-        raizPublicada = await dados.fontes.raizPublicada(pedido.snapshotId);
-      } catch {
-        setFalha("FONTE_INDISPONIVEL");
-        return;
+      const guardada = fotoConferida.current;
+      if (guardada !== null && guardada.snapshotId === pedido.snapshotId) {
+        // Já baixada e conferida ao abrir este pedido: nada é pedido à rede agora. A foto de um
+        // número não muda (o contrato nunca sobrescreve uma raiz), e quem confere lê tudo de novo.
+        fotoBaixada = guardada.foto;
+        raizPublicada = guardada.raiz;
+      } else {
+        try {
+          fotoBaixada = await dados.foto(pedido.snapshotId);
+          raizPublicada = await dados.fontes.raizPublicada(pedido.snapshotId);
+        } catch {
+          setFalha("FONTE_INDISPONIVEL");
+          return;
+        }
       }
       if (raizPublicada === null) {
         setFalha("RAIZ_NAO_PUBLICADA");
@@ -541,6 +566,8 @@ export function Provador({ locale }: { locale: string }) {
                 />
               )}
             <AtalhosDoPedido foto={registro?.foto} preco={registro?.preco} />
+            {/* Só aparece quando a foto conferida e o motor já estão no aparelho: aí a frase é verdadeira. */}
+            {tudoNoAparelho && <p data-campo="sem-rede">{t("semRede")}</p>}
             </details>
             {grupo !== null && (
               <p data-campo="grupo" data-tamanho={grupo} className={grupo < 5 ? "caixa-aviso" : estilos.soLeitor}>

@@ -117,6 +117,9 @@ export async function criarMotor(circuito: CompiledCircuit, opcoes?: BackendOpti
     return resultado;
   }
 
+  // O noir_js só carregaria os dois módulos dele na primeira prova. Carregados aqui, um motor criado
+  // está inteiro no aparelho: no navegador, gerar o comprovante não pede mais nada à rede (02/12).
+  await noir.init();
   await abrir();
 
   return {

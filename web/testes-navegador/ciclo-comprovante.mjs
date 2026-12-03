@@ -248,6 +248,32 @@ const antesDoAtalho = await pagina.evaluate(() => performance.getEntriesByType("
 await pagina.evaluate(() => { location.hash = "conteudo"; });
 await pagina.waitForTimeout(1500);
 ok("o atalho #conteudo não recarrega a página", (await pagina.evaluate(() => performance.timeOrigin)) === antesDoAtalho);
+// 9i. Rede desligada depois de abrir o pedido: o comprovante é gerado assim mesmo, e nada é pedido à rede.
+// É a prova prática de que o segredo, a carteira e o saldo não saem do aparelho ("modo avião").
+const linkSemRede = await fazerPedido("ALUGUEL", "60000");
+await pagina.goto("about:blank");
+await pagina.goto(linkSemRede);
+await pagina.locator("[data-campo=pedido]").waitFor({ timeout: 60000 });
+await pagina.locator(`input[name=exemplo][value=${dados.rotulo("passa-60-mil")}]`).waitFor({ timeout: 60000 });
+await pagina.locator(`input[name=exemplo][value=${dados.rotulo("passa-60-mil")}]`).check();
+// A frase só entra na tela (dentro de "Como isso funciona?") quando a foto conferida e o motor já estão no aparelho.
+await pagina.locator("[data-campo=sem-rede]").waitFor({ state: "attached", timeout: 180000 });
+const antesDeDesligar = pedidos.length;
+await contexto.setOffline(true);
+await pagina.locator("button", { hasText: "Gerar comprovante" }).click();
+await pagina.locator("[data-campo=comprovante], [data-campo=situacao], [data-campo=falha]").first().waitFor({ timeout: 180000 });
+const geradoSemRede = (await pagina.locator("[data-campo=comprovante]").count()) === 1;
+const tentadosSemRede = pedidos.slice(antesDeDesligar);
+ok("rede desligada depois de abrir o pedido: o comprovante é gerado", geradoSemRede,
+  geradoSemRede ? "" : await pagina.locator("[data-campo=situacao], [data-campo=falha]").first().getAttribute("data-codigo"));
+ok("ao gerar sem rede, nenhum pedido de rede é sequer tentado", tentadosSemRede.length === 0, tentadosSemRede.slice(0, 2).join(" ").slice(0, 200));
+const comprovanteSemRede = geradoSemRede ? await pagina.locator("#texto-do-comprovante").evaluate((e) => e.value) : "";
+await contexto.setOffline(false);
+if (geradoSemRede) {
+  await colar(comprovanteSemRede);
+  await pagina.locator("[data-campo=resultado]").waitFor({ timeout: 180000 });
+}
+ok("o comprovante gerado sem rede é confirmado por quem pediu", geradoSemRede && (await pagina.locator("[data-campo=resultado]").getAttribute("data-confirmado")) === "sim");
 // As duas falhas de rede acima foram provocadas pelo próprio teste: não contam como erro da página.
 for (let i = errosDaPagina.length - 1; i >= 0; i--) if (/ERR_FAILED|Failed to load resource/.test(errosDaPagina[i])) errosDaPagina.splice(i, 1);
 

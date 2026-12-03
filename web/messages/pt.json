@@ -81,6 +81,7 @@
       "acima-de-1-milhao": "Carteira acima de R$ 1 milhão"
     },
     "gerar": "Gerar comprovante",
+    "semRede": "Tudo o que é preciso para gerar já está neste aparelho. Quer conferir? Desligue a internet (modo avião) antes de tocar em “Gerar comprovante”: funciona, porque nada seu sai daqui. Para enviar o comprovante, ligue a internet de novo.",
     "gerando": "Gerando o comprovante neste aparelho…",
     "situacao": {
       "FOTO_DE_OUTRA_DATA": "O registro público baixado é de outra data. Nada foi gerado.",

@@ -81,6 +81,7 @@
       "acima-de-1-milhao": "Cuenta con más de R$ 1 millón"
     },
     "gerar": "Generar comprobante",
+    "semRede": "Todo lo necesario para generar ya está en este dispositivo. ¿Quieres comprobarlo? Desactiva internet (modo avión) antes de tocar “Generar comprobante”: funciona, porque nada tuyo sale de aquí. Para enviar el comprobante, vuelve a activar internet.",
     "gerando": "Generando el comprobante en este dispositivo…",
     "situacao": {
       "FOTO_DE_OUTRA_DATA": "El registro público descargado es de otra fecha. No se generó nada.",
