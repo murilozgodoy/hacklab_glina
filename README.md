@@ -24,6 +24,7 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Leitura em duas camadas | "Ver detalhes" em cada movimentação: o registro bruto, com o campo que vira cada trecho da frase e a conta das unidades mínimas (`decimals` 6) |
 | Quem pode mexer nas cotas | Papéis `ADMIN`, `EMISSOR` e `COMPLIANCE`, lidos dos eventos do contrato (OpenZeppelin 5.7.0) |
 | Id estável, bloco confirmado, repetidos e reorganizações | Id `txHash:logIndex`; o indexador só grava até o bloco final da rede; consulta repetida não duplica (testado) |
+| Pedido de comprovante em outra moeda e com o motivo "Outros" | Em "Gerar um comprovante" e em `/pedir`: o valor em euro, dólar etc. vira reais na hora do pedido (câmbio de mercado, arredondando para cima); o comprovante continua conferindo o valor em reais, e a tela mostra os dois |
 | Valor da posição na moeda que a pessoa escolher, conferido o tempo todo | Bloco "Em outra moeda" na `/cota`: preço e saldo relidos no contrato a cada minuto; câmbio de mercado real (Banco Central Europeu), com a fonte e a data |
 | Valor da cota (oráculo) com moeda, data, origem fictícia, histórico e correção auditável | Contrato `ValorCota`: uma foto por dia, preço e câmbio com data, correção com motivo e versão. Na linha do tempo, cada publicação e correção vira uma frase. A página avisa quando o preço tem mais de 1 dia útil |
 | chainId, endereços, ABI, bloco inicial, `decimals`; reproduzir sem chave privada | [Rede e endereços](#rede-e-endereços) e [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) |

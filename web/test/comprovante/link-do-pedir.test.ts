@@ -8,8 +8,8 @@ import { MOTIVOS_DO_PEDIR, lerPreenchimentoDoPedir, montarLinkDoPedir } from "..
 const SITE = "https://site.exemplo";
 
 describe("MOTIVOS_DO_PEDIR", () => {
-  it("são os quatro motivos do pedido", () => {
-    expect([...MOTIVOS_DO_PEDIR]).toEqual(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"]);
+  it("são os cinco motivos do pedido (com \"Outros\", 02/12)", () => {
+    expect([...MOTIVOS_DO_PEDIR]).toEqual(["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"]);
   });
 });
 

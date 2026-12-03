@@ -1032,7 +1032,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Papéis: A = Gabriel, B = Nader, C = Murilo (ADR 0020) | Fechada |
 | 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
-| — | Nome do projeto e do time (não usar "Cota Clara") | Aberta |
+| 02/12 | Nome do site: **VELO**. Logo do kit em `brag-output/velo-brand-kit` (símbolo no cabeçalho, favicon, ícone do iPhone e manifesto em `web/public/marca/`). Falta confirmar se o nome do time na plataforma também muda (Nader) | Decidida pelo Nader, falta o ok do time |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
 | 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
@@ -1132,7 +1132,7 @@ Recados antigos: `docs/historico/recados-01-12.md` (todos os recados de 01/12, n
 - **Quarta, 02/12 (atrasado):** selo "Projeto enviado", com todos os campos preenchidos e o vídeo rascunho; time registrado na plataforma (a confirmar na plataforma); foto do dia de 02/12 (no repositório só existe `web/public/fotos/1.json`); primeiros testes com pessoas; nome do projeto (P1).
 - **Quinta, 03/12:** **teste com 5 pessoas** (checagem com dois celulares, convites e as 5 sessões; lembrete no topo deste arquivo); foto do dia; revisão humana de `en` e `es`; mentoria às 19h; números finais (P14); limite do selo às 22h.
 - **Sexta, 04/12:** foto do dia de manhã; deploy congelado às 20h; última versão salva às 23h. De 05 a 07/12, nenhum deploy.
-- **Decisões abertas:** nome do projeto (evitar "Cota Clara": um time do D-5 e um do D-2 já usam); "carteira" ou "conta" na tela; "baixar arquivo" do comprovante (hoje só existe copiar); divisão do teste com pessoas.
+- **Decisões abertas:** nome do site decidido: VELO (02/12); confirmar o nome do projeto e do time na plataforma; "carteira" ou "conta" na tela; "baixar arquivo" do comprovante (hoje só existe copiar); divisão do teste com pessoas.
 
 **Do Nader (B) para todos, 02/12, 22h. Foto 2 publicada e ajustes de uma auditoria do ponto de vista da banca (branch `auditoria/ajustes-banca`).**
 - **Gabriel: a foto 2 (02/12) já está na Sepolia**, publicada da máquina do Nader com a chave do `.env`, pelo roteiro e com os números da tabela (US$ 10,23 e R$ 5,02). Bloco 12259870, 28 cadeados, grupos 18 e 9, raiz na transação `0xdf52e80b…5366`, valor na `0x209aa239…d3c3`, `auditar-raiz 2` APROVADA (28 de 28). `fotos/2.json` e `2.cache.json` já estão na main. Amanhã a sua é a foto 3.

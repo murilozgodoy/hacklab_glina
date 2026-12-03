@@ -403,7 +403,7 @@
       }
     },
     "emOutraMoeda": {
-      "titulo": "In another currency",
+      "titulo": "Your assets in",
       "escolher": "Choose the currency",
       "moedas": {
         "BRL": "Brazilian real",
@@ -421,7 +421,6 @@
       "conta": "Share at {preco}, price published by the fund manager for {data}.",
       "cambio": "Market rate: 1 dollar = {taxa}, from {data} ({fonte}).",
       "naoEDaGestora": "This rate comes from an outside source: it is not the fund manager's, and the blockchain does not prove it. It gives you an idea in your currency.",
-      "brlDaGestora": "The value in reais above uses the rate published by the fund manager ({cambio} per dollar), the same one the certificate uses.",
       "fontes": {
         "FRANKFURTER": "European Central Bank, via Frankfurter",
         "EXCHANGERATE_API": "ExchangeRate-API",
@@ -436,7 +435,20 @@
       "cambioAs": "Exchange rate fetched at {hora}.",
       "cambioAntigo": "Could not update the exchange rate right now; this is the last one that worked.",
       "atualizar": "Update now",
-      "atualizando": "Updating…"
+      "atualizando": "Updating…",
+      "verMais": "Understand these numbers",
+      "ficha": {
+        "preco": "Share price",
+        "cambio": "Exchange rate",
+        "umDolar": "US$1 = {taxa}",
+        "atualizado": "Updated at",
+        "cambioGestora": "Manager's rate"
+      },
+      "origem": {
+        "gestora": "Reported by the fund manager · at the manager's rate, the same as the certificate",
+        "mercado": "Reported by the fund manager · converted at the market rate"
+      },
+      "brlDaGestora": "In reais, the value uses the rate published by the fund manager ({cambio} per dollar), the same one the certificate uses."
     }
   }
 }

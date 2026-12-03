@@ -403,7 +403,7 @@
       }
     },
     "emOutraMoeda": {
-      "titulo": "En otra moneda",
+      "titulo": "Tu patrimonio en",
       "escolher": "Elige la moneda",
       "moedas": {
         "BRL": "Real brasileño",
@@ -421,7 +421,6 @@
       "conta": "Cuota a {preco}, precio publicado por la gestora para {data}.",
       "cambio": "Tipo de cambio de mercado: 1 dólar = {taxa}, del {data} ({fonte}).",
       "naoEDaGestora": "Este tipo de cambio viene de una fuente externa: no es el de la gestora y la blockchain no lo comprueba. Sirve para darte una idea en tu moneda.",
-      "brlDaGestora": "El valor en reales de arriba usa el tipo de cambio publicado por la gestora ({cambio} por dólar), el mismo del comprobante.",
       "fontes": {
         "FRANKFURTER": "Banco Central Europeo, vía Frankfurter",
         "EXCHANGERATE_API": "ExchangeRate-API",
@@ -436,7 +435,20 @@
       "cambioAs": "Tipo de cambio obtenido a las {hora}.",
       "cambioAntigo": "No se pudo actualizar el tipo de cambio ahora; este es el último que funcionó.",
       "atualizar": "Actualizar ahora",
-      "atualizando": "Actualizando…"
+      "atualizando": "Actualizando…",
+      "verMais": "Entiende estos números",
+      "ficha": {
+        "preco": "Precio de la cuota",
+        "cambio": "Tipo de cambio",
+        "umDolar": "1 US$ = {taxa}",
+        "atualizado": "Actualizado a las",
+        "cambioGestora": "Cambio de la gestora"
+      },
+      "origem": {
+        "gestora": "Informado por la gestora · al tipo de cambio de la gestora, el mismo del comprobante",
+        "mercado": "Informado por la gestora · convertido al tipo de cambio de mercado"
+      },
+      "brlDaGestora": "En reales, el valor usa el tipo de cambio publicado por la gestora ({cambio} por dólar), el mismo del comprobante."
     }
   }
 }

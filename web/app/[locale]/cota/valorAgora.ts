@@ -51,7 +51,7 @@ export async function lerAgora(leitores: readonly LeitorDoValor[], chainId: numb
   return null;
 }
 
-/** A moeda que a tela mostra primeiro, pelo idioma: real, dólar ou euro. */
+/** A moeda que o topo do extrato mostra primeiro, pelo idioma: real, dólar ou euro. */
 export function moedaPadrao(locale: string): Moeda {
   return locale === "en" ? "USD" : locale === "es" ? "EUR" : "BRL";
 }

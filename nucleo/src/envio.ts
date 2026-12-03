@@ -5,6 +5,8 @@
 // (#) do link do pedido, que o navegador nunca envia a servidor. Os links wa.me e mailto apenas abrem
 // o aplicativo de mensagens da própria pessoa, com o texto pronto; quem envia é ela.
 
+import { moedaDosParametros, moedaParaParametros, type MoedaDoPedido } from "./moeda-do-pedido";
+
 /** Um pedido vale 24 horas, igual ao tempo que o repasse guarda o comprovante. */
 export const VALIDADE_PEDIDO_S = 24 * 60 * 60;
 
@@ -40,12 +42,19 @@ function contatoValido(c: Contato | null | undefined): Contato | null {
  * O que vai depois do "#" no link do pedido: "p1.…&ate=<segundos>&wa=<número>" ou "&email=<…>".
  * O código vem primeiro, então quem lê só o código (extrairCodigo) continua funcionando.
  */
-export function montarFragmentoDoPedido(a: { codigo: string; validoAte: number | null; contato?: Contato | null }): string {
+export function montarFragmentoDoPedido(a: {
+  codigo: string;
+  validoAte: number | null;
+  contato?: Contato | null;
+  /** Pedido em outra moeda: só para mostrar; o que vale é o valor em reais do código (moeda-do-pedido.ts). */
+  moeda?: MoedaDoPedido | null;
+}): string {
   const extras = new URLSearchParams();
   if (a.validoAte !== null && Number.isSafeInteger(a.validoAte) && a.validoAte > 0) extras.set("ate", String(a.validoAte));
   const contato = contatoValido(a.contato);
   if (contato?.tipo === "WHATSAPP") extras.set("wa", contato.numero);
   if (contato?.tipo === "EMAIL") extras.set("email", contato.endereco);
+  if (a.moeda) for (const [k, v] of moedaParaParametros(a.moeda)) extras.set(k, v);
   // "_", "-", "*" e "~" do e-mail vão codificados: no WhatsApp eles viram formatação e quebram o link.
   const resto = extras
     .toString()
@@ -54,7 +63,7 @@ export function montarFragmentoDoPedido(a: { codigo: string; validoAte: number |
   return resto === "" ? a.codigo : `${a.codigo}&${resto}`;
 }
 
-export type FragmentoDoPedido = { codigo: string; validoAte: number | null; contato: Contato | null };
+export type FragmentoDoPedido = { codigo: string; validoAte: number | null; contato: Contato | null; moeda: MoedaDoPedido | null };
 
 /**
  * O inverso de montarFragmentoDoPedido. Aceita o link antigo (só o código). Validade ou contato
@@ -72,7 +81,7 @@ export function lerFragmentoDoPedido(fragmento: string): FragmentoDoPedido | nul
   const email = extras.get("email");
   if (wa !== null) contato = contatoValido({ tipo: "WHATSAPP", numero: wa });
   else if (email !== null) contato = contatoValido({ tipo: "EMAIL", endereco: email.toLowerCase() });
-  return { codigo: m[1]!, validoAte, contato };
+  return { codigo: m[1]!, validoAte, contato, moeda: moedaDosParametros(extras) };
 }
 
 /** wa.me sem número abre o WhatsApp para a pessoa escolher o contato; com número, vai direto. */

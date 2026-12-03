@@ -29,7 +29,7 @@ export { TEMAS };
 
 const PARTES = ["valor", "papeis", "tudo"] as const;
 /** Os motivos do formulário da /pedir (web/lib/link-do-pedir.ts), na mesma ordem. */
-const MOTIVOS = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"] as const satisfies readonly Motivo[];
+const MOTIVOS = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"] as const satisfies readonly Motivo[];
 /** Reais inteiros, até 12 algarismos: o máximo do campo de valor da /pedir. */
 const MAX_REAIS = 999_999_999_999;
 

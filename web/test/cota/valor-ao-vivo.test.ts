@@ -46,7 +46,7 @@ describe("lerAgora", () => {
 });
 
 describe("moedaPadrao", () => {
-  it("real em português, dólar em inglês, euro em espanhol", () => {
+  it("real em português (pelo câmbio da gestora), dólar em inglês, euro em espanhol", () => {
     expect(moedaPadrao("pt")).toBe("BRL");
     expect(moedaPadrao("en")).toBe("USD");
     expect(moedaPadrao("es")).toBe("EUR");

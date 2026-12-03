@@ -46,7 +46,7 @@
       "movimentacao": "Number of the movement, as shown in the statement (1 is the oldest).",
       "parte": "Which part to show: valor (history of the share value), papeis (who can issue, freeze and change the rules) or tudo (everything).",
       "tema": "Topic: selos, ciclo, limites, glossario, comparativo, comprovante, como_comprovar, como_conferir, link_seguro, privacidade or carta_da_gestora.",
-      "motivo": "What the certificate is for: ALUGUEL (rent), FINANCIAMENTO (mortgage), EMPRESTIMO (loan collateral) or INVESTIDOR_QUALIFICADO (qualified investor).",
+      "motivo": "What the certificate is for: ALUGUEL (rent), FINANCIAMENTO (mortgage), EMPRESTIMO (loan collateral), INVESTIDOR_QUALIFICADO (qualified investor) or OUTRO (other reason).",
       "valor_reais": "Minimum amount in reais: a whole number, with no cents and no separators (for example, 60000). For a qualified investor, at least 1000000.",
       "pedido": "The link or the code of the request you received, whole, as it arrived. Never send a certificate, the account, the secret, a phone number or an email address.",
       "foto": "Number of the daily snapshot (1 is the first). Without it, you get the latest one published with the site."

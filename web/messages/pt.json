@@ -11,7 +11,7 @@
       "curto": "Dados fictícios"
     },
     "idioma": "Idioma",
-    "marca": "Verifique sua cota",
+    "marca": "VELO",
     "descricao": "Entenda a sua cota em português simples e confira cada movimentação no registro público.",
     "pular": "Pular para o conteúdo",
     "voltar": "Início",
@@ -57,7 +57,8 @@
       "botao": "Continuar",
       "abrindo": "Preparando o pedido de exemplo…",
       "motivo": "Para que é",
-      "valor": "Valor mínimo em reais"
+      "valor": "Valor mínimo",
+      "valorLido": "Valor pedido: {valor}"
     },
     "semPedido": "Para comprovar, você precisa de um pedido. Cole aqui o link ou o código que você recebeu.",
     "jaRecebeu": "Recebeu um pedido? Cole o link aqui.",
@@ -214,7 +215,7 @@
     "estadoPronto": "Pronto. A conferência acontece neste aparelho.",
     "preenchido": "Este pedido veio preenchido pelo link que você abriu. Confira o motivo e o valor antes de criar.",
     "passo1": "1. O que você precisa confirmar?",
-    "valor": "Valor mínimo em reais",
+    "valor": "Valor mínimo",
     "contato": "Seu WhatsApp ou e-mail (opcional)",
     "contatoDica": "Para a pessoa mandar a resposta direto para você. Vai dentro do link e não fica guardado em lugar nenhum, nem no nosso site.",
     "contatoInvalido": "Não entendemos o contato. Escreva um celular com DDD, como (11) 98765-4321, ou um e-mail.",
@@ -356,7 +357,8 @@
       "ALUGUEL": "aluguel",
       "FINANCIAMENTO": "financiamento",
       "EMPRESTIMO": "garantia de empréstimo",
-      "INVESTIDOR_QUALIFICADO": "investidor qualificado"
+      "INVESTIDOR_QUALIFICADO": "investidor qualificado",
+      "OUTRO": "outros"
     },
     "dadosDeDesenvolvimento": "Dados de desenvolvimento, fictícios. Esta tela ainda não está lendo a rede de teste.",
     "semIsolamento": "Este navegador abriu a página no modo mais lento. Tudo funciona, mas pode demorar mais.",
@@ -404,7 +406,8 @@
       "E_UM_PEDIDO": "Isto é um pedido, não um comprovante. Quem comprova abre este link; aqui entra o que você recebeu de volta.",
       "E_UM_COMPROVANTE": "Isto é um comprovante, não um pedido. Ele deve ser aberto por quem fez o pedido.",
       "PEDIDO_VENCIDO": "O pedido já tinha vencido quando o comprovante chegou. Faça um novo pedido.",
-      "PEDIDO_JA_USADO": "Este pedido já foi usado: outro comprovante foi aceito antes. Cada pedido vale para um comprovante só."
+      "PEDIDO_JA_USADO": "Este pedido já foi usado: outro comprovante foi aceito antes. Cada pedido vale para um comprovante só.",
+      "SEM_CAMBIO": "Não foi possível obter o câmbio dessa moeda agora. Tente de novo em instantes, ou faça o pedido em reais."
     },
     "aviso": {
       "VALOR_CORRIGIDO_DEPOIS": "A gestora corrigiu o preço da cota depois que o pedido foi feito. A conferência usou o preço que valia no pedido.",
@@ -424,6 +427,12 @@
     "conversao": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}).",
     "conversaoEstrita": "{valor} = {cotas} cotas, pelo preço de US$ {preco} e câmbio de R$ {cambio} publicados em {data} (versão {versao}). O comprovante exige mais do que isso.",
     "conversaoTela": "{valor} equivalem a cerca de {cotas} cotas, pelo preço de US$ {preco} e dólar a R$ {cambio}, publicados para {data}.",
-    "conversaoTelaEstrita": "Mais de {valor} equivale a mais de cerca de {cotas} cotas, pelo preço de US$ {preco} e dólar a R$ {cambio}, publicados para {data}."
+    "conversaoTelaEstrita": "Mais de {valor} equivale a mais de cerca de {cotas} cotas, pelo preço de US$ {preco} e dólar a R$ {cambio}, publicados para {data}.",
+    "moeda": {
+      "rotulo": "Moeda",
+      "soReais": "Para investidor qualificado, o valor é sempre em reais: a regra da CVM é em reais.",
+      "equivale": "{valor} equivalem a {reais} (câmbio de mercado de {data}: 1 dólar = {taxa}, {fonte}). O comprovante confere o valor em reais, pelo câmbio da gestora.",
+      "equivaleDolar": "{valor} equivalem a {reais} pelo câmbio da gestora. É o valor em reais que o comprovante confere."
+    }
   }
 }

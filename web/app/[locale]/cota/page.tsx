@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Endereco } from "@hacklab/nucleo";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NoRegistro } from "@/components/NoRegistro";
@@ -124,6 +125,36 @@ export default async function Cota({ params, searchParams }: Props) {
   );
 }
 
+/** O topo do cartão (seletor de moeda e valor) para um extrato com saldo lido e preço publicado; senão, null. */
+function montarValorAoVivo(
+  extrato: Extrato,
+  o: { idioma: string; locale: string; decimals: number; rede: { rpcs: string[]; chainId: number; valorCota: Endereco; cotaToken: Endereco } | null },
+): ((saldo: ReactNode, entenda: ReactNode) => ReactNode) | null {
+  const { valor, saldo } = extrato;
+  if (saldo.situacao !== "LIDO" || valor.situacao !== "PUBLICADO") return null;
+  const copia = {
+    snapshotId: valor.snapshotId,
+    versao: valor.versao,
+    dataISO: valor.dataISO,
+    precoCotaUSD6: valor.precoCotaUSD6,
+    cambioBRLporUSD6: valor.cambioBRLporUSD6,
+    saldo: saldo.unidades,
+  };
+  return (saldoNaTela: ReactNode, entenda: ReactNode) => (
+    <ValorAoVivo
+      idioma={o.idioma}
+      moedaInicial={moedaPadrao(o.locale)}
+      carteira={extrato.carteira}
+      decimals={o.decimals}
+      copia={copia}
+      rede={o.rede}
+      entenda={entenda}
+    >
+      {saldoNaTela}
+    </ValorAoVivo>
+  );
+}
+
 // Para quem avalia: cada mensagem de erro que o guia do D-5 manda testar, a um toque.
 async function TestarErros({ locale }: { locale: string }) {
   const t = await getTranslations("extrato.simulacao");
@@ -234,30 +265,16 @@ async function Resultado({
           contrato={cache.contratos.cotaToken}
           busca={busca}
           papeis={<Papeis papeis={dados.papeis} explorador={explorador} contrato={cache.contratos.cotaToken} />}
-          emOutraMoeda={
-            consulta.extrato.saldo.situacao === "LIDO" && consulta.extrato.valor.situacao === "PUBLICADO" ? (
-              <ValorAoVivo
-                idioma={idioma}
-                moedaInicial={moedaPadrao(locale)}
-                carteira={consulta.extrato.carteira}
-                decimals={cache.decimals}
-                copia={{
-                  snapshotId: consulta.extrato.valor.snapshotId,
-                  versao: consulta.extrato.valor.versao,
-                  dataISO: consulta.extrato.valor.dataISO,
-                  precoCotaUSD6: consulta.extrato.valor.precoCotaUSD6,
-                  cambioBRLporUSD6: consulta.extrato.valor.cambioBRLporUSD6,
-                  saldo: consulta.extrato.saldo.unidades,
-                }}
-                // Só com dados reais e RPC configurado; sem isso, preço e saldo ficam os da cópia.
-                rede={
-                  conferirNaRede && RPCS.length > 0 && cache.contratos.valorCota
-                    ? { rpcs: RPCS, chainId: CHAIN_ID_ESPERADO, valorCota: cache.contratos.valorCota, cotaToken: cache.contratos.cotaToken }
-                    : null
-                }
-              />
-            ) : null
-          }
+          valorAoVivo={montarValorAoVivo(consulta.extrato, {
+            idioma,
+            locale,
+            decimals: cache.decimals,
+            // Só com dados reais e RPC configurado; sem isso, preço e saldo ficam os da cópia.
+            rede:
+              conferirNaRede && RPCS.length > 0 && cache.contratos.valorCota
+                ? { rpcs: RPCS, chainId: CHAIN_ID_ESPERADO, valorCota: cache.contratos.valorCota, cotaToken: cache.contratos.cotaToken }
+                : null,
+          })}
           aoVivo={
             // Só com dados reais, RPC configurado e dados vindos da cópia (ADR 0026). Sem RPC, nada consulta a rede.
             conferirNaRede && RPCS.length > 0 && dados.origem.tipo === "COPIA" ? (
@@ -295,7 +312,7 @@ async function ExtratoNaTela({
   contrato,
   papeis,
   aoVivo,
-  emOutraMoeda,
+  valorAoVivo,
   busca,
   pessoa,
 }: {
@@ -309,8 +326,8 @@ async function ExtratoNaTela({
   contrato: string;
   papeis: ReactNode;
   aoVivo: ReactNode;
-  /** Valor da posição na moeda escolhida, conferido o tempo todo (ValorAoVivo). */
-  emOutraMoeda: ReactNode;
+  /** Topo do cartão: seletor de moeda e valor, conferido o tempo todo (ValorAoVivo); recebe o saldo. */
+  valorAoVivo: ((saldo: ReactNode, entenda: ReactNode) => ReactNode) | null;
   busca: ReactNode;
   /** chave da conta de exemplo (aportes, bloqueio...), ou null para uma carteira digitada */
   pessoa: string | null;
@@ -333,8 +350,7 @@ async function ExtratoNaTela({
             <p className={s.pessoaSituacao}>{t(`exemplo.${pessoa}.situacao`)}</p>
           </div>
         )}
-        <Resumo extrato={extrato} idioma={idioma} />
-        {emOutraMoeda}
+        <Resumo extrato={extrato} idioma={idioma} valorAoVivo={valorAoVivo} />
       </div>
       <Atencao anomalias={extrato.anomalias} idioma={idioma} />
       {extrato.podeComprovar && (

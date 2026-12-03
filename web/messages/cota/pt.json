@@ -403,7 +403,7 @@
       }
     },
     "emOutraMoeda": {
-      "titulo": "Em outra moeda",
+      "titulo": "Seu patrimônio em",
       "escolher": "Escolha a moeda",
       "moedas": {
         "BRL": "Real",
@@ -421,7 +421,6 @@
       "conta": "Cota a {preco}, preço publicado pela gestora para {data}.",
       "cambio": "Câmbio de mercado: 1 dólar = {taxa}, de {data} ({fonte}).",
       "naoEDaGestora": "Este câmbio vem de fora: não é o da gestora nem é comprovado pela blockchain. Serve para você ter uma ideia na sua moeda.",
-      "brlDaGestora": "O valor em reais lá em cima usa o câmbio publicado pela gestora ({cambio} por dólar), que é o mesmo do comprovante.",
       "fontes": {
         "FRANKFURTER": "Banco Central Europeu, pelo Frankfurter",
         "EXCHANGERATE_API": "ExchangeRate-API",
@@ -436,7 +435,20 @@
       "cambioAs": "Câmbio buscado às {hora}.",
       "cambioAntigo": "Não deu para atualizar o câmbio agora; este é o último que deu certo.",
       "atualizar": "Atualizar agora",
-      "atualizando": "Atualizando…"
+      "atualizando": "Atualizando…",
+      "verMais": "Entenda estes números",
+      "ficha": {
+        "preco": "Preço da cota",
+        "cambio": "Câmbio",
+        "umDolar": "1 US$ = {taxa}",
+        "atualizado": "Atualizado às",
+        "cambioGestora": "Câmbio da gestora"
+      },
+      "origem": {
+        "gestora": "Informado pela gestora · câmbio da gestora, o mesmo do comprovante",
+        "mercado": "Informado pela gestora · convertido pelo câmbio de mercado"
+      },
+      "brlDaGestora": "Em reais, o valor usa o câmbio publicado pela gestora ({cambio} por dólar), o mesmo do comprovante."
     }
   }
 }

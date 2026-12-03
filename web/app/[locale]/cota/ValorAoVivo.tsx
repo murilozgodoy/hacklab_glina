@@ -1,15 +1,16 @@
 "use client";
 
-// "Em outra moeda" (02/12): o valor da posição na moeda que a pessoa escolher, conferido o tempo
-// todo enquanto a página está aberta.
-// - Preço da cota e saldo: relidos no registro público a cada minuto (valorRede.ts). São os da
-//   gestora e do contrato: os mesmos do resto do extrato.
-// - Câmbio do dólar para a moeda escolhida: de fora (nucleo/src/cambio.ts: Banco Central Europeu
-//   pelo Frankfurter, com a ExchangeRate-API de reserva), buscado de novo a cada 5 minutos. Não é
-//   o câmbio da gestora nem é comprovado pela blockchain; a tela diz a fonte e a data.
-// Falha nunca vira zero: sem resposta, a tela mostra o último valor que deu certo, ou diz que
+// O valor do patrimônio, na moeda que a pessoa escolher, no topo do extrato (02/12, pedido do
+// Nader): o seletor em cima, o valor grande logo abaixo e as cotas embaixo (vêm como `children`).
+// - Em reais: o câmbio da gestora, gravado no contrato. É o mesmo que o comprovante usa, e não
+//   depende de serviço de fora. Assim só existe UM valor em reais na tela.
+// - Em outra moeda: o preço da cota em dólar (da gestora) e o câmbio de mercado, de fora
+//   (nucleo/src/cambio.ts: Banco Central Europeu pelo Frankfurter, ExchangeRate-API de reserva).
+//   Não é o câmbio da gestora nem é comprovado pela blockchain; a tela diz a fonte e a data.
+// Preço e saldo são relidos no registro público a cada minuto (valorRede.ts); o câmbio de fora,
+// a cada 5 minutos. Falha nunca vira zero: fica o último valor que deu certo, ou a tela diz que
 // não conseguiu.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Endereco } from "@hacklab/nucleo";
 import { MOEDAS, buscarCambio, valorNaMoeda6, type Cotacao, type Moeda } from "@hacklab/nucleo/cambio";
@@ -30,6 +31,10 @@ type Props = {
   copia: { snapshotId: number; versao: number; dataISO: string; precoCotaUSD6: string; cambioBRLporUSD6: string; saldo: string };
   /** Vazio: sem RPC configurado, o preço e o saldo ficam os da cópia. */
   rede: { rpcs: string[]; chainId: number; valorCota: Endereco; cotaToken: Endereco } | null;
+  /** O saldo em cotas, embaixo do valor. */
+  children?: ReactNode;
+  /** O "Entenda estes números" do saldo e do preço (Resumo): vai no mesmo lugar, um só recolhido. */
+  entenda?: ReactNode;
 };
 
 type Situacao<T> = { tipo: "AGUARDANDO" } | { tipo: "OK"; valor: T; em: Date } | { tipo: "FALHOU"; ultimo: { valor: T; em: Date } | null };
@@ -54,7 +59,15 @@ function taxaNaTela(taxa6: bigint, moeda: Moeda, idioma: string): string {
   }).format(Number(taxa6) / 1_000_000);
 }
 
-export function ValorAoVivo({ idioma, moedaInicial, carteira, decimals, copia, rede }: Props) {
+/** "R$", "US$", "€": o símbolo da moeda no idioma da tela, para a lista. */
+function simboloNo(idioma: string) {
+  return (m: Moeda) =>
+    new Intl.NumberFormat(idioma, { style: "currency", currency: m, currencyDisplay: m === "BRL" ? "narrowSymbol" : "symbol" })
+      .formatToParts(0)
+      .find((p) => p.type === "currency")?.value ?? m;
+}
+
+export function ValorAoVivo({ idioma, moedaInicial, carteira, decimals, copia, rede, children, entenda }: Props) {
   const t = useTranslations("extrato.emOutraMoeda");
   const [moeda, setMoeda] = useState<Moeda>(moedaInicial);
   const [naRede, setNaRede] = useState<Situacao<ValorAgora>>({ tipo: "AGUARDANDO" });
@@ -79,6 +92,8 @@ export function ValorAoVivo({ idioma, moedaInicial, carteira, decimals, copia, r
   }, [carteira, rede?.rpcs.join(" ")]);
 
   const conferirCambio = useCallback(async (m: Moeda) => {
+    // Em reais vale o câmbio da gestora, que vem com o preço: nada a buscar fora.
+    if (m === "BRL") return setCambio({ tipo: "AGUARDANDO" });
     const r = await buscarCambio(m, fetch).catch(() => null);
     if (moedaAtual.current !== m) return; // a pessoa já trocou de moeda
     setCambio((antes) =>
@@ -128,49 +143,126 @@ export function ValorAoVivo({ idioma, moedaInicial, carteira, decimals, copia, r
   const precoNovo = daRede !== null && (daRede.snapshotId !== copia.snapshotId || daRede.versao !== copia.versao);
   const saldoNovo = daRede !== null && daRede.saldo !== BigInt(copia.saldo);
 
-  const cot = cambio.tipo === "OK" ? cambio.valor : cambio.tipo === "FALHOU" ? (cambio.ultimo?.valor ?? null) : null;
+  const cambioGestora = daRede ? daRede.cambioBRLporUSD6 : BigInt(copia.cambioBRLporUSD6);
+  const daGestora = moeda === "BRL";
+  const deFora = cambio.tipo === "OK" ? cambio.valor : cambio.tipo === "FALHOU" ? (cambio.ultimo?.valor ?? null) : null;
+  const cot: Cotacao | null = daGestora ? { moeda: "BRL", taxa6: cambioGestora, dataISO: dataPreco, fonte: "IDENTIDADE" } : deFora;
   const valor = cot ? valorNaMoeda6(saldo, decimals, preco, cot.taxa6).toString() : null;
+  // A hora da última conferência que deu certo (rede ou câmbio), para o "Atualizado às".
+  const emRede = naRede.tipo === "OK" ? naRede.em : null;
+  const emCambio = !daGestora && cambio.tipo === "OK" ? cambio.em : null;
+  const ultimaConferencia = emRede && emCambio ? (emRede > emCambio ? emRede : emCambio) : (emRede ?? emCambio);
+  const horaCurta = (d: Date) => d.toLocaleTimeString(idioma, { hour: "2-digit", minute: "2-digit" });
+  // "01/12" (ou "12/01" em inglês): o ano é o de hoje, e a data inteira fica em "De onde vêm".
+  const diaMes = (iso: string) =>
+    new Intl.DateTimeFormat(idioma, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  const simbolo = simboloNo(idioma);
   const hora = (d: Date) => d.toLocaleTimeString(idioma, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   return (
-    <section className={s.emOutraMoeda} aria-labelledby="titulo-outra-moeda" data-campo="valor-ao-vivo">
-      <div className={s.emOutraMoedaTopo}>
-        <h2 id="titulo-outra-moeda" className={s.rotulo}>
+    <section className={s.cartaoValor} aria-labelledby="titulo-valor" data-campo="valor-ao-vivo">
+      <div className={s.topoValor}>
+        <h2 id="titulo-valor" className={s.rotuloValor}>
           {t("titulo")}
         </h2>
-        <label className={s.escolhaMoeda}>
+        <label className={s.seletorMoeda}>
           <span className="so-leitor">{t("escolher")}</span>
           <select value={moeda} onChange={(e) => escolher(e.target.value as Moeda)} data-campo="moeda">
             {MOEDAS.map((m) => (
               <option key={m} value={m}>
-                {m} · {t(`moedas.${m}`)}
+                {simbolo(m)}  {t(`moedas.${m}`)}
               </option>
             ))}
           </select>
+          <svg className={s.setaMoeda} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </label>
       </div>
 
-      <p className={s.valor} aria-live="polite" data-campo="valor-moeda">
+      <p className={s.valorGrande} aria-live="polite" data-campo="valor-moeda">
         {valor !== null ? `≈ ${moeda6(valor, moeda, idioma)}` : cambio.tipo === "AGUARDANDO" ? t("buscando") : t("semCambio")}
       </p>
-
-      <p className={s.nota}>
-        {t("conta", { preco: moeda6(preco.toString(), "USD", idioma), data: dataCurta(dataPreco, idioma) })}
-        {cot && moeda !== "USD" && (
-          <>
-            {" "}
-            {t("cambio", {
-              taxa: taxaNaTela(cot.taxa6, moeda, idioma),
-              data: cot.dataISO ? dataCurta(cot.dataISO, idioma) : "",
-              fonte: t(`fontes.${cot.fonte}`),
-            })}
-          </>
-        )}
+      <p className={s.origemValor}>
+        <span className="selo selo-discreto" data-selo="INFORMADO" aria-hidden="true" />
+        {daGestora ? t("origem.gestora") : t("origem.mercado")}
       </p>
-      {moeda !== "USD" && <p className={s.nota}>{t("naoEDaGestora")}</p>}
-      {moeda === "BRL" && cot && (
-        <p className={s.nota}>{t("brlDaGestora", { cambio: moeda6(daRede ? daRede.cambioBRLporUSD6.toString() : copia.cambioBRLporUSD6, "BRL", idioma) })}</p>
+
+      {/* À vista, só o essencial (pedido do Nader, 02/12): uma ficha curta, um dado por linha. */}
+      <dl className={s.fichaMoeda} data-campo="resumo-moeda">
+        <div>
+          <dt>{t("ficha.preco")}</dt>
+          <dd>
+            {moeda6(preco.toString(), "USD", idioma)} <span>· {diaMes(dataPreco)}</span>
+          </dd>
+        </div>
+        {cot && moeda !== "USD" && (
+          <div>
+            <dt>{daGestora ? t("ficha.cambioGestora") : t("ficha.cambio")}</dt>
+            <dd>
+              {t("ficha.umDolar", { taxa: taxaNaTela(cot.taxa6, moeda, idioma) })}
+              {cot.dataISO && <span> · {diaMes(cot.dataISO)}</span>}
+            </dd>
+          </div>
+        )}
+        {ultimaConferencia && (
+          <div>
+            <dt>{t("ficha.atualizado")}</dt>
+            <dd>{horaCurta(ultimaConferencia)}</dd>
+          </div>
+        )}
+      </dl>
+
+      {children}
+
+      {/* Avisos continuam à vista: mudaram coisas ou algo falhou. */}
+      {precoNovo && daRede && (
+        <p className={`${s.nota} ${s.alerta}`} role="status">
+          {t("precoNovo", { preco: moeda6(daRede.precoCotaUSD6.toString(), "USD", idioma), data: dataCurta(daRede.dataISO, idioma) })}
+        </p>
       )}
+      {saldoNovo && <p className={`${s.nota} ${s.alerta}`} role="status">{t("saldoNovo")}</p>}
+      {rede && naRede.tipo === "FALHOU" && <p className={`${s.nota} ${s.alerta}`} role="status">{t("redeFalhou")}</p>}
+      {!daGestora && cambio.tipo === "FALHOU" && cot && <p className={`${s.nota} ${s.alerta}`} role="status">{t("cambioAntigo")}</p>}
+
+      <details className={s.entenda} data-campo="de-onde-vem">
+        <summary>{t("verMais")}</summary>
+        {entenda}
+        <p className={s.nota}>
+          {t("conta", { preco: moeda6(preco.toString(), "USD", idioma), data: dataCurta(dataPreco, idioma) })}
+          {cot && moeda !== "USD" && !daGestora && (
+            <>
+              {" "}
+              {t("cambio", {
+                taxa: taxaNaTela(cot.taxa6, moeda, idioma),
+                data: cot.dataISO ? dataCurta(cot.dataISO, idioma) : "",
+                fonte: t(`fontes.${cot.fonte}`),
+              })}
+            </>
+          )}
+        </p>
+        {daGestora ? (
+          <p className={s.nota}>{t("brlDaGestora", { cambio: moeda6(cambioGestora.toString(), "BRL", idioma) })}</p>
+        ) : (
+          moeda !== "USD" && <p className={s.nota}>{t("naoEDaGestora")}</p>
+        )}
+        <p className={s.nota} data-campo="conferido">
+          {!rede
+            ? t("semRede")
+            : naRede.tipo === "AGUARDANDO"
+              ? t("conferindo")
+              : naRede.tipo === "OK"
+                ? t("conferidoAs", { hora: hora(naRede.em) })
+                : t("redeFalhou")}
+          {cambio.tipo === "OK" && !daGestora && moeda !== "USD" && <> {t("cambioAs", { hora: hora(cambio.em) })}</>}
+        </p>
+        <p>
+          <button type="button" className="botao botao-secundario" onClick={atualizarAgora} disabled={atualizando} data-campo="atualizar">
+            {atualizando ? t("atualizando") : t("atualizar")}
+          </button>
+        </p>
+      </details>
+      {/* Crédito que os termos da ExchangeRate-API pedem: à vista sempre que ela foi a fonte. */}
       {cot?.fonte === "EXCHANGERATE_API" && (
         <p className={s.nota}>
           <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">
@@ -178,30 +270,6 @@ export function ValorAoVivo({ idioma, moedaInicial, carteira, decimals, copia, r
           </a>
         </p>
       )}
-
-      {precoNovo && daRede && (
-        <p className={`${s.nota} ${s.alerta}`} role="status">
-          {t("precoNovo", { preco: moeda6(daRede.precoCotaUSD6.toString(), "USD", idioma), data: dataCurta(daRede.dataISO, idioma) })}
-        </p>
-      )}
-      {saldoNovo && <p className={`${s.nota} ${s.alerta}`} role="status">{t("saldoNovo")}</p>}
-
-      <p className={s.aoVivo} role="status" data-campo="conferido">
-        {!rede
-          ? t("semRede")
-          : naRede.tipo === "AGUARDANDO"
-            ? t("conferindo")
-            : naRede.tipo === "OK"
-              ? t("conferidoAs", { hora: hora(naRede.em) })
-              : t("redeFalhou")}
-        {cambio.tipo === "OK" && moeda !== "USD" && <> {t("cambioAs", { hora: hora(cambio.em) })}</>}
-        {cambio.tipo === "FALHOU" && cot && <> {t("cambioAntigo")}</>}
-      </p>
-      <p className={s.acaoAviso}>
-        <button type="button" className="botao botao-secundario" onClick={atualizarAgora} disabled={atualizando} data-campo="atualizar">
-          {atualizando ? t("atualizando") : t("atualizar")}
-        </button>
-      </p>
     </section>
   );
 }

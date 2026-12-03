@@ -19,13 +19,17 @@ import { useIsolamento } from "@/lib/isolamento";
 import { lerPreenchimentoDoPedir } from "@/lib/link-do-pedir";
 import { ecoDoValor, valorDoPedido } from "../verificar/valor";
 import { Palco } from "@/components/Palco";
+import { CampoMoeda, EquivalenciaDaMoeda } from "@/components/MoedaDoPedido";
+import { prepararValorDoPedido, simboloDaMoeda, textoDoValorDoPedido, textoNaMoeda } from "@/lib/moeda-do-pedido";
+import { guardarMoedaDoPedido, type MoedaDoPedido } from "@hacklab/nucleo/moeda-do-pedido";
+import type { Moeda } from "@hacklab/nucleo/cambio";
 
-const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO"];
-const SUGESTAO: Record<Motivo, string> = { ALUGUEL: "60000", FINANCIAMENTO: "60000", EMPRESTIMO: "60000", INVESTIDOR_QUALIFICADO: "1000000" };
+const MOTIVOS: Motivo[] = ["ALUGUEL", "FINANCIAMENTO", "EMPRESTIMO", "INVESTIDOR_QUALIFICADO", "OUTRO"];
+const SUGESTAO: Record<Motivo, string> = { ALUGUEL: "60000", FINANCIAMENTO: "60000", EMPRESTIMO: "60000", OUTRO: "60000", INVESTIDOR_QUALIFICADO: "1000000" };
 const PISO_QUALIFICADO_BRL6 = 1_000_000_000_000n;
 
-type Falha = "VALOR_DO_PEDIDO_INVALIDO" | "VALOR_BAIXO_PARA_QUALIFICADO" | "SEM_FOTO" | "VALOR_AUSENTE" | "VALOR_INVALIDO" | "FONTE_INDISPONIVEL" | "CONTATO_INVALIDO";
-type Feito = { pedido: Pedido; validoAte: number; link: string };
+type Falha = "SEM_CAMBIO" | "VALOR_DO_PEDIDO_INVALIDO" | "VALOR_BAIXO_PARA_QUALIFICADO" | "SEM_FOTO" | "VALOR_AUSENTE" | "VALOR_INVALIDO" | "FONTE_INDISPONIVEL" | "CONTATO_INVALIDO";
+type Feito = { pedido: Pedido; validoAte: number; link: string; moeda: MoedaDoPedido | null };
 
 export function Pedidor({ locale }: { locale: string }) {
   const t = useTranslations("pedir");
@@ -38,6 +42,7 @@ export function Pedidor({ locale }: { locale: string }) {
   const [semDados, setSemDados] = useState(false);
   const [motivo, setMotivo] = useState<Motivo>("ALUGUEL");
   const [valor, setValor] = useState(SUGESTAO.ALUGUEL);
+  const [moeda, setMoeda] = useState<Moeda>("BRL");
   const valorDigitado = useRef(false);
   const [contatoTexto, setContatoTexto] = useState("");
   const [gerando, setGerando] = useState(false);
@@ -73,9 +78,9 @@ export function Pedidor({ locale }: { locale: string }) {
     if (!pronto || semDados || gerando) return;
     setFalha(null);
     const nucleo = await import("@hacklab/nucleo");
-    const valorBRL6 = valorDoPedido(valor, locale);
-    if (valorBRL6 === null) return setFalha("VALOR_DO_PEDIDO_INVALIDO");
-    if (motivo === "INVESTIDOR_QUALIFICADO" && valorBRL6 < PISO_QUALIFICADO_BRL6) return setFalha("VALOR_BAIXO_PARA_QUALIFICADO");
+    const digitado = valorDoPedido(valor, locale);
+    if (digitado === null) return setFalha("VALOR_DO_PEDIDO_INVALIDO");
+    if (motivo === "INVESTIDOR_QUALIFICADO" && digitado < PISO_QUALIFICADO_BRL6) return setFalha("VALOR_BAIXO_PARA_QUALIFICADO");
     const contato = contatoTexto.trim() === "" ? null : nucleo.lerContato(contatoTexto);
     if (contatoTexto.trim() !== "" && contato === null) return setFalha("CONTATO_INVALIDO");
     setGerando(true);
@@ -86,6 +91,16 @@ export function Pedidor({ locale }: { locale: string }) {
       const versao = await dados.fontes.versaoAtual(foto);
       const publicado = versao === null ? null : await dados.fontes.valor(foto, versao);
       if (publicado === null) return setFalha("VALOR_AUSENTE");
+      // Em outra moeda, o valor vira reais aqui, pelo câmbio de mercado de agora (lib/moeda-do-pedido.ts).
+      // Investidor qualificado fica em reais: a regra da CVM é em reais.
+      const preparado = await prepararValorDoPedido({
+        texto: valor,
+        moeda: motivo === "INVESTIDOR_QUALIFICADO" ? "BRL" : moeda,
+        locale,
+        cambioBRLporUSD6: BigInt(publicado.cambioBRLporUSD6),
+      });
+      if (!preparado.ok) return setFalha(preparado.falha);
+      const { valorBRL6, moedaDoPedido } = preparado;
       let pedido: Pedido;
       try {
         pedido = await nucleo.criarPedido({ motivo, valorBRL6, snapshotId: foto, valor: publicado });
@@ -97,11 +112,12 @@ export function Pedidor({ locale }: { locale: string }) {
       const validoAte = Math.floor(Date.now() / 1000) + nucleo.VALIDADE_PEDIDO_S;
       registro.guardarPedido(pedido);
       registro.guardarValidade(pedido.desafio, validoAte);
+      if (moedaDoPedido) guardarMoedaDoPedido(armazenamentoLocal(), pedido.desafio, moedaDoPedido);
       // No link vai o p2: só algarismos e pontos, que o WhatsApp não transforma em formatação.
-      const fragmento = nucleo.montarFragmentoDoPedido({ codigo: nucleo.codificarPedidoParaLink(pedido), validoAte, contato });
+      const fragmento = nucleo.montarFragmentoDoPedido({ codigo: nucleo.codificarPedidoParaLink(pedido), validoAte, contato, moeda: moedaDoPedido });
       // O contato digitado some da tela: daqui em diante ele só existe dentro do link.
       setContatoTexto("");
-      setFeito({ pedido, validoAte, link: `${window.location.origin}/${locale}/provar#${fragmento}` });
+      setFeito({ pedido, validoAte, link: `${window.location.origin}/${locale}/provar#${fragmento}`, moeda: moedaDoPedido });
     } catch (erro) {
       if (ehSemDados(erro)) setSemDados(true);
       else setFalha("FONTE_INDISPONIVEL");
@@ -111,12 +127,13 @@ export function Pedidor({ locale }: { locale: string }) {
   }
 
   const eco = ecoDoValor(valor, locale);
+  const moedaDoCampo: Moeda = motivo === "INVESTIDOR_QUALIFICADO" ? "BRL" : moeda;
   const estrito = feito?.pedido.motivo === "INVESTIDOR_QUALIFICADO";
   const mensagem = feito
     ? t("mensagem.texto", {
         motivo: tc(`motivo.${feito.pedido.motivo}`),
         comparacao: comparacao(estrito),
-        valor: formatarReais(BigInt(feito.pedido.valorBRL6), locale),
+        valor: textoDoValorDoPedido(BigInt(feito.pedido.valorBRL6), feito.moeda, locale),
         validade: formatarValidade(feito.validoAte),
         link: feito.link,
       })
@@ -176,10 +193,13 @@ export function Pedidor({ locale }: { locale: string }) {
               ))}
             </fieldset>
             <div className={estilos.campo}>
+              <CampoMoeda id="moeda" moeda={moeda} aoMudar={setMoeda} soReais={motivo === "INVESTIDOR_QUALIFICADO"} />
+            </div>
+            <div className={estilos.campo}>
               <label htmlFor="valor">{t("valor")}</label>
               <div className={estilos.reais}>
                 <span className={estilos.prefixo} aria-hidden="true">
-                  {tv("prefixoReais")}
+                  {simboloDaMoeda(moedaDoCampo, locale)}
                 </span>
                 <input
                   id="valor"
@@ -194,7 +214,7 @@ export function Pedidor({ locale }: { locale: string }) {
                 />
               </div>
               <p id="valor-eco" className={estilos.eco} data-campo="valor-eco">
-                {eco.tipo === "ok" && tv("valorLido", { valor: eco.texto })}
+                {eco.tipo === "ok" && tv("valorLido", { valor: textoNaMoeda(eco.valorBRL6, moedaDoCampo, locale) })}
                 {eco.tipo === "ilegivel" && tv("valorIlegivel")}
               </p>
             </div>
@@ -227,11 +247,12 @@ export function Pedidor({ locale }: { locale: string }) {
             <p>
               {tv("resumoPedidoSemData", {
                 comparacao: comparacao(estrito),
-                valor: formatarReais(BigInt(feito.pedido.valorBRL6), locale),
+                valor: textoDoValorDoPedido(BigInt(feito.pedido.valorBRL6), feito.moeda, locale),
                 motivo: tc(`motivo.${feito.pedido.motivo}`),
               })}{" "}
               {t("validade", { validade: formatarValidade(feito.validoAte) })}
             </p>
+            <EquivalenciaDaMoeda valorBRL6={BigInt(feito.pedido.valorBRL6)} moeda={feito.moeda} locale={locale} />
             {/* <a> comuns: abrem o aplicativo de mensagens da própria pessoa, com o texto pronto. Quem envia é ela. */}
             <p className={estilos.acao}>
               <a className="botao botao-primario" href={`https://wa.me/?text=${encodeURIComponent(mensagem)}`} target="_blank" rel="noopener noreferrer" data-campo="enviar-whatsapp">
