@@ -268,6 +268,8 @@
         "3": "Pregunta, por ejemplo: “muéstrame el extracto de {nome}”.",
         "endereco": "Dirección para pegar en el asistente",
         "copiar": "Copiar la dirección",
+        "cartao": "En esta dirección, el extracto aparece como una tarjeta dentro de la conversación, en los asistentes que muestran tarjetas. En los demás, llega como texto.",
+        "semCartao": "Si la tarjeta no aparece o el asistente deja de responder en texto, usa esta dirección, sin la tarjeta:",
         "conta": "Esto exige una cuenta en el servicio del asistente, que es de otra empresa, sin relación con este sitio. Lo probamos con Claude, de Anthropic."
       },
       "naoFaz": {

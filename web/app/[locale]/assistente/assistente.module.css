@@ -586,3 +586,16 @@ details[open] > .linhaResumo > .seta {
   color: var(--suave);
   font-size: var(--t-apoio);
 }
+
+/* Notas do endereço: o que o cartão faz e o endereço de reserva, sem cartão. */
+.enderecoNota {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+.enderecoReserva {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--texto);
+}

@@ -2,13 +2,15 @@
 
 // Botão flutuante da página inicial: leva à página "Pergunte ao seu assistente" (/assistente), que
 // explica como ligar o extrato ao assistente de IA da pessoa. Não é um chat dentro do site.
+// Escrito "MCP" (decisão do Gabriel, 02/12): aberto, "Conector MCP"; ao rolar, o ícone e "MCP".
 // O ícone é desenhado por nós: o logo do Claude é marca da Anthropic e só pode ser usado com
 // aprovação prévia (anthropic.com/legal/trademark-guidelines). O nome aparece só no texto, para dizer
 // com o que funciona. Some quando o rodapé aparece, para não cobrir o texto dele.
 import { useEffect, useState } from "react";
 import s from "./explicador.module.css";
 
-export function BotaoAssistente({ href, titulo, detalhe }: { href: string; titulo: string; detalhe: string }) {
+/** `sigla`: "Conector MCP" no idioma; no modo compacto (depois de rolar) fica só "MCP" ao lado do ícone. */
+export function BotaoAssistente({ href, titulo, sigla, detalhe }: { href: string; titulo: string; sigla: string; detalhe: string }) {
   const [escondido, setEscondido] = useState(false);
   // Aberto (ícone e texto) no alto da página; ao rolar, vira só o ícone no canto, para cobrir menos.
   const [compacto, setCompacto] = useState(false);
@@ -36,7 +38,7 @@ export function BotaoAssistente({ href, titulo, detalhe }: { href: string; titul
       data-link="assistente"
       data-escondido={escondido ? "" : undefined}
       data-compacto={compacto ? "" : undefined}
-      aria-label={`${titulo}. ${detalhe}`}
+      aria-label={`${sigla}. ${titulo}. ${detalhe}`}
       title={titulo}
       aria-hidden={escondido ? true : undefined}
       tabIndex={escondido ? -1 : undefined}
@@ -51,9 +53,12 @@ export function BotaoAssistente({ href, titulo, detalhe }: { href: string; titul
         </svg>
       </span>
       <span className={s.flutuanteTexto}>
-        <strong>{titulo}</strong>
+        <strong>{sigla}</strong>
         <span>{detalhe}</span>
       </span>
+      <strong className={s.flutuanteSigla} aria-hidden="true">
+        MCP
+      </strong>
     </a>
   );
 }
