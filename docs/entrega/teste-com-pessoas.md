@@ -2,7 +2,7 @@
 
 **Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada. Responsável pelo teste: Murilo. Qualquer integrante pode conduzir uma sessão com este roteiro.
 
-**Versão.** 02/12, 20h30. Reescrito para as telas que entraram na demo em 02/12, 19h50 (PR 78), e conferido com o Edital, o catálogo dos desafios e o guia do D-5, lidos de novo em 02/12.
+**Versão.** 02/12, 21h46 (o plano foi adiado: tudo começa na quinta, 03/12). Reescrito para as telas que entraram na demo em 02/12, 19h50 (PR 78), e conferido com o Edital, o catálogo dos desafios e o guia do D-5, lidos de novo em 02/12.
 
 ---
 
@@ -32,14 +32,12 @@ Os 50 anos são escolha nossa (a Maria, de 55), não exigência da organização
 
 | Quando | O quê | Quem |
 | --- | --- | --- |
-| Qua 02/12, noite | Checagem técnica com dois celulares (seção 3). Mandar os convites (seção 4). Sessão-piloto, se houver alguém em casa | Murilo |
-| Qua 02/12, noite | Combinar com o time: as telas do teste não mudam entre a primeira e a última sessão (seção 3) | Murilo, Gabriel e Nader |
-| Qui 03/12, até 17h | As 5 sessões, de 20 a 25 minutos cada. A ficha é passada a limpo logo depois de cada uma | Quem conduz |
-| Qui 03/12, 17h às 19h | Juntar as fichas, preencher a seção 9 e escolher até 3 correções | Murilo |
-| Qui 03/12, 19h às 21h | Mentoria: mostrar os números e perguntar se a evidência está no formato que a banca espera | Time |
-| Qui 03/12, noite | Fazer as correções (nos três idiomas), tirar os prints de antes e depois e passar os números para o vídeo | Murilo e o dono de cada tela |
-| Sex 04/12, até 12h | Reteste só do que mudou, com 1 ou 2 pessoas | Murilo |
-| Sex 04/12, até 14h | Números na página do projeto, no README e no fecho do vídeo | Murilo e Gabriel |
+| Qui 03/12, manhã | Checagem técnica com dois celulares (seção 3). Mandar os convites (seção 4). Combinar com o time: as telas do teste não mudam entre a primeira e a última sessão | Murilo |
+| Qui 03/12, tarde e começo da noite | As 5 sessões, de 20 a 25 minutos cada. A ficha é passada a limpo logo depois de cada uma | Quem conduz |
+| Qui 03/12, 19h às 21h | Mentoria: mostrar o que já houver e perguntar se a evidência está no formato que a banca espera | Time |
+| Qui 03/12, noite | Juntar as fichas, preencher a seção 9, escolher até 3 correções e passar os números para o vídeo | Murilo |
+| Sex 04/12, manhã | Fazer as correções (nos três idiomas), tirar os prints de antes e depois e retestar só o que mudou, com 1 ou 2 pessoas | Murilo e o dono de cada tela |
+| Sex 04/12, até 14h | Números na página do projeto, no README e no fecho do vídeo | Murilo e quem ficar com o vídeo |
 | Sex 04/12, 20h | A demo congela | Time |
 
 **Convidar 6 pessoas para ter 5.** Sempre falta alguém.
@@ -50,7 +48,7 @@ Os 50 anos são escolha nossa (a Maria, de 55), não exigência da organização
 
 ### 3.1 Checagem técnica, com dois celulares (15 minutos)
 
-Sem isso, uma sessão pode falhar por um motivo que não tem nada a ver com a pessoa. Fazer hoje, com o seu celular e o de outra pessoa (ou o seu e um computador com WhatsApp Web).
+Sem isso, uma sessão pode falhar por um motivo que não tem nada a ver com a pessoa. Fazer antes da primeira sessão, com o seu celular e o de outra pessoa (ou o seu e um computador com WhatsApp Web).
 
 1. **O pedido e o comprovante passam pelo WhatsApp?** No celular de quem conduz, no navegador normal (não em aba anônima): abrir https://hacklab-glina.vercel.app/pt/pedir, deixar "aluguel" e 60000, tocar em "Criar pedido" e em "Enviar por WhatsApp", e mandar para o outro celular. No outro celular: abrir o link, tocar em "Gerar comprovante", depois em "Enviar por WhatsApp", e mandar de volta. No primeiro celular: abrir o link que voltou. Tem de aparecer "✓ Confirmado: tem pelo menos R$ 60.000 em cotas [...]".
 2. **Anotar:** o link de volta chegou inteiro e clicável? Quanto tempo levou o "Gerar comprovante"? Que aparelhos e navegadores foram usados?
@@ -276,7 +274,7 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 
 - Passar a ficha a limpo no mesmo dia e mandar ao Murilo. Sem nome e sem dizer de quem a pessoa é parente.
 - Para cada ponto em que a pessoa travou, tirar um print da nossa tela **como estava**. Se a tela mudar por causa disso, tirar outro depois. É o "antes e depois".
-- Se duas pessoas travarem no mesmo ponto, isso vira correção de quinta à noite.
+- Se duas pessoas travarem no mesmo ponto, isso vira correção, feita depois da última sessão.
 - As fichas originais ficam com quem conduziu. No repositório entra só a seção 9.
 
 ---
