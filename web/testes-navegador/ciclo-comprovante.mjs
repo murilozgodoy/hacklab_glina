@@ -102,7 +102,13 @@ ok("as 5 conferências passaram", itens.length === 5 && itens.every((i) => i.end
 const grupo = await pagina.locator("[data-campo=grupo]").getAttribute("data-tamanho");
 ok("mostra o tamanho do grupo de anonimato", Number(grupo) >= 5, `${grupo} cadeados`);
 const conversao = await pagina.locator("[data-campo=conversao]").innerText();
-ok("mostra a conversão usada", /R\$ 60\.000 = 1\.176,470589 cotas, pelo preço de US\$ 10,20 e câmbio de R\$ 5,00/.test(conversao), conversao);
+// A conta é refeita aqui com o preço e o câmbio que a tela mostra (seção 4.5: inteiros, arredondando para
+// cima). Assim o roteiro vale para a foto de qualquer dia, e não só para a de 01/12 (US$ 10,20 e R$ 5,00).
+const partes6 = (inteiro, fracao = "") => BigInt(inteiro.replace(/\./g, "")) * 1_000_000n + BigInt(fracao.padEnd(6, "0") || "0");
+const lida = conversao.match(/R\$ 60\.000 = ([\d.]+)(?:,(\d{1,6}))? cotas, pelo preço de US\$ ([\d.]+),(\d{2,6}) e câmbio de R\$ ([\d.]+),(\d{2,6})/);
+const divisor = lida ? partes6(lida[3], lida[4]) * partes6(lida[5], lida[6]) : 0n;
+const minimoRefeito = lida ? (60_000_000_000n * 10n ** 12n + divisor - 1n) / divisor : -1n;
+ok("mostra a conversão usada, e a conta fecha com o preço e o câmbio da tela", !!lida && partes6(lida[1], lida[2]) === minimoRefeito, conversao.split("\n")[0]);
 await pagina.screenshot({ path: `${PASTA}/4-como-funciona.png`, fullPage: true });
 
 // 2. O mesmo link aberto de novo
