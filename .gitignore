@@ -58,3 +58,4 @@ Lina_kit_Hacklab_Glina.zip
 # Contexto de design para o agente (impeccable), fora do repositório
 PRODUCT.md
 DESIGN.md
+contracts/broadcast/**/*.lock
