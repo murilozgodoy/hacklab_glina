@@ -1,6 +1,6 @@
 # ADR 0027: Conector para assistentes de IA (MCP), opcional, só de leitura
 
-- **Situação:** Proposta do Gabriel, em construção na branch `mcp/conector`. Falta o ok do Murilo e do Nader, e a resposta da organização (mentoria de 03/12, 19h) sobre um extra que exige conta de terceiro
+- **Situação:** Aplicada. O Gabriel juntou o PR 80 na main em 02/12, 21h38, antes do teste com pessoas (o pedido do Murilo é não mudar as telas entre a primeira e a última sessão de quinta). O Murilo e o Nader foram avisados e podem pedir para desfazer. Divulgar na página do projeto e no vídeo continua dependendo do ensaio das 10 conversas e da resposta da organização (mentoria de 03/12, 19h)
 - **Data:** 02/12/2026
 - **Quem:** Gabriel (A)
 - **No CLAUDE.md:** seções 4.10, 4.11, 5.3, 11 (limitações), 12 e 13
@@ -41,7 +41,7 @@ Segredo, senha, frase secreta, telefone e e-mail. Um texto com 64 algarismos hex
 ## Conferido em 02/12 (build de produção local, cópia real da Sepolia)
 - A rota lista as ferramentas, responde ao extrato da Maria com as frases da página, os selos e os links do Etherscan, e recusa argumento desconhecido.
 - As páginas existentes continuam respondendo; os testes do site passam.
-- **Não conferido ainda:** a rota na Vercel; o conector ligado num Claude de verdade; o comportamento do assistente em conversa.
+- Depois, na prévia da Vercel: o conector ligado ao aplicativo do Claude no celular funcionou (Gabriel, 02/12).
 
 ## Consequências e limites a declarar
 - **O texto que o assistente escreve em volta não é nosso** e não é testado por nós. Ele pode resumir mal ou trocar um número. Vale a página e o registro original, a um clique. Nunca escrever que o assistente "prova", "audita", "confere" ou "não erra".
@@ -73,7 +73,7 @@ A ferramenta `consultar_extrato` pode vir com um cartão (extensão MCP Apps): u
 - **Perguntas prontas (prompts do MCP):** cinco pontos de partida para quem não sabe o que perguntar ("Ver o extrato de uma conta de exemplo", "Ela pagou por essas cotas?", "Pedir a alguém que comprove um patrimônio", "Recebi um pedido de comprovação", "Como conferir tudo sozinho"), no idioma do endereço. Nenhuma recebe argumento; a do pedido recebido pede ao assistente para não repetir telefone nem e-mail. Não confirmado se o Claude as mostra para conector personalizado; se não mostrar, nada quebra.
 - **Botão flutuante na página inicial** ("Pergunte ao seu assistente · No Claude ou em outro assistente de IA"), que leva à `/assistente`. No alto da página mostra o texto; ao rolar, fica só o ícone no canto; some no rodapé.
 - **Ícone desenhado por nós, não o logo do Claude.** O Gabriel pediu o logo; as diretrizes de marca da Anthropic (https://www.anthropic.com/legal/trademark-guidelines, lidas em 02/12) dizem que as marcas, inclusive os logos, só podem ser usadas "as specifically permitted by us and only in materials we approve beforehand", e o pedido de permissão é por e-mail para quem já tem relação comercial. Sem aprovação, fica o ícone próprio, e o nome aparece só no texto, para dizer com o que funciona. Se a Anthropic aprovar, a troca é num arquivo só (`BotaoAssistente.tsx`).
-- A página inicial está entre as telas que o Murilo pediu para não mudar até o fim do teste com pessoas (03/12, 17h): o PR 80 só entra na main depois disso.
+- A página inicial e a `/pedir` estão entre as telas que o Murilo pediu para não mudar entre a primeira e a última sessão do teste com pessoas (03/12). O PR 80 entrou na main na noite anterior, antes das sessões.
 
 ## Extras, só com o resto publicado
 Conferência ao vivo em dois RPCs (com cache e teto de chamadas); refazer a conta da foto no servidor (o WASM do Poseidon não carrega no servidor do Next como está; exige apontar o caminho e um autoteste com `Poseidon2(1, 2)` antes de qualquer uso); cartão do extrato dentro do chat.

@@ -210,10 +210,10 @@ Notas para o time:
 
 ## 5. Declaração de uso de IA
 
-**Total: 2.081 caracteres**, com os marcadores. Sem eles: 1.788. Não sabemos se este campo tem limite (P16).
+**Total: 2.515 caracteres**, com os marcadores. Sem eles: 2.280. Não sabemos se este campo tem limite (P16).
 
 ```text
-Usamos IA no desenvolvimento, e não na demo. Abaixo, o que ela fez e o que ficou com as pessoas.
+Usamos IA no desenvolvimento. No site, nenhuma IA escreve frase nem calcula número. Há um conector opcional (padrão aberto MCP, código nosso) que entrega as mesmas frases do extrato ao assistente de IA que a pessoa escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta da pessoa. Abaixo, o que a IA fez e o que ficou com as pessoas.
 
 FERRAMENTAS
 - Claude Code e Claude (claude.ai), da Anthropic, usados pelos três integrantes. [PENDENTE P17: cada integrante confirma as ferramentas e os modelos que usou, e se usou alguma outra]

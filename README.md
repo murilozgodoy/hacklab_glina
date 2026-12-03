@@ -232,9 +232,9 @@ Limitações, ditas com todas as letras:
 
 - **O que o assistente escreve em volta das frases é dele**, e nós não testamos. Ele pode resumir mal ou trocar um número. Vale a página e o registro original, a um clique.
 - **Privacidade:** quem usa o conector mostra ao fornecedor do assistente e ao nosso servidor a conta consultada e as perguntas.
-- **Conferido em 02/12:** a rota no build de produção local, com a cópia real da Sepolia, e uma conversa no Claude Code ("mostre o extrato da Maria"), que repetiu o saldo, o valor e os selos da página. **Não conferido ainda:** a rota na Vercel e o conector ligado ao aplicativo do Claude.
+- **Conferido em 02/12:** a rota no build de produção local, com a cópia real da Sepolia, e uma conversa no Claude Code ("mostre o extrato da Maria"), que repetiu o saldo, o valor e os selos da página. Depois, na Vercel: o conector ligado ao aplicativo do Claude no celular funcionou (02/12). O cartão dentro do chat é um experimento, só no endereço `/api/mcp?cartao=1`.
 
-Código em `web/lib/assistente/` e `web/app/api/mcp/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`: um deles compara, frase por frase e nos três idiomas, a saída da ferramenta com a da tela; outro garante que nenhuma resposta traz as palavras técnicas que a tela principal evita, nem os segredos de demonstração. Site: 469 testes passam e 13 pulados (02/12).
+Código em `web/lib/assistente/` e `web/app/api/mcp/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`: um deles compara, frase por frase e nos três idiomas, a saída da ferramenta com a da tela; outro garante que nenhuma resposta traz as palavras técnicas que a tela principal evita, nem os segredos de demonstração. Site: 491 testes passam e 13 pulados (02/12).
 
 ## Audite a foto você mesmo, no terminal
 
