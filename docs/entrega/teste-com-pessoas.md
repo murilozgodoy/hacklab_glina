@@ -53,7 +53,7 @@ Sem isso, uma sessão pode falhar por um motivo que não tem nada a ver com a pe
 1. **O pedido e o comprovante passam pelo WhatsApp?** No celular de quem conduz, no navegador normal (não em aba anônima): abrir https://hacklab-glina.vercel.app/pt/pedir, deixar "aluguel" e 60000, tocar em "Criar pedido" e em "Enviar por WhatsApp", e mandar para o outro celular. No outro celular: abrir o link, tocar em "Gerar comprovante", depois em "Enviar por WhatsApp", e mandar de volta. No primeiro celular: abrir o link que voltou. Tem de aparecer "✓ Confirmado: tem pelo menos R$ 60.000 em cotas [...]".
 2. **Anotar:** o link de volta chegou inteiro e clicável? Quanto tempo levou o "Gerar comprovante"? Que aparelhos e navegadores foram usados?
 3. **O explorador abre no celular?** Abrir o endereço da parte A (seção 5). Às vezes o explorador pede uma confirmação de que você não é um robô. Ver onde o saldo aparece, para saber conferir a resposta.
-4. **O saldo certo.** Abrir o extrato da Maria e confirmar: 1.500 cotas, cerca de R$ 76.500,00.
+4. **O saldo certo.** Abrir o extrato da Maria e anotar o que a tela mostra: 1.500 cotas e o valor em reais do dia. O valor muda a cada dia, com o preço que a gestora publica: em 01/12 era R$ 76.500,00; em 02/12, R$ 77.031,90.
 
 O link de volta tem 23.746 caracteres (medido em 02/12). Se ele chegar cortado, ou não abrir, **todas as sessões usam o caminho de um celular só** (parte 4, opção 2), e isso fica anotado no resultado.
 
@@ -107,7 +107,7 @@ Endereços, para mandar à pessoa pelo WhatsApp antes de começar:
 | Parte B, a nossa página | https://hacklab-glina.vercel.app/pt |
 | Parte 3, como a cota funciona | https://hacklab-glina.vercel.app/pt/entenda |
 
-A conta usada em todas as sessões é a "Conta de Maria" (`0xb570…abcd`): **1.500 cotas, cerca de R$ 76.500,00** (conferido em 02/12; confira no dia). A página do explorador já abre filtrada nessa conta, que é o jeito mais favorável ao explorador.
+A conta usada em todas as sessões é a "Conta de Maria" (`0xb570…abcd`): **1.500 cotas, cerca de R$ 77 mil**. O valor em reais muda a cada dia, com o preço publicado (R$ 77.031,90 em 02/12): anote o do dia antes da primeira sessão. A página do explorador já abre filtrada nessa conta, que é o jeito mais favorável ao explorador.
 
 ### Regras de quem conduz
 
@@ -145,7 +145,7 @@ Abrir no celular dela https://hacklab-glina.vercel.app/pt e dizer:
 
 > Agora a mesma informação, em outra página. Nesta demonstração, você é a Maria.
 
-- **B1 (cronômetro; limite de 2 minutos).** "Quantas cotas você tem, e quanto isso vale em reais?" O tempo corre desde a página inicial: ela precisa achar "Ver o extrato". Certo: 1.500 cotas e cerca de R$ 76.500.
+- **B1 (cronômetro; limite de 2 minutos).** "Quantas cotas você tem, e quanto isso vale em reais?" O tempo corre desde a página inicial: ela precisa achar "Ver o extrato". Certo: 1.500 cotas e o valor em reais que a tela mostra no dia (cerca de R$ 77 mil).
 - **B2.** "O que aconteceu na sua conta? Me conte uma movimentação." Certo: uma movimentação da lista, com as palavras dela (recebeu cotas, enviou, resgatou, uma tentativa recusada). Anotar se ela tocou na linha para abrir ou se respondeu só pelo título da linha.
 - **B3 (limite de 1 minuto).** "Escolha uma movimentação e me mostre onde ela está registrada de verdade, fora desta página." Certo: chegar à transação no explorador. Hoje são dois toques: tocar na linha e, dentro dela, em "Ver registro original". Depois: "O que você consegue confirmar aí?" Anotar a frase.
 - **B4.** "Pelo que você leu, o que este registro garante e o que ele não garante?" Certo: garante que as cotas são dela e por onde passaram; **não** garante que houve pagamento, que o fundo tem lastro, nem quanto vai render. Meio certo se citar só um dos lados; anotar qual.
