@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { CAPACIDADE_DO_CARTAO, FERRAMENTA_COM_CARTAO, META_DA_FERRAMENTA_COM_CARTAO, registrarCartao } from "./cartao";
 import { tradutorDe } from "./catalogo";
 import { descreverFerramentas, executarFerramenta } from "./ferramentas";
+import { registrarPrompts } from "./prompts";
 import { emTexto } from "./render";
 import type { Contexto, Idioma } from "./tipos";
 
@@ -34,6 +35,7 @@ export function criarServidor(ctx: Contexto, idioma: Idioma, opcoes: { cartao?: 
       },
     );
   }
+  registrarPrompts(servidor, idioma);
   if (comCartao) registrarCartao(servidor);
   return servidor;
 }

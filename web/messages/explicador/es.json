@@ -102,7 +102,8 @@
     "assistente": {
       "titulo": "¿Ya usas un asistente de IA?",
       "texto": "Puedes conectar este extracto a él y preguntar con tus palabras. Mira aquí mismo, sin cuenta, lo que el asistente recibe: las mismas frases, los mismos sellos y los mismos enlaces. Es opcional.",
-      "botao": "Pregúntale a tu asistente"
+      "botao": "Pregúntale a tu asistente",
+      "detalhe": "En Claude o en otro asistente de IA"
     },
     "portas": {
       "pedir": "¿Quieres pedir un comprobante a alguien?",

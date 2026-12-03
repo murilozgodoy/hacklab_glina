@@ -218,6 +218,8 @@ O conector segue o padrão aberto MCP (Model Context Protocol), não guarda esta
 | `ler_pedido_recebido` | O que um pedido recebido pede e se o mínimo em cotas bate com o preço publicado |
 | `foto_do_dia` | Data, linhas e links da foto do dia; a conta é refeita no aparelho, em `/auditar` |
 
+Além das ferramentas, o conector oferece cinco **perguntas prontas** para quem não sabe por onde começar ("Ver o extrato de uma conta de exemplo", "Ela pagou por essas cotas?", "Pedir a alguém que comprove um patrimônio", "Recebi um pedido de comprovação", "Como conferir tudo sozinho"). Na página inicial, um botão no canto leva à página `/assistente`. O ícone é nosso: o logo do Claude é marca da Anthropic e só pode ser usado com aprovação prévia.
+
 O que o conector não faz, por decisão (ADR 0027):
 
 - **Não gera, não recebe e não confere comprovante.** O segredo nunca é parâmetro. O assistente entrega um link, e o aparelho gera o comprovante, como na demo.

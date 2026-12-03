@@ -1,167 +1,405 @@
-/* Página /assistente ("Pergunte ao seu assistente"). Usa os tokens e as classes de globals.css
-   (.escolha, .selo, .caixa-aviso, .carregando, .botao). Celular primeiro; tema claro; sem animação
-   de entrada. */
+/* Página /assistente ("Pergunte ao seu assistente"), no sistema visual v3 (02/12): fundo neutro,
+   cartões brancos com sombra leve, linhas que abrem no toque, cor só nos selos. Usa os tokens e as
+   classes de globals.css (.cartao, .botao, .selo, .selo-discreto, .caixa-aviso, .carregando) sem
+   mudá-las. Celular primeiro; texto de apoio nunca abaixo de 15px. */
 .pagina {
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --linha: 1px solid var(--borda);
 }
 
-/* ---------- abertura: o que é ---------- */
-.abertura p {
-  max-width: 60ch;
-}
-.chamada {
-  font-size: 1.15rem;
-}
 .apoio {
   color: var(--suave);
   font-size: var(--t-apoio);
 }
 
-/* ---------- seções ---------- */
-.secao {
-  margin-top: var(--e5);
+/* ---------- cartão em linhas (o menu da página inicial) ---------- */
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
 }
-.secao > h2 {
+.menu > * + * {
+  border-top: var(--linha);
+}
+/* quadradinho do ícone, como em "Ver o extrato" na página inicial */
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--superficie-2);
+  color: var(--tinta);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.seta {
+  flex: none;
+  color: var(--suave);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform var(--rapido) var(--curva);
+}
+
+/* ---------- abertura: o que é ---------- */
+.fatos {
+  margin-bottom: var(--e6);
+}
+.fato {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--e4);
+  padding: var(--e4);
+}
+.fato p {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+/* ---------- seções ---------- */
+.secaoTitulo {
+  font-family: var(--sans);
   font-size: 1.3rem;
+  margin-bottom: var(--e1);
+}
+.secaoIntro {
+  color: var(--suave);
+  font-size: var(--t-apoio);
+  margin-bottom: var(--e4);
+}
+.secao {
+  margin-top: var(--e6);
+}
+.secao > h2,
+.comoFunciona h3 {
+  font-family: var(--sans);
+  font-size: 1.25rem;
+  font-weight: 750;
 }
 .secao > :last-child {
   margin-bottom: 0;
 }
-.lista {
-  margin: 0 0 var(--e4);
-  padding-left: 1.2rem;
-  display: grid;
-  gap: var(--e2);
-}
 
 /* ---------- experimente: as perguntas prontas ---------- */
 .experimente {
-  margin-top: var(--e6);
+  scroll-margin-top: 100px;
 }
-.perguntas {
-  list-style: none;
-  margin: var(--e4) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--e2);
+.grupo + .grupo {
+  margin-top: var(--e4);
 }
-@media (min-width: 640px) {
-  .perguntas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.grupoTitulo {
+  margin: 0 0 var(--e2);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--suave);
 }
-/* Botão de pergunta: o .escolha do site, na largura toda, com a seta que diz "toque". */
+/* Cada pergunta é uma linha do cartão: ícone, texto e a seta que diz "toque". */
 button.pergunta {
-  width: 100%;
-  height: 100%;
-  min-height: 56px;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--e3);
-  text-align: left;
+  width: 100%;
+  min-height: 64px;
+  padding: var(--e3) var(--e4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--texto);
+  font-weight: 600;
   line-height: 1.3;
+  text-align: left;
   overflow-wrap: normal;
 }
-button.pergunta::after {
-  content: "›" / "";
-  flex: none;
-  color: var(--destaque);
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1;
+button.pergunta:active:not(:disabled) {
+  transform: none;
+  background: var(--superficie-2);
+}
+button.pergunta:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0;
+}
+.perguntaTexto {
+  min-width: 0;
+}
+/* Pergunta tocada: a linha fica marcada, o ícone vira tinta e a seta aponta para a resposta, embaixo. */
+button.pergunta[aria-pressed="true"] {
+  background: var(--superficie-2);
+}
+button.pergunta[aria-pressed="true"] .icone {
+  background: var(--tinta);
+  color: var(--sobre-primario);
+}
+button.pergunta[aria-pressed="true"] .seta {
+  color: var(--tinta);
+  transform: rotate(90deg);
 }
 
 /* ---------- a resposta: o que o assistente recebe ---------- */
 .regiao {
-  margin-top: var(--e4);
+  margin-top: var(--e5);
 }
 .regiao:focus,
 .recebe:focus,
-.bloco:focus {
+.destaque:focus {
   outline: none; /* o foco vem do código (rolar até a resposta), não do teclado */
 }
 .resposta {
-  padding: var(--e4);
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio);
-  background: var(--superficie);
+  padding-top: var(--e2);
 }
-@media (min-width: 640px) {
-  .resposta {
-    padding: var(--e5);
-  }
+.respostaTopo {
+  margin-bottom: var(--e4);
 }
 .recebe {
-  margin: 0 0 var(--e1);
+  margin: 0 0 var(--e2);
+  font-family: var(--sans);
+  font-size: 1.3rem;
+  font-weight: 750;
 }
 .perguntaFeita {
   margin: 0 0 var(--e1);
-  font-weight: 600;
+  font-weight: 650;
 }
-.resposta > .apoio {
-  margin-bottom: 0;
+.respostaTopo .apoio {
+  margin: 0;
+  font-size: 15px;
 }
-.bloco {
-  margin-top: var(--e4);
-  padding-top: var(--e4);
-  border-top: 1px solid var(--borda);
+/* a legenda das marcas, como no topo da lista da /cota */
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin: var(--e3) 0 0;
+  color: var(--suave);
+  font-size: 15px;
 }
-/* O trecho que responde à pergunta: a cor da marca, sem depender só da cor (tem o rótulo em cima). */
-.bloco[data-destaque="sim"] {
-  margin-inline: calc(-1 * var(--e2));
-  padding: var(--e3) var(--e2);
-  border: 2px solid var(--destaque);
-  border-radius: var(--raio-p);
-  background: var(--destaque-fundo);
+.legendaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
 }
-.bloco[data-destaque="sim"] + .bloco {
-  border-top: 0;
+
+/* folha: cartão branco de um trecho da resposta */
+.folha {
+  margin-top: var(--e3);
+  padding: var(--e4);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
+}
+@media (min-width: 640px) {
+  .folha {
+    padding: var(--e5);
+  }
+}
+/* O trecho que responde à pergunta: contorno em tinta, como a escolha marcada (sem depender da cor: tem o rótulo em cima). */
+.destaque {
+  box-shadow: inset 0 0 0 2px var(--tinta), var(--sombra-cartao);
 }
 .aqui {
-  margin: 0 0 var(--e2);
-  color: var(--destaque-forte);
-  font-size: var(--t-apoio);
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e3);
+  font-size: 15px;
   font-weight: 700;
+}
+.aqui::before {
+  content: "↓" / "";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--sobre-primario);
+  font-size: 13px;
 }
 .blocoTitulo {
   margin: 0 0 var(--e2);
-  font-size: 1.0625rem;
+  font-family: var(--sans);
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
 }
+
+/* topo do extrato: saldo e valor, o número grande e a marca do selo com o texto */
+.topoBloco + .topoBloco {
+  margin-top: var(--e4);
+  padding-top: var(--e4);
+  border-top: var(--linha);
+}
+.topoRotulo {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.numero {
+  margin: 0;
+  font-size: clamp(1.8rem, 8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: var(--e1) 0 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
+  line-height: 1.35;
+}
+.detalhes {
+  margin-top: var(--e1);
+}
+.detalhes > summary,
+.comoTexto > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--destaque);
+  font-size: var(--t-apoio);
+  font-weight: 600;
+}
+.detalhesCorpo {
+  margin-top: var(--e1);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+}
+.detalhesCorpo > :first-child {
+  margin-top: 0;
+}
+
+/* o resto da resposta: um bloco por linha, que abre no toque */
+.resto {
+  margin-top: var(--e5);
+}
+.restoTitulo {
+  margin: 0 0 var(--e2);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--suave);
+}
+.blocoRecolhido > .linhaResumo {
+  padding: var(--e3) var(--e4);
+  min-height: 56px;
+}
+.blocoNome {
+  font-weight: 650;
+  line-height: 1.3;
+}
+.blocoAberto {
+  padding: 0 var(--e4) var(--e3);
+}
+
+/* linha que abre no toque (bloco recolhido ou fato com detalhes) */
+.linhaResumo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 48px;
+  padding: var(--e3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.linhaResumo::-webkit-details-marker {
+  display: none;
+}
+.linhaResumo:focus-visible {
+  outline-offset: -3px;
+}
+details[open] > .linhaResumo > .seta {
+  transform: rotate(90deg);
+}
+
+/* ---------- os itens de um bloco ---------- */
 .itens,
 .sub {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--e3);
 }
-.sub {
-  margin-top: var(--e2);
-  padding-left: var(--e3);
-  border-left: 2px solid var(--borda);
-  gap: var(--e2);
+.itens > .item + .item {
+  border-top: var(--linha);
 }
-.bloco[data-destaque="sim"] .sub {
-  border-left-color: color-mix(in oklch, var(--destaque) 35%, transparent);
+.itens > .item > .texto,
+.itens > .item > .links:first-child {
+  padding: var(--e3) 0;
+}
+.itens > .item > .texto + .links {
+  margin-top: calc(-1 * var(--e2));
+  padding-bottom: var(--e2);
 }
 .item p {
   margin: 0;
 }
+.texto,
+.linhaTexto {
+  line-height: 1.45;
+}
+/* a marca do selo, logo depois da frase */
+.texto :global(.selo-discreto),
+.linhaTexto :global(.selo-discreto) {
+  margin-left: 6px;
+  vertical-align: -3px;
+}
+.linhaTexto {
+  font-weight: 550;
+}
+.linhaAberta {
+  margin: 0 0 var(--e3);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+}
+.linhaAberta > .marca:first-child {
+  margin-top: 0;
+}
+/* subitens: lista curta, recuada, sem linhas */
+.sub {
+  display: grid;
+  gap: var(--e2);
+  margin: var(--e2) 0 0;
+  padding: 0 0 var(--e1) var(--e3);
+  border-left: 2px solid var(--borda-forte);
+}
 .sub .texto {
+  padding: 0;
   font-size: var(--t-apoio);
 }
-.linhaDoSelo {
-  padding-top: var(--e1);
+.sub .links a {
+  min-height: 40px;
 }
 /* Linha copiada do registro: letra de máquina, como na tabela do registro da /cota. */
 .bruto {
+  margin: var(--e2) 0 !important;
   padding: var(--e2) var(--e3);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--superficie-2);
   font-family: var(--mono);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+.itens > [data-bruto="sim"] + [data-bruto="sim"] {
+  border-top: 0;
 }
 .links {
   display: flex;
@@ -176,63 +414,66 @@ button.pergunta::after {
   font-weight: 550;
 }
 
-/* ---------- "Ver como texto" e "Como isso funciona?" ---------- */
+/* ---------- "Ver como texto" e "Fazer outra pergunta" ---------- */
 .comoTexto {
-  margin-top: var(--e4);
+  margin-top: var(--e5);
   padding-top: var(--e1);
-  border-top: 1px solid var(--borda);
-}
-.comoTexto + .links {
-  margin: var(--e2) 0 0;
-}
-.comoTexto > summary,
-.comoFunciona > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--toque);
-  cursor: pointer;
-  color: var(--destaque);
-  font-weight: 650;
+  border-top: 1px solid var(--borda-forte);
 }
 .textoCru {
   margin: 0;
   padding: var(--e3);
   border-radius: var(--raio-p);
-  background: var(--superficie-2);
+  background: var(--superficie);
+  box-shadow: var(--sombra-cartao);
   font-family: var(--mono);
   font-size: 0.8125rem;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.comoFunciona {
-  margin-top: var(--e5);
-}
-.comoFunciona h3 {
-  margin-top: var(--e5);
-  font-size: 1.15rem;
-}
-.ferramentas {
+.outra {
   margin: var(--e2) 0 0;
-  display: grid;
-  gap: var(--e3);
 }
-.ferramentas dt {
-  font-size: 1rem;
-  font-weight: 650;
-}
-.ferramentas dd {
-  margin: 0;
-  color: var(--suave);
-  font-size: var(--t-apoio);
+.outra a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 /* ---------- como ligar ---------- */
+/* passos numerados em círculo, como o índice da página inicial */
 .passos {
-  margin: 0 0 var(--e4);
-  padding-left: 1.4rem;
+  list-style: none;
+  counter-reset: passo;
+  margin: var(--e4) 0 var(--e4);
+  padding: 0;
   display: grid;
-  gap: var(--e3);
+  gap: var(--e4);
+}
+.passos > li {
+  counter-increment: passo;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--e3);
+  align-items: start;
+}
+.passos > li::before {
+  content: counter(passo);
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+.passos > li > * {
+  grid-column: 2;
 }
 .endereco {
   display: grid;
@@ -240,7 +481,9 @@ button.pergunta::after {
   margin-top: var(--e3);
 }
 .enderecoRotulo {
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--suave);
 }
 .enderecoTexto {
   display: block;
@@ -248,16 +491,98 @@ button.pergunta::after {
   font-size: 0.9rem;
   overflow-wrap: anywhere;
   padding: var(--e3);
-  border: 1px solid var(--borda);
   border-radius: var(--raio-p);
-  background: var(--fundo);
+  background: var(--superficie-2);
   user-select: all;
 }
-.endereco :global(.botao) {
+.endereco :global(.botao),
+.acao :global(.botao) {
   width: 100%;
 }
 @media (min-width: 640px) {
-  .endereco :global(.botao) {
+  .endereco :global(.botao),
+  .acao :global(.botao) {
     width: auto;
   }
+}
+
+/* ---------- o que não faz, o que passa por onde ---------- */
+.naoFaz,
+.pontos {
+  list-style: none;
+  margin: var(--e3) 0 var(--e4);
+  padding: 0;
+  display: grid;
+  gap: var(--e3);
+}
+.naoFaz li,
+.pontos li {
+  position: relative;
+  padding-left: 1.6em;
+}
+.naoFaz li::before {
+  content: "✕" / "";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--nao-confirmado);
+}
+.pontos li::before {
+  content: "";
+  position: absolute;
+  left: 0.35em;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--borda-forte);
+}
+.acao {
+  margin: 0;
+}
+
+/* ---------- "Como isso funciona?" ---------- */
+.comoFunciona {
+  margin-top: var(--e4);
+  padding-top: var(--e2);
+  padding-bottom: var(--e2);
+}
+.comoFunciona > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  min-height: var(--toque);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 650;
+}
+.comoFunciona > summary::-webkit-details-marker {
+  display: none;
+}
+.comoFunciona[open] > summary .seta {
+  transform: rotate(90deg);
+}
+.comoFunciona[open] {
+  padding-bottom: var(--e5);
+}
+.comoFunciona h3 {
+  margin-top: var(--e5);
+}
+.ferramentas {
+  margin: var(--e2) 0 0;
+}
+.ferramentas > div {
+  padding: var(--e3) 0;
+}
+.ferramentas > div + div {
+  border-top: var(--linha);
+}
+.ferramentas dt {
+  font-weight: 650;
+}
+.ferramentas dd {
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--t-apoio);
 }

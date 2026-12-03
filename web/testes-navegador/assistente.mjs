@@ -3,8 +3,10 @@
 //   DADOS=dev (padrão): build com NEXT_PUBLIC_DADOS_DEV=1; os dados são fictícios e não há link para o explorador.
 //   DADOS=rede: o site com a cópia real da rede de teste, como a demo publicada; confere os links do explorador.
 // Confere: os oito botões respondem com blocos, selo e link; o trecho da pergunta fica em destaque;
-// "Ver como texto" mostra o texto cru; falha de rede vira aviso com "Tentar de novo"; a página não é
-// isolada, não vaza para o lado, não chama outro site e não tem erro no console.
+// a resposta da Maria é curta (saldo e valor à vista, o resto recolhido por bloco, abrindo no toque);
+// cada fato mostra a marca do selo, e a legenda diz o texto de cada uma; "Ver como texto" mostra o
+// texto cru; falha de rede vira aviso com "Tentar de novo"; a página não é isolada, não vaza para o
+// lado, não chama outro site e não tem erro no console.
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3111";
@@ -58,7 +60,18 @@ for (const id of PERGUNTAS) {
 // 3. A resposta da Maria: selo, link para o registro, rótulo e texto cru
 const maria = await perguntar("saldo");
 ok("rótulo “Isto é o que o assistente recebe”", (await maria.locator("[data-campo=recebe]").innerText()) === "Isto é o que o assistente recebe");
-ok("pelo menos um selo, com o texto da /cota", (await maria.locator(".selo[data-selo=COMPROVADO]", { hasText: "Comprovado pela blockchain" }).count()) > 0);
+// O selo de cada fato é a marca da /cota (✓, i, !), com o texto para leitor de tela; a legenda mostra o texto.
+ok("cada fato com a marca do selo, com o texto da /cota", (await maria.locator(".selo.selo-discreto[data-selo=COMPROVADO][title='Comprovado pela blockchain']").count()) > 0);
+ok("a legenda mostra o texto dos selos", /Comprovado pela blockchain/.test(await maria.locator("[data-campo=legenda]").innerText()) && /Informado pela gestora/.test(await maria.locator("[data-campo=legenda]").innerText()));
+// Curta como a /cota: saldo e valor à vista; o resto, um bloco por linha, fechado até o toque.
+ok("saldo e valor à vista, com o texto do selo", /Comprovado pela blockchain/.test(await maria.locator("[data-bloco=saldo]").innerText()) && (await maria.locator("[data-bloco=valor]").isVisible()));
+ok("o resto recolhido por bloco", (await maria.locator("details[data-bloco=movimentacoes]:not([open])").count()) === 1 && !(await maria.locator("[data-bloco=movimentacoes] li").first().isVisible()));
+const altura = await maria.evaluate((r) => r.getBoundingClientRect().height);
+ok("a resposta cabe em menos de duas telas", altura < 2 * 844, `${Math.round(altura)} px`);
+await maria.locator("[data-bloco=movimentacoes] > summary").click();
+await maria.locator("[data-bloco=movimentacoes] details > summary").first().click();
+const linhaAberta = await maria.locator("[data-bloco=movimentacoes] details[open]").first().innerText();
+ok("a linha da movimentação abre com o selo por extenso e o registro original", /Comprovado pela blockchain/.test(linhaAberta) && (!REDE || /Ver registro original/.test(linhaAberta)));
 const hrefs = await maria.locator("a[target]").evaluateAll((as) => as.map((a) => ({ href: a.href, alvo: a.target, rel: a.rel })));
 ok("os links abrem em outra aba", hrefs.length > 0 && hrefs.every((a) => a.alvo === "_blank" && a.rel.includes("noopener")), `${hrefs.length} links`);
 if (REDE) ok("pelo menos um link para o registro da rede de teste", hrefs.some((a) => a.href.startsWith("https://sepolia.etherscan.io/")));
@@ -109,7 +122,7 @@ for (const [idioma, titulo, selo] of [["en", "Ask your assistant", "Proven on th
   ok(`${idioma}: título`, (await pagina.locator("h1").innerText()) === titulo);
   ok(`${idioma}: endereço com o idioma`, (await pagina.locator("[data-campo=endereco]").innerText()).trim() === `${origem}/api/mcp?idioma=${idioma}`);
   const r = await perguntar("saldo");
-  ok(`${idioma}: resposta com o selo no idioma`, (await r.locator(".selo[data-selo=COMPROVADO]", { hasText: selo }).count()) > 0);
+  ok(`${idioma}: resposta com o selo no idioma`, (await r.locator(`.selo.selo-discreto[data-selo=COMPROVADO][title='${selo}']`).count()) > 0 && (await r.locator("[data-campo=legenda]").innerText()).includes(selo));
   ok(`${idioma}: nada vaza para o lado`, await semVazar());
 }
 

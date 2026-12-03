@@ -133,9 +133,9 @@ describe("textos da página", () => {
     }
   });
 
-  it("o bloco da página inicial tem título, texto e botão nos três idiomas", () => {
+  it("o bloco da página inicial tem título, texto, botão e o detalhe do botão flutuante nos três idiomas", () => {
     for (const idioma of IDIOMAS) {
-      expect(Object.keys(blocoDaInicial(idioma)).sort()).toEqual(["botao", "texto", "titulo"]);
+      expect(Object.keys(blocoDaInicial(idioma)).sort()).toEqual(["botao", "detalhe", "texto", "titulo"]);
       expect(blocoDaInicial(idioma)["botao"]).toBe(pagina(idioma)["titulo"]);
     }
   });
@@ -168,9 +168,23 @@ describe("desenho da página (sem navegador)", () => {
       const saidaHtml = html(idioma, createElement(Resposta, { pergunta: "?", resposta, destaque: p.destaque }));
 
       expect(saidaHtml).toContain(t("assistente.pagina.experimente.recebe"));
-      // O selo usa a classe global e o mesmo texto da /cota, sem o prefixo "Selo:".
-      expect(saidaHtml).toContain(`<span class="selo" data-selo="COMPROVADO">${t("extrato.selo.COMPROVADO")}</span>`);
+      // O selo de cada fato é a marca da /cota (classe global .selo-discreto: ✓, i, !), com o texto do
+      // catálogo para leitor de tela e no title, sem o prefixo "Selo:".
+      const comprovado = t("extrato.selo.COMPROVADO");
+      expect(saidaHtml).toContain(`<span class="selo selo-discreto" data-selo="COMPROVADO" title="${comprovado}"><span class="so-leitor">${comprovado}</span></span>`);
       expect(saidaHtml).toContain(`data-selo="INFORMADO"`);
+      // E o texto de cada selo que aparece na resposta fica à vista na legenda do topo.
+      const legenda = saidaHtml.match(/data-campo="legenda"[\s\S]*?<\/p>/)?.[0] ?? "";
+      expect(legenda).toContain(comprovado);
+      expect(legenda).toContain(t("extrato.selo.INFORMADO"));
+      // Cada fato com selo tem a sua marca. O saldo e o valor, no topo, levam a marca com o texto do
+      // selo à vista (como na /cota); os outros fatos, a marca com o texto no title e para o leitor de tela.
+      const conhecido = (i: { selo?: string }) => i.selo === "COMPROVADO" || i.selo === "INFORMADO" || i.selo === "NAO_CONFIRMADO";
+      const noTopo = saida.blocos.filter((b) => b.id === "saldo" || b.id === "valor").flatMap((b) => b.itens).filter(conhecido).length;
+      expect(noTopo).toBe(2);
+      expect(saidaHtml.match(/class="selo selo-discreto" data-selo="[A-Z_]+" title=/g)?.length).toBe(itens(saida).filter(conhecido).length - noTopo);
+      const topo = saidaHtml.match(/data-bloco="saldo"[\s\S]*?data-bloco="valor"/)?.[0] ?? "";
+      expect(topo).toMatch(new RegExp(`data-selo="COMPROVADO" aria-hidden="true"></span>${comprovado}`));
       expect(saidaHtml).toMatch(/<a href="https:\/\/sepolia\.etherscan\.io\/tx\/0x[0-9a-f]{64}" target="_blank" rel="noopener noreferrer"/);
       // Todo link da resposta abre em outra aba, sem passar a página de origem. O único link de
       // dentro da página é o atalho de volta para as perguntas, no fim.
@@ -189,6 +203,47 @@ describe("desenho da página (sem navegador)", () => {
       expect(saidaHtml).not.toContain('data-campo="nao-respondeu"');
     });
   }
+
+  it("a resposta longa fica curta: o trecho da pergunta primeiro, saldo e valor à vista, o resto recolhido por bloco", async () => {
+    const p = PERGUNTAS.find((x) => x.id === "pagamento")!;
+    const saida = await executarFerramenta(p.ferramenta, argumentosDaPergunta(p, nomes("pt")), ctxProducao, "pt");
+    const saidaHtml = html("pt", createElement(Resposta, { pergunta: "?", resposta: { texto: emTexto(saida), blocos: saida.blocos, erro: false }, destaque: p.destaque }));
+    const tag = (id: string) => saidaHtml.match(new RegExp(`<(\\w+)[^>]*data-bloco="${id}"`))?.[1];
+    // À vista: o trecho que responde (limites), o saldo e o valor.
+    for (const id of ["limites", "saldo", "valor"]) expect(tag(id), id).toBe("section");
+    // Recolhidos, um por linha, abrindo no toque: tudo o mais que veio.
+    const recolhidos = saida.blocos.map((b) => b.id).filter((id) => !["limites", "saldo", "valor"].includes(id));
+    expect(recolhidos).toContain("movimentacoes");
+    for (const id of recolhidos) expect(tag(id), id).toBe("details");
+    expect(saidaHtml.indexOf('data-bloco="limites"')).toBeLessThan(saidaHtml.indexOf('data-bloco="saldo"'));
+    // Nenhum bloco recolhido abre sozinho.
+    expect(saidaHtml).not.toMatch(/<details[^>]*\sopen/);
+  });
+
+  it("respostas curtas (fora do extrato) ficam à vista, menos o aviso ao assistente e a Lina", async () => {
+    for (const id of ["registro", "papeis", "comprovante"]) {
+      const p = PERGUNTAS.find((x) => x.id === id)!;
+      const saida = await executarFerramenta(p.ferramenta, argumentosDaPergunta(p, nomes("pt")), ctxProducao, "pt");
+      const saidaHtml = html("pt", createElement(Resposta, { pergunta: "?", resposta: { texto: emTexto(saida), blocos: saida.blocos, erro: false } }));
+      for (const b of saida.blocos) {
+        const esperado = ["aviso", "lina"].includes(b.id) ? "details" : "section";
+        expect(saidaHtml.match(new RegExp(`<(\\w+)[^>]*data-bloco="${b.id}"`))?.[1], `${id} ${b.id}`).toBe(esperado);
+      }
+    }
+  });
+
+  it("“Como isso funciona?” descreve cada ferramenta para gente, nos três idiomas (a descrição para a IA fica no conector)", () => {
+    for (const idioma of IDIOMAS) {
+      const linhas = (pagina(idioma)["comoFunciona"] as Arvore)["ferramenta"] as Arvore;
+      expect(Object.keys(linhas).sort(), idioma).toEqual(FERRAMENTAS.map((f) => f.nome as string).sort());
+      const t = tradutorDe(idioma);
+      for (const f of FERRAMENTAS) {
+        const linha = String(linhas[f.nome]);
+        expect(linha.length, `${idioma} ${f.nome}`).toBeGreaterThan(20);
+        expect(linha.length, `${idioma} ${f.nome}`).toBeLessThan(t(`assistente.ferramenta.${f.nome}.descricao`).length);
+      }
+    }
+  });
 
   it("linha copiada do registro sai marcada, para a tela usar letra de máquina", async () => {
     const p = PERGUNTAS.find((x) => x.id === "registro")!;
