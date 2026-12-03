@@ -4,6 +4,7 @@
 // que a rede descartou. Aqui relemos do contrato tudo o que decide a foto e comparamos.
 // Roda no navegador: nada de APIs do Node aqui.
 import { abiCotaToken } from "./abis";
+import { lerAprovacoes } from "./aprovacao-rede";
 import { lerImpressoes } from "./cadeados-rede";
 import { ErroDeLeitura } from "./eventos";
 import { lerSaldosNoContrato, type LeitorDeSaldo } from "./indexar";
@@ -12,7 +13,7 @@ import type { Cache, Endereco } from "./tipos";
 export type DiferencaDoCache = {
   /** `null`: a diferença é do contrato inteiro (total de cotas), e não de uma carteira. */
   carteira: Endereco | null;
-  campo: "totalDeCotas" | "saldo" | "cadeado" | "bloqueio";
+  campo: "totalDeCotas" | "saldo" | "cadeado" | "bloqueio" | "aprovacao";
   noCache: string;
   naRede: string;
 };
@@ -61,6 +62,13 @@ export async function conferirCacheNaRede(leitor: LeitorDeSaldo, cache: Cache): 
     );
   }
 
+  // Aprovação pela gestora (ADR 0028): só quando o cache conhece o contrato.
+  const aprovacao = cache.contratos.aprovacao;
+  const aprovacoes =
+    aprovacao === undefined
+      ? null
+      : await lerAprovacoes(leitor, aprovacao, Object.values(impressoes).filter((i): i is string => i !== null), bloco);
+
   for (const carteira of carteiras) {
     const c = cache.carteiras[carteira]!;
     const saldo = saldos[carteira]!;
@@ -71,6 +79,13 @@ export async function conferirCacheNaRede(leitor: LeitorDeSaldo, cache: Cache): 
     const naRede = impressoes[carteira] ?? null;
     if (noCache !== naRede) {
       diferencas.push({ carteira, campo: "cadeado", noCache: noCache ?? "sem cadeado", naRede: naRede ?? "sem cadeado" });
+    }
+    if (aprovacoes !== null && naRede !== null) {
+      const texto = (b: boolean | undefined) => (b === true ? "aprovada" : b === false ? "não aprovada" : "sem informação");
+      const naRedeAprovada = aprovacoes[naRede] === true;
+      if (c.aprovada !== naRedeAprovada) {
+        diferencas.push({ carteira, campo: "aprovacao", noCache: texto(c.aprovada), naRede: texto(naRedeAprovada) });
+      }
     }
     if (c.bloqueada !== bloqueadas[carteira]) {
       const texto = (b: boolean | undefined) => (b ? "bloqueada" : "desbloqueada");

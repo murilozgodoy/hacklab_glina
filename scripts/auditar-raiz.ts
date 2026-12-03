@@ -72,6 +72,10 @@ async function principal(): Promise<boolean> {
     if (cache && (cache.rede?.chainId !== chainId || cache.contratos?.cadeados?.toLowerCase() !== cadeados)) {
       throw new Error(`o cache ${arquivoDoCache} é de outra rede ou de outro contrato Cadeados`);
     }
+    const aprovacaoDoAmbiente = process.env["APROVACAO_ADDRESS"]?.trim().toLowerCase();
+    if (cache && aprovacaoDoAmbiente && cache.contratos?.aprovacao?.toLowerCase() !== aprovacaoDoAmbiente) {
+      throw new Error(`o .env tem APROVACAO_ADDRESS e o cache ${arquivoDoCache} não leu esse contrato (ADR 0028)`);
+    }
     const urls = [variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim()].filter((u): u is string => !!u);
     const fontes = criarFontesDaRede({
       leitores: criarLeitoresPublicos(urls, chainId),

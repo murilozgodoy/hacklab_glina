@@ -39,6 +39,11 @@ export type EstadoCarteira = {
   consistente: boolean;
   bloqueada: boolean;
   impressao: Endereco | null;
+  /**
+   * Só quando o cache conhece a AprovacaoGestora (ADR 0028): o cadeado está aprovado pela gestora e
+   * não foi revogado. Ausente: cache sem esse contrato (a foto não filtra por aprovação).
+   */
+  aprovada?: boolean;
 };
 
 export type ValorPublicado = {
@@ -119,7 +124,7 @@ export type EventoDeValor = {
 
 export type Cache = {
   rede: { chainId: number; nome: string; explorador: string };
-  contratos: { cotaToken: Endereco; cadeados: Endereco; valorCota: Endereco };
+  contratos: { cotaToken: Endereco; cadeados: Endereco; valorCota: Endereco; /** AprovacaoGestora (ADR 0028), opcional. */ aprovacao?: Endereco };
   blocoInicial: number;
   blocoFinal: number;
   geradoEm: string;

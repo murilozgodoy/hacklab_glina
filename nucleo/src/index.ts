@@ -33,6 +33,7 @@ export * from "./indexar";
 export * from "./historico-valor";
 export * from "./snapshot";
 export * from "./cadeados-rede";
+export * from "./aprovacao-rede";
 export * from "./conferir-cache";
 export * from "./tentativas";
 export * from "./fraudes";

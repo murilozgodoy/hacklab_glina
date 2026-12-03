@@ -35,6 +35,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, o que foi de
 | [0025](0025-pedido-resposta-e-conferencia.md) | Formato do link do pedido e da resposta, "mais de" = piso + 1, nullifier repetido sinaliza, investidor confere o pedido | Aceita |
 | [0026](0026-rpcs-publicos-da-sepolia.md) | RPCs públicos da Sepolia medidos: cache como fonte do histórico, leitura até o bloco `finalized`, reserva trocada | Proposta |
 | [0027](0027-conector-para-assistentes.md) | Conector para assistentes de IA (MCP), opcional e só de leitura; o site segue sem IA e o comprovante não passa por ele | Proposta |
+| [0028](0028-gestora-aprova-cadeados.md) | A gestora aprova os cadeados; cadeado revogado não volta (contrato à parte, sem republicar) | Aceita (Nader), falta publicar na Sepolia |
 
 ## Ainda sem decisão (sem ADR)
 

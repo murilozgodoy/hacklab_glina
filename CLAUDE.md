@@ -283,6 +283,12 @@ Os saldos são públicos. Se o comprovante usasse só a carteira, qualquer pesso
 
 **Inspiração:** o mesmo padrão do Semaphore (compromisso de identidade, árvore de Merkle, nullifier). Citar no README.
 
+**A gestora aprova os cadeados [ADR 0028, Nader, 03/12].** A Maria faz o cadastro (KYC) na gestora, fora da blockchain. O celular dela gera o segredo e entrega só a impressão; a gestora aprova essa impressão no contrato `AprovacaoGestora` (`aprovar`, papel `EMISSOR`). A foto só inclui cadeados aprovados e não revogados, então um comprovante aceito também quer dizer "cliente verificado pela gestora", sem mudar o circuito e sem nome ou CPF na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
+- **Modelo de confiança:** a gestora sabe qual cadeado é de quem; não sabe quando, para quem nem para quê a Maria comprova. Ela pode tirar alguém das próximas fotos (revogando), e isso é público. Ela já era de confiança para publicar a raiz e o preço.
+- **Troca de cadeado (rotação):** só para celular perdido ou segredo vazado; nunca por prazo, porque a criptografia não se desgasta com o uso. A gestora revoga o antigo (`revogar(impressao, motivo)`, motivo em código curto, nunca dado pessoal), a Maria registra outro (`trocarCadeado`) e a gestora aprova o novo. Revogado não volta: a partir da foto seguinte, o segredo antigo não gera comprovante aceito.
+- **Por que contrato à parte:** mudar o `registrar` do `Cadeados` para só a gestora exigiria republicar o `Cadeados` e o `ValorCota` na véspera da entrega. Fica como próximo passo.
+- **Risco quântico (próximo passo):** a prova usa a curva BN254, que um computador quântico grande quebraria (provas forjadas no futuro). A saída é um sistema de prova pós-quântico, baseado em hash, quando houver ferramenta madura no Noir.
+
 ### 4.5 De reais para cotas
 
 O circuito trabalha só em cotas. A conversão acontece fora dele.
@@ -601,6 +607,12 @@ event CadeadoRegistrado(address indexed carteira, bytes32 impressao);
 event CadeadoTrocado(address indexed carteira, bytes32 antiga, bytes32 nova);
 event RaizPublicada(uint64 indexed snapshotId, bytes32 raiz, uint64 bloco, uint32 nFolhas);
 
+// AprovacaoGestora (ADR 0028), contrato à parte; EMISSOR = keccak256("EMISSOR") é a gestora
+event CadeadoAprovado(bytes32 indexed impressao);
+event CadeadoRevogado(bytes32 indexed impressao, string motivo);   // revogado nunca volta
+// function aprovar(bytes32[] impressoes); function revogar(bytes32 impressao, string motivo);
+// function aprovada(bytes32 impressao) view returns (bool); function situacaoDe(bytes32) view returns (uint8) // 0 NUNCA, 1 APROVADA, 2 REVOGADA
+
 // ValorCota (valores com 6 casas decimais; versao começa em 1 e sobe a cada correção)
 event ValorPublicado(uint64 indexed snapshotId, uint32 versao, string dataISO, uint256 precoCotaUSD6, uint256 cambioBRLporUSD6);
 event ValorCorrigido(uint64 indexed snapshotId, uint32 versao, uint256 novoPrecoCotaUSD6, uint256 novoCambioBRLporUSD6, string motivo);
@@ -682,6 +694,7 @@ function ultimoSnapshot() external view returns (uint64);
 - Quantidades e valores sempre em **texto**, em unidades mínimas. Nunca usar ponto flutuante.
 - Ordenação: `bloco`, depois `logIndex`.
 - `impressao` é `null` para carteira sem cadeado.
+- `contratos.aprovacao` e `carteiras[x].aprovada` (opcionais, ADR 0028): com o contrato `AprovacaoGestora` (variável `APROVACAO_ADDRESS`), o indexador grava se cada cadeado está aprovado pela gestora e não revogado, no bloco do cache. `aprovada: false` deixa a carteira fora da foto (motivo `NAO_APROVADA`). Sem esses campos, nada muda.
 - `valores[id].motivo` (opcional): motivo da correção que criou a versão atual, lido de `ValorCota.motivoDe`. Só existe quando `corrigido` é verdadeiro. É texto da gestora: selo 🟡, escapado e cortado na tela.
 - `historicoValor` (opcional, 01/12, decisão do Gabriel para o nível difícil: "valor diário, com histórico e correção auditável, refletido na linha do tempo"): lista dos eventos `ValorPublicado` e `ValorCorrigido` do `ValorCota`, em ordem de bloco e `logIndex`. Cada item: `{ "id": "0xTX:2", "tipo": "PUBLICADO" | "CORRIGIDO", "snapshotId": 1, "versao": 1, "dataISO": "2026-12-01", "precoCotaUSD6": "10020000", "cambioBRLporUSD6": "5000000", "motivo": null, "bloco": 0, "logIndex": 2, "timestamp": 0, "txHash": "0x..." }`. Na correção, `dataISO` é a da publicação daquela foto e `motivo` é o texto da gestora. Tipo `EventoDeValor` em `nucleo/src/tipos.ts`. Na tela: selo 🟡, frase com o valor da posição da carteira naquele momento e link para a transação. O `traduzir` recebe a lista em `contexto.historicoValor` (opcional) e devolve `evento.valor.publicado` e `evento.valor.corrigido` só para a carteira que tinha cotas naquele bloco, com os `params` `dataFoto`, `preco`, `cambio`, `valorPosicao` (R$ com 6 casas, aritmética inteira), `quantidade` e, na correção, `motivo`; o `paramsParaTela` formata os quatro primeiros.
 - `papeis` (opcional, só em cache gerado a partir da rede): `{ "ADMIN": ["0x..."], "EMISSOR": ["0x..."], "COMPLIANCE": ["0x..."] }`, as carteiras que hoje têm cada papel do `CotaToken`. É o dado de "quem pode mexer nas cotas" (ADR 0023). Bloquear uma carteira não tira os papéis dela.
@@ -985,6 +998,8 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 - **Foto publicada não se corrige.** Uma raiz errada fica no histórico; a foto seguinte a substitui. Se o único `ADMIN` renunciar ao papel, ninguém mais publica fotos nem valores.
 - **A foto tem 256 posições, e qualquer carteira pode registrar um cadeado.** A defesa é o snapshot só incluir carteiras com saldo maior que zero (ADR 0023; decisão do snapshot).
 - **O conector para assistentes (se for divulgado) é opcional e exige conta de terceiro.** O que o assistente escreve em volta das frases é dele: pode resumir mal ou trocar um número; vale a página e o registro original. Quem usa o conector mostra ao fornecedor do assistente e ao nosso servidor a conta consultada e as perguntas. O conector não gera, não recebe e não confere comprovante.
+- **A gestora sabe qual cadeado é de qual cliente e pode tirá-lo das próximas fotos** (ADR 0028). Não sabe quando nem para quem ele comprova. A revogação é pública e não apaga fotos antigas.
+- **Risco quântico.** A prova usa o BN254, que um computador quântico grande quebraria. Próximo passo: sistema de prova pós-quântico.
 - Rede de teste e dados fictícios. Nada é investimento real nem prova de lastro.
 
 ---
@@ -1033,6 +1048,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
 | — | Reforço "conferência à vista" (seção 4.8) | Aberta |
 | 02/12 | Nome do site: **VELO**. Logo do kit em `brag-output/velo-brand-kit` (símbolo no cabeçalho, favicon, ícone do iPhone e manifesto em `web/public/marca/`). Falta confirmar se o nome do time na plataforma também muda (Nader) | Decidida pelo Nader, falta o ok do time |
+| 03/12 | A gestora aprova os cadeados num contrato à parte (`AprovacaoGestora`), e a foto só inclui aprovados e não revogados; revogação para celular perdido ou segredo vazado, sem volta; sem troca por prazo; sem republicar `Cadeados` nem `ValorCota` (ADR 0028) | Aceita pelo Nader (opção B); código e testes prontos; falta publicar na Sepolia e aprovar os 28 cadeados |
 | 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
 | 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
 | 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
@@ -1164,6 +1180,8 @@ O pedido original, para registro:
 - Testes: núcleo 752 de 752, site 495 passam e 13 pulados, contratos 192, circuito 40, scripts 265 de 268 no macOS (os 3 de `/proc`); tipos e build ok.
 
 **Do Nader (B) para todos, 02/12, 22h30. "Em outra moeda" na `/cota`, a pedido do Nader (branch `web/valor-ao-vivo`).** Logo abaixo do saldo e do valor: a pessoa escolhe a moeda (real, dólar, euro, libra, franco suíço, iene, dólar canadense, peso mexicano, yuan) e vê o valor da posição. O preço da cota e o saldo são relidos no contrato a cada minuto (`valorAgora.ts` e `valorRede.ts`), com "Atualizar agora". O câmbio do dólar para a moeda escolhida vem de fora, de verdade: Frankfurter (taxas do Banco Central Europeu), com a ExchangeRate-API de reserva (`nucleo/src/cambio.ts`, sem dependência nova, só `fetch`, sem Referer nem cookie). A tela diz a fonte e a data, avisa que esse câmbio não é o da gestora nem é comprovado pela blockchain, e em reais lembra que o valor do topo e o comprovante usam o câmbio da gestora. Falha nunca vira zero. Decisão que muda a seção 4.11 (a demo passa a depender de um serviço de fora, só nesse bloco; o resto funciona sem ele). Gabriel: mexi na sua `/cota` (`page.tsx`, `formatar.ts` aceita qualquer moeda, `cota.module.css`) e corrigi dois testes que supunham uma foto só (`links.test.ts` e `variacao.test.ts` agora cortam o cache na foto 1). Núcleo: `cambio.test.ts` 12 de 12. Site: 502 passam e 13 pulados. Conferido no navegador com a Sepolia e o câmbio real.
+
+**Do Nader (B) para todos, 03/12, 08h24. A gestora aprova os cadeados (ADR 0028, branch `contratos/aprovacao-gestora`).** Contrato novo `AprovacaoGestora` (17 testes), sem mexer nos três contratos publicados. Com `APROVACAO_ADDRESS` no `.env`, o indexador grava `aprovada` em cada cadeado, o snapshot deixa de fora os não aprovados (`NAO_APROVADA`) e a conferência do cache e o `auditar-raiz` usam a mesma regra; sem a variável, tudo como antes. Comando novo: `npm run gestora -w scripts -- aprovar` / `-- revogar <impressao> <MOTIVO>` (ensaio sem `--enviar`). Ensaio completo no Anvil: 30 aprovados, 1 revogado, foto com 27 linhas, auditoria APROVADA. Núcleo 791 de 791, contratos 209, scripts 265 de 268 (os 3 de `/proc` no macOS). **Ainda não publicado na Sepolia.** Para ligar: publicar o contrato, `gestora aprovar --enviar` (uma transação para os 28), pôr `APROVACAO_ADDRESS` no `.env` e no segredo do agendamento da foto do dia (sem ele no agendamento, a foto segue sem filtrar). O "verificado pela gestora" no `/verificar` fica para depois da última sessão do teste com pessoas.
 
 **Do Nader (B) para todos, 02/12, 23h. Foto do dia automática.** `.github/workflows/foto-do-dia.yml` publica a foto às 10h de Brasília, de segunda a sexta, só nos dias com preço em `scripts/precos-do-dia.json` (03 e 04/12, os valores do roteiro): indexador, ensaio, `--publicar`, commit da foto na main, `auditar-raiz` e, quando o valor fica final, o cache. Precisa do segredo `ADMIN_PRIVATE_KEY` no repositório (só o dono, o Murilo, cadastra). **Gabriel: não rode a foto do dia à mão em 03 e 04/12**, a não ser que o agendamento falhe (aba Actions). Nada publica entre 05 e 07/12.
 

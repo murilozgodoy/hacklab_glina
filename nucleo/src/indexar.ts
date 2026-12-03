@@ -8,6 +8,7 @@
 import { abiCadeados, abiCotaToken, abiValorCota } from "./abis";
 import type { OpcoesAnomalias } from "./anomalias";
 import { montarCache } from "./cache";
+import { lerAprovacoes } from "./aprovacao-rede";
 import { lerImpressoes } from "./cadeados-rede";
 import { ErroDeLeitura, juntarEventos, lerEventos, type ClienteLeitura, type LeituraDeEventos, type OpcoesLeitura } from "./eventos";
 import { normalizarEndereco } from "./movimentos";
@@ -193,6 +194,12 @@ export type EntradaDoIndexador = {
    * bloco dos saldos. Passar `{}` pula essa leitura (rede sem o contrato ValorCota).
    */
   valores?: Cache["valores"];
+  /**
+   * Aprovação de cada cadeado pela gestora (ADR 0028), por impressão. Sem este campo e com
+   * `contratos.aprovacao`, o indexador lê a AprovacaoGestora no mesmo bloco dos saldos.
+   * Sem `contratos.aprovacao`, o cache sai sem `aprovada` (como antes).
+   */
+  aprovacoes?: Readonly<Record<string, boolean>>;
   tentativasRecusadas?: readonly TentativaRecusada[];
   opcoesLeitura?: OpcoesLeitura;
   opcoesAnomalias?: OpcoesAnomalias;
@@ -288,6 +295,14 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
   // (Carteira com cotas e sem evento lido não existe aqui: a conferência do total de cotas, abaixo, acusa.)
   const impressoes = e.impressoes ?? (semBlocos ? {} : await lerImpressoes(e.cliente, e.contratos.cadeados, comHistorico, bloco));
   const valores = e.valores ?? (semBlocos ? {} : await lerValores(e.cliente, e.contratos.valorCota, bloco));
+  const comCadeado = Object.values(impressoes).filter((i): i is string => i !== null);
+  const aprovacoes =
+    e.aprovacoes ??
+    (e.contratos.aprovacao === undefined
+      ? undefined
+      : semBlocos
+        ? {}
+        : await lerAprovacoes(e.cliente, e.contratos.aprovacao, comCadeado, bloco));
   // Histórico do valor da cota (seção 6.2, `historicoValor`): só quando o valor vem do contrato. Continua
   // do cache anterior se ele já tinha o histórico; senão, lê desde o bloco inicial. Tem de fechar com o
   // valor atual de cada foto, lido acima no mesmo bloco; se não fechar, não há cache.
@@ -339,6 +354,7 @@ export async function indexar(e: EntradaDoIndexador): Promise<Cache> {
     eventos,
     saldosOnChain,
     impressoes,
+    ...(aprovacoes !== undefined ? { aprovacoes } : {}),
     valores,
     ...(historicoValor ? { historicoValor } : {}),
     // Quem pode mexer nas cotas: o estado do cache anterior mais os papéis concedidos e revogados desde então.

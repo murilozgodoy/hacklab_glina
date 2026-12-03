@@ -9,7 +9,9 @@
 // - folhas em ordem crescente de impressão, como número inteiro;
 // - mais de 256 cadeados não cabe: o snapshot recusa e avisa;
 // - carteira bloqueada NÃO entra. É para combinar com a tela /cota, que não oferece o comprovante
-//   a carteira bloqueada: se ela estivesse na foto, daria para gerar o comprovante por fora.
+//   a carteira bloqueada: se ela estivesse na foto, daria para gerar o comprovante por fora;
+// - quando o cache conhece a AprovacaoGestora (ADR 0028), cadeado não aprovado ou revogado pela
+//   gestora NÃO entra. Assim, comprovante aceito também quer dizer "cliente verificado pela gestora".
 import { MAX_FOLHAS } from "./constantes";
 import { converterBRLparaCotas } from "./conversao";
 import { GRUPO_MINIMO_DE_ANONIMATO, campoParaHex, grupoDeAnonimato, hexParaCampo, raizDaFoto, validarFoto } from "./foto";
@@ -22,6 +24,8 @@ export type MotivoForaDaFoto =
   | "SEM_CADEADO"
   | "SALDO_ZERO"
   | "BLOQUEADA"
+  /** Cadeado que a gestora não aprovou, ou revogou (ADR 0028). */
+  | "NAO_APROVADA"
   /** O contrato não deixa registrar, mas a foto se defende de novo: uma linha ruim não derruba as outras. */
   | "IMPRESSAO_INVALIDA"
   | "IMPRESSAO_REPETIDA"
@@ -34,7 +38,7 @@ export type EntradaDaFoto = {
   /** Dia em Brasília do bloco da foto (ver `diaEmBrasilia`). */
   dataISO: string;
   /** Saldo em unidades mínimas e impressão do cadeado em hexadecimal (`null`: sem cadeado). */
-  carteiras: Readonly<Record<string, { saldo: bigint; impressao: string | null; bloqueada?: boolean }>>;
+  carteiras: Readonly<Record<string, { saldo: bigint; impressao: string | null; bloqueada?: boolean; /** false: fora da foto (ADR 0028). */ aprovada?: boolean }>>;
 };
 
 export type FotoMontada = {
@@ -76,6 +80,10 @@ export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
     }
     if (c.bloqueada === true) {
       fora.push({ carteira, motivo: "BLOQUEADA" });
+      continue;
+    }
+    if (c.aprovada === false) {
+      fora.push({ carteira, motivo: "NAO_APROVADA" });
       continue;
     }
     const impressao = hexParaCampo(c.impressao.toLowerCase());
@@ -120,7 +128,7 @@ export async function montarFoto(entrada: EntradaDaFoto): Promise<FotoMontada> {
  * histórico: não se publica foto de dado que não bate.
  */
 export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; dataISO: string }): Promise<FotoMontada> {
-  const carteiras: Record<string, { saldo: bigint; impressao: string | null; bloqueada: boolean }> = {};
+  const carteiras: Record<string, { saldo: bigint; impressao: string | null; bloqueada: boolean; aprovada?: boolean }> = {};
   for (const [carteira, c] of Object.entries(cache.carteiras)) {
     // Vale para QUALQUER carteira, com ou sem cadeado: num contrato de verdade, saldo que não bate
     // com o histórico quer dizer evento faltando ou sobrando, e o que falta pode ser de outra
@@ -128,7 +136,7 @@ export async function fotoDoCache(cache: Cache, onde: { snapshotId: number; data
     if (!c.consistente) {
       throw new ErroSnapshot("SALDO_DIVERGENTE", `carteira ${carteira}: contrato ${c.saldoOnChain}, histórico ${c.saldoReconstruido}`);
     }
-    carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao, bloqueada: c.bloqueada };
+    carteiras[carteira] = { saldo: BigInt(c.saldoOnChain), impressao: c.impressao, bloqueada: c.bloqueada, ...(c.aprovada !== undefined ? { aprovada: c.aprovada } : {}) };
   }
   return montarFoto({ snapshotId: onde.snapshotId, bloco: cache.blocoFinal, dataISO: onde.dataISO, carteiras });
 }

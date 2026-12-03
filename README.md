@@ -176,6 +176,12 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 
 **De reais para cotas.** O mínimo em cotas sai do preço da cota e do câmbio publicados pela gestora para a data da foto, com aritmética inteira e arredondando para cima. Quem confere recalcula o mínimo sozinho; o pedido guarda a versão do preço, para uma correção posterior não derrubar um comprovante honesto.
 
+**A gestora aprova os cadeados (ADR 0028).** O cliente faz o cadastro na gestora, fora da blockchain. O celular dele gera o segredo e mostra só o cadeado (a impressão); a gestora aprova esse cadeado no contrato `AprovacaoGestora`. A foto do dia só inclui cadeados aprovados e não revogados. Por isso, um comprovante aceito também quer dizer "cliente verificado pela gestora", sem nome, CPF ou documento na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
+
+**Modelo de confiança.** A gestora sabe qual cadeado é de qual cliente, mas não sabe quando, para quem nem para quê ele gera um comprovante: o comprovante é feito no aparelho dele e não passa por ela. Ela pode tirar um cliente das próximas fotos (revogando), e isso fica público. Ela já era de confiança para publicar a raiz e o preço; a aprovação torna explícito e auditável quem ela pôs na foto.
+
+**Troca de cadeado.** Serve para celular perdido ou segredo vazado, não para "renovar" a chave por prazo: a criptografia não se desgasta com o uso. A gestora revoga o cadeado antigo, o cliente registra um novo e a gestora aprova o novo. Revogado não volta: a partir da foto seguinte, o segredo antigo não gera comprovante aceito. Comando: `npm run gestora -w scripts -- revogar <impressao> <MOTIVO>` (sem `--enviar`, só ensaio).
+
 **Por que não uma carta da gestora?** O comprovante não depende de a gestora estar disponível; a gestora não fica sabendo quem pediu, para quem, nem para quê; e qualquer pessoa confere contra o registro público.
 
 **O que este comprovante não mostra**
@@ -194,6 +200,8 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 - **O comprovante não é ligado à pessoa.** Quem tem o segredo pode gerar um comprovante para o pedido feito a outra pessoa.
 - **A repetição só é percebida no navegador de quem conferiu,** e só dentro do mesmo pedido.
 - **Vale para a data da foto,** não para agora. Carteira bloqueada não entra na foto.
+- **A gestora pode excluir alguém da foto.** Revogar um cadeado é público e não apaga fotos antigas, mas depende de a gestora agir de boa-fé, como já dependia a publicação da raiz.
+- **Risco quântico (próximo passo).** A prova usa a curva BN254, que um computador quântico grande o bastante quebraria, permitindo forjar provas no futuro. A saída é trocar o sistema de prova por um pós-quântico (baseado em hash, como os STARKs) quando houver ferramenta madura no Noir. Numa demo em rede de teste, não se aplica hoje.
 
 A ideia de compromisso de identidade, árvore de Merkle e marca de repetição segue o padrão do [Semaphore](https://semaphore.pse.dev/). Não é inédita no mundo; o que este projeto faz é levá-la a cotas tokenizadas e ao investidor comum.
 

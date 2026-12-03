@@ -4,6 +4,7 @@
 //   contracts/out/CotaToken.sol/CotaToken.json
 //   contracts/out/Cadeados.sol/Cadeados.json
 //   contracts/out/ValorCota.sol/ValorCota.json
+//   contracts/out/AprovacaoGestora.sol/AprovacaoGestora.json (ADR 0028)
 // Escreve:
 //   nucleo/src/abis.ts   abiCotaToken, abiCadeados, abiValorCota (ABI inteira, `as const`) e seletoresDeErro
 //
@@ -22,6 +23,7 @@ const CONTRATOS = [
   { nome: "CotaToken", chave: "cotaToken" },
   { nome: "Cadeados", chave: "cadeados" },
   { nome: "ValorCota", chave: "valorCota" },
+  { nome: "AprovacaoGestora", chave: "aprovacao" },
 ] as const;
 
 // Ordem fixa das chaves, para a saída não depender da ordem em que o compilador as escreve.
@@ -85,7 +87,7 @@ let saida =
   `// Para atualizar: cd contracts && forge build, depois npm run gerar-abis -w scripts\n` +
   `// nucleo/test/abis.test.ts falha se este arquivo divergir dos contratos compilados ou da seção 6.1 do CLAUDE.md.\n` +
   `//\n` +
-  `// ABIs inteiras dos três contratos (funções, eventos e erros), com \`as const\` para o viem inferir os tipos.\n` +
+  `// ABIs inteiras dos contratos (funções, eventos e erros), com \`as const\` para o viem inferir os tipos.\n` +
   `// Dado puro: sem imports e sem APIs do Node. Uso: import { abiCadeados } from "@hacklab/nucleo/abis";\n`;
 
 for (const { nome, abi } of contratos) {

@@ -103,6 +103,12 @@ async function principal(): Promise<void> {
   if (cache.rede.chainId !== chainId || cache.contratos.cadeados.toLowerCase() !== cadeados) {
     throw new Error("o cache é de outra rede ou de outro contrato Cadeados: rode o indexador com este .env");
   }
+  // AprovacaoGestora (ADR 0028): com APROVACAO_ADDRESS no .env, a foto só pode sair de um cache que
+  // leu esse contrato; senão entrariam cadeados que a gestora não aprovou ou revogou.
+  const aprovacaoDoAmbiente = process.env["APROVACAO_ADDRESS"]?.trim().toLowerCase();
+  if (aprovacaoDoAmbiente && cache.contratos.aprovacao?.toLowerCase() !== aprovacaoDoAmbiente) {
+    throw new Error("o .env tem APROVACAO_ADDRESS e o cache não leu esse contrato: rode o indexador com este .env");
+  }
   for (const [nome, doCache] of [["COTA_TOKEN_ADDRESS", cache.contratos.cotaToken], ["VALOR_COTA_ADDRESS", cache.contratos.valorCota]] as const) {
     const doAmbiente = process.env[nome]?.trim().toLowerCase();
     if (doAmbiente && doAmbiente !== doCache.toLowerCase()) {
