@@ -224,7 +224,7 @@ Quem já usa um assistente de IA pode ligar o extrato a ele e perguntar com as p
 
 **Para ver sem conta nenhuma:** abra `/pt/assistente` e toque numa pergunta pronta. A página mostra o que o assistente recebe.
 
-**Para ligar a um assistente:** adicione um conector personalizado com o endereço `<endereço do site>/api/mcp` (para respostas em inglês ou espanhol, `?idioma=en` ou `?idioma=es`), sem login. Isso exige uma conta no serviço do assistente, que é de terceiros. No Claude Code: `claude mcp add --transport http extrato-cotas <endereço do site>/api/mcp`.
+**Para ligar a um assistente:** adicione um conector personalizado, sem login, com o endereço `https://hacklab-glina.vercel.app/api/mcp?cartao=1` (em inglês ou espanhol, acrescente `&idioma=en` ou `&idioma=es`). Com `?cartao=1`, o extrato aparece como um cartão dentro da conversa, nos assistentes que mostram cartões; sem ele, só em texto. A página `/assistente` mostra os dois endereços. Isso exige uma conta no serviço do assistente, que é de terceiros. No Claude Code: `claude mcp add --transport http extrato-cotas <endereço do site>/api/mcp`.
 
 O conector segue o padrão aberto MCP (Model Context Protocol), não guarda estado e só lê. São oito ferramentas:
 

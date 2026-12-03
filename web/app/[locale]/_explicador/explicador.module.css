@@ -414,8 +414,17 @@
   pointer-events: none;
 }
 .flutuante[data-compacto] {
-  gap: 0;
-  padding: var(--e2);
+  gap: var(--e2);
+  padding: var(--e2) var(--e4) var(--e2) var(--e2);
+}
+/* "MCP" ao lado do ícone, só no modo compacto. */
+.flutuanteSigla {
+  display: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.flutuante[data-compacto] .flutuanteSigla {
+  display: inline;
 }
 .flutuante[data-compacto] .flutuanteTexto {
   display: none;

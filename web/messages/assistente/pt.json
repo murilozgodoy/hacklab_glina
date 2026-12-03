@@ -268,6 +268,8 @@
         "3": "Pergunte, por exemplo: “mostre o extrato da {nome}”.",
         "endereco": "Endereço para colar no assistente",
         "copiar": "Copiar o endereço",
+        "cartao": "Neste endereço, o extrato aparece como um cartão dentro da conversa, nos assistentes que mostram cartões. Nos outros, vem em texto.",
+        "semCartao": "Se o cartão não aparecer ou o assistente parar de responder em texto, use este endereço, sem o cartão:",
         "conta": "Isso exige uma conta no serviço do assistente, que é de outra empresa, sem ligação com este site. Testamos com o Claude, da Anthropic."
       },
       "naoFaz": {

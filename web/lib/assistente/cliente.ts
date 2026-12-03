@@ -31,6 +31,15 @@ export function caminhoDoConector(idioma: Idioma): string {
   return idioma === "pt" ? "/api/mcp" : `/api/mcp?idioma=${idioma}`;
 }
 
+/**
+ * O endereço que a página manda colar no assistente: o mesmo conector, com o cartão do extrato
+ * dentro da conversa (?cartao=1, ADR 0027; decisão do Gabriel, 02/12). O endereço sem cartão
+ * aparece logo abaixo, como reserva.
+ */
+export function caminhoParaColar(idioma: Idioma): string {
+  return `${caminhoDoConector(idioma)}${idioma === "pt" ? "?" : "&"}cartao=1`;
+}
+
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const opcional = (x: unknown, tipo: "string" | "boolean") => x === undefined || typeof x === tipo;
 

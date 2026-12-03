@@ -34,6 +34,14 @@ export async function generateMetadata({
   return {
     title: { default: t("marca"), template: `%s · ${t("marca")}` },
     description: t("descricao"),
+    // Favicon: o símbolo preto da home, só em preto (SVG e .ico para navegador antigo).
+    icons: {
+      icon: [
+        { url: "/marca/favicon.svg", type: "image/svg+xml" },
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      ],
+      apple: "/marca/apple-icon.png",
+    },
     // Prévia de link padrão (WhatsApp, e-mail), com o aviso de dados fictícios (lib/metadados.ts).
     openGraph: await previaDoSite(locale),
     formatDetection: { telephone: false, address: false, email: false },
