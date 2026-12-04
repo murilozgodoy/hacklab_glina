@@ -1,6 +1,6 @@
 # ADR 0027: Conector para assistentes de IA (MCP), opcional, só de leitura
 
-- **Situação:** Aplicada. O Gabriel juntou o PR 80 na main em 02/12, 21h38, antes do teste com pessoas (o pedido do Murilo é não mudar as telas entre a primeira e a última sessão de quinta). O Murilo e o Nader foram avisados e podem pedir para desfazer. Divulgar na página do projeto e no vídeo continua dependendo do ensaio das 10 conversas e da resposta da organização (mentoria de 03/12, 19h)
+- **Situação:** Aplicada. Na main desde 02/12 (PR 80)
 - **Data:** 02/12/2026
 - **Quem:** Gabriel (A)
 - **No CLAUDE.md:** seções 4.10, 4.11, 5.3, 11 (limitações), 12 e 13
@@ -73,7 +73,6 @@ A ferramenta `consultar_extrato` pode vir com um cartão (extensão MCP Apps): u
 - **Perguntas prontas (prompts do MCP):** cinco pontos de partida para quem não sabe o que perguntar ("Ver o extrato de uma conta de exemplo", "Ela pagou por essas cotas?", "Pedir a alguém que comprove um patrimônio", "Recebi um pedido de comprovação", "Como conferir tudo sozinho"), no idioma do endereço. Nenhuma recebe argumento; a do pedido recebido pede ao assistente para não repetir telefone nem e-mail. Não confirmado se o Claude as mostra para conector personalizado; se não mostrar, nada quebra.
 - **Botão flutuante na página inicial** ("Pergunte ao seu assistente · No Claude ou em outro assistente de IA"), que leva à `/assistente`. No alto da página mostra o texto; ao rolar, fica só o ícone no canto; some no rodapé.
 - **Ícone desenhado por nós, não o logo do Claude.** O Gabriel pediu o logo; as diretrizes de marca da Anthropic (https://www.anthropic.com/legal/trademark-guidelines, lidas em 02/12) dizem que as marcas, inclusive os logos, só podem ser usadas "as specifically permitted by us and only in materials we approve beforehand", e o pedido de permissão é por e-mail para quem já tem relação comercial. Sem aprovação, fica o ícone próprio, e o nome aparece só no texto, para dizer com o que funciona. Se a Anthropic aprovar, a troca é num arquivo só (`BotaoAssistente.tsx`).
-- A página inicial e a `/pedir` estão entre as telas que o Murilo pediu para não mudar entre a primeira e a última sessão do teste com pessoas (03/12). O PR 80 entrou na main na noite anterior, antes das sessões.
 
 ## Endereço com o cartão como principal e "MCP" no botão (02/12, 21h46)
 Decisão do Gabriel, depois de o cartão aparecer no Claude pela web: a página `/assistente` manda colar o endereço com o cartão (`/api/mcp?cartao=1`) e mostra o endereço sem o cartão como reserva, para quando o cartão não aparecer ou o assistente parar de responder em texto. O conector padrão (sem `?cartao=1`) continua só texto. O botão flutuante da inicial passa a dizer "Conector MCP" (ao rolar, o ícone e "MCP"): exceção, decidida por ele, à regra de não mostrar o nome técnico fora de "Como isso funciona?".
