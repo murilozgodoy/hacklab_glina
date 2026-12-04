@@ -1,6 +1,6 @@
 # ADR 0024: Parâmetros de criptografia (CRS) servidos pelo próprio site
 
-- **Situação:** Aceita. O Nader decidiu pelo time em 30/11, inclusive a questão da licença
+- **Situação:** Aceita
 - **Data:** 30/11/2026
 - **Quem:** Nader (B)
 - **No CLAUDE.md:** seções 5.2 (Site), 8 (item 9), 11 e 12

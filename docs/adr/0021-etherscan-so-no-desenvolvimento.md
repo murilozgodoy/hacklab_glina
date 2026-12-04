@@ -1,6 +1,6 @@
 # ADR 0021: Etherscan só no desenvolvimento, nunca como fonte de dados da demo
 
-- **Situação:** Proposta
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** Gabriel
 - **No CLAUDE.md:** seções 2.7, 5.2 (Indexador) e 11

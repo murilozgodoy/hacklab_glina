@@ -1,6 +1,6 @@
 # ADR 0004: Posse provada pelo cadeado, com código de pedido e nullifier
 
-- **Situação:** Aceita (o código numérico do motivo ainda é proposta)
+- **Situação:** Aceita
 - **Data:** 30/11/2026
 - **Quem:** time
 - **No CLAUDE.md:** seções 4.4, 6.3 e 11

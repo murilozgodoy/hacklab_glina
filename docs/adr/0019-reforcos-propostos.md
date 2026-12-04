@@ -1,6 +1,6 @@
 # ADR 0019: Reforços propostos (seção 4.8)
 
-- **Situação:** Parte proposta, parte aberta
+- **Situação:** Três reforços feitos (leitura em duas camadas, conferência à vista e o antes e depois no roteiro do teste com pessoas); a certidão da cota não foi feita
 - **Data:** 30/11/2026
 - **Quem:** Murilo
 - **No CLAUDE.md:** seção 4.8

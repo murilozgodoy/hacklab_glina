@@ -119,7 +119,7 @@ Números medidos até 04/12/2026. Nenhum é estimativa.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; o comprovante é gerado com a rede desligada.
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria refez a raiz publicada das três fotos do dia: 28 de 28 linhas iguais em cada uma.
 - Desempenho num notebook: gerar o comprovante leva de 1 a 2 segundos; ele tem 14.656 bytes.
-- Teste com pessoas: uma sessão, com um especialista, um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo, usou a demo, entendeu como ela funciona e deixou recomendações para uma versão de produto. O teste com 5 pessoas leigas, com roteiro no repositório, não foi feito.
+- Teste com pessoas: uma sessão, com um especialista, um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo, usou a demo e entendeu como ela funciona. Recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave; a aprovação dos cadeados pela gestora e a troca de cadeado vão nessa direção. O teste com 5 pessoas leigas, com roteiro no repositório, não foi feito.
 
 LIMITAÇÕES
 
@@ -174,11 +174,19 @@ Usamos IA no desenvolvimento. No site, nenhuma IA escreve frase nem calcula núm
 FERRAMENTAS
 - Claude Code e Claude (claude.ai), da Anthropic, usados pelos três integrantes.
 
+COMO TRABALHAMOS COM A IA
+A IA escreveu código, testes e documentação sob a nossa direção, e revisou o trabalho como auditora. As ideias, as decisões e a palavra final são nossas. Discordamos dela muitas vezes. Exemplos:
+- Chatbot. A IA tende a propor um chatbot dentro do site. Recusamos, porque uma IA que escreve números pode inventar. No lugar, fizemos um conector aberto, que entrega as frases já testadas ao assistente que a pessoa escolher.
+- Servidor de repasse. Um serviço para levar o pedido e o comprovante chegou a ser feito e foi retirado no mesmo dia: sem servidor, a promessa de privacidade fica literal.
+- Menos é mais. Deixamos de fora a certidão da cota e o verificador on-chain, para a base ficar bem feita.
+- Telas. O extrato e a consulta foram redesenhados depois de o time usar a demo como um investidor usaria.
+
 PARA QUE USAMOS
 - Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do projeto (o arquivo CLAUDE.md do repositório).
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Os testes vêm antes da implementação.
 - Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. A revisão do circuito não achou como comprovar o que não é verdade, e as duas lacunas de teste que apontou foram fechadas.
 - Rascunhar os textos desta página e do README.
+- Produzir o vídeo, a partir do roteiro e do planejamento feitos pelo time, e refinado com o retorno de quem viu a demo.
 - Traduzir o site para inglês e espanhol, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas).
 
 O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS

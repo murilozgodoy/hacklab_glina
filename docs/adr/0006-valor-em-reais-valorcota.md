@@ -1,6 +1,6 @@
 # ADR 0006: Valor em reais pelo contrato ValorCota
 
-- **Situação:** Aceita (a versaoValor no pedido ainda é proposta)
+- **Situação:** Aceita
 - **Data:** 30/11/2026
 - **Quem:** time; versaoValor proposta pelo Murilo
 - **No CLAUDE.md:** seções 4.5 e 6.3

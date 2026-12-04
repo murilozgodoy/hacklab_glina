@@ -1,6 +1,6 @@
 # ADR 0012: Sem servidor próprio para pedidos e comprovantes
 
-- **Situação:** Proposta
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** Murilo
 - **No CLAUDE.md:** seção 4.6

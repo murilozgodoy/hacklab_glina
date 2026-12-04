@@ -1,6 +1,6 @@
 # ADR 0011: COOP/COEP só em /provar e /verificar, com carregamento completo da página
 
-- **Situação:** Decidida pelo Nader, falta o ok do time
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** Nader
 - **No CLAUDE.md:** seção 5.2 (Site)

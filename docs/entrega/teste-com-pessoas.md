@@ -285,7 +285,9 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 | Pessoas que testaram | 1, especialista em blockchain. Não é o público leigo para quem a página foi feita |
 | Conseguiu usar a demo | 1 de 1 |
 | Entendeu como a página funciona | 1 de 1 |
-| Avaliação dele | Achou a ideia interessante e no caminho certo, e deixou recomendações para o caso de o projeto virar produto |
+| Avaliação dele | Achou a ideia interessante e no caminho certo |
+| Recomendações, para o caso de virar produto | (1) Ligar a identidade do cliente (CPF) à carteira, para ninguém se passar por outra pessoa. (2) Trocar a chave de tempos em tempos |
+| O que o projeto tem sobre isso | (1) A gestora aprova cada cadeado depois do cadastro do cliente, no contrato `AprovacaoGestora`; o CPF fica com a gestora e não vai para a blockchain (ADR 0028). (2) O cadeado pode ser trocado, e o antigo é revogado sem volta. A troca por prazo e o fluxo na tela não foram feitos (README, "Próximos passos") |
 
 **O que não foi feito.** As 5 sessões com pessoas leigas, de mais de 50 anos, descritas neste roteiro, com tarefas cronometradas e ficha. Também mostramos a demo a alguns amigos, de modo informal, sem roteiro e sem medição; por isso essas conversas não entram como teste.
 

@@ -1,6 +1,6 @@
 # ADR 0015: Leitura de eventos, com só confirmados e tentativas recusadas vindas do setup
 
-- **Situação:** Proposta
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** time
 - **No CLAUDE.md:** seções 3.2 e 5.2 (Indexador)

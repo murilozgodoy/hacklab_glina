@@ -1075,7 +1075,7 @@ A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três f
 
 **Roteiros de navegador contra a demo (04/12),** num navegador sem janela, lendo a Sepolia: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Na página do assistente, 52 de 53: a conferência que falhou (o endereço do conector em espanhol) passou 3 de 3 ao ser repetida.
 
-**Teste com pessoas.** Foi feita uma sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
+**Teste com pessoas.** Foi feita uma sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. Recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave de tempos em tempos (ver ADR 0028). O teste com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
 
 **Limitações.** As do comprovante e as do extrato estão na seção 11 e no README.
 

@@ -1,6 +1,6 @@
 # ADR 0017: Estrutura do monorepo e versões fixadas
 
-- **Situação:** Aceita (o Next.js no lugar de Vite + React era proposta e foi implementado)
+- **Situação:** Aceita
 - **Data:** 30/11/2026
 - **Quem:** Nader
 - **No CLAUDE.md:** seções 5.0, 5.3 e 13

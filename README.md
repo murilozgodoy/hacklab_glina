@@ -40,7 +40,7 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Fotos do dia publicadas | 01/12 (com preço corrigido), 02/12 e 04/12; auditoria aprovada nas três, 28 de 28 linhas |
 | Testes automatizados (04/12) | contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268 no Linux; site 502 passam e 13 ficam pulados |
 | Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
-| Teste com pessoas | 1 sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas, com roteiro em `docs/entrega/teste-com-pessoas.md`, não foi feito |
+| Teste com pessoas | 1 sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. Recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave de tempos em tempos. O teste com 5 pessoas leigas, com roteiro em `docs/entrega/teste-com-pessoas.md`, não foi feito |
 
 **In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
 
@@ -377,7 +377,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 **A foto 1 na Sepolia (01/12).** A foto 1 foi publicada pelo roteiro `docs/entrega/rodar-na-sepolia.md`: bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados (ficaram fora 1 zerada, 5 sem cadeado e 1 bloqueada), 18 deles com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. O preço da foto foi publicado com um erro de propósito (US$ 10,02) e corrigido para US$ 10,20, com o motivo, para a demo mostrar uma correção; o cache traz as duas versões em `historicoValor`. A auditoria, refeita só lendo a rede em outra máquina, aprovou: a raiz recalculada é a publicada e 28 de 28 linhas são iguais às refeitas a partir dos saldos e dos cadeados.
 
-**O que ainda não foi testado:** as telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com 5 pessoas leigas, planejado em `docs/entrega/teste-com-pessoas.md`, não foi feito: houve uma sessão, com um especialista (seção 9 desse arquivo).
+**Fora dos testes automáticos:** o time abriu e usou a demo em celular; os tempos de gerar e de conferir o comprovante não foram medidos em celular. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com 5 pessoas leigas, planejado em `docs/entrega/teste-com-pessoas.md`, não foi feito: houve uma sessão, com um especialista (seção 9 desse arquivo).
 
 ## Limitações do extrato e da foto
 
@@ -457,10 +457,21 @@ No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o buil
 
 O time usou o Claude Code (Anthropic) no desenvolvimento. No site, nenhuma IA gera texto nem calcula números: as frases vêm de modelos fixos e testados. Há um conector opcional (protocolo MCP, código nosso) que entrega essas mesmas frases ao assistente de IA que o usuário escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta do usuário, fora do que entregamos.
 
+**Quem decide é o time.** A IA escreveu código, testes e documentação sob a nossa direção, e revisou o trabalho como auditora. As ideias, as decisões e a palavra final são nossas, e cada decisão tem um registro em [`docs/adr/`](docs/adr/README.md). Discordamos da IA muitas vezes. Alguns exemplos:
+
+- **Chatbot.** A IA tende a propor um chatbot dentro do site. Recusamos: uma IA que escreve números pode inventar (ADR 0016). No lugar, fizemos um conector aberto (MCP), que entrega as frases já testadas ao assistente que a pessoa escolher (ADR 0027).
+- **Servidor de repasse.** Um serviço para levar o pedido e o comprovante chegou a ser feito e foi retirado no mesmo dia: sem servidor, a promessa de privacidade fica literal (ADR 0012).
+- **Menos é mais.** Deixamos de fora a certidão da cota e o verificador on-chain, para a base ficar bem feita (ADR 0019).
+- **Telas.** O extrato e a consulta foram redesenhados depois de o time usar a demo como um investidor usaria.
+
+O que a IA fez, por parte:
+
+
 - **Conector para assistentes e página `/assistente` (Gabriel):** código e testes escritos com o Claude Code, com os testes antes do código, em sessões paralelas coordenadas por uma sessão principal. A sessão principal leu o trecho que corta o contato do link do pedido e conferiu o build de produção antes de gravar.
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; todos foram corrigidos, com teste: 9 no mesmo dia e os 2 restantes (a leitura da lista de carteiras cadastradas e dois testes fracos) logo depois. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
+- **Vídeo:** produzido com apoio de ferramentas de IA, a partir do roteiro e do planejamento feitos pelo time (`docs/entrega/roteiro-do-video.md`), e refinado com o retorno de quem viu a demo.
 - **Traduções (Nader e Murilo):** os catálogos em inglês e espanhol do site e os resumos em inglês e espanhol no topo deste README foram gerados com o Claude a partir do texto em português, seguindo o glossário do projeto (`CLAUDE.md`, seção 4.9). Nos catálogos, um teste confere que os três idiomas têm as mesmas chaves e os mesmos parâmetros; a revisão de uma pessoa do time ainda falta.
 
 ## Fontes
