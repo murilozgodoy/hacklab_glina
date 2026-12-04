@@ -7,7 +7,7 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 - Mostrar a solução, não o rosto.
 - A demo roda de verdade, no link público, com os dados da Sepolia. Nada de slide no lugar da tela.
 - Nenhuma palavra técnica até 2:15: nada de "prova", "ZK", "hash", "token", "wallet", "Merkle", "circuito".
-- Só números reais. Onde ainda não há número, o roteiro deixa um `[PENDENTE]`, e o vídeo **não sai** com ele.
+- Só números reais. Onde não há número medido, o vídeo não cita número.
 - Publicar como **não listado** no YouTube; nunca privado.
 
 ## Os fatos que o vídeo usa (conferidos em 01/12 na Sepolia)
@@ -22,10 +22,9 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 | Grupo de quem tem pelo menos R$ 60 mil | 18 cadeados | snapshot |
 | Grupo de quem tem mais de R$ 1 milhão | 9 cadeados | snapshot |
 | Tempo do comprovante | Gerar: cerca de 2 s. Conferir: cerca de 3 s. Medido num notebook, no Chromium, em 01/12 | sessão da `/cota` |
-| Tempo no celular | `[PENDENTE]`: medir no iPhone em `/pt/diagnostico`, depois da Vercel | Nader |
-| Teste com pessoas | `[PENDENTE]`: x de 5 entenderam o extrato; x de 5 geraram o comprovante sozinhas | teste de quarta e quinta |
-| Teste cronometrado | `[PENDENTE]`: quanto tempo cada pessoa levou para achar o saldo no explorador e na página | idem |
-| Nome do projeto | `[PENDENTE]`: não pode ser "Cota Clara" | time |
+| Tempo no celular | Não foi medido | — |
+| Teste com pessoas | Uma sessão, com um especialista (professor de ciência da computação que dá aula de blockchain): usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas não foi feito, então o vídeo não cita "x de 5" | `docs/entrega/teste-com-pessoas.md`, seção 9 |
+| Nome do projeto | VELO | time |
 
 ## Cenas
 
@@ -41,7 +40,6 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 ### 2. 0:20–0:35 · O registro que ninguém consegue ler
 - **Tela:** a emissão de 1.000 cotas da carteira "aportes" no Etherscan, com o `Transfer` e o `value` de seis zeros: https://sepolia.etherscan.io/tx/0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1. **Gravar à mão**, porque o Etherscan barra navegador automático com uma página anti-robô. Quadros de referência das outras cenas: em 01/12 na sessão da `/cota`, a 390 px.
 - **Fala:** "E quando ela tenta conferir as próprias cotas nesse registro público, é isto que encontra."
-- **Se o teste cronometrado já tiver número:** "Das 5 pessoas que testaram, `[PENDENTE]` acharam o saldo aqui em 2 minutos."
 
 ### 3. 0:35–1:40 · O extrato que ela entende
 - **Tela:** `/pt/cota`, botão da carteira "aportes".
@@ -85,7 +83,7 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 ### 6. 2:35–2:50 · Números e fecho
 - **Tela:** um quadro com os números, e depois o nome e o link.
 - **Fala:**
-  > "`[PENDENTE: x]` de 5 pessoas acima de 50 anos entenderam o extrato; `[PENDENTE: x]` de 5 geraram o comprovante sozinhas. Transparência que o investidor entende, privacidade que ele controla. `[NOME]`, demonstração em rede de teste, com dados fictícios."
+  > "Transparência que o investidor entende, privacidade que ele controla. VELO, demonstração em rede de teste, com dados fictícios."
 - **Legenda fixa no fim:** o link da demo e o do repositório.
 
 ## Sugestões
@@ -101,7 +99,6 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
 | --- | --- | --- |
 | Para quê | Ter link no campo do vídeo e garantir o selo "Projeto enviado" cedo | A nota de Apresentação |
 | Gravação | Só a tela do notebook, numa tomada, com a fala lida | Tela do celular onde fizer sentido; cada um grava a parte que construiu (seção 5.1) |
-| Números pendentes | A frase sai sem eles: corta-se a cena 6 até "sozinhas" | Os números reais do teste com pessoas |
 | Legendas | As automáticas do YouTube, revistas | Revistas por inteiro |
 
 ## Antes de gravar (checklist)

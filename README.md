@@ -40,7 +40,7 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Fotos do dia publicadas | 01/12 (com preço corrigido), 02/12 e 04/12; auditoria aprovada nas três, 28 de 28 linhas |
 | Testes automatizados (04/12) | contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268 no Linux; site 502 passam e 13 ficam pulados |
 | Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
-| Teste com pessoas | em andamento; o resultado entra aqui até 04/12 |
+| Teste com pessoas | 1 sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas, com roteiro em `docs/entrega/teste-com-pessoas.md`, não foi feito |
 
 **In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
 
@@ -377,7 +377,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 
 **A foto 1 na Sepolia (01/12).** A foto 1 foi publicada pelo roteiro `docs/entrega/rodar-na-sepolia.md`: bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados (ficaram fora 1 zerada, 5 sem cadeado e 1 bloqueada), 18 deles com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. O preço da foto foi publicado com um erro de propósito (US$ 10,02) e corrigido para US$ 10,20, com o motivo, para a demo mostrar uma correção; o cache traz as duas versões em `historicoValor`. A auditoria, refeita só lendo a rede em outra máquina, aprovou: a raiz recalculada é a publicada e 28 de 28 linhas são iguais às refeitas a partir dos saldos e dos cadeados.
 
-**O que ainda não foi testado:** as telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com pessoas ainda não foi feito.
+**O que ainda não foi testado:** as telas não foram abertas no Safari do iPhone nem num Android. O link longo do comprovante não foi enviado por WhatsApp nem por e-mail. O teste com 5 pessoas leigas, planejado em `docs/entrega/teste-com-pessoas.md`, não foi feito: houve uma sessão, com um especialista (seção 9 desse arquivo).
 
 ## Limitações do extrato e da foto
 
