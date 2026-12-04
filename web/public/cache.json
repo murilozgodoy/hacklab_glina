@@ -10,8 +10,8 @@
     "valorCota": "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004"
   },
   "blocoInicial": 12249860,
-  "blocoFinal": 12259982,
-  "geradoEm": "2026-12-03T00:59:22Z",
+  "blocoFinal": 12270453,
+  "geradoEm": "2026-12-04T16:18:35Z",
   "decimals": 6,
   "eventos": [
     {
@@ -1345,6 +1345,13 @@
       "precoCotaUSD6": "10230000",
       "cambioBRLporUSD6": "5020000",
       "corrigido": false
+    },
+    "3": {
+      "versao": 1,
+      "dataISO": "2026-12-04",
+      "precoCotaUSD6": "10250000",
+      "cambioBRLporUSD6": "5010000",
+      "corrigido": false
     }
   },
   "tentativasRecusadas": [
@@ -1522,6 +1529,20 @@
       "logIndex": 550,
       "timestamp": 1796258400,
       "txHash": "0x209aa2398a13a66beee712977ce113ca8e6f3370227ed4260ecc5aa5ed02d3c3"
+    },
+    {
+      "id": "0x847d054882008a4e045fad65746837d59c729ec25c012318756499aeedbd2412:441",
+      "tipo": "PUBLICADO",
+      "snapshotId": 3,
+      "versao": 1,
+      "dataISO": "2026-12-04",
+      "precoCotaUSD6": "10250000",
+      "cambioBRLporUSD6": "5010000",
+      "motivo": null,
+      "bloco": 12270281,
+      "logIndex": 441,
+      "timestamp": 1796397720,
+      "txHash": "0x847d054882008a4e045fad65746837d59c729ec25c012318756499aeedbd2412"
     }
   ]
 }
