@@ -31,7 +31,7 @@ Legenda de confiança:
 ## 1. O projeto em 30 segundos
 
 - **Desafio D-5, "O que é a minha cota, afinal?".** Entregável oficial [Edital, Anexo I]: página "verifique sua cota" que lê saldo e eventos de um contrato em rede de teste a partir de uma carteira fictícia e monta uma linha do tempo em português simples, com link para a transação original e tratamento de dados ausentes ou inconsistentes.
-- **O produto é o extrato claro.** Cada frase da linha do tempo tem um selo que diz o que a blockchain prova e o que ela não prova. É isso que cumpre o enunciado e é isso que a Maria, de 55 anos, usa.
+- **O produto é o extrato claro.** Cada frase da linha do tempo tem um selo que diz o que a blockchain prova e o que ela não prova. É isso que cumpre o enunciado e é isso que a Maria usa.
 - **A continuação natural é o diferencial.** No fim do extrato, ela toca em **"Comprovar meu patrimônio sem mostrar meu extrato"** e prova, por exemplo, que tem pelo menos R$ 60 mil em cotas para alugar um imóvel, sem revelar carteira, saldo exato nem histórico. Por baixo é uma prova de conhecimento zero (ZK) gerada no navegador. **Nenhuma palavra técnica aparece na tela principal.**
 - **Três idiomas.** Português (padrão), inglês e espanhol. O português é feito por inteiro primeiro; inglês e espanhol são gerados no fim a partir do `pt.json` (seção 4.9).
 - **Não é inédito no mundo.** Exchanges provam reservas assim, e o Semaphore usa o mesmo mecanismo. O novo é levar isso a cotas tokenizadas e ao investidor comum. Não vender como invenção mundial.
@@ -242,7 +242,7 @@ Teste com pessoa citado nos recursos: "peça a uma pessoa que encontre uma movim
 
 ### 4.2 Regras de tela: esconder a matemática
 
-O D-5 é sobre clareza para quem tem 55 anos. Se a demo ficar técnica, a banca vai achar que fugimos do enunciado.
+O D-5 é sobre clareza para o investidor comum, que não conhece blockchain. Se a demo ficar técnica, a banca vai achar que fugimos do enunciado.
 
 1. **Nenhuma palavra técnica na tela principal.** Proibido: "zero-knowledge", "ZK", "Merkle", "prova", "hash", "nullifier", "circuito", "token", "wallet". Usar: "comprovante", "confirmado", "cotas".
 2. **Uma jornada só.** Ela entende o que tem (extrato com selos e valor em reais) e, no fim do extrato, encontra o botão "Comprovar meu patrimônio sem mostrar meu extrato". Escolhe o motivo e o valor mínimo em reais e recebe um link.
@@ -287,6 +287,7 @@ Os saldos são públicos. Se o comprovante usasse só a carteira, qualquer pesso
 - **Modelo de confiança:** a gestora sabe qual cadeado é de quem; não sabe quando, para quem nem para quê a Maria comprova. Ela pode tirar alguém das próximas fotos (revogando), e isso é público. Ela já era de confiança para publicar a raiz e o preço.
 - **Troca de cadeado (rotação):** só para celular perdido ou segredo vazado; nunca por prazo, porque a criptografia não se desgasta com o uso. A gestora revoga o antigo (`revogar(impressao, motivo)`, motivo em código curto, nunca dado pessoal), a Maria registra outro (`trocarCadeado`) e a gestora aprova o novo. Revogado não volta: a partir da foto seguinte, o segredo antigo não gera comprovante aceito.
 - **Por que contrato à parte:** mudar o `registrar` do `Cadeados` para só a gestora exigiria republicar o `Cadeados` e o `ValorCota` na véspera da entrega. Fica como próximo passo.
+- **Comprovar e travar (próximo passo, não construído):** usar as cotas como garantia de aluguel (Lei 8.245/1991, art. 37, IV: cessão fiduciária de quotas de fundo). O `CotaToken` só bloqueia a carteira inteira, sem quantidade nem prazo; travar parte das cotas pede contrato novo. A execução da garantia é fora da blockchain, pela administradora; a prova anônima serve à triagem, e a identidade aparece ao fechar a garantia. Registrado no README, seção "Próximos passos".
 - **Risco quântico (próximo passo):** a prova usa a curva BN254, que um computador quântico grande quebraria (provas forjadas no futuro). A saída é um sistema de prova pós-quântico, baseado em hash, quando houver ferramenta madura no Noir.
 
 ### 4.5 De reais para cotas
@@ -1193,7 +1194,7 @@ Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/e
 
 | Tempo | Cena | Fala |
 | --- | --- | --- |
-| 0:00–0:20 | Maria, 55 anos (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela." |
+| 0:00–0:20 | Maria (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela." |
 | 0:20–0:35 | Explorador cheio de códigos; resultado do teste cronometrado | "E quando ela tenta conferir as próprias cotas na blockchain, é isto que vê." |
 | 0:35–1:20 | Demo `/cota` | Extrato em português: "você tem 150 cotas, cerca de R$ X". Linha do tempo com os três selos; abrir um evento no explorador; um bloqueio; uma anomalia |
 | 1:20–2:05 | Botão "Comprovar meu patrimônio sem mostrar meu extrato" | A imobiliária pede: aluguel, pelo menos R$ 60 mil. Maria toca no botão e envia um link. A imobiliária vê "✓ Confirmado". Uma frase: "o mesmo serve para a entrada de um financiamento e, para quem se declara investidor qualificado, para mostrar mais de R$ 1 milhão". Trocar o idioma. Nenhuma palavra técnica até aqui |

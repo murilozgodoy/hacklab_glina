@@ -178,6 +178,8 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 
 **A gestora aprova os cadeados (ADR 0028).** O cliente faz o cadastro na gestora, fora da blockchain. O celular dele gera o segredo e mostra só o cadeado (a impressão); a gestora aprova esse cadeado no contrato `AprovacaoGestora`. A foto do dia só inclui cadeados aprovados e não revogados. Por isso, um comprovante aceito também quer dizer "cliente verificado pela gestora", sem nome, CPF ou documento na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
 
+**O que já está no ar e o que ainda não.** O contrato `AprovacaoGestora` está publicado e verificado na Sepolia desde 03/12 (`0x3f4da56d3af960c502501d4e8ee3bfc948598a52`), com os 30 cadeados do cache aprovados numa transação. As fotos 1 e 2 foram publicadas antes dele e não filtram por aprovação. O filtro vale a partir da primeira foto gerada com `APROVACAO_ADDRESS` configurado; a foto automática do dia ainda não tem essa variável. As telas ainda não mostram "verificado pela gestora".
+
 **Modelo de confiança.** A gestora sabe qual cadeado é de qual cliente, mas não sabe quando, para quem nem para quê ele gera um comprovante: o comprovante é feito no aparelho dele e não passa por ela. Ela pode tirar um cliente das próximas fotos (revogando), e isso fica público. Ela já era de confiança para publicar a raiz e o preço; a aprovação torna explícito e auditável quem ela pôs na foto.
 
 **Troca de cadeado.** Serve para celular perdido ou segredo vazado, não para "renovar" a chave por prazo: a criptografia não se desgasta com o uso. A gestora revoga o cadeado antigo, o cliente registra um novo e a gestora aprova o novo. Revogado não volta: a partir da foto seguinte, o segredo antigo não gera comprovante aceito. Comando: `npm run gestora -w scripts -- revogar <impressao> <MOTIVO>` (sem `--enviar`, só ensaio).
@@ -204,6 +206,21 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 - **Risco quântico (próximo passo).** A prova usa a curva BN254, que um computador quântico grande o bastante quebraria, permitindo forjar provas no futuro. A saída é trocar o sistema de prova por um pós-quântico (baseado em hash, como os STARKs) quando houver ferramenta madura no Noir. Numa demo em rede de teste, não se aplica hoje.
 
 A ideia de compromisso de identidade, árvore de Merkle e marca de repetição segue o padrão do [Semaphore](https://semaphore.pse.dev/). Não é inédita no mundo; o que este projeto faz é levá-la a cotas tokenizadas e ao investidor comum.
+
+## Próximos passos (ainda não construídos)
+
+Nada desta seção está na demonstração. São os passos seguintes, com o que já existe de base.
+
+**1. A gestora como emissora dos cadeados, depois do cadastro (KYC).** Hoje cada carteira registra o próprio cadeado no `Cadeados`, e a gestora só aprova ou revoga em um contrato à parte (`AprovacaoGestora`). O desenho final: o cliente faz o cadastro na gestora, com CPF e documentos, fora da blockchain; o celular dele gera o segredo e entrega só a impressão; e só a gestora registra cadeados. O CPF fica com a gestora e nunca entra na blockchain nem na prova. Exige republicar o `Cadeados` e o `ValorCota`, por isso ficou para depois da entrega (ADR 0028).
+
+**2. Revogação e troca de cadeado nas telas.** O contrato já revoga (sem volta) e o `Cadeados` já troca o cadeado (`trocarCadeado`). Falta o fluxo na tela: pedir a troca por celular perdido ou segredo vazado, e mostrar a quem confere que o comprovante saiu de um cadeado aprovado e não revogado.
+
+**3. Comprovar e travar: cotas como garantia de aluguel.** A Lei do Inquilinato (Lei 8.245/1991, art. 37, IV) aceita a cessão fiduciária de quotas de fundo de investimento como garantia de locação. A ideia: a Maria comprova, sem mostrar o extrato, que tem cotas suficientes; a imobiliária usa isso para a triagem; e, ao fechar o contrato, as cotas ficam travadas como garantia. Três pontos honestos:
+- **O contrato atual não faz isso.** O `CotaToken` só bloqueia a carteira inteira (`bloquear(carteira, motivo)`, um sim ou não por carteira), sem quantidade e sem prazo, e só o papel `COMPLIANCE` desbloqueia, à mão. Travar só parte das cotas, com prazo e beneficiário, pede um contrato novo.
+- **A execução da garantia acontece fora da blockchain,** pela administradora do fundo, nos termos do contrato de locação. A trava on-chain só reflete o que foi combinado.
+- **A prova anônima serve à triagem.** Para fechar a garantia, a identidade aparece: a cessão fiduciária é um contrato com nome, entre a Maria, a imobiliária e a administradora.
+
+**4. Prova pós-quântica.** Ver "Risco quântico" acima.
 
 ## Rede e endereços
 
