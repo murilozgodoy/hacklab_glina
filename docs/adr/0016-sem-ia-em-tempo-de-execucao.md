@@ -1,6 +1,6 @@
 # ADR 0016: Sem IA gerando texto em tempo de execução
 
-- **Situação:** Proposta
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** time
 - **No CLAUDE.md:** seção 4.10

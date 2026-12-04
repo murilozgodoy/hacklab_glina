@@ -1,6 +1,6 @@
 # ADR 0013: Foto pública, raiz recalculada no navegador e cadeados registrados por script
 
-- **Situação:** Proposta
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** Murilo
 - **No CLAUDE.md:** seções 4.6 e 5.2 (Snapshot)

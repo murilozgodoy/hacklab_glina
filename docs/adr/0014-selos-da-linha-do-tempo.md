@@ -1,6 +1,6 @@
 # ADR 0014: Selos da linha do tempo, com o amarelo para tudo o que a gestora publica
 
-- **Situação:** Os três selos estão aceitos. A regra do amarelo é proposta
+- **Situação:** Aceita, com a regra do amarelo implementada
 - **Data:** 30/11/2026
 - **Quem:** time; regra do amarelo pelo Murilo
 - **No CLAUDE.md:** seção 4.1

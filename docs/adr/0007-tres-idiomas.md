@@ -1,6 +1,6 @@
 # ADR 0007: Três idiomas, com o português feito primeiro
 
-- **Situação:** Aceita (os três idiomas). O processo de custo reduzido foi decidido pelo Nader e falta o ok do time
+- **Situação:** Aceita
 - **Data:** 30/11/2026
 - **Quem:** time; processo pelo Nader
 - **No CLAUDE.md:** seção 4.9

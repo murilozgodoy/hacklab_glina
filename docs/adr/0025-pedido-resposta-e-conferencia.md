@@ -1,6 +1,6 @@
 # ADR 0025: Pedido, resposta e conferência do comprovante
 
-- **Situação:** Aceita. O Nader decidiu pelo time em 30/11; item 4 atualizado em 01/12 com o uso único do pedido (seção 4.6.1), integrado pelo Murilo
+- **Situação:** Aceita; item 4 atualizado em 01/12 com o uso único do pedido (seção 4.6.1)
 - **Data:** 30/11/2026
 - **Quem:** Nader (B)
 - **No CLAUDE.md:** seções 4.5, 4.6 e 6.3

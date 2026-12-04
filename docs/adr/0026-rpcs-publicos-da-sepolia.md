@@ -1,6 +1,6 @@
 # ADR 0026: RPCs públicos da Sepolia: o que medimos e como ler com segurança
 
-- **Situação:** Proposta. As medições são fatos de 30/11; as regras de leitura dependem do ok de C (indexador) e de B (telas).
+- **Situação:** Aceita e implementada
 - **Data:** 30/11/2026
 - **Quem:** Gabriel (A)
 - **No CLAUDE.md:** seções 3.2, 5.2 (Indexador e Site), 11 e 11.1
