@@ -107,7 +107,7 @@
       "semComprovantePeloAssistente": "The certificate is generated on the person's device, on that page. The assistant only hands over the link.",
       "maisDetalhes": "To see how a movement is written in the record, ask for the original record by its number.",
       "saldoEmReais": "At the price published for {data}, this balance is worth about {valor}.",
-      "valorDasLinhas": "The value in Brazilian reais on each line uses the share price and the dollar rate published by the manager for {data}, the same ones as the estimated value above. They are not the amount paid nor the value on the day of the movement."
+      "valorDasLinhas": "The value in Brazilian reais on each line uses the share price and the dollar rate published by the manager for {data}, the same ones as the estimated value above. It is neither the amount paid nor the value on the day of the movement."
     },
     "bruto": {
       "linha": "{campo} = {valor} (in the sentence: {trecho})",
@@ -189,7 +189,7 @@
       "comoComprovar": {
         "titulo": "How to prove assets",
         "1": "Whoever needs the confirmation (a real estate agency, a bank) creates a request with the reason and the minimum amount and sends a link.",
-        "2": "The person who holds the shares opens the link on their own device, checks the request and taps “Generate certificate”. The calculation is done on their device.",
+        "2": "The person who holds the shares opens the link on their own device, checks the request and taps “Create certificate”. The calculation is done on their device.",
         "3": "They send back the link to the certificate. Whoever asked opens that link on the same device where the request was created and sees the confirmation.",
         "semPedido": "Without a request at hand, you can start from the statement: it has the button “Prove my assets without showing my statement”.",
         "naoPeloAssistente": "The assistant does not generate certificates and must never receive the secret of the account. It only hands over the link.",
@@ -212,7 +212,7 @@
         "4": "That is why the certificate does not go through the assistant: it is generated on the device, and the server does not learn who proved anything."
       },
       "cartaDaGestora": {
-        "titulo": "Why not a letter signed by the manager",
+        "titulo": "Why not a letter signed by the fund manager",
         "1": "The certificate does not depend on the manager being available or willing to issue it.",
         "2": "The manager does not learn who asked, for whom or for what.",
         "3": "Anyone can check it against the public record, without having to trust anyone's signature."

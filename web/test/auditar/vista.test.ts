@@ -34,7 +34,7 @@ const resultado = (tentativa: Tentativa, r: Partial<ResultadoDaTentativa>): Resu
 const IDIOMAS = [
   ["pt", pt, "Barrada", "ATENÇÃO: esta tentativa passou"],
   ["en", en, "Blocked", "WARNING: this attempt went through"],
-  ["es", es, "Bloqueada", "ATENCIÓN: este intento pasó"],
+  ["es", es, "Detenido", "ATENCIÓN: este intento pasó"],
 ] as const;
 
 describe("o que cada tentativa mostra na /auditar", () => {

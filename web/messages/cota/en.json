@@ -355,7 +355,7 @@
       "emissao": {
         "recebida": "Shares issued",
         "semReferencia": "Shares issued",
-        "semMovimentacao": "Issuance not in history"
+        "semMovimentacao": "Issuance with no arrival in history"
       },
       "transferencia": {
         "enviada": "Sent to {contraparte}",
@@ -371,13 +371,13 @@
       },
       "resgate": {
         "feito": "Redemption",
-        "semMovimentacao": "Redemption not in history"
+        "semMovimentacao": "Redemption with no departure in history"
       },
       "tentativa": {
         "suaCarteiraBloqueada": "Transfer refused: account frozen",
         "destinoBloqueado": "Transfer refused: recipient frozen",
-        "recebimentoRecusado": "Receipt refused: account frozen",
-        "origemBloqueada": "Receipt refused: sender frozen",
+        "recebimentoRecusado": "Incoming transfer refused: account frozen",
+        "origemBloqueada": "Incoming transfer refused: sender frozen",
         "emissaoRecusada": "Issuance refused: account frozen",
         "resgateRecusado": "Redemption refused: account frozen"
       },

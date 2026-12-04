@@ -23,7 +23,7 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 | Grupo de quem tem mais de R$ 1 milhão | 9 cadeados | snapshot |
 | Tempo do comprovante | Gerar: cerca de 2 s. Conferir: cerca de 3 s. Medido num notebook, no Chromium, em 01/12 | sessão da `/cota` |
 | Tempo no celular | Não foi medido | — |
-| Teste com pessoas | Uma sessão, com um especialista (professor de ciência da computação que dá aula de blockchain): usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas não foi feito, então o vídeo não cita "x de 5" | `docs/entrega/teste-com-pessoas.md`, seção 9 |
+| Teste com pessoas | 5 sessões informais: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta entendeu pelo vídeo. O teste cronometrado do roteiro não foi feito | `docs/entrega/teste-com-pessoas.md`, seção 9 |
 | Nome do projeto | VELO | time |
 
 ## Cenas

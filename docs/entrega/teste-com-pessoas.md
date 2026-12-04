@@ -1,6 +1,6 @@
 # Teste com 5 pessoas com mais de 50 anos: plano, roteiro e fichas
 
-**Situação em 04/12/2026.** Este roteiro foi preparado para 5 sessões com pessoas leigas, de mais de 50 anos. Essas sessões não aconteceram dentro do prazo do evento. O que foi feito, uma sessão com um especialista, está na seção 9. O roteiro e a ficha ficam como plano para a próxima rodada.
+**Situação em 04/12/2026.** Este roteiro foi preparado para 5 sessões cronometradas com pessoas leigas, de mais de 50 anos. Dentro do prazo do evento, o que aconteceu foram 5 sessões informais, sem as tarefas com tempo marcado: o resultado está na seção 9. O roteiro e a ficha ficam como plano para a próxima rodada.
 
 **Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada.
 
@@ -278,20 +278,22 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 
 ## 9. Resultado (04/12/2026)
 
-**O que foi feito.** Uma sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo do projeto e usou a demo.
+**O que foi feito.** Cinco sessões informais. Cada pessoa usou a demo com as próprias mãos e viu o vídeo do projeto. Não houve roteiro fixo nem cronômetro, e a ficha da seção 7 não foi preenchida.
+
+**Quem participou.** 5 pessoas de fora do time, de idades diferentes: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time), familiares e colegas de graduação em computação dos integrantes.
 
 | O que observamos | Resultado |
 | --- | --- |
-| Pessoas que testaram | 1, especialista em blockchain. Não é o público leigo para quem a página foi feita |
-| Conseguiu usar a demo | 1 de 1 |
-| Entendeu como a página funciona | 1 de 1 |
-| Avaliação dele | Achou a ideia interessante e no caminho certo |
-| Recomendações, para o caso de virar produto | (1) Ligar a identidade do cliente (CPF) à carteira, para ninguém se passar por outra pessoa. (2) Trocar a chave de tempos em tempos |
+| Entenderam do que a plataforma trata e conseguiram usá-la | 4 de 5 |
+| Não conseguiu usar a plataforma sozinha | 1 de 5: a pessoa sem nenhum contato anterior com o assunto. Depois do vídeo, soube dizer o que é blockchain e o que a solução faz |
+| O que mais ajudou a entender | A página inicial, com as suas seções, e o vídeo: quem olhou a plataforma antes e depois do vídeo entendeu melhor depois |
+| O que comentaram | Gostaram do vídeo; 2 de 5 destacaram o conector para assistentes de IA |
+| Recomendações do professor, para o caso de virar produto | (1) Ligar a identidade do cliente (CPF) à carteira, para ninguém se passar por outra pessoa. (2) Trocar a chave de tempos em tempos |
 | O que o projeto tem sobre isso | (1) A gestora aprova cada cadeado depois do cadastro do cliente, no contrato `AprovacaoGestora`; o CPF fica com a gestora e não vai para a blockchain (ADR 0028). (2) O cadeado pode ser trocado, e o antigo é revogado sem volta. A troca por prazo e o fluxo na tela não foram feitos (README, "Próximos passos") |
 
-**O que não foi feito.** As 5 sessões com pessoas leigas, de mais de 50 anos, descritas neste roteiro, com tarefas cronometradas e ficha. Também mostramos a demo a alguns amigos, de modo informal, sem roteiro e sem medição; por isso essas conversas não entram como teste.
+**O que mudou por causa das conversas.** Os retornos sobre o visual entraram no redesenho das telas, e os retornos sobre a explicação entraram no vídeo.
 
-**O que isso mostra e o que não mostra.** Mostra que alguém da área entende a proposta e consegue usar a demo. Não mostra que uma pessoa leiga entende o extrato e gera o comprovante sozinha, que é o que o desafio pergunta. Esse teste é o primeiro passo de uma próxima rodada, com este mesmo roteiro.
+**O que isso mostra e o que não mostra.** Mostra que 4 de 5 pessoas, de perfis e idades diferentes, entenderam a proposta e usaram a demo. Mostra também o limite de hoje: quem não conhece nada do assunto entendeu pelo vídeo, e não pela plataforma sozinha. Não é o teste deste roteiro: não houve tarefas com tempo marcado, e parte das pessoas é da área de computação. O teste cronometrado com 5 pessoas leigas continua como próximo passo.
 
 ### Para a rodada com 5 pessoas leigas (ainda não preenchida)
 

@@ -143,7 +143,7 @@
         "menor": "Desde el valor del {dataAnterior}, el valor estimado de tus cuotas actuales quedó cerca de {variacao} menor, solo por el cambio del precio y del dólar publicados por la gestora para el {data}.",
         "igual": "Desde el valor del {dataAnterior}, el valor estimado de tus cuotas actuales quedó igual: el precio y el dólar publicados por la gestora para el {data} no cambiaron su valor.",
         "menosDeUmReal": "Desde el valor del {dataAnterior}, el valor estimado de tus cuotas actuales cambió menos de R$ 1, solo por el cambio del precio y del dólar publicados por la gestora para el {data}.",
-        "naoPromete": "La cuenta no incluye tus movimientos y no es promesa de nada: es solo la diferencia entre dos precios informados por la gestora.",
+        "naoPromete": "El cálculo no incluye tus movimientos y no es promesa de nada: es solo la diferencia entre dos precios informados por la gestora.",
         "comValorCorrigido": "Esta comparación usa el valor del {dataAnterior} ya corregido por la gestora, en una corrección hecha después de que publicara el valor del {data}. Por eso, la línea de tiempo, que muestra lo que valía ese día, puede mostrar otra diferencia.",
         "linkAnterior": "Ver el valor del {dataAnterior} en el registro público"
       }
@@ -232,7 +232,7 @@
       }
     },
     "papeis": {
-      "titulo": "Quién puede mover las cuotas",
+      "titulo": "Quién puede actuar sobre las cuotas",
       "intro": "Las reglas están escritas en el contrato del fondo, y cualquier persona puede leerlas. Solo tú, o quien tú autorices, puede enviar tus cuotas. La gestora no puede sacar cuotas de tu cuenta: como mucho, puede bloquearla.",
       "EMISSOR": {
         "nome": "Emisor",
@@ -244,7 +244,7 @@
       },
       "ADMIN": {
         "nome": "Administrador",
-        "texto": "Puede dar y quitar los roles de arriba. No mueve las cuotas directamente."
+        "texto": "Puede dar y quitar los roles de arriba. No actúa sobre las cuotas directamente."
       },
       "quem": "Cuentas con este rol:",
       "ninguem": "ninguna",
@@ -420,7 +420,7 @@
       },
       "buscando": "Buscando el tipo de cambio…",
       "semCambio": "No se pudo obtener el tipo de cambio ahora. Inténtalo de nuevo en un momento.",
-      "conta": "Cuota a {preco}, precio publicado por la gestora para {data}.",
+      "conta": "Cuota a {preco}, precio publicado por la gestora para el {data}.",
       "cambio": "Tipo de cambio de mercado: 1 dólar = {taxa}, del {data} ({fonte}).",
       "naoEDaGestora": "Este tipo de cambio viene de una fuente externa: no es el de la gestora y la blockchain no lo comprueba. Sirve para darte una idea en tu moneda.",
       "fontes": {
@@ -444,7 +444,7 @@
         "cambio": "Tipo de cambio",
         "umDolar": "1 US$ = {taxa}",
         "atualizado": "Actualizado a las",
-        "cambioGestora": "Cambio de la gestora"
+        "cambioGestora": "Tipo de cambio de la gestora"
       },
       "origem": {
         "gestora": "Informado por la gestora · al tipo de cambio de la gestora, el mismo del comprobante",

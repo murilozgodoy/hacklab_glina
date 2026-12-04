@@ -23,8 +23,8 @@
       },
       "conferir_sozinho": {
         "titulo": "Cómo revisar todo por tu cuenta",
-        "descricao": "Los enlaces del registro público y la página donde tu dispositivo rehace la cuenta de la instantánea del día.",
-        "texto": "¿Cómo reviso por mi cuenta, sin confiar en el sitio, que el saldo de María y la instantánea del día están bien? Muestra los enlaces del registro público y dónde puedo rehacer la cuenta yo mismo."
+        "descricao": "Los enlaces del registro público y la página donde tu dispositivo rehace el cálculo de la instantánea del día.",
+        "texto": "¿Cómo reviso yo mismo, sin confiar en el sitio, que el saldo de María y la instantánea del día están bien? Muestra los enlaces del registro público y dónde puedo rehacer el cálculo."
       }
     },
     "servidor": {
@@ -66,7 +66,7 @@
       },
       "consultar_fundo": {
         "titulo": "Reglas y valor de la cuota del fondo",
-        "descricao": "Muestra el historial del valor de la cuota publicado por la gestora (con las correcciones y el motivo de cada una) y quién puede emitir cuotas, bloquear cuentas y cambiar las reglas. Úsala cuando pregunten por qué cambió el valor o quién puede mover las cuotas."
+        "descricao": "Muestra el historial del valor de la cuota publicado por la gestora (con las correcciones y el motivo de cada una) y quién puede emitir cuotas, bloquear cuentas y cambiar las reglas. Úsala cuando pregunten por qué cambió el valor o quién puede actuar sobre las cuotas."
       },
       "explicar": {
         "titulo": "Explicaciones",
@@ -78,11 +78,11 @@
       },
       "ler_pedido_recebido": {
         "titulo": "Leer una solicitud recibida",
-        "descricao": "Para quien recibió un enlace de solicitud de comprobación y quiere saber qué es antes de abrirlo. Dice el motivo, el valor, la fecha, el mínimo en cuotas y si coincide con el precio publicado, de qué se va a enterar quien lo pidió y de qué no, y devuelve el enlace para abrir en tu propio dispositivo. Envía solo el enlace o el código de la solicitud. Nunca envíes la cuenta, el secreto ni un comprobante: el asistente no genera ni revisa comprobantes."
+        "descricao": "Para quien recibió un enlace de solicitud de comprobación y quiere saber qué es antes de abrirlo. Dice el motivo, el valor, la fecha, el mínimo en cuotas y si coincide con el precio publicado, de qué se va a enterar quien lo pidió y de qué no, y devuelve el enlace para abrir en su propio dispositivo. Envía solo el enlace o el código de la solicitud. Nunca envíes la cuenta, el secreto ni un comprobante: el asistente no genera ni revisa comprobantes."
       },
       "foto_do_dia": {
         "titulo": "Instantánea del día",
-        "descricao": "Muestra los datos de la instantánea del día: la lista pública de cuentas preparadas para comprobar, con el saldo de cada una en una fecha, cuyo resumen queda guardado en el contrato. Devuelve el número, la fecha, el bloque, la cantidad de líneas, el enlace del registro, el archivo público y el enlace de la página en la que tú mismo rehaces la cuenta. El asistente no rehace la cuenta."
+        "descricao": "Muestra los datos de la instantánea del día: la lista pública de cuentas preparadas para comprobar, con el saldo de cada una en una fecha, cuyo resumen queda guardado en el contrato. Devuelve el número, la fecha, el bloque, la cantidad de líneas, el enlace del registro, el archivo público y el enlace de la página en la que la propia persona rehace el cálculo. El asistente no rehace el cálculo."
       }
     },
     "conta": {
@@ -176,7 +176,7 @@
       "oQueE": "La instantánea del día es la lista pública “cuenta preparada para comprobar → saldo” de una fecha. La gestora publica la lista completa y guarda en el contrato solo un resumen de ella: si cambia una sola línea, el resumen cambia.",
       "dados": "Instantánea n.º {foto}, del {data}, tomada en el bloque {bloco} del registro público, con {n, plural, =0 {ninguna línea} one {# línea} other {# líneas}}.",
       "publicadas": "Instantáneas publicadas con el sitio: {lista}.",
-      "naoRefaz": "El asistente no rehace la cuenta de la instantánea ni compara la lista con el contrato. Solo repite lo que está en el archivo publicado con el sitio.",
+      "naoRefaz": "El asistente no rehace el cálculo de la instantánea ni compara la lista con el contrato. Solo repite lo que está en el archivo publicado con el sitio.",
       "naPagina": "En la página, tu dispositivo descarga la lista, rehace el resumen y lo compara con lo que está guardado en el contrato.",
       "naoExiste": "No hay instantánea n.º {foto} publicada con el sitio. Las instantáneas publicadas son: {lista}."
     },
@@ -189,7 +189,7 @@
       "comoComprovar": {
         "titulo": "Cómo comprobar",
         "1": "Quien necesita la confirmación (una inmobiliaria, un banco) crea una solicitud con el motivo y el valor mínimo y envía un enlace.",
-        "2": "La persona que tiene las cuotas abre el enlace en su propio dispositivo, revisa la solicitud y toca “Generar comprobante”. La cuenta se hace en su dispositivo.",
+        "2": "La persona que tiene las cuotas abre el enlace en su propio dispositivo, revisa la solicitud y toca “Generar comprobante”. El cálculo se hace en su dispositivo.",
         "3": "Ella envía de vuelta el enlace del comprobante. Quien pidió abre ese enlace en el mismo dispositivo en que creó la solicitud y ve la confirmación.",
         "semPedido": "Sin una solicitud a mano, puedes empezar por el extracto: allí está el botón “Comprobar mi patrimonio sin mostrar mi extracto”.",
         "naoPeloAssistente": "El asistente no genera comprobantes y nunca debe recibir el secreto de la cuenta. Solo entrega el enlace.",
@@ -293,7 +293,7 @@
           "explicar": "Trae las explicaciones listas del sitio, como qué es cada sello y qué muestra el comprobante.",
           "preparar_pedido_de_comprovacao": "Entrega el enlace de la página de solicitud ya completada. La solicitud nace en el dispositivo de quien la pide.",
           "ler_pedido_recebido": "Explica una solicitud recibida antes de que la abras: el motivo, el valor y lo que sabrá quien la pidió.",
-          "foto_do_dia": "Muestra los datos de la instantánea del día y el enlace a la página donde tú mismo rehaces la cuenta."
+          "foto_do_dia": "Muestra los datos de la instantánea del día y el enlace a la página donde tú mismo rehaces el cálculo."
         }
       }
     },

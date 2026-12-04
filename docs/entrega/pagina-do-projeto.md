@@ -21,7 +21,7 @@ A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou
 
 Por que importa: transparência que o investidor entende e privacidade que ele controla.
 
-Evidência: 4 contratos publicados e verificados; 791 de 791 testes na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante; qualquer pessoa refaz no navegador a conta do dia e tenta fraudar um comprovante; um professor que dá aula de blockchain usou a demo e entendeu como ela funciona.
+Evidência: 4 contratos publicados e verificados; 791 de 791 testes na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante; qualquer pessoa refaz a conta do dia e tenta fraudar um comprovante; de 5 pessoas que usaram a demo, entre elas um professor de blockchain, 4 entenderam e conseguiram usar.
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda; não prova lastro, pagamento nem quem é a pessoa.
 ```
@@ -106,7 +106,7 @@ TECNOLOGIAS
 
 - Quatro contratos em Solidity (OpenZeppelin Contracts 5.7.0, Foundry 1.10.1), publicados na rede de teste, com o código verificado no explorador. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço e câmbio por data, com correções numeradas. AprovacaoGestora: cadeados aprovados e revogados.
 - Rede de teste Sepolia, chainId 11155111, explorador sepolia.etherscan.io. CotaToken 0xbd22b28d7c385d2beff628c93584759f0abee8b4; Cadeados 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71; ValorCota 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004; AprovacaoGestora 0x3f4da56d3af960c502501d4e8ee3bfc948598a52; bloco inicial 12249860.
-- Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador. O hash é o Poseidon2.
+- Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador.
 - Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts (indexador, foto do dia, auditoria) e no site, e é testada uma vez só.
 - Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel, em três idiomas.
 
@@ -119,7 +119,7 @@ Números medidos até 04/12/2026. Nenhum é estimativa.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; o comprovante é gerado com a rede desligada.
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria refez a raiz publicada das três fotos do dia: 28 de 28 linhas iguais em cada uma.
 - Desempenho num notebook: gerar o comprovante leva de 1 a 2 segundos; ele tem 14.656 bytes.
-- Teste com pessoas: uma sessão, com um especialista, um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo, usou a demo e entendeu como ela funciona. Recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave; a aprovação dos cadeados pela gestora e a troca de cadeado vão nessa direção. O teste com 5 pessoas leigas, com roteiro no repositório, não foi feito.
+- Teste com pessoas: 5 sessões informais, sem cronômetro. Cada pessoa usou a demo e viu o vídeo: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time), familiares e colegas de graduação, de idades diferentes. 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, só entendeu pelo vídeo. O professor recomendou, para um produto, ligar o CPF à carteira e trocar a chave; a aprovação dos cadeados pela gestora vai nessa direção. O teste cronometrado com pessoas leigas, previsto no roteiro do repositório, não foi feito.
 
 LIMITAÇÕES
 
@@ -151,7 +151,6 @@ DADOS FICTÍCIOS
 Tudo é fictício e roda só em rede de teste.
 - As carteiras e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada: 36 carteiras e 120 transações, 5 delas recusadas de propósito. As datas são as reais da rede: a história acontece na semana do evento.
 - O preço da cota, o câmbio, os motivos de bloqueio e as referências de pagamento são inventados e publicados por nós, no papel de gestora.
-- A Maria e as outras contas de exemplo são personagens.
 - Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório.
 - Os exemplos não descrevem produtos, taxas ou políticas reais da Glina.
 
@@ -162,8 +161,7 @@ Nosso código: licença MIT (arquivo LICENSE no repositório).
 - Só no desenvolvimento: forge-std 1.17.0, Foundry 1.10.1 e nargo 1.0.0 (MIT ou Apache-2.0); TypeScript 6.0.3 e bb 6.0.0 (Apache-2.0); vitest 5.1.2 e tsx 4.23.15 (MIT).
 - web/public/crs/ (bn254_g1.dat, 524.288 bytes, e bn254_g2.dat, 128 bytes; sha256 no README): parâmetros públicos de criptografia, servidos pelo site para a demo não depender de outro domínio. Origem: crs.aztec-cdn.foundation. Não têm licença escrita: se a organização preferir, apagamos a pasta e a demo volta a baixá-los de lá.
 - Lina (web/public/lina/): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença do repositório.
-- Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O verificador de licenças não lista GPL, AGPL, LGPL nem MPL. Não usamos Circom, snarkjs nem web3.js.
-- Inspiração: o Semaphore. Não é dependência do projeto.
+- Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O verificador de licenças não lista GPL, AGPL, LGPL nem MPL.
 ```
 
 ## 5. Declaração de uso de IA
@@ -186,12 +184,12 @@ PARA QUE USAMOS
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Os testes vêm antes da implementação.
 - Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. A revisão do circuito não achou como comprovar o que não é verdade, e as duas lacunas de teste que apontou foram fechadas.
 - Rascunhar os textos desta página e do README.
-- Produzir o vídeo, a partir do roteiro e do planejamento feitos pelo time, e refinado com o retorno de quem viu a demo.
-- Traduzir o site para inglês e espanhol, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas).
+- Produzir o vídeo, com uma skill de vídeo do Claude, a partir do roteiro e do planejamento feitos pelo time, e refinado com o retorno de quem viu a demo.
+- Traduzir o site para inglês e espanhol, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas). Uma segunda passada de revisão, também com IA, corrigiu 13 pontos no inglês e 24 no espanhol; não houve revisão humana linha a linha.
 
 O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
 - As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o contexto e as alternativas descartadas. São 28 registros. A IA ajuda a redigir o registro; a decisão é de quem assina.
-- A sessão de avaliação com um especialista, conduzida pelos integrantes.
+- As 5 sessões com pessoas de fora do time, conduzidas pelos integrantes.
 - A conferência final: cada integrante roda os testes da sua parte, confere os números desta página e sabe explicar o que entregou.
 
 O QUE A IA NÃO FAZ

@@ -137,7 +137,7 @@
     "linkDoPedido": "Enlace de la solicitud",
     "naoGuardou": "Este navegador no permitió guardar la solicitud. Mantén esta pestaña abierta hasta revisar el comprobante.",
     "duasPartes": "Hacer las dos partes en esta pantalla",
-    "duasPartesExplicacao": "Para probar: abre la pantalla de quien comprueba, en este mismo navegador.",
+    "duasPartesExplicacao": "Para probar: se abre la pantalla de quien comprueba, en este mismo navegador.",
     "passo2": "2. Revisa el comprobante",
     "colar": "Pega aquí el enlace o el comprobante que recibiste",
     "conferir": "Revisar",
@@ -180,7 +180,7 @@
     },
     "atalho": {
       "titulo": "Ver el ciclo completo en 30 segundos",
-      "texto": "Completa una solicitud de ejemplo: alquiler, al menos R$ 60.000. Después, toca “Hacer las dos partes en esta pantalla” para comprobar y revisar aquí mismo.",
+      "texto": "Este atajo completa una solicitud de ejemplo: alquiler, al menos R$ 60.000. Después, toca “Hacer las dos partes en esta pantalla” para comprobar y revisar aquí mismo.",
       "botao": "Preparar la solicitud de ejemplo"
     },
     "certidao": {
@@ -219,7 +219,7 @@
     "valor": "Monto mínimo",
     "contato": "Tu WhatsApp o correo (opcional)",
     "contatoDica": "Para que la persona te envíe la respuesta directamente. Va dentro del enlace y no se guarda en ningún lugar, ni en nuestro sitio.",
-    "contatoInvalido": "No entendimos el contacto. Escribe un celular con código de área, como +55 11 98765-4321, o un correo.",
+    "contatoInvalido": "No entendimos el contacto. Escribe un celular con código de país y de área, como +55 11 98765-4321, o un correo.",
     "criar": "Crear solicitud",
     "passo2": "2. Envía la solicitud a la persona",
     "validade": "Válida hasta {validade}.",
@@ -245,7 +245,7 @@
   },
   "auditar": {
     "titulo": "Audítalo e intenta hacer trampa",
-    "explicacao": "No hace falta que te fíes solo de nuestra palabra. Rehaz la cuenta de la instantánea del día e intenta engañar al comprobante de cuatro maneras, aquí mismo, en tu dispositivo.",
+    "explicacao": "No hace falta que te fíes solo de nuestra palabra. Rehaz el cálculo de la instantánea del día e intenta engañar al comprobante de cuatro maneras, aquí mismo, en tu dispositivo.",
     "independente": "Esta página y las direcciones que consulta vienen del propio sitio. Para comprobar sin depender de él, abre el contrato en el explorador de la red o ejecuta el comando auditar-raiz del repositorio.",
     "verContrato": "Ver el contrato en el explorador de la red",
     "carregando": "Buscando la instantánea del día…",
@@ -253,16 +253,16 @@
     "erroAoCarregar": "No se pudo buscar la instantánea ahora. Recarga la página para intentarlo de nuevo.",
     "foto": {
       "titulo": "1. Audita la instantánea del día",
-      "texto": "La gestora publica cada día la lista de candados y saldos y guarda en el contrato solo un resumen de ella. Si cambia una sola línea de la lista, el resumen cambia. Toca para descargar la lista y rehacer la cuenta.",
+      "texto": "La gestora publica cada día la lista de candados y saldos y guarda en el contrato solo un resumen de ella. Si cambia una sola línea de la lista, el resumen cambia. Toca para descargar la lista y rehacer el cálculo.",
       "botao": "Auditar la instantánea del {data}",
-      "rodando": "Descargando la lista y rehaciendo la cuenta…",
+      "rodando": "Descargando la lista y rehaciendo el cálculo…",
       "linhas": "{n, plural, one {# línea} other {# líneas}} (candado y saldo) en la instantánea {foto}, del {data}.",
       "calculada": "Resumen rehecho ahora, en este dispositivo",
       "publicada": "Resumen guardado en el contrato",
       "iguais": "Iguales: la lista que usa este sitio es la que está guardada en el registro público.",
       "diferentes": "Diferentes: la lista descargada no es la que guarda el contrato. No confíes en ella.",
       "semRaiz": "El contrato no tiene un resumen publicado para esta instantánea.",
-      "tempo": "Cuenta rehecha en {tempo}.",
+      "tempo": "Cálculo rehecho en {tempo}.",
       "arquivo": "Ver la lista (archivo público)",
       "noContrato": "Ver el resumen guardado en el contrato",
       "erro": "No se pudo auditar ahora: la lista o el contrato no respondieron. Inténtalo de nuevo."
@@ -278,7 +278,7 @@
       "tentar": "Intentar",
       "tentarTodas": "Intentar las cuatro",
       "tentando": "Intentando…",
-      "barrada": "Bloqueada.",
+      "barrada": "Detenido.",
       "passou": "ATENCIÓN: este intento pasó. Eso es un defecto: avisa al equipo.",
       "naoTestada": "No se pudo hacer el ensayo ahora.",
       "tentarDeNovo": "Intentar de nuevo",
@@ -288,7 +288,7 @@
         "OUTRA_RECUSA": "La revisión lo rechazó por un motivo distinto del que evalúa este intento, así que el resultado no vale como ensayo.",
         "ERRO_INESPERADO": "Ocurrió un error inesperado en este dispositivo. Esto no dice nada sobre el intento de trampa."
       },
-      "placar": "{barradas} de {feitas} intentos bloqueados.{naoTestadas, plural, =0 {} one { # no se pudo ensayar ahora.} other { # no se pudieron ensayar ahora.}}"
+      "placar": "{barradas} de {feitas} intentos detenidos.{naoTestadas, plural, =0 {} one { # no se pudo ensayar ahora.} other { # no se pudieron ensayar ahora.}}"
     },
     "tentativa": {
       "SEM_O_SEGREDO": {
@@ -299,7 +299,7 @@
       "UMA_LETRA_TROCADA": {
         "titulo": "“Cambio un pedacito del comprobante.”",
         "faz": "Cambio el pedazo más pequeño posible del comprobante de verdad y se lo envío a quien lo pidió.",
-        "resultado": "Quien lo revisa lo rechaza: el comprobante alterado no cierra la cuenta."
+        "resultado": "Quien lo revisa lo rechaza: con el comprobante alterado, el cálculo no cuadra."
       },
       "OUTRO_PEDIDO": {
         "titulo": "“Reutilizo el comprobante en otra solicitud.”",
