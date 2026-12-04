@@ -869,7 +869,7 @@ Funciona na demo publicada, em aba anônima, no celular, nos três idiomas, com 
 | --- | --- |
 | Impacto | Quem precisa comprovar reserva para alugar ou financiar hoje manda o extrato inteiro (seção 4.3). Site em português, inglês e espanhol. O mecanismo está descrito como padrão aberto (`docs/padrao-do-comprovante.md`) |
 | Criatividade | Um selo para cada parte da frase (seção 4.1). Comprovante de patrimônio mínimo sem revelar a carteira, gerado no aparelho, inclusive com a internet desligada. Página `/auditar`, em que qualquer pessoa refaz a conta da foto e tenta fraudar um comprovante |
-| Validação | Contratos publicados e verificados na rede de teste, fotos do dia auditáveis (`auditar-raiz`), testes automatizados com números no README, roteiros de navegador contra a demo, teste com pessoas, limitações declaradas (seção 11) |
+| Validação | Contratos publicados e verificados na rede de teste, fotos do dia auditáveis (`auditar-raiz`), testes automatizados com números no README, roteiros de navegador contra a demo, uma sessão de avaliação com um especialista, limitações declaradas (seção 11) |
 | Relevância | Os cinco itens do Anexo I e os três níveis do enunciado (seção 3), com a tabela "O que o desafio pede e onde está" no README. Tela sem jargão, contas de exemplo sem login |
 | Apresentação | README, página do projeto e vídeo (`docs/entrega/`) |
 | Extra (+10) | Check-in feito ao vivo na live de abertura de 27/11 por um integrante do time |
@@ -1075,7 +1075,7 @@ A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três f
 
 **Roteiros de navegador contra a demo (04/12),** num navegador sem janela, lendo a Sepolia: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Na página do assistente, 52 de 53: a conferência que falhou (o endereço do conector em espanhol) passou 3 de 3 ao ser repetida.
 
-**Teste com pessoas.** Roteiro, ficha e resultado em `docs/entrega/teste-com-pessoas.md`.
+**Teste com pessoas.** Foi feita uma sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time) viu o vídeo, usou a demo e entendeu como ela funciona. O teste com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
 
 **Limitações.** As do comprovante e as do extrato estão na seção 11 e no README.
 

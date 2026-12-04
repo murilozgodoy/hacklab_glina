@@ -17,9 +17,9 @@ O investidor não sabe o que a cota tokenizada representa, como ela nasce, muda 
 
 VELO é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato em rede de teste e conta a história em frases simples e datadas, com link para a transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
 
-A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar um imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, até com a internet desligada, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
+A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar um imóvel mostra que tem pelo menos R$ 60 mil em cotas numa data, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
-Evidência: [a preencher: resultado do teste com pessoas] Testes automatizados: 791 de 791 na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante. Qualquer pessoa refaz no navegador a conta da foto do dia e tenta fraudar um comprovante.
+Evidência: um professor que dá aula de blockchain usou a demo e entendeu como ela funciona. Testes automatizados: 791 de 791 na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante. Qualquer pessoa refaz no navegador a conta da foto do dia e tenta fraudar um comprovante.
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda. Não prova lastro, pagamento nem quem é a pessoa, e só cobre as cotas deste fundo.
 ```
@@ -85,7 +85,7 @@ Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no c
 3. Na página inicial, "Ver a demonstração guiada": em 4 passos, a imobiliária pede "pelo menos R$ 60 mil", a Maria gera o comprovante e a imobiliária vê "Confirmado".
 4. Em "Gerar um comprovante", toque em "Continuar", desligue a internet e toque em "Gerar comprovante": funciona.
 5. Em /pt/auditar, refaça a conta da foto do dia e tente fraudar o comprovante.
-Idioma: seletor no topo. Para repetir os testes automatizados, siga o README.
+Idioma: seletor no topo.
 
 TECNOLOGIAS
 
@@ -98,12 +98,11 @@ TECNOLOGIAS
 TESTES FEITOS
 
 Números medidos até 04/12/2026. Nenhum é estimativa.
-- [a preencher: resultado do teste com pessoas]
+- Teste com pessoas: uma sessão, com um especialista, um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo, usou a demo, entendeu como ela funciona e deixou recomendações para uma versão de produto. O teste com 5 pessoas leigas, com roteiro no repositório, não foi feito.
 - Contratos: 209 de 209. Regras do comprovante (circuito): 40 de 40. Núcleo: 791 de 791. Scripts: 268 de 268. Site: 502 passam, e 13 ficam desligados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio).
 - O circuito aceita o saldo igual ao mínimo e recusa uma unidade abaixo, segredo errado, raiz de outra foto e caminho adulterado. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado.
 - Extrato: os testes do núcleo cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; o comprovante é gerado com a rede desligada; as 4 tentativas de fraude da página /auditar são barradas.
-- Teste dos testes: quebramos o código de propósito em 6 pontos e os testes acusaram os 6 (6 de 6).
 - Acessibilidade (axe-core, WCAG 2.1 AA), na demo de 01/12, em largura de celular: 0 problemas em 6 páginas e 5 estados de uso.
 - Desempenho num notebook: gerar o comprovante leva de 1 a 2 segundos; ele tem 14.656 bytes. Gerar e conferir não fazem requisição a nenhum domínio além do site e da rede de teste.
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria refez a raiz publicada de cada foto do dia: 28 de 28 linhas iguais nas três fotos (01, 02 e 04/12).
@@ -133,8 +132,7 @@ Outras limitações:
 - Cabem no máximo 256 cadeados em cada foto. Só entra carteira com cadeado e saldo maior que zero; carteira bloqueada não entra.
 - O link de volta do comprovante é longo (cerca de 23,7 mil caracteres) e não cabe num QR code. A alternativa é copiar e colar.
 - O valor em outra moeda usa um câmbio de mercado, de um serviço de fora, e não o câmbio da gestora.
-- Na primeira vez, abrir um pedido e gerar o comprovante baixa cerca de 6 MB.
-- As datas da linha do tempo são as reais da rede de teste: a história das carteiras de exemplo acontece na semana do evento.
+- As datas da linha do tempo são as reais da rede de teste: a história acontece na semana do evento.
 - A demo depende de terceiros: a rede de teste, os pontos públicos de acesso a ela e a hospedagem. Se a rede não responder, a página mostra uma cópia guardada, com a data.
 - O contrato da cota recusa movimentações de valor zero. Foge do padrão ERC-20, de propósito: impede que um estranho grave um envio de 0 cotas no histórico de outra carteira.
 
@@ -161,7 +159,7 @@ Arquivos que não são código:
 - web/public/crs/bn254_g1.dat (524.288 bytes) e web/public/crs/bn254_g2.dat (128 bytes), com o sha256 de cada um no README. São parâmetros públicos de criptografia, servidos pelo site para a demo não depender de outro domínio. Origem: crs.aztec-cdn.foundation. Não têm licença escrita: se a organização preferir, apagamos a pasta e a demo volta a baixá-los de lá.
 - Lina (web/public/lina/): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença MIT do repositório.
 Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O projeto não usa nenhum dos dois.
-O verificador de licenças não lista GPL, AGPL, LGPL nem MPL (resultado no README). Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.
+O verificador de licenças não lista GPL, AGPL, LGPL nem MPL. Não usamos Circom, snarkjs nem web3.js, que têm licença de reciprocidade.
 Inspiração: o Semaphore, pelo padrão de segredo, árvore e código contra reuso. Não é dependência do projeto.
 ```
 
@@ -182,7 +180,7 @@ PARA QUE USAMOS
 
 O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
 - As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o contexto e as alternativas descartadas. São 28 registros. A IA ajuda a redigir o registro; a decisão é de quem assina.
-- O teste com pessoas, conduzido pelos integrantes.
+- A sessão de avaliação com um especialista, conduzida pelos integrantes.
 - A conferência final: cada integrante roda os testes da sua parte, confere os números desta página e sabe explicar o que entregou.
 
 O QUE A IA NÃO FAZ

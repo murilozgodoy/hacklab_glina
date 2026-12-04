@@ -1,8 +1,8 @@
 # Teste com 5 pessoas com mais de 50 anos: plano, roteiro e fichas
 
-**Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada. Responsável pelo teste: Murilo. Qualquer integrante pode conduzir uma sessão com este roteiro.
+**Situação em 04/12/2026.** Este roteiro foi preparado para 5 sessões com pessoas leigas, de mais de 50 anos. Essas sessões não aconteceram dentro do prazo do evento. O que foi feito, uma sessão com um especialista, está na seção 9. O roteiro e a ficha ficam como plano para a próxima rodada.
 
-**Versão.** 02/12, 21h46 (o plano foi adiado: tudo começa na quinta, 03/12). Reescrito para as telas que entraram na demo em 02/12, 19h50 (PR 78), e conferido com o Edital, o catálogo dos desafios e o guia do D-5, lidos de novo em 02/12.
+**Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada.
 
 ---
 
@@ -30,15 +30,12 @@ Os 50 anos são escolha nossa (a Maria, de 55), não exigência da organização
 
 ## 2. O plano em uma olhada
 
-| Quando | O quê | Quem |
-| --- | --- | --- |
-| Qui 03/12, manhã | Checagem técnica com dois celulares (seção 3). Mandar os convites (seção 4). Combinar com o time: as telas do teste não mudam entre a primeira e a última sessão | Murilo |
-| Qui 03/12, tarde e começo da noite | As 5 sessões, de 20 a 25 minutos cada. A ficha é passada a limpo logo depois de cada uma | Quem conduz |
-| Qui 03/12, 19h às 21h | Mentoria: mostrar o que já houver e perguntar se a evidência está no formato que a banca espera | Time |
-| Qui 03/12, noite | Juntar as fichas, preencher a seção 9, escolher até 3 correções e passar os números para o vídeo | Murilo |
-| Sex 04/12, manhã | Fazer as correções (nos três idiomas), tirar os prints de antes e depois e retestar só o que mudou, com 1 ou 2 pessoas | Murilo e o dono de cada tela |
-| Sex 04/12, até 14h | Números na página do projeto, no README e no fecho do vídeo | Murilo e quem ficar com o vídeo |
-| Sex 04/12, 20h | A demo congela | Time |
+| Etapa | O quê |
+| --- | --- |
+| Antes | Checagem técnica com dois celulares (seção 3). Convites (seção 4). As telas do teste não mudam entre a primeira e a última sessão |
+| Sessões | 5 sessões, de 20 a 25 minutos cada. A ficha é passada a limpo logo depois de cada uma |
+| Depois | Juntar as fichas, preencher a seção 9 e escolher até 3 correções |
+| Reteste | Fazer as correções (nos três idiomas), tirar os prints de antes e depois e retestar só o que mudou, com 1 ou 2 pessoas |
 
 **Convidar 6 pessoas para ter 5.** Sempre falta alguém.
 
@@ -279,37 +276,32 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 
 ---
 
-## 9. Resultado consolidado (o Murilo preenche)
+## 9. Resultado (04/12/2026)
 
-Só o que foi medido de verdade.
+**O que foi feito.** Uma sessão, com um especialista: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time). Ele viu o vídeo do projeto e usou a demo.
 
-**Quem participou:** `_` pessoas de fora do time, `_` com mais de 50 anos. Convidadas entre conhecidos e familiares dos integrantes. Sessões em `__/12`, `_` presenciais e `_` a distância. Parte 4: `_` com dois celulares e WhatsApp, `_` com um celular.
+| O que observamos | Resultado |
+| --- | --- |
+| Pessoas que testaram | 1, especialista em blockchain. Não é o público leigo para quem a página foi feita |
+| Conseguiu usar a demo | 1 de 1 |
+| Entendeu como a página funciona | 1 de 1 |
+| Avaliação dele | Achou a ideia interessante e no caminho certo, e deixou recomendações para o caso de o projeto virar produto |
+
+**O que não foi feito.** As 5 sessões com pessoas leigas, de mais de 50 anos, descritas neste roteiro, com tarefas cronometradas e ficha. Também mostramos a demo a alguns amigos, de modo informal, sem roteiro e sem medição; por isso essas conversas não entram como teste.
+
+**O que isso mostra e o que não mostra.** Mostra que alguém da área entende a proposta e consegue usar a demo. Não mostra que uma pessoa leiga entende o extrato e gera o comprovante sozinha, que é o que o desafio pergunta. Esse teste é o primeiro passo de uma próxima rodada, com este mesmo roteiro.
+
+### Para a rodada com 5 pessoas leigas (ainda não preenchida)
 
 | Medida | Resultado |
 | --- | --- |
-| Disseram, antes, que saberiam conferir sozinhas | `_ de 5` |
-| Acharam o saldo no explorador em até 2 minutos | `_ de 5` |
-| Acharam e explicaram uma movimentação no explorador | `_ de 5` |
-| **Entenderam o extrato** (saldo e uma movimentação) | `_ de 5` |
-| Tempo até dizer o saldo: no explorador, de quem achou | `de _ s a _ s` |
-| Tempo até dizer o saldo: na nossa página | `de _ s a _ s` |
-| **Chegaram sozinhas ao registro original** | `_ de 5` |
-| Responderam certo "o que garante e o que não garante" | `_ de 5` (meio certo: `_`) |
-| Compreenderam como a cota funciona (2 de 3 perguntas) | `_ de 5` |
-| **Geraram o comprovante sozinhas** | `_ de 5` |
-| Tempo até o "✓ Confirmado", de quem concluiu | `de _ s a _ s` |
-| **Entenderam que a imobiliária não sabe quanto elas têm** | `_ de 5` |
-| Responderam certo "outra pessoa faria no seu lugar?" | `_ de 5` |
-| Facilidade do extrato, de 1 a 5 | `de _ a _` |
-| Facilidade do comprovante, de 1 a 5 | `de _ a _` |
-| Usariam em vez de mandar o extrato | `_ de 5` |
+| Acharam o saldo no explorador em até 2 minutos | |
+| **Entenderam o extrato** (saldo e uma movimentação) | |
+| **Chegaram sozinhas ao registro original** | |
+| Responderam certo "o que garante e o que não garante" | |
+| Compreenderam como a cota funciona (2 de 3 perguntas) | |
+| **Geraram o comprovante sozinhas** | |
+| **Entenderam que a imobiliária não sabe quanto elas têm** | |
+| Onde travaram e o que mudou na tela | |
 
-**O que funcionou e o que precisou mudar:**
-
-| Onde travou | Quantas pessoas | O que mudamos | Print antes | Print depois | Reteste |
-| --- | --- | --- | --- | --- | --- |
-| | `_ de 5` | | | | `_ de _` |
-
-**Para onde vão estes números:** resumo e "Testes feitos" da página do projeto (`docs/entrega/pagina-do-projeto.md`, pendência P8; sobram poucos caracteres, então uma frase só, com os números em negrito da seção 6), fecho do vídeo (`docs/entrega/roteiro-do-video.md`, cena 6) e seção de testes do README, com esta tabela inteira.
-
-**Se o teste for feito com menos de 5 pessoas,** escrever o número real ("3 de 3"), e não completar com palpite.
+Sempre "x de 5" (ou o número real de pessoas), nunca porcentagem, e só o que foi medido de verdade.
