@@ -6,7 +6,7 @@
 - **No CLAUDE.md:** seção 12
 
 ## Contexto
-O time tem três pessoas trabalhando em paralelo, cada uma com sua sessão de Claude. As sessões não conversam entre si. O `CLAUDE.md` guarda o estado atual, mas não guarda o porquê de cada escolha nem o que foi descartado.
+O time tem três pessoas trabalhando em paralelo. O `CLAUDE.md` guarda o estado atual, mas não guarda o porquê de cada escolha nem o que foi descartado.
 
 ## Decisão
 Cada decisão de arquitetura, escopo ou produto ganha um arquivo em `docs/adr/`, numerado e com situação:

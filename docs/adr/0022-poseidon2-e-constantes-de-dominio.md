@@ -42,7 +42,7 @@ Ainda faltava fixar os valores de `DOM_IMPRESSAO` e `DOM_NULLIFIER`. A seção 5
 - O Gabriel usa os mesmos valores no `circuits/vetores.json`, e o Murilo usa `nucleo/src/poseidon.ts` na árvore.
 
 ## Adendo de 30/11: a dependência `poseidon` fica presa por tag
-A revisão independente da sessão do Gabriel apontou que uma tag do git pode ser movida e que o nargo não aceita hash de commit. A alternativa seria copiar a biblioteca para o repositório como dependência `path`.
+A revisão independente apontou que uma tag do git pode ser movida e que o nargo não aceita hash de commit. A alternativa seria copiar a biblioteca para o repositório como dependência `path`.
 
 **Decisão (Nader):** manter a tag `v0.4.0` por enquanto. Motivos:
 - dois testes pegam qualquer troca do hash: `Poseidon2(1, 2)` no `nucleo/` e `Poseidon2(4, 8)` (referência publicada pelo próprio bb.js) no vetor cruzado;

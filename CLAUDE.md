@@ -1,30 +1,17 @@
-# Hacklab Glina 2026 · D-5 · "Prove sem mostrar" · Contexto único do time
+# Hacklab Glina 2026 · D-5 · VELO · "Prove sem mostrar" · Contexto do projeto
 
-**Para que serve este arquivo.** É a fonte única de verdade do projeto. Todo integrante começa cada sessão de trabalho (humana ou com Claude) a partir dele. Salvem na raiz do repositório como `CLAUDE.md` (o Claude Code lê sozinho) ou colem no início de cada conversa. As sessões de Claude não conversam entre si. Este arquivo é a ponte.
+**Para que serve este arquivo.** É o documento de contexto do projeto: o que o desafio pede, como a solução foi desenhada, as interfaces entre as peças, as decisões e o estado final. O README conta como testar e como reproduzir; este arquivo explica o porquê de cada escolha. O nome `CLAUDE.md` vem da ferramenta de IA usada no desenvolvimento (Claude Code), que lê este arquivo ao abrir o repositório. O uso de IA está declarado no README.
 
-**Regra de uso.** Quem mudar uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido na hora.
+**Regra de uso.** Quem muda uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido.
 
-> **LEMBRETE TEMPORÁRIO: o teste com 5 pessoas ainda não foi feito.** Posto em 02/12, 21h46, a pedido do Murilo.
->
-> **Para o Claude de cada integrante:** no começo de toda sessão de trabalho, antes de qualquer outra coisa, avise a pessoa de que o teste com pessoas está pendente e pergunte se ela já convidou alguém ou conduziu uma sessão. Repita o aviso antes de encerrar. Vale mesmo que a tarefa do dia seja outra.
->
-> - **O que é:** 5 pessoas com mais de 50 anos, de fora do time, usam a demo no celular, sozinhas, por 20 a 25 minutos cada. Quem conduz não ajuda: observa, marca o tempo e anota.
-> - **Quando:** sessões na quinta, 03/12. O resultado precisa estar na página do projeto antes de sexta, 04/12, 20h.
-> - **Como:** roteiro em `docs/entrega/teste-com-pessoas.md`; ficha para imprimir em `docs/entrega/teste-ficha.html`. Qualquer integrante conduz uma sessão com alguém que conheça e manda a ficha ao Murilo.
-> - **Falta:** checagem com dois celulares e WhatsApp de verdade; convites para 6 pessoas; as 5 sessões; fichas com o Murilo; números na página do projeto, no README e no vídeo.
-> - **Até a última sessão, não mudar as telas** `/`, `/cota`, `/entenda`, `/pedir`, `/provar` e `/verificar`.
->
-> **Apagar este bloco** quando a seção 9 do roteiro estiver preenchida e os números estiverem na página do projeto.
+Versão final: 04/12/2026. Time: Gabriel Rosa, Murilo Godoy e Nader Taha. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
 
-Versão: 02/12/2026. Time: Gabriel, Murilo e Nader. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**. O histórico de 30/11 e 01/12 (estado antigo e recados) está em `docs/historico/`.
-
-Legenda de confiança:
-- **[Edital]** conferido no Edital nº 01/2026, revisado em 27/11/2026. Em caso de divergência, o Edital prevalece (item 19.7).
+De onde vem cada informação:
+- **[Edital]** Edital nº 01/2026, versão 2, revisada em 30/11/2026 (a revisão só mudou o desafio D-10). Em caso de divergência, o Edital prevalece (item 19.7).
 - **[Catálogo]** catálogo de desafios do site.
-- **[Site]** card do D-5 e aba "Recursos" no site, colados no chat em 30/11.
-- **[Guia]** guia oficial do D-5 (`05-guia.md`), lido pelas sessões do Murilo e do Nader.
-- **[Live]** manual do participante e live de abertura de 27/11, lidos pela sessão do Murilo.
-- **[Proposta]** sugestão ainda não aprovada pelo time.
+- **[Site]** card do D-5 e aba "Recursos" no site.
+- **[Guia]** guia oficial do D-5 (`05-guia.md`).
+- **[Live]** manual do participante e live de abertura de 27/11.
 
 ---
 
@@ -35,7 +22,7 @@ Legenda de confiança:
 - **A continuação natural é o diferencial.** No fim do extrato, ela toca em **"Comprovar meu patrimônio sem mostrar meu extrato"** e prova, por exemplo, que tem pelo menos R$ 60 mil em cotas para alugar um imóvel, sem revelar carteira, saldo exato nem histórico. Por baixo é uma prova de conhecimento zero (ZK) gerada no navegador. **Nenhuma palavra técnica aparece na tela principal.**
 - **Três idiomas.** Português (padrão), inglês e espanhol. O português é feito por inteiro primeiro; inglês e espanhol são gerados no fim a partir do `pt.json` (seção 4.9).
 - **Não é inédito no mundo.** Exchanges provam reservas assim, e o Semaphore usa o mesmo mecanismo. O novo é levar isso a cotas tokenizadas e ao investidor comum. Não vender como invenção mundial.
-- **Regra de ouro.** A base obrigatória (linha do tempo, selos, link de prova) fica pronta e publicada até **quarta, 18h**. O ZK é a cereja. Se o ZK não fechar até **terça, 23h**, entra o plano B (seção 11).
+- **Ordem de prioridade.** A base obrigatória (linha do tempo, selos, link de prova) veio primeiro. O comprovante entrou depois, com um plano B pronto (seção 11) caso não fechasse a tempo. Fechou, e o plano B não foi usado.
 
 ### Explicação simples (para qualquer pessoa)
 
@@ -180,7 +167,7 @@ Cautelas do time (não estão no Edital, mas mantemos):
 
 ### 3.2 Esperado pelo enunciado e pelos recursos [Site] [Guia]
 
-Fonte: aba "Recursos" do D-5 no site (pesquisa e revisão de 28/10/2026), colada no chat em 30/11. O arquivo `05-guia.md` foi lido inteiro pela sessão do Murilo em 30/11, e o conteúdo abaixo confere com ele.
+Fonte: aba "Recursos" do D-5 no site e o arquivo `05-guia.md` (pesquisa e revisão de 28/10/2026), lidos em 30/11 e conferidos de novo em 04/12.
 
 - Eventos de emissão, transferência, bloqueio e resgate, em ordem cronológica, com data, quantidade e contraparte
 - Dizer explicitamente o que não foi possível confirmar
@@ -189,7 +176,7 @@ Fonte: aba "Recursos" do D-5 no site (pesquisa e revisão de 28/10/2026), colada
 - O resultado final usa transações reais da rede de teste. Dados inventados servem só para desenvolver a interface
 - Documentar chainId, endereço do contrato, ABI, bloco inicial e `decimals`. Contrato, rede e explorador apontam para o mesmo ambiente
 - O ERC-20 só tem `Transfer` e `Approval`. Bloqueio e resgate precisam de eventos próprios
-- Id estável de cada evento: hash da transação + índice do log. **Confirmar o bloco** e tratar eventos repetidos **e reorganizações da rede (reorgs)**. Reorg é quando a rede descarta os últimos blocos e um evento já visto some. Para nós: o indexador só grava eventos com algumas confirmações (ou em bloco finalizado) e a tela mostra "aguardando confirmação" nos mais recentes [Proposta]
+- Id estável de cada evento: hash da transação + índice do log. **Confirmar o bloco** e tratar eventos repetidos **e reorganizações da rede (reorgs)**. Reorg é quando a rede descarta os últimos blocos e um evento já visto some. Para nós: o indexador só grava eventos com algumas confirmações (ou em bloco finalizado) e a tela mostra "aguardando confirmação" nos mais recentes
 - Zero e erro de consulta são respostas diferentes
 - No oráculo: mostrar preço, moeda, data e origem fictícia, e avisar quando o valor está desatualizado. Preço publicado não é prova de lastro. O valor diário, com histórico e correção auditável, precisa aparecer **refletido na linha do tempo** do investidor
 - Nunca publicar chaves privadas
@@ -253,7 +240,7 @@ O D-5 é sobre clareza para o investidor comum, que não conhece blockchain. Se 
 
 ### 4.3 Casos de uso do comprovante
 
-**Decisão (30/11):** os casos principais são **aluguel e financiamento** (comprovar reserva ou patrimônio). Investidor qualificado é secundário. A proposta do Murilo foi aceita e substitui a decisão anterior.
+**Decisão (30/11):** os casos principais são **aluguel e financiamento** (comprovar reserva ou patrimônio). Investidor qualificado é secundário. Substitui a decisão anterior, que punha o investidor qualificado em primeiro lugar.
 
 - **Casos principais. Abrem o vídeo e a demo; é onde alguém de fato pede extrato hoje:**
   - **Aluguel (exemplo da demo):** provar reserva de, por exemplo, 12 meses de aluguel ("tem pelo menos R$ 60 mil").
@@ -283,7 +270,7 @@ Os saldos são públicos. Se o comprovante usasse só a carteira, qualquer pesso
 
 **Inspiração:** o mesmo padrão do Semaphore (compromisso de identidade, árvore de Merkle, nullifier). Citar no README.
 
-**A gestora aprova os cadeados [ADR 0028, Nader, 03/12].** A Maria faz o cadastro (KYC) na gestora, fora da blockchain. O celular dela gera o segredo e entrega só a impressão; a gestora aprova essa impressão no contrato `AprovacaoGestora` (`aprovar`, papel `EMISSOR`). A foto só inclui cadeados aprovados e não revogados, então um comprovante aceito também quer dizer "cliente verificado pela gestora", sem mudar o circuito e sem nome ou CPF na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
+**A gestora aprova os cadeados [ADR 0028, 03/12].** A Maria faz o cadastro (KYC) na gestora, fora da blockchain. O celular dela gera o segredo e entrega só a impressão; a gestora aprova essa impressão no contrato `AprovacaoGestora` (`aprovar`, papel `EMISSOR`). A foto só inclui cadeados aprovados e não revogados, então um comprovante aceito também quer dizer "cliente verificado pela gestora", sem mudar o circuito e sem nome ou CPF na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
 - **Modelo de confiança:** a gestora sabe qual cadeado é de quem; não sabe quando, para quem nem para quê a Maria comprova. Ela pode tirar alguém das próximas fotos (revogando), e isso é público. Ela já era de confiança para publicar a raiz e o preço.
 - **Troca de cadeado (rotação):** só para celular perdido ou segredo vazado; nunca por prazo, porque a criptografia não se desgasta com o uso. A gestora revoga o antigo (`revogar(impressao, motivo)`, motivo em código curto, nunca dado pessoal), a Maria registra outro (`trocarCadeado`) e a gestora aprova o novo. Revogado não volta: a partir da foto seguinte, o segredo antigo não gera comprovante aceito.
 - **Por que contrato à parte:** mudar o `registrar` do `Cadeados` para só a gestora exigiria republicar o `Cadeados` e o `ValorCota` na véspera da entrega. Fica como próximo passo.
@@ -319,10 +306,10 @@ Todos os valores com 6 casas decimais. Exemplo ilustrativo: R$ 1.000.000, cota a
 4. O investidor devolve o link de resposta. O verificador confere o comprovante, a raiz on-chain, o código, o mínimo recalculado e o `nullifier`.
 
 - **Modo demonstração:** botão "fazer as duas partes nesta tela", para o avaliador ver o ciclo inteiro em 30 segundos.
-- **Sem servidor próprio [Proposta do Murilo].** O pedido e a lista de nullifiers já vistos ficam no navegador de quem verifica (`localStorage`, com `try/catch`). O comprovante viaja no fragmento da URL (`#...`), que nunca é enviado a servidor. Como o link fica longo, a tela também oferece "copiar" o comprovante ("baixar arquivo" não existe hoje e é decisão aberta, seção 13). Vantagens: nada para cair entre 05 e 07/12, e a promessa de privacidade fica literal.
-- **Cadastro do cadeado por script [Proposta do Murilo].** A página `/cadeado` com carteira real sai do escopo: exige conectar carteira, o avaliador não consegue testar e ela consome tempo do site. As carteiras de exemplo são registradas pelo script de setup e trazem o segredo de demonstração embutido. O vídeo explica o cadastro em uma frase. Declarar no README.
+- **Sem servidor próprio.** O pedido e a lista de nullifiers já vistos ficam no navegador de quem verifica (`localStorage`, com `try/catch`). O comprovante viaja no fragmento da URL (`#...`), que nunca é enviado a servidor. Como o link fica longo, a tela também oferece "copiar" o comprovante ("baixar arquivo" não existe hoje e é decisão aberta, seção 13). Vantagens: nada para cair entre 05 e 07/12, e a promessa de privacidade fica literal.
+- **Cadastro do cadeado por script.** A página `/cadeado` com carteira real sai do escopo: exige conectar carteira, o avaliador não consegue testar e ela consome tempo do site. As carteiras de exemplo são registradas pelo script de setup e trazem o segredo de demonstração embutido. O vídeo explica o cadastro em uma frase. Declarar no README.
 
-### 4.6.1 Pedido de comprovação por WhatsApp ou e-mail [Decisão 01/12, Nader]
+### 4.6.1 Pedido de comprovação por WhatsApp ou e-mail
 
 O caminho da Maria no celular, sem copiar e colar código:
 
@@ -361,14 +348,14 @@ Bloco fixo **"O que este comprovante não mostra"** (em `/verificar`, na página
 - preço e câmbio são os publicados pela gestora para aquela data, e fictícios nesta demo;
 - não impede que quem pede estreite o saldo com vários pedidos: cada comprovante mostra só que o saldo passa daquele valor, mas vários pedidos com valores diferentes, aceitos um a um, revelam mais (revisão do circuito de 01/12).
 
-### 4.8 Reforços propostos pelo Murilo [Proposta, decidir quais entram]
+### 4.8 Reforços
 
-| Reforço | O que é | Critério que sobe | Esforço | Recomendação |
-| --- | --- | --- | --- | --- |
-| Leitura em duas camadas | Cada frase abre o registro bruto ao lado, com destaque palavra por palavra ("100 cotas" acende `value 100000000`) | Relevância, Criatividade | Meio dia | Entrar. Ensina a ler a prova e responde direto ao enunciado |
-| Conferência à vista | A leitura acontece no navegador, por dois RPCs públicos, e a página mostra as checagens: "as duas fontes concordam", "o saldo bate com o histórico" | Validação | Poucas horas, porque reusa o `nucleo/` (seção 5.0) | Entrar em versão simples. Soma com os selos e com o cache |
-| Teste cronometrado antes e depois | As 5 pessoas tentam achar o saldo no explorador (limite de 2 min) e depois na página | Validação, Apresentação | 2 horas, sem código | Entrar. Junta com o teste das 5 pessoas e abre o vídeo |
-| Certidão da cota | Link e QR: "no bloco N, esta carteira tinha 180 cotas", reconferido ao abrir | Criatividade | Meio dia a 1 dia | Não fazer junto com o ZK. É a versão sem privacidade da mesma ideia. Vira o plano B (seção 11) |
+| Reforço | O que é | Como ficou |
+| --- | --- | --- |
+| Leitura em duas camadas | Cada frase abre o registro bruto, com o campo que vira cada trecho ("100 cotas" vem de `value 100000000`). É o exemplo oficial dos recursos do D-5 | Feito: "Ver detalhes" em cada movimentação |
+| Conferência à vista | O navegador relê o saldo e o bloqueio em dois RPCs públicos e mostra se as duas fontes concordam e se o saldo bate com o histórico | Feito, em "Mais sobre esta conta" |
+| Teste cronometrado antes e depois | As pessoas do teste tentam achar o saldo no explorador (limite de 2 minutos) e depois na página | No roteiro do teste com pessoas (`docs/entrega/teste-com-pessoas.md`) |
+| Certidão da cota | Link e QR: "no bloco N, esta carteira tinha 180 cotas", reconferido ao abrir | Não feito. É a versão sem privacidade do comprovante, e era o plano B (seção 11) |
 
 A organização disse que fazer mais não é fazer melhor. Na dúvida, cortar.
 
@@ -380,17 +367,16 @@ A organização disse que fazer mais não é fazer melhor. Na dúvida, cortar.
 - Datas, números e moeda formatados com `Intl` no idioma escolhido.
 - Vídeo e página do projeto em português. README em português, com resumo curto em inglês e espanhol.
 
-**Como os três idiomas ficam baratos [Decisão 30/11, Nader]**
+**Como os três idiomas foram feitos**
 
-Os três idiomas ficam. Para não custarem a semana:
-1. Até quarta só existe o `pt.json`, completo. Ninguém escreve inglês ou espanhol antes disso.
-2. O site já nasce com o seletor e as rotas, mas `en` e `es` mostram o texto em português quando falta a chave (fallback do `next-intl`). Nada quebra enquanto os catálogos estão vazios.
-3. Quinta, até 14h: o `pt.json` congela. Uma pessoa gera `en.json` e `es.json` com IA a partir dele e do glossário abaixo, num lote só, e revisa lendo as telas no celular (cerca de 1 hora). Isso vai na declaração de uso de IA.
-4. Testes: a tradução de eventos é testada a fundo só em português. Para `en` e `es` valem o teste de paridade de chaves (seção 8, item 11) e um teste de fumaça por idioma, que renderiza o extrato de uma carteira de exemplo sem chave faltando.
-5. Texto em português mudou depois de quinta: atualizar os três na mesma hora ou não mudar.
+1. O português foi escrito primeiro, por inteiro, no `pt.json`.
+2. O site nasceu com o seletor e as rotas; enquanto um catálogo não existia, `en` e `es` mostravam o texto em português (fallback do `next-intl`).
+3. Os catálogos `en` e `es` foram gerados com IA a partir do `pt.json` e do glossário abaixo, num lote só, em 01/12. Isso está na declaração de uso de IA.
+4. A tradução de eventos é testada a fundo em português. Para `en` e `es` valem o teste de paridade de chaves e de parâmetros (seção 8, item 11).
+5. Texto em português mudou: os três idiomas mudam no mesmo commit.
 6. Datas, números e moeda saem do `Intl`. Não existe tradução manual de formato.
 
-Glossário [Proposta, fechar antes de traduzir]:
+Glossário:
 
 | Português | Inglês | Espanhol |
 | --- | --- | --- |
@@ -411,7 +397,7 @@ Termos internos, que só aparecem em "Como isso funciona?": cadeado (padlock, ca
 
 As frases vêm de modelos fixos e testados. No site, nenhuma IA calcula ou escreve números. Motivos: a Lina nunca inventa; a live avisou que "100% IA" pega mal; uma chave de IA no servidor pode cair ou ser abusada durante a avaliação. O uso de IA no desenvolvimento é permitido e vai declarado.
 
-**Conector para assistentes [Gabriel, 02/12, ADR 0027; na main desde 02/12; o Murilo e o Nader foram avisados e podem pedir para desfazer].** A rota `/api/mcp` (padrão aberto MCP; sem login, sem estado, só de leitura) entrega ao assistente que a pessoa já usa as mesmas frases, selos e links da `/cota`, vindos do mesmo código. O servidor não chama IA e não tem chave de IA. Regras:
+**Conector para assistentes [ADR 0027, 02/12].** A rota `/api/mcp` (padrão aberto MCP; sem login, sem estado, só de leitura) entrega ao assistente que a pessoa já usa as mesmas frases, selos e links da `/cota`, vindos do mesmo código. O servidor não chama IA e não tem chave de IA. Regras:
 - as ferramentas devolvem frases prontas dos catálogos; um teste compara cada frase com a da tela;
 - **nunca são parâmetro:** segredo, senha, telefone, e-mail, nem a conta e o pedido juntos. O conector não gera, não recebe e não confere comprovante: entrega o link, e o aparelho gera;
 - as ferramentas leem só o que já está publicado com o site (`cache.json`, `fotos/`), sem chamada ao RPC e sem registro (log) dos argumentos;
@@ -450,7 +436,7 @@ Chatbot dentro do site; ferramenta do conector que gere, receba ou confira compr
         /verificar   gera o pedido; confere comprovante, raiz, mínimo e nullifier (B)
 ```
 
-### 5.0 Uma linguagem só fora dos contratos e do circuito [Decisão 30/11, Nader]
+### 5.0 Uma linguagem só fora dos contratos e do circuito
 
 O projeto usa três linguagens: Solidity (contratos), Noir (circuito) e TypeScript (todo o resto). **Sai o Python.**
 
@@ -471,30 +457,30 @@ Pacote `nucleo/` (TypeScript puro, sem React; roda no Node e no navegador):
 
 Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scripts/snapshot.ts`, `scripts/auditar-raiz.ts` e o site (`/cota`, `/provar`, `/verificar`). Monorepo com workspaces: `contracts/` (Foundry), `circuits/` (Noir), `nucleo/`, `scripts/`, `web/` (Next.js).
 
-### 5.1 Componentes e donos
+### 5.1 Componentes e quem fez
 
-**A = Gabriel, B = Nader, C = Murilo** (decidido em 30/11, ADR 0020).
+**A = Gabriel, B = Nader, C = Murilo** (ADR 0020).
 
-| Peça | Dono | Tecnologia |
+| Peça | Quem | Tecnologia |
 | --- | --- | --- |
 | Contratos `CotaToken`, `Cadeados` + raízes, `ValorCota` | A | Solidity, OpenZeppelin 5.x, Foundry |
-| Script de setup: 30 a 50 carteiras, transações normais e anômalas, cadastro dos cadeados, `tentativasRecusadas` | A | TypeScript (viem) |
-| Site depois dos contratos: `/cota` (extrato, selos, valor em reais, erros distintos) e explicador | A | Next.js, viem |
-| Deploy na Vercel | C (desde 01/12) | Vercel |
-| Catálogos `en` e `es` | B (feitos pelo Nader em 01/12); revisão humana: a confirmar | `next-intl` |
+| Contrato `AprovacaoGestora` (ADR 0028) | B | Solidity, Foundry |
+| Script de setup: carteiras, transações normais e anômalas, cadastro dos cadeados, `tentativasRecusadas` | A | TypeScript (viem) |
+| `/cota` (extrato, selos, valor em reais, erros distintos) e explicador do ciclo da cota | A, com o redesenho de B | Next.js, viem |
 | **Motor de dados no `nucleo/`:** `lerEventos` (faixas, id `txHash:logIndex`, sem duplicar, só confirmados, reorgs), `reconstruirSaldos`, `compararComBalanceOf`, `detectarAnomalias`, `traduzir` e os testes de cada um | C | TypeScript (viem) |
 | Indexador e `cache.json` | C | TypeScript, Node |
-| **Árvore de Merkle em TypeScript** (`folha`, `montarArvore`, `caminho`, `raiz` com o Poseidon2 do `bb.js`) e o lado TypeScript do teste de vetor cruzado | C; feita pelo Gabriel (A) junto com o vetor cruzado | TypeScript, `@aztec-foundation/bb.js` |
+| **Árvore de Merkle em TypeScript** (`folha`, `montarArvore`, `caminho`, `raiz` com o Poseidon2 do `bb.js`) e o teste de vetor cruzado TypeScript × Noir | A | TypeScript, `@aztec-foundation/bb.js` |
 | Snapshot, `foto.json`, publicação da raiz on-chain, `auditar-raiz` | C | TypeScript |
-| Conferência à vista: leitura por dois RPCs no navegador, "as duas fontes concordam", "o saldo bate com o histórico" (se aprovada, seção 4.8) | C | TypeScript |
-| Circuito ZK (Noir), lado Noir do vetor cruzado, conversão reais para cotas, `gerarComprovante` e `verificarComprovante` | B | Noir, noir_js, bb.js (UltraHonk) |
-| Telas de `/provar` e `/verificar`; página `/auditar` | C (o Murilo assumiu as telas em 30/11) | Next.js |
-| `/pedir` (pedido por WhatsApp e e-mail, seção 4.6.1) | B (feita pelo Nader em 01/12; integrada pelo Murilo) | Next.js |
-| Verificador on-chain (extra, só se sobrar tempo) | B | Solidity gerado pelo `bb` |
-| **Vídeo:** roteiro, edição, legendas e upload no YouTube. Cada um grava a parte da demo que construiu | a confirmar (Murilo ou Nader) | — |
-| **Página do projeto na plataforma:** resumo, detalhes, declaração de IA, links e selo "Projeto enviado" (texto no Google Docs, uma pessoa cola) | C (o Murilo assumiu em 01/12) | — |
-| **README** (seção 15) e relatório de licenças. Cada um escreve a seção do que fez; C junta e revisa | C | — |
-| **Teste com 5 pessoas acima de 50 anos** (x de 5, onde travou, prints de antes e depois). Qualquer integrante conduz uma sessão com o roteiro | C (Murilo) é o responsável desde 02/12 | — |
+| Foto do dia automática (GitHub Actions) | B | TypeScript, GitHub Actions |
+| Conferência à vista: leitura por dois RPCs no navegador | A | TypeScript |
+| Circuito ZK (Noir), conversão de reais para cotas, `gerarComprovante` e `verificarComprovante` | B | Noir, noir_js, bb.js (UltraHonk) |
+| Telas de `/provar` e `/verificar`; página `/auditar` | C | Next.js |
+| `/pedir` (pedido por WhatsApp e e-mail, seção 4.6.1) | B | Next.js |
+| Conector opcional para assistentes e página `/assistente` (ADR 0027) | A | Next.js, MCP |
+| Catálogos `en` e `es` | B | `next-intl` |
+| Deploy na Vercel | C | Vercel |
+| Vídeo, página do projeto na plataforma e teste com pessoas | os três | — |
+| README e relatório de licenças: cada um escreve a seção do que fez | os três, com C juntando | — |
 
 ### 5.2 Detalhes que não podem ser esquecidos
 
@@ -508,7 +494,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 - Contratos verificados no explorador.
 
 **Setup**
-- Cada carteira de teste chama `registrar` com a própria chave. **Cada uma precisa de um pouco de moeda de teste.** Pegar fundos suficientes hoje e incluir a distribuição no script.
+- Cada carteira de teste chama `registrar` com a própria chave. **Cada uma precisa de um pouco de moeda de teste.** A distribuição faz parte do script.
 - **Garantir grupos de anonimato:** pelo menos 5 carteiras com cadeado acima de cada valor usado na demo. Com os números ilustrativos, R$ 1 milhão são 19.608 cotas e R$ 60 mil são 1.177 cotas. Sem isso, a demo mostra o aviso de privacidade fraca.
 - Carteiras de exemplo: normal com aportes, com bloqueio, zerada, com anomalia, e uma acima de R$ 1 milhão.
 - Os segredos das carteiras de exemplo vão para a demo. Os demais ficam fora do repositório.
@@ -534,15 +520,15 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 **Snapshot**
 - Só entram carteiras com cadeado registrado.
 - Folha = `Poseidon2(impressao, saldo)`. Folhas ordenadas por `impressao`. A árvore segue a especificação "Árvore" logo abaixo.
-- `foto.json` é público. **O navegador recalcula a raiz a partir da foto baixada** e compara com a raiz on-chain [Proposta do Murilo]. São 255 hashes, coisa de milissegundos. Isso substitui o `hashDaFoto`, que exigia servir o arquivo byte a byte igual e quebrava com qualquer reformatação.
+- `foto.json` é público. **O navegador recalcula a raiz a partir da foto baixada** e compara com a raiz on-chain. São 255 hashes, coisa de milissegundos. Isso substitui o `hashDaFoto`, que exigia servir o arquivo byte a byte igual e quebrava com qualquer reformatação.
 - `auditar-raiz`: qualquer pessoa recalcula a raiz com os dados públicos.
 
-**Árvore: escrita à mão, sem biblioteca [Decisão 30/11, Nader]**
+**Árvore: escrita à mão, sem biblioteca**
 - Profundidade fixa 8, ou seja, 256 posições. Folha real = `Poseidon2(impressao, saldo)`. Posição vazia = `0`, o zero do campo. As folhas reais, ordenadas por `impressao` como inteiro, ocupam as posições 0 a n−1. O resto é zero.
 - Nó interno = `Poseidon2(esquerda, direita)`. São sempre 255 hashes, com qualquer número de cadeados. **Não usar `@zk-kit/lean-imt`**: ela não completa a árvore com zeros e sobe o nó sozinho quando falta o irmão, enquanto o circuito espera um `caminho[8]` completo. As raízes não bateriam.
 - `indice` é a posição da folha (0 a 255). No nível k, o bit k do `indice` diz se o nó atual está à direita (1) ou à esquerda (0).
 - A mesma função dos dois lados. No TypeScript, `poseidon2Hash` do `@aztec-foundation/bb.js` 6.0.0, a versão que acompanha o `bb` usado para compilar. No Noir, `poseidon::poseidon2::Poseidon2` do pacote `noir-lang/poseidon` v0.4.0, travado no `Nargo.toml`. As constantes são `DOM_IMPRESSAO = 1` e `DOM_NULLIFIER = 2`, em `circuits/src/constantes.nr` e `nucleo/src/constantes.ts`. Um teste (`nucleo/test/constantes.test.ts`) falha se os dois lados divergirem (ADR 0022). Não mudar depois da primeira foto publicada.
-- **Teste de vetor cruzado. Primeiro teste do ZK, no dia 1:** o `circuits/vetores.json` traz casos fixos: `Poseidon2(1, 2)`, a impressão de um segredo fixo, uma folha, a raiz de uma árvore com 3 folhas conhecidas e o caminho da folha 2. O teste do `nucleo/` (TypeScript) e o `nargo test` (com os mesmos valores como constantes) conferem os mesmos números. Se alguém atualizar o `bb.js` ou o `nargo`, o teste quebra antes da demo.
+- **Teste de vetor cruzado. Foi o primeiro teste do comprovante:** o `circuits/vetores.json` traz casos fixos: `Poseidon2(1, 2)`, a impressão de um segredo fixo, uma folha, a raiz de uma árvore com 3 folhas conhecidas e o caminho da folha 2. O teste do `nucleo/` (TypeScript) e o `nargo test` (com os mesmos valores como constantes) conferem os mesmos números. Se alguém atualizar o `bb.js` ou o `nargo`, o teste quebra antes da demo.
 - Mais de 256 cadeados não cabe. O snapshot recusa e avisa.
 
 **Circuito**
@@ -554,12 +540,12 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 **Site**
 - `/cota`: campo de endereço e botões de carteiras de exemplo. Erros distintos: endereço inválido, rede errada, carteira sem eventos, RPC fora do ar.
 - `/provar`: nenhuma chamada ao servidor leva endereço ou impressão.
-- **COOP/COEP com carregamento completo da página [Decisão 30/11, Nader].** O `bb.js` só usa várias threads se a página estiver isolada (`crossOriginIsolated === true`), e isso é decidido quando o documento carrega. Os headers ficam só nas páginas que usam o motor (`/:locale/provar`, `/:locale/verificar`, `/:locale/pedir`, `/:locale/auditar` e `/:locale/diagnostico`) no `web/next.config.ts`, porque no site inteiro eles bloqueiam imagens e vídeo de outros domínios. O mesmo arquivo põe COEP em `/_next/static`, porque o script do worker do motor também precisa declarar COEP. Mas a navegação até essas páginas precisa recarregar o documento:
+- **COOP/COEP com carregamento completo da página.** O `bb.js` só usa várias threads se a página estiver isolada (`crossOriginIsolated === true`), e isso é decidido quando o documento carrega. Os headers ficam só nas páginas que usam o motor (`/:locale/provar`, `/:locale/verificar`, `/:locale/pedir`, `/:locale/auditar` e `/:locale/diagnostico`) no `web/next.config.ts`, porque no site inteiro eles bloqueiam imagens e vídeo de outros domínios. O mesmo arquivo põe COEP em `/_next/static`, porque o script do worker do motor também precisa declarar COEP. Mas a navegação até essas páginas precisa recarregar o documento:
   - o botão "Comprovar meu patrimônio sem mostrar meu extrato" e os links para `/verificar` são `<a href>` comuns, **nunca `next/link` nem `router.push`**. Esses trocam a página sem recarregar e herdam o documento sem isolamento, e o comprovante fica lento sem nenhum erro visível;
   - ao abrir, a página confere `crossOriginIsolated`. Se for `false`, recarrega uma vez (`location.reload()`, com uma marcação na URL para não entrar em laço). Se ainda falhar, gera com uma thread só, com barra de progresso e aviso de que vai demorar mais;
   - testar no Safari do iPhone (o celular da Maria) e medir também o tempo com uma thread só.
-- O comprovante UltraHonk passa de 10 KB: **medido em 30/11, 14.656 bytes** num circuito mínimo de teste (bb 6.0.0), ou cerca de 20 mil caracteres em base64. Medir de novo com o circuito real. Não cabe num QR. Vai no fragmento da URL, com a opção "copiar" ("baixar arquivo" não existe hoje; é decisão aberta, seção 13).
-- **Testar o link longo onde ele vai ser enviado [Proposta do Murilo].** A Maria mandaria o link pelo WhatsApp, e não sabemos se um link de mais de 10 KB chega inteiro e clicável. No dia 1, assim que existir um comprovante de verdade: enviar o link pelo WhatsApp e por e-mail, abrir no celular e no computador e conferir se o comprovante é aceito. Se o link for cortado ou deixar de ser clicável, o caminho principal passa a ser "copiar" o texto do comprovante e "colar" em `/verificar`. Se "baixar arquivo" vier a existir (decisão aberta), fica só como opção, porque o ciclo completo precisa rodar sem download (seção 2.4).
+- O comprovante UltraHonk passa de 10 KB: **medido em 30/11, 14.656 bytes** num circuito mínimo de teste (bb 6.0.0), ou cerca de 20 mil caracteres em base64. Com o circuito final, a prova tem os mesmos 14.656 bytes. Não cabe num QR. Vai no fragmento da URL, com a opção "copiar" ("baixar arquivo" não existe hoje; é decisão aberta, seção 13).
+- **Testar o link longo onde ele vai ser enviado.** A Maria mandaria o link pelo WhatsApp, e não sabemos se um link de mais de 10 KB chega inteiro e clicável. No dia 1, assim que existir um comprovante de verdade: enviar o link pelo WhatsApp e por e-mail, abrir no celular e no computador e conferir se o comprovante é aceito. Se o link for cortado ou deixar de ser clicável, o caminho principal passa a ser "copiar" o texto do comprovante e "colar" em `/verificar`. Se "baixar arquivo" vier a existir (decisão aberta), fica só como opção, porque o ciclo completo precisa rodar sem download (seção 2.4).
 
 ### 5.3 Stack e licenças
 
@@ -583,15 +569,15 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 
 Fixar versões. A versão do `bb` precisa ser compatível com a do `nargo` (o `bbup` resolve). Rodar `npx license-checker --summary` a cada dependência nova e colar o resultado no README.
 
-**Ambiente do Noir no Windows [Proposta do Murilo, confirmada em 30/11 pelo Gabriel].** O `nargo` e o `bb` não rodam direto no Windows: precisam do WSL (o Linux dentro do Windows) ou de um Mac ou Linux. Conferido na fonte: o nargo 1.0.0 só publica versões para Linux e macOS, e o `bbup` recusa outros sistemas. O ambiente do Gabriel (Ubuntu 24.04 no WSL 2) está pronto e testado (ADR 0017). Se quem ficar com o ZK usa Windows, instalar o WSL é o primeiro passo, antes do exemplo do Noir. O site e o `bb.js` no navegador não dependem disso. O Foundry no Windows também costuma ser instalado pelo WSL ou pelo Git Bash.
+**Ambiente do Noir no Windows.** O `nargo` e o `bb` não rodam direto no Windows: precisam do WSL (o Linux dentro do Windows) ou de um Mac ou Linux. Conferido na fonte: o nargo 1.0.0 só publica versões para Linux e macOS, e o `bbup` recusa outros sistemas. O ambiente usado no desenvolvimento (Ubuntu 24.04 no WSL 2) está descrito no ADR 0017. Em Windows, instalar o WSL é o primeiro passo. O site e o `bb.js` no navegador não dependem disso. O Foundry no Windows também costuma ser instalado pelo WSL ou pelo Git Bash.
 
-O documento do Murilo sugeria Vite + React. Ficou Next.js, por causa das rotas por idioma e dos headers. [Proposta]
+O site usa Next.js, e não Vite + React, por causa das rotas por idioma e dos headers.
 
 ---
 
-## 6. Interfaces entre as peças [Proposta v2, fechar hoje]
+## 6. Interfaces entre as peças
 
-Estas interfaces permitem que A, B e C trabalhem em paralelo. Mudou a interface, mudou este arquivo, avisou no grupo.
+Estas interfaces permitiram que as três frentes andassem em paralelo. Mudou a interface, muda este arquivo.
 
 ### 6.1 Eventos dos contratos
 
@@ -697,7 +683,7 @@ function ultimoSnapshot() external view returns (uint64);
 - `impressao` é `null` para carteira sem cadeado.
 - `contratos.aprovacao` e `carteiras[x].aprovada` (opcionais, ADR 0028): com o contrato `AprovacaoGestora` (variável `APROVACAO_ADDRESS`), o indexador grava se cada cadeado está aprovado pela gestora e não revogado, no bloco do cache. `aprovada: false` deixa a carteira fora da foto (motivo `NAO_APROVADA`). Sem esses campos, nada muda.
 - `valores[id].motivo` (opcional): motivo da correção que criou a versão atual, lido de `ValorCota.motivoDe`. Só existe quando `corrigido` é verdadeiro. É texto da gestora: selo 🟡, escapado e cortado na tela.
-- `historicoValor` (opcional, 01/12, decisão do Gabriel para o nível difícil: "valor diário, com histórico e correção auditável, refletido na linha do tempo"): lista dos eventos `ValorPublicado` e `ValorCorrigido` do `ValorCota`, em ordem de bloco e `logIndex`. Cada item: `{ "id": "0xTX:2", "tipo": "PUBLICADO" | "CORRIGIDO", "snapshotId": 1, "versao": 1, "dataISO": "2026-12-01", "precoCotaUSD6": "10020000", "cambioBRLporUSD6": "5000000", "motivo": null, "bloco": 0, "logIndex": 2, "timestamp": 0, "txHash": "0x..." }`. Na correção, `dataISO` é a da publicação daquela foto e `motivo` é o texto da gestora. Tipo `EventoDeValor` em `nucleo/src/tipos.ts`. Na tela: selo 🟡, frase com o valor da posição da carteira naquele momento e link para a transação. O `traduzir` recebe a lista em `contexto.historicoValor` (opcional) e devolve `evento.valor.publicado` e `evento.valor.corrigido` só para a carteira que tinha cotas naquele bloco, com os `params` `dataFoto`, `preco`, `cambio`, `valorPosicao` (R$ com 6 casas, aritmética inteira), `quantidade` e, na correção, `motivo`; o `paramsParaTela` formata os quatro primeiros.
+- `historicoValor` (opcional, 01/12, para o nível difícil: "valor diário, com histórico e correção auditável, refletido na linha do tempo"): lista dos eventos `ValorPublicado` e `ValorCorrigido` do `ValorCota`, em ordem de bloco e `logIndex`. Cada item: `{ "id": "0xTX:2", "tipo": "PUBLICADO" | "CORRIGIDO", "snapshotId": 1, "versao": 1, "dataISO": "2026-12-01", "precoCotaUSD6": "10020000", "cambioBRLporUSD6": "5000000", "motivo": null, "bloco": 0, "logIndex": 2, "timestamp": 0, "txHash": "0x..." }`. Na correção, `dataISO` é a da publicação daquela foto e `motivo` é o texto da gestora. Tipo `EventoDeValor` em `nucleo/src/tipos.ts`. Na tela: selo 🟡, frase com o valor da posição da carteira naquele momento e link para a transação. O `traduzir` recebe a lista em `contexto.historicoValor` (opcional) e devolve `evento.valor.publicado` e `evento.valor.corrigido` só para a carteira que tinha cotas naquele bloco, com os `params` `dataFoto`, `preco`, `cambio`, `valorPosicao` (R$ com 6 casas, aritmética inteira), `quantidade` e, na correção, `motivo`; o `paramsParaTela` formata os quatro primeiros.
 - `papeis` (opcional, só em cache gerado a partir da rede): `{ "ADMIN": ["0x..."], "EMISSOR": ["0x..."], "COMPLIANCE": ["0x..."] }`, as carteiras que hoje têm cada papel do `CotaToken`. É o dado de "quem pode mexer nas cotas" (ADR 0023). Bloquear uma carteira não tira os papéis dela.
 - **`complementos` (ADR 0014, fechado em 30/11):** o `selo` da frase é o do **fato** que o contrato garante. O que a gestora informou, ou o que ficou faltando, vem em `complementos`, cada parte com a própria chave de catálogo, os próprios `params` e o próprio selo. O campo é opcional: só existe quando há alguma parte. Hoje são cinco: `evento.complemento.motivoDoBloqueio` 🟡 e `motivoAusente` ⚠️ (bloqueio), `referenciaInformada` 🟡 e `referenciaAusente` ⚠️ (emissão), e `motivoDaCorrecao` 🟡 (correção do valor da cota; sem motivo, `motivoAusente` ⚠️). As chaves das frases não mudaram; `evento.bloqueio.semMotivo` e `evento.emissao.semReferencia` passaram a sair ✅, com o ⚠️ no complemento.
 - O arquivo que o setup grava (`tentativas-recusadas.json`) é a lista inteira, com todos os campos acima; o indexador confere campo a campo e recusa o arquivo se algum estiver fora do formato.
@@ -734,7 +720,7 @@ Foto pública (`public/fotos/<snapshotId>.json`):
 
 `folhas` vem ordenada por `impressao`. O navegador recalcula a raiz a partir de `folhas` e só segue se ela for igual à raiz on-chain daquele `snapshotId`.
 
-Campo opcional `txRaiz` (01/12, decisão do Gabriel): o hash da transação do `publicarRaiz` daquela foto. O snapshot grava depois do recibo com sucesso; a foto 1 da Sepolia recebeu o dela à mão, conferido na rede (`0x35a612ef…8fdf`). Fica fora da árvore: `validarFoto` e `raizDaFoto` o ignoram, e a retomada do snapshot e a `auditar-raiz` comparam a foto pelo conteúdo. O `/verificar` usa o campo no link "a foto gravada no contrato" do bloco "Confira você mesmo no registro público"; sem ele, o link vai para a lista de eventos do `Cadeados`.
+Campo opcional `txRaiz` (01/12): o hash da transação do `publicarRaiz` daquela foto. O snapshot grava depois do recibo com sucesso; a foto 1 da Sepolia recebeu o dela à mão, conferido na rede (`0x35a612ef…8fdf`). Fica fora da árvore: `validarFoto` e `raizDaFoto` o ignoram, e a retomada do snapshot e a `auditar-raiz` comparam a foto pelo conteúdo. O `/verificar` usa o campo no link "a foto gravada no contrato" do bloco "Confira você mesmo no registro público"; sem ele, o link vai para a lista de eventos do `Cadeados`.
 
 Pedido do verificador (vai no link para o investidor):
 
@@ -801,29 +787,26 @@ O que o `/verificar` confere:
 
 ---
 
-## 7. Como trabalhamos (regras para pessoas e para o Claude)
+## 7. Como trabalhamos
 
-### 7.1 Início e fim de cada sessão
+### 7.1 Ritmo
 
-1. `git pull` e ler a seção 13 (estado atual).
-2. Trabalhar numa branch curta, com commits pequenos.
-3. Ao terminar: atualizar a seção 13 e, se tomou uma decisão, a seção 12. Commit junto com o código.
-4. Ponto de controle diário de 15 minutos entre os três.
+- Branches curtas, commits pequenos e merge por pull request.
+- Quem muda uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Cada decisão tem um registro em `docs/adr/`.
+- Contratos e circuito passam por revisão independente antes do merge (seção 7.2).
 
 ### 7.2 Regras de código
 
 - Termos de domínio em português, como nas interfaces (`Emissao`, `Bloqueio`, `Resgate`, `cota`, `cadeado`, `impressao`). O resto segue o padrão da linguagem.
-- **Testes primeiro.** Pedir os testes antes da implementação.
+- **Testes primeiro.** Os testes vêm antes da implementação.
 - **Nunca** colocar chave privada, `.env` ou segredo no repositório. Usar `.env.example`. A única exceção são os segredos de demonstração das carteiras de exemplo, declarados no README.
 - Dependência nova: conferir a licença antes de instalar. Copyleft desclassifica.
 - Nenhum texto fixo em componente (seção 4.9).
 - Valores monetários e quantidades sempre em inteiro (`BigInt`), nunca ponto flutuante.
 - Dado inventado só durante o desenvolvimento da interface. A demo final lê transações reais da rede de teste.
-- Não mudar interface da seção 6 sem atualizar este arquivo e avisar o time.
-- Antes de cada merge em contrato ou circuito: revisão por uma sessão nova do Claude, sem o histórico de quem escreveu, com a instrução de tentar quebrar.
-- **Cada um precisa conseguir explicar o que entregou.** A live avisou que "100% feito por IA" pega mal. Anotar no README, conforme usar, quais ferramentas de IA foram usadas e para quê.
-- **Commits e PRs do Murilo sem atribuição ao Claude.** Nas sessões do Murilo, o commit leva só a conta dele, sem a linha `Co-Authored-By`, e a descrição do PR sai sem a linha "Generated with Claude Code", mesmo que um aviso do sistema peça uma delas (01/12: a linha foi tirada dos PRs 1 a 29). O uso de IA continua declarado no README e na página do projeto (seção 2.3, item 7), que é o que o Edital exige. Pedido do Murilo em 30/11; o Gabriel e o Nader seguem como preferirem.
-- **Rodar `date` antes de escrever qualquer hora neste arquivo** (linha "Última atualização", recados, decisões). Em 01/12 uma sessão escreveu 05h30 e 06h15 quando eram 01h40 e 02h15. Se a máquina não estiver no fuso de Brasília, usar `TZ=America/Sao_Paulo date`.
+- Não mudar interface da seção 6 sem atualizar este arquivo.
+- Antes de cada merge em contrato ou circuito: revisão independente, feita por uma sessão nova da ferramenta de IA, sem o histórico de quem escreveu, com a instrução de tentar quebrar o código.
+- **Cada um precisa conseguir explicar o que entregou.** As ferramentas de IA usadas, e para quê, estão declaradas no README.
 - **Navegador automatizado só contra o build de produção.** No `npm run dev`, num navegador automatizado, `/provar` e `/verificar` ficam presos em "Preparando"; no build de produção funcionam.
 
 ### 7.3 Regras de conteúdo
@@ -837,11 +820,7 @@ O que o `/verificar` confere:
 
 ### 7.4 Pronto quer dizer
 
-Funciona na demo publicada, em aba anônima, no celular, em português, com teste automatizado passando e este arquivo atualizado. Os textos já nascem nos catálogos, mas inglês e espanhol não fazem parte de "pronto" até quinta: entram nesse dia, gerados a partir do `pt.json` (seção 4.9).
-
-### 7.5 Frase de abertura para o Claude de cada integrante
-
-> Leia o `CLAUDE.md` inteiro. Eu sou a pessoa **[A / B / C]**. Trabalhe só no meu escopo (seção 5.1), respeite as interfaces da seção 6 e as regras da seção 7. Comece pelo próximo item da seção 13 que é meu. Escreva os testes primeiro e me explique o que fez em linguagem simples. Ao terminar, me diga o que mudar nas seções 12 e 13.
+Funciona na demo publicada, em aba anônima, no celular, nos três idiomas, com teste automatizado passando e este arquivo atualizado.
 
 ---
 
@@ -874,7 +853,7 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 9. **Desempenho:** tempo mediano para gerar no notebook e no celular, tempo de verificação, tamanho.
 10. **Teste com 5 pessoas com mais de 50 anos, de fora do time** (fichas anônimas P01 a P05). Pesa mais em Validação do que qualquer teste técnico.
     - Sem ajuda, com a carteira de exemplo no celular.
-    - **Antes e depois, cronometrado [Proposta]:** primeiro tentar descobrir no explorador quantas cotas a carteira tem (limite de 2 min); depois na página.
+    - **Antes e depois, cronometrado:** primeiro tentar descobrir no explorador quantas cotas a carteira tem (limite de 2 min); depois na página.
     - **Compreensão do extrato:** "quanto você tem?", "o que mudou?", "o que a blockchain confirma e o que não confirma?". Medir x de 5.
     - **Conclusão do comprovante:** "mostre a uma imobiliária que você tem pelo menos R$ 60 mil, sem mandar seu extrato". Medir x de 5 e o tempo.
     - **Entendimento do resultado:** "a imobiliária sabe quanto você tem?" e "outra pessoa conseguiria fazer isso no seu lugar?".
@@ -886,41 +865,26 @@ Funciona na demo publicada, em aba anônima, no celular, em português, com test
 
 ## 9. Mapa dos critérios
 
-| Critério | O que já temos | O que falta |
-| --- | --- | --- |
-| Impacto | Aluguel e financiamento como casos principais; garantia de empréstimo; investidor qualificado (mais de R$ 1 milhão) como secundário; três idiomas | Conferir a regra da CVM; persona da Maria no vídeo |
-| Criatividade | Selos por frase; comprovante de patrimônio mínimo sem revelar a carteira; cadeado | Executar; decidir os reforços da seção 4.8 |
-| Validação | Plano de testes, `auditar-raiz`, limites declarados, plano B | Demo no ar; rodar os testes e publicar os números; teste com 5 pessoas acima de 50 anos |
-| Relevância | Os 5 itens do Anexo I no escopo; extrato como produto; tela sem jargão; carteiras de exemplo sem login | Base no ar na quarta |
-| Apresentação | Roteiro do vídeo; estrutura do README | Selo "Projeto enviado" cedo; vídeo mostrando a solução; legendas |
-| +10 | Garantido: o Murilo fez o check-in ao vivo em 27/11 | O Murilo precisa estar na composição final do time às 23h59 de 04/12 |
-| Checklist | Demo sem login prevista | Links em aba anônima; link do comprovante durar até 07/12; relatório de licenças |
+| Critério [Edital, Anexo III] | Onde está a evidência |
+| --- | --- |
+| Impacto | Quem precisa comprovar reserva para alugar ou financiar hoje manda o extrato inteiro (seção 4.3). Site em português, inglês e espanhol. O mecanismo está descrito como padrão aberto (`docs/padrao-do-comprovante.md`) |
+| Criatividade | Um selo para cada parte da frase (seção 4.1). Comprovante de patrimônio mínimo sem revelar a carteira, gerado no aparelho, inclusive com a internet desligada. Página `/auditar`, em que qualquer pessoa refaz a conta da foto e tenta fraudar um comprovante |
+| Validação | Contratos publicados e verificados na rede de teste, fotos do dia auditáveis (`auditar-raiz`), testes automatizados com números no README, roteiros de navegador contra a demo, teste com pessoas, limitações declaradas (seção 11) |
+| Relevância | Os cinco itens do Anexo I e os três níveis do enunciado (seção 3), com a tabela "O que o desafio pede e onde está" no README. Tela sem jargão, contas de exemplo sem login |
+| Apresentação | README, página do projeto e vídeo (`docs/entrega/`) |
+| Extra (+10) | Check-in feito ao vivo na live de abertura de 27/11 por um integrante do time |
 
 ---
 
-## 10. Cronograma
+## 10. Linha do tempo do projeto
 
-Os dias que já passaram (30/11 e 01/12) e a parte de quarta que já venceu saíram daqui. O que cada um faz agora está na seção 13 ("Pendências até sexta"); nas listas abaixo, as letras A, B e C são as de 30/11, e quem responde por cada peça hoje está na seção 5.1.
-
-**Qua 02/12 (o que ficou pendente)**
-- Preencher todos os campos da página do projeto com um vídeo rascunho não listado, para garantir o selo cedo
-- Começar os testes com pessoas
-
-**Qui 03/12**
-- Corrigir o que os testes com pessoas mostraram
-- B: testes de comprovantes inválidos, desempenho, aviso de grupo de anonimato pequeno; texto da página do projeto e declaração de IA; gravação da parte do comprovante; conduzir 2 testes com pessoas
-- A: congelar o `pt.json` às 14h e gerar e revisar `en` e `es` (seção 4.9); roteiro do vídeo e gravação da parte do extrato; conduzir 2 testes com pessoas
-- C: conferência à vista (dois RPCs), se aprovada; relatório de consistência com números; testes de reorg, de duplicados e de `foto.json` adulterada; README e relatório de licenças; gravação da parte "Como isso funciona?"; conduzir 1 teste com pessoa e juntar os resultados
-- Mentoria às 19h: pedir crítica da demo
-- **22h:** limite final para o selo, se não saiu na quarta
-
-**Sex 04/12**
-- Só polimento. Verificador on-chain apenas se todo o resto estiver pronto
-- **20h:** congelar o deploy. Abrir todos os links em aba anônima e no celular
-- Trocar o vídeo rascunho pelo final. Revisar declaração de IA, licenças e a marcação FICTÍCIO
-- **23h:** última versão salva. Ninguém mexe depois
-
-**05 a 07/12:** não fazer deploy. Monitorar site e RPC.
+| Quando | O que ficou pronto |
+| --- | --- |
+| 30/11 | Desafio escolhido, interfaces da seção 6, os três contratos com testes, motor de dados, circuito e teste de vetor cruzado TypeScript × Noir |
+| 01/12 | Contratos na Sepolia, setup com 36 carteiras e 120 transações, demo no ar, foto 1 com preço corrigido, pedido por WhatsApp e e-mail, página `/auditar` |
+| 02/12 | Redesenho das telas, conector opcional para assistentes, foto 2, comprovante gerado sem rede, consulta no alto do extrato, valor em outras moedas, foto do dia automática |
+| 03/12 | Contrato `AprovacaoGestora` na Sepolia e cadeados aprovados (ADR 0028) |
+| 04/12 | Foto 3, documentação final e entrega |
 
 ---
 
@@ -928,15 +892,15 @@ Os dias que já passaram (30/11 e 01/12) e a parte de quarta que já venceu saí
 
 | Risco | O que fazer |
 | --- | --- |
-| **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta | Decidido: Sepolia, com Base Sepolia de reserva (seção 11.1). Testar hoje antes de publicar. Os scripts recebem chainId e RPC por variável, para trocar sem mexer no código |
+| **Rede de teste.** A Ethereum Foundation previa o fim de vida da Sepolia para 30/09/2026. Em outubro de 2026 ela ainda recebia atualizações, mas a situação é incerta | Decidido: Sepolia, com Base Sepolia de reserva (seção 11.1). Testada em 30/11, antes de publicar. Os scripts recebem chainId e RPC por variável, para trocar sem mexer no código |
 | Gás na Sepolia bem mais caro desde 06/10 (carteira nova: 207 mil; contratos: 5 a 7 milhões cada) e limites fixos de gás herdados do Anvil padrão | Medido em 01/12 (ADR 0026). Todo script que envia transação estima o gás com margem e é testado também com `anvil --hardfork amsterdam` |
-| Hash da árvore diferente do hash do circuito | Teste de vetor cruzado no dia 1; árvore escrita à mão, sem biblioteca (seção 5.2) |
+| Hash da árvore diferente do hash do circuito | Teste de vetor cruzado; árvore escrita à mão, sem biblioteca (seção 5.2) |
 | Versões de nargo, bb.js e noir_js incompatíveis | Fixar versões, usar `bbup`, seguir o exemplo oficial da versão |
 | `nargo` e `bb` não instalam no Windows de quem faz o ZK | Confirmado em 30/11: não instalam. Quem usa Windows instala o WSL antes de tudo (seção 5.3 e ADR 0017) |
-| Link do comprovante cortado ou não clicável no WhatsApp | Testar no dia 1 com um comprovante de verdade; reserva: copiar e colar o comprovante em `/verificar` (seção 5.2) |
+| Link do comprovante cortado ou não clicável no WhatsApp | Os links usam só algarismos, pontos e letras maiúsculas, que o WhatsApp não transforma em formatação (seção 4.6.1). Reserva: copiar e colar o comprovante em `/verificar` |
 | Comprovante lento no navegador ou no celular | Árvore pequena, COOP/COEP com carregamento completo da página e conferência de `crossOriginIsolated` (seção 5.2), barra de progresso, medir e declarar |
 | RPC público fora do ar ou com limite | Cache publicado, selo "cópia de dd/mm hh:mm", RPC alternativo, consulta em faixas |
-| Faucet sem saldo para tantas carteiras | Pegar fundos hoje, em mais de um faucet |
+| Faucet sem saldo para tantas carteiras | Fundos pegos em 30/11, com folga (seção 11.1) |
 | Link do comprovante longo demais para mensagens | Comprovante no fragmento da URL, com "copiar" como alternativa ("baixar arquivo" é decisão aberta, seção 13) |
 | Comprovante emprestado (alguém gera para o pedido de outra pessoa) | Não há defesa técnica nesta versão. Declarar como limitação e nunca dizer "não serve para outra pessoa" |
 | Banca perguntar "por que não uma carta da gestora?" | Resposta pronta na seção 4.4, também no vídeo e na página do projeto |
@@ -952,11 +916,11 @@ Os dias que já passaram (30/11 e 01/12) e a parte de quarta que já venceu saí
 | Servidor descobrir quem está comprovando | Navegador baixa a foto inteira; nenhum endpoint recebe endereço ou impressão |
 | Impressão fora do campo ou saldo comparado no campo | Gerar valores válidos; comparar como inteiro; testes de limite |
 | Promessa exagerada | Bloco fixo "o que este comprovante não mostra" |
-| ZK consumir o tempo da base | Base até quarta 18h; decisão na terça 23h |
+| ZK consumir o tempo da base | A base veio primeiro; o comprovante só entrou depois de gerar e conferir de ponta a ponta |
 | Escopo grande demais | "Fazer mais não é fazer melhor". Ordem de corte: verificador on-chain, reforços da seção 4.8. Os idiomas ficam; o custo deles está limitado pela seção 4.9 |
 | Datas da história | A blockchain registra a data real. A história acontece nesta semana. Declarar na documentação |
 
-### 11.1 Rede de teste: Sepolia [Decisão do Gabriel, mantida e justificada em 30/11]
+### 11.1 Rede de teste: Sepolia
 
 Escolha: **Sepolia** (chainId 11155111). Reserva: **Base Sepolia** (chainId 84532).
 
@@ -971,7 +935,7 @@ Escolha: **Sepolia** (chainId 11155111). Reserva: **Base Sepolia** (chainId 8453
 
 Por que manter: o argumento forte da Base Sepolia é o custo, e ele pesa sobretudo no verificador on-chain, que é extra e o primeiro corte. O extrato e o setup cabem na Sepolia com folga: são algumas dezenas de milhares de gas por carteira. O Etherscan é o explorador que a banca e a Maria do vídeo reconhecem, e o link "ver registro original" é o que eles vão clicar. Como a Base Sepolia depende da Sepolia, trocar de rede não elimina o risco de fim de vida.
 
-Hoje à noite, antes de publicar qualquer coisa:
+Conferido em 30/11, antes de publicar qualquer coisa:
 1. dois faucets entregam ETH de Sepolia (anotar quais e quanto deram). **Feito em 30/11:** a carteira de publicação `0x065E1f7157B68C2bc290967Ca11D0684c26D4157` tem 0,43 ETH de teste. O faucet de mineração `sepolia-faucet.pk910.de` entregou 0,38 em um saque, sem conta e sem saldo na rede principal (transação `0xa1dfe05a5b03dc957a00f3c9c9226f161eadf27b49369bff80cf938dfe82d930`). Com o gás a 8 wei, medido no mesmo dia, isso sobra para publicar os contratos e montar 50 carteiras;
 2. um contrato de teste aparece verificado no Etherscan;
 3. um `eth_getLogs` no RPC público responde para uma faixa de alguns milhares de blocos.
@@ -1007,203 +971,119 @@ Se algum desses falhar, vai a Base Sepolia, com os mesmos scripts: só mudam o c
 
 ## 12. Decisões
 
-Cada decisão tem um registro com contexto, alternativas e consequências em [`docs/adr/`](docs/adr/README.md). Mudou uma decisão: atualizar o ADR, esta tabela e o índice no mesmo commit.
+Cada decisão tem um registro com contexto, alternativas e consequências em [`docs/adr/`](docs/adr/README.md). Esta tabela é o resumo, em ordem de assunto.
 
-| Data | Decisão | Situação |
-| --- | --- | --- |
-| 30/11 | Desafio D-5 | Fechada |
-| 30/11 | O extrato com selos é o produto; o comprovante é a continuação | Fechada |
-| 30/11 | Posse provada pelo cadeado; código de pedido e nullifier contra reuso | Fechada |
-| 30/11 | Caso principal: aluguel e financiamento (reserva ou patrimônio). Investidor qualificado ("mais de R$ 1 milhão") é secundário, em uma frase no vídeo. Patrimônio, não renda. Substitui a decisão anterior pelo investidor qualificado (proposta do Murilo, aceita pelo Nader) | Fechada |
-| 30/11 | Tela principal sem jargão; detalhes em "Como isso funciona?" | Fechada |
-| 30/11 | Valor em reais via `ValorCota` (preço e câmbio por snapshot) | Fechada |
-| 30/11 | Site em português, inglês e espanhol, com português como padrão | Fechada |
-| 30/11 | Sem IA gerando texto em tempo de execução | Proposta |
-| 02/12 | Conector para assistentes (MCP), opcional e só de leitura: as mesmas frases, selos e links da `/cota` para o assistente da pessoa; o site segue sem IA; o comprovante não passa por ele; página `/assistente` para testar sem conta (seção 4.10, ADR 0027). Só é divulgado com o selo garantido e se a organização não vir problema no extra que exige conta de terceiro (mentoria de 03/12) | Na main desde 02/12, por decisão do Gabriel; falta o ok do Murilo e do Nader |
-| 30/11 | Selo "Projeto enviado" na quarta à noite, com vídeo rascunho | Proposta |
-| 30/11 | Interfaces da seção 6 | Proposta |
-| 30/11 | Next.js em vez de Vite + React | Proposta |
-| 30/11 | Sem servidor: pedido e nullifiers no navegador de quem verifica; comprovante no fragmento da URL (Murilo) | Proposta |
-| 30/11 | Recalcular a raiz no navegador e tirar o `hashDaFoto` (Murilo) | Proposta |
-| 30/11 | Cortar `/cadeado` com carteira real; registro por script (Murilo) | Proposta |
-| 30/11 | Selo 🟡 para tudo o que a gestora publica, mesmo on-chain (Murilo) | Proposta |
-| 30/11 | `versaoValor` no pedido, para correção de preço não derrubar comprovante honesto (Murilo) | Proposta |
-| 30/11 | Tentativas recusadas vêm de lista gravada pelo script de setup | Proposta |
-| 30/11 | COOP/COEP só em `/provar` e `/verificar`, com carregamento completo da página (`<a href>`, nunca `next/link`) e conferência de `crossOriginIsolated` (seção 5.2) | Decidida pelo Nader, falta o ok do time |
-| 30/11 | Três idiomas mantidos: `pt` completo primeiro; `en` e `es` gerados por IA a partir do `pt.json` congelado na quinta e revisados por uma pessoa (seção 4.9) | Decidida pelo Nader, falta o ok do time |
-| 30/11 | Núcleo único em TypeScript (`nucleo/`) para indexador, snapshot e site; sai o Python (seção 5.0) | Decidida pelo Nader, falta o ok do time |
-| 30/11 | Árvore escrita à mão, profundidade 8 com zeros, sem `lean-imt`, com teste de vetor cruzado TS × Noir (seção 5.2) | Decidida pelo Nader, falta o ok do time |
-| 30/11 | +10 do check-in garantido. Quem fez: Murilo | Fechada |
-| 30/11 | Rede de teste: Sepolia (chainId 11155111). A Glamsterdam entrou nela em 06/10/2026 e mudou o custo de gás; usar versões atuais de Foundry e viem (Gabriel). Comparada com a Base Sepolia e mantida; Base Sepolia é a reserva (seção 11.1) | Fechada |
-| 30/11 | Seção 2 conferida com o Edital; seção 3 atualizada com o enunciado e os recursos do site (Gabriel) | Fechada |
-| 30/11 | Reforço "leitura em duas camadas" (seção 4.8). **Recomendado pela organização:** é o exemplo oficial dos recursos do D-5 | Proposta, falta o ok do time |
-| 30/11 | Reforço "teste cronometrado antes e depois" (seção 4.8). **Recomendado pela organização:** os recursos pedem que uma pessoa ache uma movimentação no explorador sem ajuda | Proposta, falta o ok do time |
-| 30/11 | Indexador só grava eventos confirmados (algumas confirmações ou bloco finalizado), contra reorgs; a tela mostra "aguardando confirmação" nos recentes | Proposta |
-| 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado | Proposta |
-| 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card | Proposta |
-| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número | Fechada (implementado e testado, ADR 0025) |
-| 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) | Fechada |
-| 01/12 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) **retirados da instalação**, com pacotes vazios em `vendor/` (ADR 0018). `license-checker` sem LGPL nem MPL; testes, build e ciclo no navegador passando | Aplicada pelo Murilo em 01/12. Conferida na Vercel em 01/12 (primeiro deploy instalou e fez o build; clone limpo com os pacotes vazios). O time ainda pode desfazer |
-| 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) | Fechada |
-| 30/11 | Papéis: A = Gabriel, B = Nader, C = Murilo (ADR 0020) | Fechada |
-| 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) (Gabriel) | Proposta |
-| — | Reforço "conferência à vista" (seção 4.8) | Aberta |
-| 02/12 | Nome do site: **VELO**. Logo do kit em `brag-output/velo-brand-kit` (símbolo no cabeçalho, favicon, ícone do iPhone e manifesto em `web/public/marca/`). Falta confirmar se o nome do time na plataforma também muda (Nader) | Decidida pelo Nader, falta o ok do time |
-| 03/12 | A gestora aprova os cadeados num contrato à parte (`AprovacaoGestora`), e a foto só inclui aprovados e não revogados; revogação para celular perdido ou segredo vazado, sem volta; sem troca por prazo; sem republicar `Cadeados` nem `ValorCota` (ADR 0028) | Aceita pelo Nader (opção B). Na Sepolia desde 03/12: `AprovacaoGestora` `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` (bloco 12262788, verificado), 30 cadeados aprovados (tx `0x913645a7…5ba9`) |
-| 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) | Fechada |
-| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023, pedido do Nader) | Fechada |
-| 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) | Fechada |
-| 30/11 | `ValorCota`: motivo obrigatório na correção; correção sem mudança recusada; data `AAAA-MM-DD` válida no calendário; foto 0 recusada; preço e câmbio zero recusados (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | `ValorCota`: consulta `motivoDe(snapshotId, versao)`, para o motivo da correção ser lido sem buscar eventos; fotos sequenciais a partir de 1, como no `Cadeados` (`ultimoSnapshot()`, erro `SnapshotForaDeOrdem`); a `dataISO` é o dia em Brasília do bloco da foto (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | `Cadeados`: raiz fora do campo recusada; `nFolhas` de 1 a 256; bloco de cada foto maior ou igual ao da anterior; consultas `impressaoDe` e `impressaoUsada` (ADR 0023) (Gabriel) | Fechada |
-| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) (Gabriel) | Fechada: aceita pelo Murilo (snapshot e `auditar-raiz`) e apoiada pelo Nader |
-| 30/11 | `tentativasRecusadas` ganha `de`, `para`, `quantidade`, `bloco` e `timestamp`; `carteira` é sempre a bloqueada (seção 6.2; pedido do Murilo, aceito pelo Gabriel) | Fechada |
-| 30/11 | Campo `papeis` no `cache.json` (`ADMIN`, `EMISSOR`, `COMPLIANCE` com as carteiras de cada um, a partir de `RoleGranted` e `RoleRevoked`), para a tela `/cota` mostrar quem pode mexer nas cotas (proposta da sessão do site) | Proposta, decide C (Murilo) |
-| 30/11 | O link de `/cota` para `/provar` leva a carteira no fragmento (`/pt/provar#carteira=0x…`, minúsculas, sem Referer), e não na query: assim o pedido de `/provar` não mostra o endereço ao servidor (seção 5.2 e teste 8 da seção 8). O `/provar` lê `location.hash` (achado da revisão da tela `/cota`) | Fechada: aceita e implementada pelo Murilo (PR 13) |
-| 30/11 | Em produção, sem o cache real do indexador, a tela `/cota` mostra "dados indisponíveis" ⚠️ e nunca o cache de desenvolvimento, que é fictício (item 18.1 do Edital) (Gabriel) | Fechada |
-| 01/12 | As saídas do setup na Sepolia (`scripts/saida/11155111/`: `estado.json`, `setup.json`, `enderecos.json`, `tentativas-recusadas.json`, `cadastradas.json`, `exemplos.json`) vão para o repositório. O `estado.json` é o que impede republicar tudo; os segredos que saem são só os de demonstração (Gabriel) | Fechada |
-| 01/12 | Um script pequeno do A (`scripts/publicar-dados.ts`) copia para `web/public/` os arquivos que as telas leem, depois do setup e do indexador (Gabriel) | Fechada; a fazer |
-| 01/12 | A demo terá um preço corrigido numa foto, com motivo, para as telas mostrarem "valor corrigido" (Gabriel) | Fechada; combinar com o C em qual passo entra, porque o snapshot publica o valor |
-| 01/12 | O setup publica os contratos por conta própria (viem, com o bytecode do `forge build`); a verificação no Etherscan é um passo à parte, com `forge verify-contract` (Gabriel) | Fechada |
-| 01/12 | Na rede local (chainId 31337) não há explorador: o setup grava `"explorador": ""`, e a `/cota` aceita isso só nessa rede, escondendo os links "ver registro original". Em qualquer outra rede, o explorador `https://` continua obrigatório (decisão provisória, por não ser crítica; o Gabriel pode rever) | Fechada |
-| 30/11 | `complementos` na `FraseTraduzida`: cada parte da frase com o próprio selo, para o motivo de um bloqueio sair 🟡 e o fato sair ✅ (ADR 0014; proposta do Murilo, aceita pelo Gabriel) | Fechada em 30/11 pelo Gabriel e pelo Murilo, com o Nader fora; ele é avisado e pode pedir ajuste. O Murilo define o formato na seção 6.2 |
-| 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero (Gabriel) | Proposta, falta o ok de C e de B |
-| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) | Fechada (Nader, pelo time) |
-| 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) | Fechada (Nader, pelo time) |
-| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) | Fechada (Nader, pelo time) |
-| 01/12 | Carteira bloqueada **não entra** na foto, para combinar com a tela `/cota`, que não oferece o comprovante a carteira bloqueada. Sai na lista de fora com o motivo `BLOQUEADA` (recomendação do Gabriel, aplicada pelo Murilo no snapshot em 01/12, PR 14) | Aplicada; falta a confirmação do Murilo. Voltar atrás é uma linha em `nucleo/src/snapshot.ts` |
-| 01/12 | Indexador e snapshot recusam o que não fecha com o contrato: soma do histórico igual ao `totalSupply`, bloqueio e papéis conferidos na rede, bloco da foto final, cache relido da rede antes de publicar; `snapshot --publicar` retoma o que faltou em vez de apagar; sem preço só com `--sem-valor`; cache de cada foto guardado em `fotos/<id>.cache.json` (revisão independente de 01/12) | Aplicada pelo Murilo em 01/12 |
-| 01/12 | O arquivo `tentativas-recusadas.json` é a lista inteira das tentativas e é conferido campo a campo; o indexador não soma mais com as do cache anterior | Aplicada pelo Murilo em 01/12; o Gabriel confirma que o setup grava a lista inteira |
-| 01/12 | Revisão adversarial do circuito feita (`docs/revisoes/circuito-01-12.md`): nenhum defeito de segurança; árvore cheia TS × Noir e prova aleatorizada (sinal do conhecimento zero) passam a ter teste; mínimo zero e folha/nó sem domínio ficam como estão, com motivo; "estreitar o saldo com vários pedidos" entra nas limitações e no bloco "o que este comprovante não mostra" | Fechada (Nader) |
-| 01/12 | `fontes-rede.ts` usa as ABIs de `abis.ts`; `scripts/conferir-fontes.ts` confere a leitura na Sepolia, só de leitura (sem chave, sem transação) | Fechada (Nader) |
-| 01/12 | A prova tem tamanho exato (`TAMANHO_PROVA` = 14.656 bytes, circuito versão 1). Prova mais curta, ou link de resposta com campos faltando, é `COMPROVANTE_INCOMPLETO` ("não foi possível conferir"); mais longa ou com caractere fora do base64url é ilegível. Corte só nos últimos algarismos (o mínimo) não é detectável pelo tamanho e cai em `PROVA_INVALIDA`, cuja frase já pede o comprovante inteiro. Mudou o circuito, muda o número (um teste com prova real acusa). O `npm test` da raiz passa a rodar os contratos antes do núcleo | Fechada (Nader); mudança pequena no `Verificador.tsx` do Murilo, avisado nos recados |
-| 01/12 | Base visual nova do site (só `globals.css`, `layout.tsx` e `comum` do `pt.json`): claro, honesto, acolhedor. **Tema claro sempre** (celular, de dia, público acima de 50 anos). Neutros quentes em OKLCH e uma cor de marca só, o jeans do macacão da Lina, para ações e seleção; os selos são as únicas outras cores. Fonte do sistema com escala fixa, cabeçalho sólido, sem animação de entrada. O aviso FICTÍCIO sai do topo e vira uma linha fina fixa no pé da tela, em todas as páginas ("Demonstração com dados fictícios em rede de teste · Saiba mais"), que abre a explicação para cima num `<details>` nativo; neutra, para não ser confundida com o selo 🟡 (escolha do Nader). Evitar: painel de cripto, banco azul-marinho com dourado, landing de SaaS, site de governo. Componentes de cada tela ficam com os donos | Fechada em 01/12: ok do Gabriel e do Murilo; PR 35 juntado (`906eca9`), com o redesenho das telas e o FICTÍCIO numa linha fixa no pé ("Demonstração com dados fictícios"), mantido assim por decisão do Gabriel. Antes do merge: comprovante na Sepolia 18 de 18, site 145 passam e 11 pulados, tipos e build ok. Ajustes pedidos ao Nader: `scroll-padding-bottom` para a linha do pé não cobrir campo em foco; bloco "o que quem pediu não viu" só no confirmado; "não confirmado" diferente de "não foi possível conferir"; barra de progresso; atalho que cita botão que pode sumir |
-| 01/12 | Pedido de comprovação por WhatsApp ou e-mail (seção 4.6.1): `/pedir` nova; mensagens prontas em `wa.me` e `mailto`; contato de quem pediu só no `#` do link; comprovante volta pelo mesmo canal; pedido vale 24 h e aceita um comprovante só; formatos `p2` e `r2` para o link não quebrar no WhatsApp. Sem servidor: o repasse foi feito e retirado no mesmo dia, a pedido do Nader | Fechada: decidida pelo Nader, aceita pelo Murilo e integrada por ele em 01/12 (PR 41, com o ADR 0025 atualizado) |
-| 01/12 | Linha do tempo da `/cota`: à vista só data, frase, valor e saldo; selo, complementos, "Ver registro original" e registro bruto em "Ver detalhes"; o texto do complemento abre como dica no selo (mouse, toque ou teclado) | Decidida pelo Nader; tela do Gabriel, falta o ok dele. Atenção: a evidência original passa a dois cliques |
-| 01/12 | Página `/auditar`, "audite e tente fraudar": auditoria da foto no navegador e quatro tentativas de fraude com um toque, cada resultado vindo da conferência de verdade (`nucleo/src/fraudes.ts`). Ideia da sessão do Gabriel; feita pelo Murilo. Página nova e isolada, sem mexer nas telas que já funcionam | Fechada (Murilo e Gabriel) |
-| 02/12 | Depois de aberto o pedido, o comprovante é gerado sem rede: a `/provar` reusa a foto que já conferiu contra a raiz publicada (a foto de um número não muda, e quem confere lê tudo de novo) e o `criarMotor` carrega os módulos do noir_js na criação, em vez de na primeira prova. Nenhuma interface da seção 6 muda | Fechada (Murilo, a pedido dele; uma linha no `nucleo/src/comprovante.ts` do Nader, avisado nos recados) |
-| — | Na tela: "carteira" ou "conta"? | Aberta |
-| — | Glossário em inglês e espanhol | Aberta |
+| Data | Decisão |
+| --- | --- |
+| 30/11 | Desafio D-5 |
+| 30/11 | O extrato com selos é o produto; o comprovante é a continuação |
+| 30/11 | Posse provada pelo cadeado; código de pedido e nullifier contra reuso |
+| 30/11 | Caso principal: aluguel e financiamento (reserva ou patrimônio). Investidor qualificado ("mais de R$ 1 milhão") é secundário, em uma frase no vídeo. Patrimônio, não renda. Substitui a decisão anterior pelo investidor qualificado |
+| 30/11 | Tela principal sem jargão; detalhes em "Como isso funciona?" |
+| 30/11 | Valor em reais via `ValorCota` (preço e câmbio por snapshot) |
+| 30/11 | Site em português, inglês e espanhol, com português como padrão |
+| 30/11 | Sem IA gerando texto em tempo de execução |
+| 02/12 | Conector para assistentes (MCP), opcional e só de leitura: as mesmas frases, selos e links da `/cota` para o assistente da pessoa; o site segue sem IA; o comprovante não passa por ele; página `/assistente` para testar sem conta (seção 4.10, ADR 0027). Só é divulgado com o selo garantido e se a organização não vir problema no extra que exige conta de terceiro (mentoria de 03/12) |
+| 30/11 | Interfaces da seção 6 |
+| 30/11 | Next.js em vez de Vite + React |
+| 30/11 | Sem servidor: pedido e nullifiers no navegador de quem verifica; comprovante no fragmento da URL |
+| 30/11 | Recalcular a raiz no navegador e tirar o `hashDaFoto` |
+| 30/11 | Cortar `/cadeado` com carteira real; registro por script |
+| 30/11 | Selo 🟡 para tudo o que a gestora publica, mesmo on-chain |
+| 30/11 | `versaoValor` no pedido, para correção de preço não derrubar comprovante honesto |
+| 30/11 | Tentativas recusadas vêm de lista gravada pelo script de setup |
+| 30/11 | COOP/COEP só em `/provar` e `/verificar`, com carregamento completo da página (`<a href>`, nunca `next/link`) e conferência de `crossOriginIsolated` (seção 5.2) |
+| 30/11 | Três idiomas: `pt` completo primeiro; `en` e `es` gerados por IA a partir do `pt.json` (seção 4.9) |
+| 30/11 | Núcleo único em TypeScript (`nucleo/`) para indexador, snapshot e site; sai o Python (seção 5.0) |
+| 30/11 | Árvore escrita à mão, profundidade 8 com zeros, sem `lean-imt`, com teste de vetor cruzado TS × Noir (seção 5.2) |
+| 30/11 | Rede de teste: Sepolia (chainId 11155111). A Glamsterdam entrou nela em 06/10/2026 e mudou o custo de gás; usar versões atuais de Foundry e viem. Comparada com a Base Sepolia e mantida; Base Sepolia é a reserva (seção 11.1) |
+| 30/11 | Reforço "leitura em duas camadas" (seção 4.8). **Recomendado pela organização:** é o exemplo oficial dos recursos do D-5 |
+| 30/11 | Reforço "teste cronometrado antes e depois" (seção 4.8). **Recomendado pela organização:** os recursos pedem que uma pessoa ache uma movimentação no explorador sem ajuda |
+| 30/11 | Indexador só grava eventos confirmados (algumas confirmações ou bloco finalizado), contra reorgs; a tela mostra "aguardando confirmação" nos recentes |
+| 30/11 | Mostrar na tela quem pode mexer nas cotas (papéis `EMISSOR`, `COMPLIANCE`, `ADMIN`), como pede o enunciado |
+| 30/11 | Explicador visual do ciclo de vida (`/`) tratado como parte central, não enfeite: responde à pergunta do card |
+| 30/11 | `motivo` entra no `desafio` como código numérico (`ALUGUEL=1`, `FINANCIAMENTO=2`, `EMPRESTIMO=3`, `INVESTIDOR_QUALIFICADO=4`). Hoje a seção 6.3 não diz como o texto vira número |
+| 30/11 | Estrutura do monorepo (npm workspaces, submódulos, versões fixadas; ADR 0017) |
+| 01/12 | Dependências indiretas com licença não permissiva: `sharp`/libvips (LGPL) e `lightningcss` (MPL) **retirados da instalação**, com pacotes vazios em `vendor/` (ADR 0018). `license-checker` sem LGPL nem MPL; testes, build e ciclo no navegador passando |
+| 30/11 | Divisão igual entre os três (ADR 0020). Técnico: A contratos, setup e site; B ZK e telas do comprovante; C motor de dados, indexador, árvore e snapshot. Entrega: A vídeo, B página do projeto, C README; teste com pessoas dividido (2, 2 e 1) |
+| 30/11 | Etherscan só no desenvolvimento: MCP sem chave e verificação de contratos; nunca como fonte de dados da demo (ADR 0021) |
+| 01/12 | Conferência à vista na `/cota`: o navegador relê o saldo e o bloqueio em dois RPCs públicos e compara com a cópia (seção 4.8) |
+| 02/12 | Nome do site: **VELO**. Símbolo no cabeçalho, favicon, ícone do iPhone e manifesto em `web/public/marca/` |
+| 03/12 | A gestora aprova os cadeados num contrato à parte (`AprovacaoGestora`), e a foto só inclui aprovados e não revogados; revogação para celular perdido ou segredo vazado, sem volta; sem troca por prazo; sem republicar `Cadeados` nem `ValorCota` (ADR 0028) |
+| 30/11 | Poseidon2: `noir-lang/poseidon` v0.4.0 no Noir e `poseidon2Hash({ inputs })` do `@aztec-foundation/bb.js` 6.0.0; `DOM_IMPRESSAO = 1`, `DOM_NULLIFIER = 2`, conferidos por teste em vez de script gerador (ADR 0022) |
+| 30/11 | `CotaToken`: o bloqueio vale para enviar e receber (também emissão, resgate e `transferFrom`), erro `CarteiraBloqueada(address)`; `approve` permitido; `ADMIN` = `DEFAULT_ADMIN_ROLE`; **nenhuma movimentação de valor zero** (emissão, resgate, `transfer`, `transferFrom`: desvio consciente do ERC-20, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira); bloqueio duplo recusado; motivo e referência podem vir vazios; compilador fixado (ADR 0023) |
+| 30/11 | Leitura on-chain por eventos (histórico) e por consulta: `raizDe`, `ultimoSnapshot`, `versaoAtual`, `valorDe`, `bloqueada`; fotos sequenciais a partir de 1 (ADR 0023) |
+| 30/11 | `registrar` e `trocarCadeado` recusam impressão zero, repetida ou fora do campo BN254 (ADR 0023, achado da revisão do vetor cruzado) |
+| 30/11 | `ValorCota`: motivo obrigatório na correção; correção sem mudança recusada; data `AAAA-MM-DD` válida no calendário; foto 0 recusada; preço e câmbio zero recusados (ADR 0023) |
+| 30/11 | `ValorCota`: consulta `motivoDe(snapshotId, versao)`, para o motivo da correção ser lido sem buscar eventos; fotos sequenciais a partir de 1, como no `Cadeados` (`ultimoSnapshot()`, erro `SnapshotForaDeOrdem`); a `dataISO` é o dia em Brasília do bloco da foto (ADR 0023) |
+| 30/11 | `Cadeados`: raiz fora do campo recusada; `nFolhas` de 1 a 256; bloco de cada foto maior ou igual ao da anterior; consultas `impressaoDe` e `impressaoUsada` (ADR 0023) |
+| 30/11 | Snapshot só inclui carteiras com cadeado **e saldo maior que zero**: qualquer um pode chamar `registrar`, e 257 cadeados de carteiras vazias travariam a foto de 256 posições (ADR 0023) |
+| 30/11 | `tentativasRecusadas` ganha `de`, `para`, `quantidade`, `bloco` e `timestamp`; `carteira` é sempre a bloqueada (seção 6.2) |
+| 30/11 | Campo `papeis` no `cache.json` (`ADMIN`, `EMISSOR`, `COMPLIANCE` com as carteiras de cada um, a partir de `RoleGranted` e `RoleRevoked`), para a tela `/cota` mostrar quem pode mexer nas cotas |
+| 30/11 | O link de `/cota` para `/provar` leva a carteira no fragmento (`/pt/provar#carteira=0x…`, minúsculas, sem Referer), e não na query: assim o pedido de `/provar` não mostra o endereço ao servidor (seção 5.2 e teste 8 da seção 8). O `/provar` lê `location.hash` (achado da revisão da tela `/cota`) |
+| 30/11 | Em produção, sem o cache real do indexador, a tela `/cota` mostra "dados indisponíveis" ⚠️ e nunca o cache de desenvolvimento, que é fictício (item 18.1 do Edital) |
+| 01/12 | As saídas do setup na Sepolia (`scripts/saida/11155111/`: `estado.json`, `setup.json`, `enderecos.json`, `tentativas-recusadas.json`, `cadastradas.json`, `exemplos.json`) vão para o repositório. O `estado.json` é o que impede republicar tudo; os segredos que saem são só os de demonstração |
+| 01/12 | A demo terá um preço corrigido numa foto, com motivo, para as telas mostrarem "valor corrigido" |
+| 01/12 | O setup publica os contratos por conta própria (viem, com o bytecode do `forge build`); a verificação no Etherscan é um passo à parte, com `forge verify-contract` |
+| 01/12 | Na rede local (chainId 31337) não há explorador: o setup grava `"explorador": ""`, e a `/cota` aceita isso só nessa rede, escondendo os links "ver registro original". Em qualquer outra rede, o explorador `https://` continua obrigatório |
+| 30/11 | `complementos` na `FraseTraduzida`: cada parte da frase com o próprio selo, para o motivo de um bloqueio sair 🟡 e o fato sair ✅ (ADR 0014) |
+| 30/11 | RPCs públicos medidos (ADR 0026): `cache.json` como fonte principal do histórico e leitura ao vivo só dos blocos depois dele; gravar só até o bloco `finalized`; faixas de 2.000 blocos; `publicnode` principal e `thirdweb` de reserva; erro nunca vira zero |
+| 30/11 | CRS servido pelo próprio site (`web/public/crs`, 524 KB), com reserva na CDN da Aztec; página `/diagnostico` para medir no celular (ADR 0024) |
+| 30/11 | Arquivos do CRS (sem licença escrita): ficam no repositório e são declarados no README e nos detalhes do projeto, com origem e sha256. Se alguém questionar, apagar a pasta: o motor cai sozinho na CDN (ADR 0024) |
+| 30/11 | Formato do link do pedido e da resposta; "mais de" = piso + 1; nullifier repetido sinaliza e não recusa; o investidor confere o pedido antes de gerar; leituras da rede pela interface `Fontes`; dados de desenvolvimento em `web/public/dev` (ADR 0025) |
+| 01/12 | Carteira bloqueada **não entra** na foto, para combinar com a tela `/cota`, que não oferece o comprovante a carteira bloqueada. Sai na lista de fora com o motivo `BLOQUEADA` |
+| 01/12 | Indexador e snapshot recusam o que não fecha com o contrato: soma do histórico igual ao `totalSupply`, bloqueio e papéis conferidos na rede, bloco da foto final, cache relido da rede antes de publicar; `snapshot --publicar` retoma o que faltou em vez de apagar; sem preço só com `--sem-valor`; cache de cada foto guardado em `fotos/<id>.cache.json` (revisão independente de 01/12) |
+| 01/12 | O arquivo `tentativas-recusadas.json` é a lista inteira das tentativas e é conferido campo a campo; o indexador não soma mais com as do cache anterior |
+| 01/12 | Revisão adversarial do circuito feita (`docs/revisoes/circuito-01-12.md`): nenhum defeito de segurança; árvore cheia TS × Noir e prova aleatorizada (sinal do conhecimento zero) passam a ter teste; mínimo zero e folha/nó sem domínio ficam como estão, com motivo; "estreitar o saldo com vários pedidos" entra nas limitações e no bloco "o que este comprovante não mostra" |
+| 01/12 | `fontes-rede.ts` usa as ABIs de `abis.ts`; `scripts/conferir-fontes.ts` confere a leitura na Sepolia, só de leitura (sem chave, sem transação) |
+| 01/12 | A prova tem tamanho exato (`TAMANHO_PROVA` = 14.656 bytes, circuito versão 1). Prova mais curta, ou link de resposta com campos faltando, é `COMPROVANTE_INCOMPLETO` ("não foi possível conferir"); mais longa ou com caractere fora do base64url é ilegível. Corte só nos últimos algarismos (o mínimo) não é detectável pelo tamanho e cai em `PROVA_INVALIDA`, cuja frase já pede o comprovante inteiro. Mudou o circuito, muda o número (um teste com prova real acusa). O `npm test` da raiz passa a rodar os contratos antes do núcleo |
+| 01/12 | Base visual nova do site (só `globals.css`, `layout.tsx` e `comum` do `pt.json`): claro, honesto, acolhedor. **Tema claro sempre** (celular, de dia, público acima de 50 anos). Neutros quentes em OKLCH e uma cor de marca só, o jeans do macacão da Lina, para ações e seleção; os selos são as únicas outras cores. Fonte do sistema com escala fixa, cabeçalho sólido, sem animação de entrada. O aviso FICTÍCIO sai do topo e vira uma linha fina fixa no pé da tela, em todas as páginas ("Demonstração com dados fictícios em rede de teste · Saiba mais"), que abre a explicação para cima num `<details>` nativo; neutra, para não ser confundida com o selo 🟡. Evitar: painel de cripto, banco azul-marinho com dourado, landing de SaaS, site de governo. Componentes de cada tela ficam com os donos |
+| 01/12 | Pedido de comprovação por WhatsApp ou e-mail (seção 4.6.1): `/pedir` nova; mensagens prontas em `wa.me` e `mailto`; contato de quem pediu só no `#` do link; comprovante volta pelo mesmo canal; pedido vale 24 h e aceita um comprovante só; formatos `p2` e `r2` para o link não quebrar no WhatsApp. Sem servidor |
+| 01/12 | Linha do tempo da `/cota`: à vista só data, frase, valor e saldo; selo, complementos, "Ver registro original" e registro bruto em "Ver detalhes"; o texto do complemento abre como dica no selo (mouse, toque ou teclado) |
+| 01/12 | Página `/auditar`, "audite e tente fraudar": auditoria da foto no navegador e quatro tentativas de fraude com um toque, cada resultado vindo da conferência de verdade (`nucleo/src/fraudes.ts`). Página isolada |
+| 02/12 | Depois de aberto o pedido, o comprovante é gerado sem rede: a `/provar` reusa a foto que já conferiu contra a raiz publicada (a foto de um número não muda, e quem confere lê tudo de novo) e o `criarMotor` carrega os módulos do noir_js na criação, em vez de na primeira prova. Nenhuma interface da seção 6 muda |
 
 ---
 
-## 13. Estado atual (atualizar ao fim de cada sessão)
+## 13. Estado final (04/12/2026)
 
-Última atualização: 02/12, 23h04, por Murilo (a Vercel não iniciou o deploy de produção do merge do PR 90, `20d4544`: a produção ficou em `ffb4bc0`, sem erro e sem registro no GitHub; este commit dispara um deploy novo. Se acontecer de novo: no painel da Vercel, "Promote to Production" na prévia da branch, ou um commit novo na main). Antes: 02/12, 22h56, por Murilo (consulta do extrato sempre no alto e aberta: campo de endereço primeiro, conta de exemplo só preenche o campo, resultado na mesma página; cada passo de "Como a cota funciona" abre uma consulta com a movimentação em evidência; seta em cada linha; juntado com o seletor de moeda e o resto da main: site 502 passam e 13 pulados, roteiros 28 de 28, 8 de 8, 40 de 40, 15 de 15, 16 de 16 e o do assistente). Antes: 02/12, 22h30, por Murilo (cinco melhorias de tela pedidas por ele: passo do ciclo explicado no extrato de destino, dados lidos da rede dito na tela, troca de conta no alto, escolha de conta a partir da página inicial, seta em cada linha; README com o "como testar" das telas de hoje; comprovante sem rede conferido na demo, ciclo 40 de 40). Antes: 02/12, 22h18, por Murilo (comprovante gerado com a rede desligada depois de aberto o pedido: ciclo 40 de 40 no build local, núcleo 746 de 746; cinco melhorias de tela registradas nos recados; dois testes da `/cota` falham na main desde o cache da foto 2). Antes: 02/12, 22h06, pela sessão do Gabriel (botão flutuante escrito "Conector MCP"; a `/assistente` manda colar o endereço com o cartão, `?cartao=1`, com o sem cartão de reserva). Antes: 02/12, 22h04, por Murilo (foto 2 auditada de outra máquina, só de leitura: APROVADA, 28 de 28; roteiros contra a demo com a foto 2: ciclo 37 de 37, jornada 8 de 8, pedido 15 de 15, `/auditar` 16 de 16 e `/assistente` sem falha; o ciclo refaz a conversão com o preço da tela, em vez de ter a da foto 1 escrita à mão; roteiro do teste com o valor da Maria do dia, R$ 77.031,90 em 02/12). Antes: 02/12, 21h46, por Murilo (teste com pessoas adiado para quinta, 03/12; lembrete temporário no topo deste arquivo, para o Claude de cada integrante avisar; ficha para imprimir em `docs/entrega/teste-ficha.html`). Antes: 02/12, 21h38, pela sessão do Gabriel (conector para assistentes juntado na main pelo PR 80, testado no app do Claude no celular; experimento do cartão só em `?cartao=1`; main de 20h44 juntada: rota `/api/mcp` com 8 ferramentas só de leitura, página `/assistente`, `/pedir` preenchida pelo link; site 469 passam e 13 pulados; build local com a cópia da Sepolia). Antes: 02/12, 20h44, por Murilo (roteiros de navegador atualizados para as telas do PR 78: ciclo 37 de 37 e jornada 8 de 8, na demo e no build local; os outros dois continuam 15 de 15 e 16 de 16). Antes: 02/12, 20h30, por Murilo (teste com pessoas: plano e roteiro novos em `docs/entrega/teste-com-pessoas.md`, conferidos com o Edital, o catálogo e o guia do D-5 e com as telas do PR 78; caminho do teste percorrido na demo; dois roteiros de navegador pararam com as telas novas). Antes: 02/12, 19h41, pela sessão do Gabriel (limpeza do arquivo: histórico e recados de 01/12 movidos para `docs/historico/`).
+**Onde está.**
+- Demo: https://hacklab-glina.vercel.app (Vercel, raiz `web/`), sem login, em português, inglês e espanhol.
+- Repositório: https://github.com/murilozgodoy/hacklab_glina (público, licença MIT).
+- Rede de teste Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io. Bloco inicial 12249860.
 
-Estado antigo: a tabela e a linha "Última atualização" como estavam até 02/12 estão em `docs/historico/estado-ate-02-12.md`. Os números abaixo são os últimos registrados (01/12); não foram medidos de novo nesta limpeza.
+| Contrato | Endereço |
+| --- | --- |
+| `CotaToken` | `0xbd22b28d7c385d2beff628c93584759f0abee8b4` |
+| `Cadeados` | `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71` |
+| `ValorCota` | `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004` |
+| `AprovacaoGestora` (ADR 0028) | `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` |
 
-| Peça | Dono | Estado de agora | Próximo passo |
-| --- | --- | --- | --- |
-| Time na plataforma com D-5 | todos | A fazer (a confirmar na plataforma) | Criar e conferir |
-| Papéis A, B, C | todos | Feito: A = Gabriel, B = Nader, C = Murilo | — |
-| Ambiente do Gabriel | A | Pronto: Ubuntu 24.04 no WSL 2 (ADR 0017) | Murilo e Nader conferem as versões do ADR 0017 |
-| Ambiente do Murilo | C | Pronto em 30/11: WSL Ubuntu 24.04, Node v26.14.0, Foundry 1.10.1, nargo 1.0.0, bb 6.0.0 | — |
-| Rede de teste e fundos | A | Carteira de publicação `0x065E1f7157B68C2bc290967Ca11D0684c26D4157` com 0,43 ETH de teste em 30/11 (faucet pk910, seção 11.1); a chave fica só no `.env` do Gabriel. RPCs (ADR 0026): `publicnode` principal, `thirdweb` de reserva. Contratos na Sepolia desde 01/12 (`f2573b0`) | Abrir o Etherscan e confirmar a verificação (P2) |
-| Repositório e Vercel | A; deploy com C desde 01/12 | Demo no ar: https://hacklab-glina.vercel.app (raiz `web/`, as seis variáveis `NEXT_PUBLIC_` do `.env.example`, sem `NEXT_PUBLIC_DADOS_DEV`), com deploy sozinho a cada push na main. Navegador contra a demo, lendo a Sepolia (01/12): ciclo 38 de 38, jornada 6 de 6, pedido 15 de 15, `/auditar` 16 de 16 | Celular (`/pt/diagnostico`); link do comprovante no WhatsApp e no e-mail; congelar o deploy na sexta às 20h |
-| Interfaces da seção 6 | todos | É o que o código usa; na seção 12 ainda consta "Proposta" | Aprovar ou ajustar |
-| Contratos (token, cadeados, raízes, `ValorCota`) | A | Na main, com revisão independente e 192 de 192 testes (`CotaToken` `d598376`, `Cadeados` `76dba19`, `ValorCota` `1248706`). ABIs em `nucleo/src/abis.ts` (`25413da`; `npm run gerar-abis -w scripts`; rodar `forge build` antes do `npm test -w nucleo`). Na Sepolia desde 01/12 (`f2573b0`; endereços no fim desta seção) | — |
-| Script de setup com cadeados | A | Na main (`95034ee`, `c12a33a`) e rodado na Sepolia em 01/12 (`f2573b0`): 36 carteiras, 120 transações, 18 cadeados com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. Saídas em `scripts/saida/11155111/`. Na dúvida, um passo vira `conflito` e o setup para; nunca é apagado. Scripts 268 de 268 | — |
-| Motor de dados no `nucleo/` | C | Pronto, na main e lido na Sepolia (01/12). Lê só até o bloco `finalized`, em faixas de 2.000 (com o `thirdweb`, `TAMANHO_FAIXA=1000`), e devolve `blocoSeguro`. Antes do catálogo, passar os `params` por `paramsParaTela(params, idioma)`. O viem guarda o número do bloco por 4 s; em script, usar `cacheTime: 0`. Fica aberta a transação reminerada, que só aparece se alguém gravar eventos acima do `blocoSeguro`. Núcleo: 718 passam e 28 pulados (01/12, noite) | — |
-| Indexador e cache | C | Na main e rodado na Sepolia em 01/12: cache até o bloco 12250400, com 87 eventos, 35 carteiras, 0 divergentes, 10 anomalias, 5 tentativas e o `historicoValor`. Se a leitura falha ou o histórico não fecha com o contrato, não grava nada. Os comandos usam `scripts/rpc.ts`, que espera no 429 do `thirdweb` | A cada foto nova, rodar de novo (com o `CADASTRADAS_ARQUIVO`) e pôr o `cache.json` na main |
-| Teste de vetor cruzado (TS × Noir) | A | Pronto, na main (`79b8821`) | Se o bb.js, o nargo ou a `poseidon` mudarem de versão: `npm run gerar-vetores -w scripts` e os testes |
-| Árvore em TypeScript | C; feita pelo Gabriel | Pronta, na main (`79b8821`): `nucleo/src/arvore.ts`. Não reescrever | — |
-| Snapshot, `foto.json`, `auditar-raiz` | C | Na main. `npm run snapshot -w scripts` é ensaio; só publica com `-- --publicar` e, se parar no meio, o mesmo comando retoma. Recusa segunda foto no mesmo dia (salvo `--mesmo-dia`); sem preço, só com `--sem-valor`. **Foto 1 na Sepolia (01/12):** bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados, 18 e 9 nos grupos, transação `0x35a612ef…8fdf`; `auditar-raiz 1` APROVADA, 28 de 28. Preço: versão 1 US$ 10,02; versão 2 US$ 10,20 e R$ 5,00, com motivo. Comandos no Anvil 18 de 18 | Fotos de 02 a 04/12 pelo Gabriel (`docs/entrega/rodar-na-sepolia.md`, "foto do dia"): indexador antes, auditoria depois, commit dos arquivos. No repositório só existe a foto 1 |
-| Circuito ZK | B | Pronto: 3.790 portas, 40 de 40 no `nargo test`, compilado em `circuits/compilado/`. Revisão adversarial de 01/12 (`docs/revisoes/circuito-01-12.md`): nada grave | Medir no iPhone e no Android (`/pt/diagnostico`) |
-| Motor do comprovante (`criarMotor`) | B | Funciona no Node e no navegador; 6 de 6 testes com prova real; prova de 14.656 bytes | Medir no iPhone |
-| Conversão, pedido, foto e conferência no `nucleo/` | B | Pronto. `fontes-rede.ts`: "não existe" vira null e falha de RPC vira erro. Prova de tamanho exato (`TAMANHO_PROVA`); a mais curta é `COMPROVANTE_INCOMPLETO` ("não foi possível conferir") | Rodar `scripts/conferir-fontes.ts` com a foto 1 publicada (a confirmar se já foi rodado) |
-| Motor no navegador, CRS e `/diagnostico` | B | Funciona no Chrome, sem requisição a outro domínio (ADR 0024). Na Vercel (01/12, Chromium de 390 px): página isolada, 8 threads, gerar 409 ms, verificar 54 ms | Medir no Safari do iPhone e num Android |
-| Telas de `/provar` e `/verificar` | C (Murilo assumiu em 30/11); `/pedir` feita pelo Nader | Na main e na demo, lendo os contratos. **Comprovante sem rede (02/12, 22h18):** ao abrir o pedido, a tela guarda a foto pública já conferida contra a raiz do contrato e carrega o motor; depois disso, "Gerar comprovante" funciona com a internet desligada e não tenta nenhum pedido de rede (antes, baixava a foto de novo e falhava). Dentro de "Como isso funciona?", uma frase convida a testar em modo avião (`provar.semRede`, pt, en, es), e só aparece quando tudo já está no aparelho. `ciclo-comprovante.mjs` ganhou 3 conferências: 40 de 40 no build local; núcleo 746 de 746. Três resultados: confirmado, não confirmado, não foi possível conferir. Pedido por WhatsApp e e-mail (PR 41) integrado; as telas recarregam quando um link novo é aberto na mesma aba. Não decidido: "baixar arquivo" do comprovante não existe (só copiar); o aviso de grupo pequeno aparece antes de gerar, mas não impede | iPhone e Android; o link longo no WhatsApp e no e-mail |
-| Página `/auditar` | C; correção da revisão pela sessão do Gabriel | Na main desde 01/12 (16 de 16 na demo), com a correção da revisão (`9a40fb8`, `de8e8e2`): `nucleo/src/fraudes.ts` devolve `barrada` (só com a recusa esperada), `passou` ou `nao_testada`. `fraudes.test.ts` 22 de 22, `web/test/auditar` 76 de 76; site 308 passam e 11 pulados | Rodar `web/testes-navegador/auditar-e-fraudar.mjs` contra o build com a correção (a confirmar se já foi rodado) |
-| `/cota`, selos, valor em reais | A | Na main e na demo, com o cache real: saldo ✅, valor estimado 🟡 com variação, movimentações com selo e "Ver registro original" à vista e o resto em "Ver detalhes", histórico do valor da cota, pontos de atenção, quem pode mexer nas cotas, conferência ao vivo em dois RPCs (`813eaab`). Cache novo pede commit. `aoVivo.anvil.test.ts` 5 de 5 (muda a rede: pede Anvil, setup e indexador novos) | Falta: frases novas sem o registro bruto; teste no iPhone; os pedidos ao Gabriel em "Recados abertos" |
-| Explicador do ciclo de vida (rota `/`) | A | Na main e na demo: cinco passos com a Lina, a frase real do extrato com selo, o registro bruto, o comparativo "Cota de sempre × cota no registro público" e o link para a `/auditar` | Teste no iPhone; teste de compreensão com 5 pessoas |
-| Conector para assistentes (MCP) e página `/assistente` | A (Gabriel) | **Na main desde 02/12, 21h38** (PR 80, juntado pelo Gabriel antes do teste com pessoas; ADR 0027, seção 4.10). Rota `/api/mcp` sem estado, 8 ferramentas só de leitura com as frases, selos e links da `/cota`, e 5 perguntas prontas; cada movimentação traz o saldo em reais pelo preço publicado (🟡). Página `/assistente` no visual v3 mostra, sem conta, o que o assistente recebe; botão flutuante na inicial com ícone próprio (o logo do Claude pede aprovação prévia da Anthropic); `/pedir#motivo=…&valor=…` abre preenchida. **No aplicativo do Claude no celular: funcionou (Gabriel, 02/12).** Cartão dentro do chat em `/api/mcp?cartao=1`: apareceu no Claude pela web; **é o endereço que a `/assistente` manda colar** (o sem cartão fica de reserva, decisão do Gabriel, 02/12); falta conferir texto abaixo do cartão, links e celular. Botão flutuante escrito "Conector MCP". Site 491 passam e 13 pulados; na prévia, a 390 px, do link do assistente até "✓ Confirmado" | Ok do Murilo e do Nader (avisados; podem pedir para desfazer); ensaio de 10 conversas (menos de 9 limpas: fora do vídeo e da página do projeto); pergunta à organização na mentoria de 03/12; revisão humana de `en`/`es` do catálogo `assistente` |
-| Catálogos `en` e `es` | feitos pelo Nader (B) | Feitos em 01/12 (raiz, `cota/`, `explicador/`), por IA, a partir do `pt.json`; paridade conferida por teste. Mudou um texto em `pt`, muda nos três na mesma hora | Revisão humana (P12), inclusive a chave `auditar` |
-| Teste com 5 pessoas acima de 50 anos | C (Murilo) é o responsável desde 02/12; qualquer integrante conduz uma sessão com o roteiro | **Plano e roteiro novos** (02/12, 20h30): `docs/entrega/teste-com-pessoas.md`. O que o Edital, o catálogo e o guia pedem (tabela com as citações); sessão de 20 a 25 minutos em seis partes: abertura, antes (explorador), extrato, como a cota funciona (`/entenda`), comprovante e entendimento; o que conta como acerto, decidido antes; ficha anônima; tabela do resultado. Caminho percorrido na demo em 02/12, 20h22, com dois navegadores separados: pedido em `/pedir`, comprovante gerado em 1,9 s, "✓ Confirmado" no navegador de quem pediu; num navegador que não fez o pedido, "não confirmado" (quem conduz não usa aba anônima). Link do pedido com 242 caracteres e link de volta com 23.746. **Nenhuma sessão feita.** | **Adiado em 02/12, 21h46: tudo começa na quinta, 03/12** (lembrete no topo deste arquivo). Quinta de manhã: checagem com dois celulares e WhatsApp de verdade e convites para 6 pessoas. Quinta à tarde e no começo da noite: as 5 sessões; à noite, juntar as fichas e passar os números para o vídeo. Sexta de manhã: correções e reteste do que mudou. Ficha para imprimir: `docs/entrega/teste-ficha.html` |
-| Página do projeto e selo | C (o Murilo assumiu em 01/12) | Textos em `docs/entrega/pagina-do-projeto.md`, perto do limite de 15.000 caracteres. Marcadores que faltam: P1 nome, P2 Etherscan, P7 celular, P8 teste com pessoas, P12 revisão humana de `en` e `es`, P14 números finais, P15 link no WhatsApp, P17 cada integrante na declaração de IA | Decidir o nome; preencher na plataforma com o vídeo rascunho; trocar os marcadores pelos fatos |
-| Vídeo | a confirmar (Murilo ou Nader) | Roteiro pronto (`docs/entrega/roteiro-do-video.md`): 6 cenas em 2:40, com os números reais da Sepolia. Pendentes: tempo no iPhone, números do teste com pessoas, nome do projeto, sugestões do Murilo no fim do roteiro | Rascunho no YouTube (não listado) para o selo; versão final na quinta |
+**Dados na rede.** 36 carteiras de teste e 120 transações, 5 delas recusadas de propósito. O histórico lido tem 87 eventos em 35 carteiras, sem nenhum saldo divergente, com 10 pontos de atenção e 5 tentativas recusadas.
 
-### Recados abertos
+**Fotos do dia.** Cada uma com 28 cadeados; no pedido de R$ 60 mil, o grupo tem 18 cadeados, e no de mais de R$ 1 milhão, 9.
 
-Recados antigos: `docs/historico/recados-01-12.md` (todos os recados de 01/12, na íntegra). Aqui fica só o que ainda pede resposta, conferido no repositório em 02/12:
+| Foto | Data | Bloco | Preço da cota | Câmbio |
+| --- | --- | --- | --- | --- |
+| 1 | 01/12 | 12249980 | US$ 10,02, corrigido para US$ 10,20 (com motivo) | R$ 5,00 |
+| 2 | 02/12 | 12259870 | US$ 10,23 | R$ 5,02 |
+| 3 | 04/12 | 12268302 | US$ 10,25 | R$ 5,01 |
 
-**Do Murilo (C) para o Nader (B) e o Gabriel (A), 02/12, 20h30. Teste com pessoas na quinta e três achados nas telas do PR 78.**
-- **Pedido:** entre a primeira e a última sessão de quinta, 03/12, nenhuma mudança em `/`, `/cota`, `/entenda`, `/pedir`, `/provar` e `/verificar`. Correção que nascer do teste entra depois da última sessão. Roteiro: `docs/entrega/teste-com-pessoas.md`. Quem tiver por perto uma pessoa com mais de 50 anos, de fora do time, pode conduzir a sessão dela.
-- **Registro original a dois toques.** No extrato novo, a linha fechada mostra só o título ("Emissão de cotas", hora e quantidade). A frase ("Você recebeu 1.000 cotas emitidas neste contrato.") e o link "Ver registro original" só aparecem depois de tocar na linha: 14 links na página, nenhum à vista. O catálogo pede "frases simples e datadas" e que a evidência original fique "com um clique", e a `/entenda` diz que "cada frase do extrato tem o link". O teste mede isso nas tarefas B2 e B3; se duas pessoas travarem, volta a frase à vista.
-- **Maria no extrato, "Carteira com aportes 0xb570…abcd" no `/provar`.** Quem abre o pedido pelo WhatsApp vê "Escolha a carteira de exemplo" com cinco opções e códigos, sem o nome Maria. A certa já vem marcada. Sugestão: os mesmos nomes do extrato (`extrato.exemplo.*`, que já existem nos três idiomas).
-- **Roteiros de navegador depois do PR 78, contra a demo:** `pedido-de-comprovacao.mjs` 15 de 15 e `auditar-e-fraudar.mjs` 16 de 16; `ciclo-comprovante.mjs` e `jornada-do-extrato.mjs` paravam no começo, porque procuravam o botão "Gerar pedido" no `/verificar` e o link "Crie um para testar", que saíram das telas. **Atualizados às 20h44:** ciclo 37 de 37 e jornada 8 de 8, na demo (lendo a Sepolia) e no build local. O ciclo perdeu uma conferência: a `/pedir` não traz de volta o último pedido ao recarregar, como o `/verificar` antigo fazia; quem recarrega perde o link para reenviar. No `/verificar`, o bloco "O que este comprovante não mostra" agora vem recolhido (a seção 4.7 fala em bloco fixo). Site: 308 passam e 11 pulados, tipos ok. O PR 78 não atualizou este arquivo.
+A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três foram auditadas em 04/12, só de leitura (`npm run auditar-raiz -w scripts -- <foto>`): a raiz refeita é a do contrato, e a foto refeita a partir dos saldos e dos cadeados dá 28 de 28 linhas iguais.
 
-**Do Murilo (C) para o Nader (B), 02/12, 22h18. Mexi em dois arquivos seus, por causa do comprovante sem rede.**
-- `nucleo/src/comprovante.ts`: o `criarMotor` agora chama `await noir.init()` antes de abrir o bb. Sem isso, o noir_js só carregava os dois módulos dele na primeira prova, e gerar com a rede desligada falhava. A interface do motor (seção 6.3) não muda. Núcleo 746 de 746, com as provas reais.
-- `web/app/[locale]/provar/Provador.tsx`: a foto conferida ao abrir o pedido fica guardada e o motor é carregado nessa hora (`obterMotor()` sem esperar). O `gerar` usa a cópia; sem ela, faz o caminho de antes. Na tela, só uma frase nova dentro de "Como isso funciona?".
-- Dois pontos das telas novas que anotei ao atualizar os roteiros: a `/pedir` não traz de volta o último pedido quando a página é recarregada (quem recarrega perde o link para reenviar), e no `/verificar` o bloco "O que este comprovante não mostra" agora vem recolhido (a seção 4.7 fala em bloco fixo).
+**Testes automatizados (04/12).** Contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268; site 502 passam e 13 ficam pulados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio). Tipos e build sem erro.
 
-**Do Murilo (C) para o Gabriel (A), 02/12, 22h18. Dois testes da `/cota` falham na main desde o cache da foto 2.**
-- `web/test/cota/links.test.ts` ("cache real da Sepolia, carteira aportes: cada bloco tem o seu atalho") e `web/test/cota/variacao.test.ts` ("primeira foto: sem variação (cache real de hoje, com uma foto só e a correção dela)"). Os dois leem o `web/public/cache.json` de verdade e esperam uma foto só; com a foto 2 o resultado ganhou campos. Falham também sem as minhas mudanças. Site: 490 passam, 2 falham, 13 pulados.
-- Vai quebrar de novo a cada foto do dia. Sugestão: os dois testes lerem uma cópia fixa do cache de 01/12, e não o arquivo que muda. No meu roteiro `ciclo-comprovante.mjs` foi o mesmo problema, e troquei a conta escrita à mão por uma conta refeita com o preço da tela.
+**Roteiros de navegador contra a demo (04/12),** num navegador sem janela, lendo a Sepolia: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Na página do assistente, 52 de 53: a conferência que falhou (o endereço do conector em espanhol) passou 3 de 3 ao ser repetida.
 
-**Do Murilo (C) para o Gabriel (A) e o Nader (B), 02/12, 22h18. Cinco melhorias de tela que o Murilo pediu. Feitas em 02/12, 22h30, mexendo em telas de vocês; revisem.** Todas atacam a mesma impressão: a de que os dados são de enfeite, e não lidos da rede. Arquivos: `web/app/[locale]/page.tsx`, `cota/page.tsx`, `cota/LinhaDoTempo.tsx`, `cota/cota.module.css`, `cota/AbrirAlvo.tsx` (novo), `entenda/page.tsx` e os catálogos dos três idiomas. Como ficou cada uma:
-- (1) cada passo de "Como a cota funciona" abre uma consulta (`/cota?carteira=…&passo=…`, de preferência numa conta com nome): no alto o que é o passo, depois a consulta aberta, a carteira consultada e, em evidência, a movimentação daquele passo nessa carteira (`fraseDoPasso` em `_explicador/ciclo.ts`); trocar de conta mostra a movimentação da outra; (2) a página inicial e o extrato dizem que os dados são lidos da rede de teste, com o link do contrato (só com dados da rede); (3) a consulta fica sempre no alto e aberta: o campo de endereço primeiro e as contas de exemplo abaixo (`cota/BuscaCampo.tsx`, novo). Tocar numa conta só põe o endereço no campo; "Ver o extrato" troca o resultado na mesma página, sem recarregar. Sem JavaScript, continua um formulário comum; (4) "Ver o extrato", na página inicial, abre essa consulta, e o `/provar` mostra os mesmos nomes do extrato (Maria, João…); (5) seta à direita em cada linha, numa coluna da grade; a linha apontada ganha uma barra escura na margem, sem o fundo azul.
-- Conferido no build local lendo a Sepolia, no celular (390 px) e no computador (1.280 px), pelo roteiro novo `web/testes-navegador/consulta-do-extrato.mjs`: 28 de 28. Os outros: 8 de 8, 40 de 40, 15 de 15, 16 de 16 e o do assistente sem falha. A 390 px, um título de linha quebra em uma linha a mais do que antes.
+**Teste com pessoas.** Roteiro, ficha e resultado em `docs/entrega/teste-com-pessoas.md`.
 
-O pedido original, para registro:
-1. **"A cota nasce" e os outros passos de "Como a cota funciona", na página inicial.** Hoje o toque leva ao extrato de uma conta sem nome (`0x1893…76e5`, 389 cotas), rolado até uma movimentação. A página de destino não diz o que é "a cota nasce" nem por que a pessoa foi parar ali. Pensar num jeito de explicar o passo na própria tela de destino.
-2. **Deixar explícito que os dados não são inventados na tela:** são lidos de contratos na rede de teste (valores fictícios, transações de verdade).
-3. **"Consulte sua carteira" logo no alto do extrato, junto da conta da Maria,** para ficar claro que a página lê qualquer carteira e que a Maria é só o exemplo.
-4. **Escolha de conta ao tocar num botão principal da página inicial.** Hoje "Ver o extrato" abre direto a Maria, e parece que só existe ela. Mostrar as outras contas de exemplo.
-5. **Setinha à direita em toda linha de extrato,** para indicar que tocar abre os detalhes. Hoje a linha não tem marcador nenhum (conferido na demo em 02/12). Vale para qualquer lista que abre.
-
-1. **Murilo → Gabriel:** abrir um link do Etherscan e confirmar que os três contratos aparecem verificados (P2 da página do projeto).
-2. **Murilo → Gabriel:** decidir se o selo e o link "Ver registro original" ficam à vista na `/cota`. Hoje estão à vista; desfazer é mover dois blocos em `web/app/[locale]/cota/LinhaDoTempo.tsx`.
-3. **Murilo → Gabriel:** a data em inglês na `/cota` sai ambígua entre dia e mês ("12/01/2026"), em `web/app/[locale]/cota/formatar.ts`.
-4. **Nader e Murilo → todos:** revisão humana do inglês e do espanhol (P12), inclusive a chave `auditar`. Os pontos de gosto estão em `docs/entrega/revisao-traducoes.md` e `docs/revisoes/idiomas-01-12.md`.
-5. **Murilo → Gabriel (ou quem ficar com o vídeo):** decidir as sugestões do fim de `docs/entrega/roteiro-do-video.md`; a cena 5 pode ser gravada na `/auditar`.
-6. **Murilo → Nader:** medir no iPhone e num Android em `/pt/diagnostico` (P7).
-7. **Todos:** testar o link de volta do comprovante (cerca de 23,7 mil caracteres) num WhatsApp e num e-mail de verdade (P15).
-8. **Murilo → Gabriel:** a `/cota` oferece "Comprovar" a qualquer carteira com cadeado, saldo e sem bloqueio; em `/provar`, carteira sem segredo de demonstração só mostra um aviso. Limitar o botão às carteiras de exemplo ou avisar na própria `/cota`.
-9. **Nader → todos:** validar o "menos texto à vista" da `/cota` e da página inicial com o teste das 5 pessoas. A chave `explicador.ciclo.noExtrato` ficou sem uso nos três catálogos.
-10. **Resolvido em 02/12:** o teste com 5 pessoas é do Murilo; qualquer integrante conduz uma sessão com o roteiro.
-
-### Pendências até sexta
-
-- **Quarta, 02/12 (atrasado):** selo "Projeto enviado", com todos os campos preenchidos e o vídeo rascunho; time registrado na plataforma (a confirmar na plataforma); foto do dia de 02/12 (no repositório só existe `web/public/fotos/1.json`); primeiros testes com pessoas; nome do projeto (P1).
-- **Quinta, 03/12:** **teste com 5 pessoas** (checagem com dois celulares, convites e as 5 sessões; lembrete no topo deste arquivo); foto do dia; revisão humana de `en` e `es`; mentoria às 19h; números finais (P14); limite do selo às 22h.
-- **Sexta, 04/12:** foto do dia de manhã; deploy congelado às 20h; última versão salva às 23h. De 05 a 07/12, nenhum deploy.
-- **Decisões abertas:** nome do site decidido: VELO (02/12); confirmar o nome do projeto e do time na plataforma; "carteira" ou "conta" na tela; "baixar arquivo" do comprovante (hoje só existe copiar); divisão do teste com pessoas.
-
-**Do Nader (B) para todos, 02/12, 22h. Foto 2 publicada e ajustes de uma auditoria do ponto de vista da banca (branch `auditoria/ajustes-banca`).**
-- **Gabriel: a foto 2 (02/12) já está na Sepolia**, publicada da máquina do Nader com a chave do `.env`, pelo roteiro e com os números da tabela (US$ 10,23 e R$ 5,02). Bloco 12259870, 28 cadeados, grupos 18 e 9, raiz na transação `0xdf52e80b…5366`, valor na `0x209aa239…d3c3`, `auditar-raiz 2` APROVADA (28 de 28). `fotos/2.json` e `2.cache.json` já estão na main. Amanhã a sua é a foto 3.
-- **Preço atrasado conta dias úteis** (`nucleo/src/dias-uteis.ts`): o preço de sexta continua em dia no fim de semana e na segunda. Sem isso, entre 05 e 07/12 todo extrato mostraria "preço atrasado" para a banca.
-- **`/cota`:** `?simular=fonte-fora` e `?simular=rede-errada` passam a valer também em produção, sempre com o aviso "Simulação"; no fim do extrato, "Testar as mensagens de erro" leva aos quatro casos do guia. A referência de pagamento aparece também em letras ("PAGAMENTO-FICTICIO-0034") no registro bruto. "Maria: investe todo mês" virou "Maria: vários aportes", porque todo o histórico é de 01/12, e o aviso FICTÍCIO diz que as datas são as reais da rede de teste.
-- **Explicador:** o passo do bloqueio usa a frase com motivo (João), e não a da Ana, sem motivo.
-- **README:** topo reescrito (como testar com as telas de hoje, tabela "o que o desafio pede e onde está", números). **Roteiro do vídeo:** o extrato vai até 1:40; comprovante com 35 s; parte técnica com 20 s.
-- Testes: núcleo 752 de 752, site 495 passam e 13 pulados, contratos 192, circuito 40, scripts 265 de 268 no macOS (os 3 de `/proc`); tipos e build ok.
-
-**Do Nader (B) para todos, 02/12, 22h30. "Em outra moeda" na `/cota`, a pedido do Nader (branch `web/valor-ao-vivo`).** Logo abaixo do saldo e do valor: a pessoa escolhe a moeda (real, dólar, euro, libra, franco suíço, iene, dólar canadense, peso mexicano, yuan) e vê o valor da posição. O preço da cota e o saldo são relidos no contrato a cada minuto (`valorAgora.ts` e `valorRede.ts`), com "Atualizar agora". O câmbio do dólar para a moeda escolhida vem de fora, de verdade: Frankfurter (taxas do Banco Central Europeu), com a ExchangeRate-API de reserva (`nucleo/src/cambio.ts`, sem dependência nova, só `fetch`, sem Referer nem cookie). A tela diz a fonte e a data, avisa que esse câmbio não é o da gestora nem é comprovado pela blockchain, e em reais lembra que o valor do topo e o comprovante usam o câmbio da gestora. Falha nunca vira zero. Decisão que muda a seção 4.11 (a demo passa a depender de um serviço de fora, só nesse bloco; o resto funciona sem ele). Gabriel: mexi na sua `/cota` (`page.tsx`, `formatar.ts` aceita qualquer moeda, `cota.module.css`) e corrigi dois testes que supunham uma foto só (`links.test.ts` e `variacao.test.ts` agora cortam o cache na foto 1). Núcleo: `cambio.test.ts` 12 de 12. Site: 502 passam e 13 pulados. Conferido no navegador com a Sepolia e o câmbio real.
-
-**Do Nader (B) para todos, 03/12, 08h24. A gestora aprova os cadeados (ADR 0028, branch `contratos/aprovacao-gestora`).** Contrato novo `AprovacaoGestora` (17 testes), sem mexer nos três contratos publicados. Com `APROVACAO_ADDRESS` no `.env`, o indexador grava `aprovada` em cada cadeado, o snapshot deixa de fora os não aprovados (`NAO_APROVADA`) e a conferência do cache e o `auditar-raiz` usam a mesma regra; sem a variável, tudo como antes. Comando novo: `npm run gestora -w scripts -- aprovar` / `-- revogar <impressao> <MOTIVO>` (ensaio sem `--enviar`). Ensaio completo no Anvil: 30 aprovados, 1 revogado, foto com 27 linhas, auditoria APROVADA. Núcleo 791 de 791, contratos 209, scripts 265 de 268 (os 3 de `/proc` no macOS). **Na Sepolia desde 03/12, 08h31:** `AprovacaoGestora` em `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` (bloco 12262788, verificado no Etherscan); os 30 cadeados do cache aprovados numa transação (`0x913645a7c0643826c062865701edd9b9c64c00124fc90a97687d06ff30f95ba9`, bloco 12262797). Falta pôr `APROVACAO_ADDRESS` no `.env` e no segredo do agendamento da foto do dia (sem ele no agendamento, a foto segue sem filtrar). O "verificado pela gestora" no `/verificar` fica para depois da última sessão do teste com pessoas.
-
-**Do Nader (B) para todos, 02/12, 23h. Foto do dia automática.** `.github/workflows/foto-do-dia.yml` publica a foto às 10h de Brasília, de segunda a sexta, só nos dias com preço em `scripts/precos-do-dia.json` (03 e 04/12, os valores do roteiro): indexador, ensaio, `--publicar`, commit da foto na main, `auditar-raiz` e, quando o valor fica final, o cache. Precisa do segredo `ADMIN_PRIVATE_KEY` no repositório (só o dono, o Murilo, cadastra). **Gabriel: não rode a foto do dia à mão em 03 e 04/12**, a não ser que o agendamento falhe (aba Actions). Nada publica entre 05 e 07/12.
-
-Endereços (publicados pelo setup do Gabriel em 01/12, `scripts/saida/11155111/enderecos.json`): rede Sepolia, chainId 11155111, explorador https://sepolia.etherscan.io, `CotaToken` `0xbd22b28d7c385d2beff628c93584759f0abee8b4`, `Cadeados` `0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`, `ValorCota` `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`, `AprovacaoGestora` `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` (03/12, ADR 0028), bloco inicial 12249860, URL da demo https://hacklab-glina.vercel.app (Vercel, deploy do Murilo em 01/12), repositório https://github.com/murilozgodoy/hacklab_glina (público).
+**Limitações.** As do comprovante e as do extrato estão na seção 11 e no README.
 
 ---
 
-## 14. Roteiro do vídeo (mirar 2min40, com legendas)
+## 14. Roteiro do vídeo
 
-| Tempo | Cena | Fala |
-| --- | --- | --- |
-| 0:00–0:20 | Maria (ilustração ou Lina) | "A Maria investe fora do país com cotas tokenizadas. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela." |
-| 0:20–0:35 | Explorador cheio de códigos; resultado do teste cronometrado | "E quando ela tenta conferir as próprias cotas na blockchain, é isto que vê." |
-| 0:35–1:20 | Demo `/cota` | Extrato em português: "você tem 150 cotas, cerca de R$ X". Linha do tempo com os três selos; abrir um evento no explorador; um bloqueio; uma anomalia |
-| 1:20–2:05 | Botão "Comprovar meu patrimônio sem mostrar meu extrato" | A imobiliária pede: aluguel, pelo menos R$ 60 mil. Maria toca no botão e envia um link. A imobiliária vê "✓ Confirmado". Uma frase: "o mesmo serve para a entrada de um financiamento e, para quem se declara investidor qualificado, para mostrar mais de R$ 1 milhão". Trocar o idioma. Nenhuma palavra técnica até aqui |
-| 2:05–2:35 | "Como isso funciona?" (os únicos 30 s técnicos) | Cadeado em uma frase; em uma frase, por que não uma carta da gestora (seção 4.4); foto do dia com raiz publicada; comprovante gerado no celular em N s. Alguém que sabe a carteira e o saldo tenta no lugar dela e falha. "Qualquer pessoa pode auditar a foto do dia." O que o comprovante não mostra |
-| 2:35–2:50 | Números e fecho | "x de 5 pessoas acima de 50 anos entenderam o extrato; x de 5 geraram o comprovante sozinhas. Transparência que o cliente entende, privacidade que ele controla." Nome e link |
-
-Regras: mostrar a solução, não o rosto; a demo rodando de verdade, sem slides no lugar; a tecnologia só nos últimos 30 segundos; só números reais; link não listado no YouTube.
-
-**Resumo da página do projeto (até 1.500 caracteres):** problema (o registro público existe, mas ninguém consegue ler, e comprovar patrimônio hoje exige expor o extrato inteiro); solução (extrato honesto com selos e comprovante de patrimônio mínimo sem revelar a carteira); para quem (quem precisa comprovar reserva para alugar ou financiar, dar garantia e, em segundo plano, quem se declara investidor qualificado); evidência (5 pessoas acima de 50 anos, testes, contratos verificados, raiz auditável); limites declarados.
+O roteiro do vídeo, com as cenas, as falas e a fonte de cada número, está em `docs/entrega/roteiro-do-video.md`.
 
 ---
 
@@ -1225,7 +1105,7 @@ Regras: mostrar a solução, não o rosto; a demo rodando de verdade, sem slides
 
 ## 16. Fontes
 
-- Edital nº 01/2026 (revisado em 27/11/2026): https://www.hacklabglina.com/assets/docs/Edital_Hacklab_Glina_2026.pdf
+- Edital nº 01/2026 (versão 2, revisada em 30/11/2026): https://www.hacklabglina.com/assets/docs/Edital_Hacklab_Glina_2026.pdf
 - Site e enunciados: https://www.hacklabglina.com/#desafios
 - Catálogo dos desafios: https://www.hacklabglina.com/assets/docs/desafios-v3.pdf?v=2
 - Guia do D-5: https://www.hacklabglina.com/assets/recursos/05-guia.md
@@ -1234,6 +1114,5 @@ Regras: mostrar a solução, não o rosto; a demo rodando de verdade, sem slides
 - Área de times e entrega: https://www.hacklabglina.com/times
 - Live de abertura (27/11): https://www.youtube.com/watch?v=yF94j4iYmbs
 - Glina: https://glina.tech/
-- Análise de escolha do desafio (Murilo): https://claude.ai/artifact/C7zpiynq8vZzU9xZ465KHK
 - Redes de teste do Ethereum: https://blog.ethereum.org/2025/03/18/hoodi-holesky e https://blog.ethereum.org/category/protocol
 - Referências técnicas do guia: https://eips.ethereum.org/EIPS/eip-20 e https://docs.openzeppelin.com/contracts/5.x/access-control

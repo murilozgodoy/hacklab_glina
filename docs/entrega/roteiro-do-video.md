@@ -88,7 +88,7 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo d
   > "`[PENDENTE: x]` de 5 pessoas acima de 50 anos entenderam o extrato; `[PENDENTE: x]` de 5 geraram o comprovante sozinhas. Transparência que o investidor entende, privacidade que ele controla. `[NOME]`, demonstração em rede de teste, com dados fictícios."
 - **Legenda fixa no fim:** o link da demo e o do repositório.
 
-## Sugestões do Murilo (15h48), para o Gabriel decidir
+## Sugestões
 
 - **Cena 4 com o pedido por WhatsApp** (PR 41, na main). Em vez de "Gerar pedido" e "Fazer as duas partes nesta tela", mostrar o caminho real: a imobiliária abre `/pt/pedir`, toca em "Enviar por WhatsApp", e a mensagem chega à Maria. Ela abre o link, toca em "Gerar comprovante" e devolve pelo WhatsApp; a imobiliária vê o "✓ Confirmado". É o que torna a cena crível para quem aluga ou empresta. Conferido na demo: `pedido-de-comprovacao.mjs` 15 de 15. O link de volta tem cerca de 23,7 mil caracteres: testar no WhatsApp de verdade antes de gravar.
 - **Uma frase para a Glina, no fecho:** "Quem guarda patrimônio fora do país quer discrição. Aqui, ele prova o que tem sem entregar o extrato, e qualquer um confere no registro público." O cliente da Glina busca proteção patrimonial e sucessão (seção 2.6 do `CLAUDE.md`).
