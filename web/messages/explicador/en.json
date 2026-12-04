@@ -129,7 +129,7 @@
         },
         "gerar": {
           "t": "Create a certificate",
-          "d": "Show you have at least an amount, without your statement"
+          "d": "Show you have at least a certain amount, without showing your statement"
         },
         "conferir": {
           "t": "Check a certificate",

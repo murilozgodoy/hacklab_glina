@@ -26,7 +26,7 @@
       "sair": "Exit",
       "papel": {
         "maria": "You are Maria",
-        "imobiliaria": "You are the landlord"
+        "imobiliaria": "You are the rental agency"
       },
       "p1": "This is Maria's statement. The rental agency asked her to show she has at least R$ 60,000, without sending this statement.",
       "a1": "Next: the request",
@@ -159,7 +159,7 @@
         "NULLIFIER": "Repetition history checked (nullifier)"
       },
       "tempo": "Checked in {tempo}, on this device. The certificate was not sent to any server.",
-      "auditar": "Don't just take our word for it: audit the snapshot and try to cheat yourself",
+      "auditar": "Don't just take our word for it: audit the snapshot and try to cheat it yourself",
       "conversaoEstrita": "{valor} = {cotas} shares, at the price of US$ {preco} and exchange rate of R$ {cambio} published on {data} (version {versao}). The certificate requires more than that.",
       "passou": "checked",
       "falhou": "failed",
@@ -212,7 +212,7 @@
   },
   "pedir": {
     "titulo": "Request a certificate",
-    "explicacao": "Ask someone to show they have at least an amount in fund shares. You receive only the confirmation.",
+    "explicacao": "Ask someone to show they have at least a certain amount in fund shares. You receive only the confirmation.",
     "estadoPronto": "Ready. The check happens on this device.",
     "preenchido": "This request came filled in by the link you opened. Check the reason and the amount before creating it.",
     "passo1": "1. What do you need to confirm?",
@@ -400,11 +400,11 @@
       "MINIMO_DIFERENTE": "The certificate was made for an amount different from the request.",
       "FONTE_INDISPONIVEL": "We could not look up the public record right now. Try again in a moment.",
       "SEM_PEDIDO": "This certificate does not answer a request made in this browser. Open it in the same browser where the request was created. If the browser does not save data, keep the request tab open and paste the certificate there.",
-      "SEM_FOTO": "There is no date with a public record to prove yet.",
+      "SEM_FOTO": "There is no date with a public record yet to prove assets against.",
       "FOTO_NAO_CONFERE": "The downloaded public record does not match what is published. Nothing was created.",
       "VALOR_DO_PEDIDO_INVALIDO": "Type an amount in reais greater than zero, like 60000 or 60,000.00 (comma for thousands, period for cents).",
       "VALOR_BAIXO_PARA_QUALIFICADO": "For a qualified investor, enter at least R$ 1,000,000. The certificate confirms more than that amount.",
-      "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; here goes what you received back.",
+      "E_UM_PEDIDO": "This is a request, not a certificate. The person proving opens this link; paste here what you received back.",
       "E_UM_COMPROVANTE": "This is a certificate, not a request. It should be opened by the person who made the request.",
       "PEDIDO_VENCIDO": "The request had already expired when the certificate arrived. Create a new request.",
       "PEDIDO_JA_USADO": "This request was already used: another certificate was accepted first. Each request is valid for one certificate only.",
