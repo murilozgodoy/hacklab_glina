@@ -1,0 +1,1527 @@
+{
+  "rede": {
+    "chainId": 11155111,
+    "nome": "Sepolia",
+    "explorador": "https://sepolia.etherscan.io"
+  },
+  "contratos": {
+    "cotaToken": "0xbd22b28d7c385d2beff628c93584759f0abee8b4",
+    "cadeados": "0x76e7269f982f2a831fd6edaeab3e512d6bc24a71",
+    "valorCota": "0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004"
+  },
+  "blocoInicial": 12249860,
+  "blocoFinal": 12268302,
+  "geradoEm": "2026-12-04T08:15:59Z",
+  "decimals": 6,
+  "eventos": [
+    {
+      "id": "0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1:170",
+      "bloco": 12249881,
+      "logIndex": 170,
+      "timestamp": 1796123928,
+      "txHash": "0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "1000000000"
+    },
+    {
+      "id": "0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1:171",
+      "bloco": 12249881,
+      "logIndex": 171,
+      "timestamp": 1796123928,
+      "txHash": "0x81a1a76d9ea4e2f9605c001e532c8c502ce4077b3b802778c537b25aa43abaf1",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "1000000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303031000000000000000000"
+      }
+    },
+    {
+      "id": "0xa98bbc30e62ec6b2db8750c5aac46b140d5966b65a88fc6fb7eceb88c9cdb736:175",
+      "bloco": 12249881,
+      "logIndex": 175,
+      "timestamp": 1796123928,
+      "txHash": "0xa98bbc30e62ec6b2db8750c5aac46b140d5966b65a88fc6fb7eceb88c9cdb736",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "quantidade": "2000000000"
+    },
+    {
+      "id": "0xa98bbc30e62ec6b2db8750c5aac46b140d5966b65a88fc6fb7eceb88c9cdb736:176",
+      "bloco": 12249881,
+      "logIndex": 176,
+      "timestamp": 1796123928,
+      "txHash": "0xa98bbc30e62ec6b2db8750c5aac46b140d5966b65a88fc6fb7eceb88c9cdb736",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "quantidade": "2000000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303032000000000000000000"
+      }
+    },
+    {
+      "id": "0xfffcd6bc5c045d1bab027fd631eb58371df85d37420dc91984f51a50665b3956:177",
+      "bloco": 12249881,
+      "logIndex": 177,
+      "timestamp": 1796123928,
+      "txHash": "0xfffcd6bc5c045d1bab027fd631eb58371df85d37420dc91984f51a50665b3956",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "quantidade": "800000000"
+    },
+    {
+      "id": "0xfffcd6bc5c045d1bab027fd631eb58371df85d37420dc91984f51a50665b3956:178",
+      "bloco": 12249881,
+      "logIndex": 178,
+      "timestamp": 1796123928,
+      "txHash": "0xfffcd6bc5c045d1bab027fd631eb58371df85d37420dc91984f51a50665b3956",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "quantidade": "800000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303033000000000000000000"
+      }
+    },
+    {
+      "id": "0xf33b77c636b2ecfbf52115799855cbe336ea286380bc4e2d99bed0decb3e1fcd:179",
+      "bloco": 12249881,
+      "logIndex": 179,
+      "timestamp": 1796123928,
+      "txHash": "0xf33b77c636b2ecfbf52115799855cbe336ea286380bc4e2d99bed0decb3e1fcd",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "quantidade": "150000000"
+    },
+    {
+      "id": "0xf33b77c636b2ecfbf52115799855cbe336ea286380bc4e2d99bed0decb3e1fcd:180",
+      "bloco": 12249881,
+      "logIndex": 180,
+      "timestamp": 1796123928,
+      "txHash": "0xf33b77c636b2ecfbf52115799855cbe336ea286380bc4e2d99bed0decb3e1fcd",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "quantidade": "150000000",
+      "extra": {
+        "refPagamento": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "0xc9b2a07e5ef27d430da488e21ac36774f9b20efb4b44653cbe5586d80b0cbc12:181",
+      "bloco": 12249881,
+      "logIndex": 181,
+      "timestamp": 1796123928,
+      "txHash": "0xc9b2a07e5ef27d430da488e21ac36774f9b20efb4b44653cbe5586d80b0cbc12",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x828596b39af028f4ddc334cba46d39d049dab0f0",
+      "quantidade": "15000000000"
+    },
+    {
+      "id": "0xc9b2a07e5ef27d430da488e21ac36774f9b20efb4b44653cbe5586d80b0cbc12:182",
+      "bloco": 12249881,
+      "logIndex": 182,
+      "timestamp": 1796123928,
+      "txHash": "0xc9b2a07e5ef27d430da488e21ac36774f9b20efb4b44653cbe5586d80b0cbc12",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x828596b39af028f4ddc334cba46d39d049dab0f0",
+      "quantidade": "15000000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303034000000000000000000"
+      }
+    },
+    {
+      "id": "0xa8d6da4341d20802e00de0226890f6d62fbe1d033c7d510f9aafcf6962a5a9e2:221",
+      "bloco": 12249883,
+      "logIndex": 221,
+      "timestamp": 1796123952,
+      "txHash": "0xa8d6da4341d20802e00de0226890f6d62fbe1d033c7d510f9aafcf6962a5a9e2",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xf559bc41ba814d1f03b8bc00639f6384fe21e94e",
+      "quantidade": "19700000000"
+    },
+    {
+      "id": "0xa8d6da4341d20802e00de0226890f6d62fbe1d033c7d510f9aafcf6962a5a9e2:222",
+      "bloco": 12249883,
+      "logIndex": 222,
+      "timestamp": 1796123952,
+      "txHash": "0xa8d6da4341d20802e00de0226890f6d62fbe1d033c7d510f9aafcf6962a5a9e2",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xf559bc41ba814d1f03b8bc00639f6384fe21e94e",
+      "quantidade": "19700000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303035000000000000000000"
+      }
+    },
+    {
+      "id": "0x359713d9bc6ea4ef28ddcd5a91f21172f2912c54ac9f8a33cba4ea78b04a10cb:223",
+      "bloco": 12249883,
+      "logIndex": 223,
+      "timestamp": 1796123952,
+      "txHash": "0x359713d9bc6ea4ef28ddcd5a91f21172f2912c54ac9f8a33cba4ea78b04a10cb",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x79deab43fc39c58e675a50afe693d81415381b0b",
+      "quantidade": "1200000000"
+    },
+    {
+      "id": "0x359713d9bc6ea4ef28ddcd5a91f21172f2912c54ac9f8a33cba4ea78b04a10cb:224",
+      "bloco": 12249883,
+      "logIndex": 224,
+      "timestamp": 1796123952,
+      "txHash": "0x359713d9bc6ea4ef28ddcd5a91f21172f2912c54ac9f8a33cba4ea78b04a10cb",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x79deab43fc39c58e675a50afe693d81415381b0b",
+      "quantidade": "1200000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303036000000000000000000"
+      }
+    },
+    {
+      "id": "0x06ec7ebf2604f4800fe8acc48deaf2fded8efc59cd5988263736fcf6cc986047:225",
+      "bloco": 12249883,
+      "logIndex": 225,
+      "timestamp": 1796123952,
+      "txHash": "0x06ec7ebf2604f4800fe8acc48deaf2fded8efc59cd5988263736fcf6cc986047",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x8b059dad9d3e176a98e786057390d96dcb0d40b3",
+      "quantidade": "80000000"
+    },
+    {
+      "id": "0x06ec7ebf2604f4800fe8acc48deaf2fded8efc59cd5988263736fcf6cc986047:226",
+      "bloco": 12249883,
+      "logIndex": 226,
+      "timestamp": 1796123952,
+      "txHash": "0x06ec7ebf2604f4800fe8acc48deaf2fded8efc59cd5988263736fcf6cc986047",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x8b059dad9d3e176a98e786057390d96dcb0d40b3",
+      "quantidade": "80000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303037000000000000000000"
+      }
+    },
+    {
+      "id": "0x406000f07039fabd2f66e769a5905b596bc8bdc109e95815ae8f252023662629:227",
+      "bloco": 12249883,
+      "logIndex": 227,
+      "timestamp": 1796123952,
+      "txHash": "0x406000f07039fabd2f66e769a5905b596bc8bdc109e95815ae8f252023662629",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x8368aa96a3a78406c18d3085f5a6adcc7a4a515b",
+      "quantidade": "22350250000"
+    },
+    {
+      "id": "0x406000f07039fabd2f66e769a5905b596bc8bdc109e95815ae8f252023662629:228",
+      "bloco": 12249883,
+      "logIndex": 228,
+      "timestamp": 1796123952,
+      "txHash": "0x406000f07039fabd2f66e769a5905b596bc8bdc109e95815ae8f252023662629",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x8368aa96a3a78406c18d3085f5a6adcc7a4a515b",
+      "quantidade": "22350250000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303038000000000000000000"
+      }
+    },
+    {
+      "id": "0x4bfbbd66ef74752b14ca4351f08a9c0a53b84f7f15a58ff8b141b679dd36afac:229",
+      "bloco": 12249883,
+      "logIndex": 229,
+      "timestamp": 1796123952,
+      "txHash": "0x4bfbbd66ef74752b14ca4351f08a9c0a53b84f7f15a58ff8b141b679dd36afac",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xc832684baaa9cac4f1a48899bc86e8efcf054281",
+      "quantidade": "2575500000"
+    },
+    {
+      "id": "0x4bfbbd66ef74752b14ca4351f08a9c0a53b84f7f15a58ff8b141b679dd36afac:230",
+      "bloco": 12249883,
+      "logIndex": 230,
+      "timestamp": 1796123952,
+      "txHash": "0x4bfbbd66ef74752b14ca4351f08a9c0a53b84f7f15a58ff8b141b679dd36afac",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xc832684baaa9cac4f1a48899bc86e8efcf054281",
+      "quantidade": "2575500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303039000000000000000000"
+      }
+    },
+    {
+      "id": "0x736ffb347cf682bb4908cab222bc05e8323ec3c53a82d9d0270c8fb4c819d80c:231",
+      "bloco": 12249883,
+      "logIndex": 231,
+      "timestamp": 1796123952,
+      "txHash": "0x736ffb347cf682bb4908cab222bc05e8323ec3c53a82d9d0270c8fb4c819d80c",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xaab63ac8e4595a14f6d5907a929c2d4003011f73",
+      "quantidade": "157250000"
+    },
+    {
+      "id": "0x736ffb347cf682bb4908cab222bc05e8323ec3c53a82d9d0270c8fb4c819d80c:232",
+      "bloco": 12249883,
+      "logIndex": 232,
+      "timestamp": 1796123952,
+      "txHash": "0x736ffb347cf682bb4908cab222bc05e8323ec3c53a82d9d0270c8fb4c819d80c",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xaab63ac8e4595a14f6d5907a929c2d4003011f73",
+      "quantidade": "157250000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303130000000000000000000"
+      }
+    },
+    {
+      "id": "0x943735bb8b25710386499978403b9d8a4422655c0f8fc3706937b704c714fd0a:233",
+      "bloco": 12249883,
+      "logIndex": 233,
+      "timestamp": 1796123952,
+      "txHash": "0x943735bb8b25710386499978403b9d8a4422655c0f8fc3706937b704c714fd0a",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x35f9df79cb0f81e9734ab32459b174b143cc06b1",
+      "quantidade": "25000500000"
+    },
+    {
+      "id": "0x943735bb8b25710386499978403b9d8a4422655c0f8fc3706937b704c714fd0a:234",
+      "bloco": 12249883,
+      "logIndex": 234,
+      "timestamp": 1796123952,
+      "txHash": "0x943735bb8b25710386499978403b9d8a4422655c0f8fc3706937b704c714fd0a",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x35f9df79cb0f81e9734ab32459b174b143cc06b1",
+      "quantidade": "25000500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303131000000000000000000"
+      }
+    },
+    {
+      "id": "0xd80903b21b39ce050458994a0442d1d1a9280cd32dcd126ef4abfe4d87a9850b:235",
+      "bloco": 12249883,
+      "logIndex": 235,
+      "timestamp": 1796123952,
+      "txHash": "0xd80903b21b39ce050458994a0442d1d1a9280cd32dcd126ef4abfe4d87a9850b",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xcf4f167a0980b999631f28e5815a7df3e2d0baec",
+      "quantidade": "3951000000"
+    },
+    {
+      "id": "0xd80903b21b39ce050458994a0442d1d1a9280cd32dcd126ef4abfe4d87a9850b:236",
+      "bloco": 12249883,
+      "logIndex": 236,
+      "timestamp": 1796123952,
+      "txHash": "0xd80903b21b39ce050458994a0442d1d1a9280cd32dcd126ef4abfe4d87a9850b",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xcf4f167a0980b999631f28e5815a7df3e2d0baec",
+      "quantidade": "3951000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303132000000000000000000"
+      }
+    },
+    {
+      "id": "0x37e4b93760be2cb1ccb6e753664dbad03154db0300296ff2ef8e2da54de77a27:91",
+      "bloco": 12249885,
+      "logIndex": 91,
+      "timestamp": 1796123976,
+      "txHash": "0x37e4b93760be2cb1ccb6e753664dbad03154db0300296ff2ef8e2da54de77a27",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x47e649043f89a3ceef07d9aaba3c90290de07fa3",
+      "quantidade": "234500000"
+    },
+    {
+      "id": "0x37e4b93760be2cb1ccb6e753664dbad03154db0300296ff2ef8e2da54de77a27:92",
+      "bloco": 12249885,
+      "logIndex": 92,
+      "timestamp": 1796123976,
+      "txHash": "0x37e4b93760be2cb1ccb6e753664dbad03154db0300296ff2ef8e2da54de77a27",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x47e649043f89a3ceef07d9aaba3c90290de07fa3",
+      "quantidade": "234500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303133000000000000000000"
+      }
+    },
+    {
+      "id": "0x3c711e346f3b19a74f26dc7d0a69f4abef33ebf6649c3a25b516ebf018b4bf3f:95",
+      "bloco": 12249885,
+      "logIndex": 95,
+      "timestamp": 1796123976,
+      "txHash": "0x3c711e346f3b19a74f26dc7d0a69f4abef33ebf6649c3a25b516ebf018b4bf3f",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xf6cac206c4ad8cc8263750c49ca0e773d13944d2",
+      "quantidade": "27650750000"
+    },
+    {
+      "id": "0x3c711e346f3b19a74f26dc7d0a69f4abef33ebf6649c3a25b516ebf018b4bf3f:96",
+      "bloco": 12249885,
+      "logIndex": 96,
+      "timestamp": 1796123976,
+      "txHash": "0x3c711e346f3b19a74f26dc7d0a69f4abef33ebf6649c3a25b516ebf018b4bf3f",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xf6cac206c4ad8cc8263750c49ca0e773d13944d2",
+      "quantidade": "27650750000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303134000000000000000000"
+      }
+    },
+    {
+      "id": "0x452968e12828cd6ec23d3ffe1ecfa2d8612dde63929857e64f2361dcd9ccce55:119",
+      "bloco": 12249885,
+      "logIndex": 119,
+      "timestamp": 1796123976,
+      "txHash": "0x452968e12828cd6ec23d3ffe1ecfa2d8612dde63929857e64f2361dcd9ccce55",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x8d8f05b4443caa446c12bd1a9c07b997513d4ab4",
+      "quantidade": "5326500000"
+    },
+    {
+      "id": "0x452968e12828cd6ec23d3ffe1ecfa2d8612dde63929857e64f2361dcd9ccce55:120",
+      "bloco": 12249885,
+      "logIndex": 120,
+      "timestamp": 1796123976,
+      "txHash": "0x452968e12828cd6ec23d3ffe1ecfa2d8612dde63929857e64f2361dcd9ccce55",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x8d8f05b4443caa446c12bd1a9c07b997513d4ab4",
+      "quantidade": "5326500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303135000000000000000000"
+      }
+    },
+    {
+      "id": "0xf9e0f09aef5fe4689973342042e0fdc9cbfbf4613382cf5e542f20fef52a91ab:122",
+      "bloco": 12249885,
+      "logIndex": 122,
+      "timestamp": 1796123976,
+      "txHash": "0xf9e0f09aef5fe4689973342042e0fdc9cbfbf4613382cf5e542f20fef52a91ab",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x2ea9071e76712176d8a9be0700afd306a58e1996",
+      "quantidade": "311750000"
+    },
+    {
+      "id": "0xf9e0f09aef5fe4689973342042e0fdc9cbfbf4613382cf5e542f20fef52a91ab:123",
+      "bloco": 12249885,
+      "logIndex": 123,
+      "timestamp": 1796123976,
+      "txHash": "0xf9e0f09aef5fe4689973342042e0fdc9cbfbf4613382cf5e542f20fef52a91ab",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x2ea9071e76712176d8a9be0700afd306a58e1996",
+      "quantidade": "311750000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303136000000000000000000"
+      }
+    },
+    {
+      "id": "0x6a4dc71d2ba4e9634d6c7b08eb392fa33d47611c9fbaec5359b06736f91f9109:125",
+      "bloco": 12249885,
+      "logIndex": 125,
+      "timestamp": 1796123976,
+      "txHash": "0x6a4dc71d2ba4e9634d6c7b08eb392fa33d47611c9fbaec5359b06736f91f9109",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xfd717e329ba48b9110c6880b42e4e5a9af501614",
+      "quantidade": "30301000000"
+    },
+    {
+      "id": "0x6a4dc71d2ba4e9634d6c7b08eb392fa33d47611c9fbaec5359b06736f91f9109:126",
+      "bloco": 12249885,
+      "logIndex": 126,
+      "timestamp": 1796123976,
+      "txHash": "0x6a4dc71d2ba4e9634d6c7b08eb392fa33d47611c9fbaec5359b06736f91f9109",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xfd717e329ba48b9110c6880b42e4e5a9af501614",
+      "quantidade": "30301000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303137000000000000000000"
+      }
+    },
+    {
+      "id": "0x9cab91509af80adf461d1259ca2f361248396c1fe4de8318915380c5037f473d:127",
+      "bloco": 12249885,
+      "logIndex": 127,
+      "timestamp": 1796123976,
+      "txHash": "0x9cab91509af80adf461d1259ca2f361248396c1fe4de8318915380c5037f473d",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xee3361a8fd6d0d9546cf9b893d4a66251b97d432",
+      "quantidade": "6702000000"
+    },
+    {
+      "id": "0x9cab91509af80adf461d1259ca2f361248396c1fe4de8318915380c5037f473d:128",
+      "bloco": 12249885,
+      "logIndex": 128,
+      "timestamp": 1796123976,
+      "txHash": "0x9cab91509af80adf461d1259ca2f361248396c1fe4de8318915380c5037f473d",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xee3361a8fd6d0d9546cf9b893d4a66251b97d432",
+      "quantidade": "6702000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303138000000000000000000"
+      }
+    },
+    {
+      "id": "0xad08d054a0fec6118616ee0a10d5cb2011b0cb4a8cf3f330a2cbf3f85bfc339e:132",
+      "bloco": 12249885,
+      "logIndex": 132,
+      "timestamp": 1796123976,
+      "txHash": "0xad08d054a0fec6118616ee0a10d5cb2011b0cb4a8cf3f330a2cbf3f85bfc339e",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x18935023bd91948be6625db16449cd91092076e5",
+      "quantidade": "389000000"
+    },
+    {
+      "id": "0xad08d054a0fec6118616ee0a10d5cb2011b0cb4a8cf3f330a2cbf3f85bfc339e:133",
+      "bloco": 12249885,
+      "logIndex": 133,
+      "timestamp": 1796123976,
+      "txHash": "0xad08d054a0fec6118616ee0a10d5cb2011b0cb4a8cf3f330a2cbf3f85bfc339e",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x18935023bd91948be6625db16449cd91092076e5",
+      "quantidade": "389000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303139000000000000000000"
+      }
+    },
+    {
+      "id": "0xe5630b77652c11036cf64119c4625995bd070b89a53492ecd423d64f62a01ce8:134",
+      "bloco": 12249885,
+      "logIndex": 134,
+      "timestamp": 1796123976,
+      "txHash": "0xe5630b77652c11036cf64119c4625995bd070b89a53492ecd423d64f62a01ce8",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x34582ed034b3e3740501d9d65b90b0717f834b3a",
+      "quantidade": "32951250000"
+    },
+    {
+      "id": "0xe5630b77652c11036cf64119c4625995bd070b89a53492ecd423d64f62a01ce8:135",
+      "bloco": 12249885,
+      "logIndex": 135,
+      "timestamp": 1796123976,
+      "txHash": "0xe5630b77652c11036cf64119c4625995bd070b89a53492ecd423d64f62a01ce8",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x34582ed034b3e3740501d9d65b90b0717f834b3a",
+      "quantidade": "32951250000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303230000000000000000000"
+      }
+    },
+    {
+      "id": "0x2633ace96184b8fd61cd82836ffb9cfdbc11b9aad2e1e760d21997392f99c5a4:26",
+      "bloco": 12249888,
+      "logIndex": 26,
+      "timestamp": 1796124012,
+      "txHash": "0x2633ace96184b8fd61cd82836ffb9cfdbc11b9aad2e1e760d21997392f99c5a4",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xd5261a69dc1a99e26abd7d3e369cbb2c8555fec6",
+      "quantidade": "8077500000"
+    },
+    {
+      "id": "0x2633ace96184b8fd61cd82836ffb9cfdbc11b9aad2e1e760d21997392f99c5a4:27",
+      "bloco": 12249888,
+      "logIndex": 27,
+      "timestamp": 1796124012,
+      "txHash": "0x2633ace96184b8fd61cd82836ffb9cfdbc11b9aad2e1e760d21997392f99c5a4",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xd5261a69dc1a99e26abd7d3e369cbb2c8555fec6",
+      "quantidade": "8077500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303231000000000000000000"
+      }
+    },
+    {
+      "id": "0x5e081f91cf8cf59f6de21c300a59670cde9b379a33649fc457a4c91ce9282198:28",
+      "bloco": 12249888,
+      "logIndex": 28,
+      "timestamp": 1796124012,
+      "txHash": "0x5e081f91cf8cf59f6de21c300a59670cde9b379a33649fc457a4c91ce9282198",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xaf86f01b3e49979a083df522582951989ef086a4",
+      "quantidade": "466250000"
+    },
+    {
+      "id": "0x5e081f91cf8cf59f6de21c300a59670cde9b379a33649fc457a4c91ce9282198:29",
+      "bloco": 12249888,
+      "logIndex": 29,
+      "timestamp": 1796124012,
+      "txHash": "0x5e081f91cf8cf59f6de21c300a59670cde9b379a33649fc457a4c91ce9282198",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xaf86f01b3e49979a083df522582951989ef086a4",
+      "quantidade": "466250000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303232000000000000000000"
+      }
+    },
+    {
+      "id": "0x4255c6615c062fba3a35d85766576a5957c8b9cd53f07ba409239bcf160161b5:31",
+      "bloco": 12249888,
+      "logIndex": 31,
+      "timestamp": 1796124012,
+      "txHash": "0x4255c6615c062fba3a35d85766576a5957c8b9cd53f07ba409239bcf160161b5",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xa0a870a5cce74d0ede6842e4c6c6bccd45cfa1c6",
+      "quantidade": "35601500000"
+    },
+    {
+      "id": "0x4255c6615c062fba3a35d85766576a5957c8b9cd53f07ba409239bcf160161b5:32",
+      "bloco": 12249888,
+      "logIndex": 32,
+      "timestamp": 1796124012,
+      "txHash": "0x4255c6615c062fba3a35d85766576a5957c8b9cd53f07ba409239bcf160161b5",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xa0a870a5cce74d0ede6842e4c6c6bccd45cfa1c6",
+      "quantidade": "35601500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303233000000000000000000"
+      }
+    },
+    {
+      "id": "0xd99083c2ff5b2baa36ce952d90a855834d6e468ecee62d334d43fe81ae25a766:33",
+      "bloco": 12249888,
+      "logIndex": 33,
+      "timestamp": 1796124012,
+      "txHash": "0xd99083c2ff5b2baa36ce952d90a855834d6e468ecee62d334d43fe81ae25a766",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x88797fd02c5661435eb6d34f7e1da418a5d4073f",
+      "quantidade": "9453000000"
+    },
+    {
+      "id": "0xd99083c2ff5b2baa36ce952d90a855834d6e468ecee62d334d43fe81ae25a766:34",
+      "bloco": 12249888,
+      "logIndex": 34,
+      "timestamp": 1796124012,
+      "txHash": "0xd99083c2ff5b2baa36ce952d90a855834d6e468ecee62d334d43fe81ae25a766",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x88797fd02c5661435eb6d34f7e1da418a5d4073f",
+      "quantidade": "9453000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303234000000000000000000"
+      }
+    },
+    {
+      "id": "0x45134b3677126df1d344952399a87f3c7aece3b1c65fd331a25f491c00c2eb5f:35",
+      "bloco": 12249888,
+      "logIndex": 35,
+      "timestamp": 1796124012,
+      "txHash": "0x45134b3677126df1d344952399a87f3c7aece3b1c65fd331a25f491c00c2eb5f",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x5ad11b2d4c7e56840d1f793672ccbbbb0622e7c9",
+      "quantidade": "543500000"
+    },
+    {
+      "id": "0x45134b3677126df1d344952399a87f3c7aece3b1c65fd331a25f491c00c2eb5f:36",
+      "bloco": 12249888,
+      "logIndex": 36,
+      "timestamp": 1796124012,
+      "txHash": "0x45134b3677126df1d344952399a87f3c7aece3b1c65fd331a25f491c00c2eb5f",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x5ad11b2d4c7e56840d1f793672ccbbbb0622e7c9",
+      "quantidade": "543500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303235000000000000000000"
+      }
+    },
+    {
+      "id": "0xd32ea9d9cd0e123100d78f9793ee9d0cf5a1036c7d61f05fff31ffa3943c197f:51",
+      "bloco": 12249888,
+      "logIndex": 51,
+      "timestamp": 1796124012,
+      "txHash": "0xd32ea9d9cd0e123100d78f9793ee9d0cf5a1036c7d61f05fff31ffa3943c197f",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xaa9971c950ec2c772de2b4670714f0d0eda3d6f6",
+      "quantidade": "38251750000"
+    },
+    {
+      "id": "0xd32ea9d9cd0e123100d78f9793ee9d0cf5a1036c7d61f05fff31ffa3943c197f:52",
+      "bloco": 12249888,
+      "logIndex": 52,
+      "timestamp": 1796124012,
+      "txHash": "0xd32ea9d9cd0e123100d78f9793ee9d0cf5a1036c7d61f05fff31ffa3943c197f",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xaa9971c950ec2c772de2b4670714f0d0eda3d6f6",
+      "quantidade": "38251750000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303236000000000000000000"
+      }
+    },
+    {
+      "id": "0x6a6cfce551d031fe5323e7d3f9bfc8eab88909db9e2b56018fe5880d3aed3c07:53",
+      "bloco": 12249888,
+      "logIndex": 53,
+      "timestamp": 1796124012,
+      "txHash": "0x6a6cfce551d031fe5323e7d3f9bfc8eab88909db9e2b56018fe5880d3aed3c07",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xe579ec80f5097a14c820d7bddd9f1b00db73e3e5",
+      "quantidade": "10828500000"
+    },
+    {
+      "id": "0x6a6cfce551d031fe5323e7d3f9bfc8eab88909db9e2b56018fe5880d3aed3c07:54",
+      "bloco": 12249888,
+      "logIndex": 54,
+      "timestamp": 1796124012,
+      "txHash": "0x6a6cfce551d031fe5323e7d3f9bfc8eab88909db9e2b56018fe5880d3aed3c07",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xe579ec80f5097a14c820d7bddd9f1b00db73e3e5",
+      "quantidade": "10828500000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303237000000000000000000"
+      }
+    },
+    {
+      "id": "0x39032bbc6606b5433054b6f48cab4af8d0356d8341c4dca8d306f0d886a3e584:55",
+      "bloco": 12249888,
+      "logIndex": 55,
+      "timestamp": 1796124012,
+      "txHash": "0x39032bbc6606b5433054b6f48cab4af8d0356d8341c4dca8d306f0d886a3e584",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xc742c4c025132c0826804ab1c313462df8617620",
+      "quantidade": "620750000"
+    },
+    {
+      "id": "0x39032bbc6606b5433054b6f48cab4af8d0356d8341c4dca8d306f0d886a3e584:56",
+      "bloco": 12249888,
+      "logIndex": 56,
+      "timestamp": 1796124012,
+      "txHash": "0x39032bbc6606b5433054b6f48cab4af8d0356d8341c4dca8d306f0d886a3e584",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xc742c4c025132c0826804ab1c313462df8617620",
+      "quantidade": "620750000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303238000000000000000000"
+      }
+    },
+    {
+      "id": "0x2f5c39c06021fc5b0c18b2b9773064bc4193f4a1117393ac7dfd6f8010252881:491",
+      "bloco": 12249894,
+      "logIndex": 491,
+      "timestamp": 1796124084,
+      "txHash": "0x2f5c39c06021fc5b0c18b2b9773064bc4193f4a1117393ac7dfd6f8010252881",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xa67bd2e1befa9a406300d42f456cbd64446924b2",
+      "quantidade": "40902000000"
+    },
+    {
+      "id": "0x2f5c39c06021fc5b0c18b2b9773064bc4193f4a1117393ac7dfd6f8010252881:492",
+      "bloco": 12249894,
+      "logIndex": 492,
+      "timestamp": 1796124084,
+      "txHash": "0x2f5c39c06021fc5b0c18b2b9773064bc4193f4a1117393ac7dfd6f8010252881",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xa67bd2e1befa9a406300d42f456cbd64446924b2",
+      "quantidade": "40902000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303239000000000000000000"
+      }
+    },
+    {
+      "id": "0xeb3a02b5c6b18c50b2fb218bb385b937d5907ee10b14b813d3154f92a27523de:493",
+      "bloco": 12249894,
+      "logIndex": 493,
+      "timestamp": 1796124084,
+      "txHash": "0xeb3a02b5c6b18c50b2fb218bb385b937d5907ee10b14b813d3154f92a27523de",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xba8530f97b4d45058bfeb5a1be601dadb54b3973",
+      "quantidade": "12204000000"
+    },
+    {
+      "id": "0xeb3a02b5c6b18c50b2fb218bb385b937d5907ee10b14b813d3154f92a27523de:494",
+      "bloco": 12249894,
+      "logIndex": 494,
+      "timestamp": 1796124084,
+      "txHash": "0xeb3a02b5c6b18c50b2fb218bb385b937d5907ee10b14b813d3154f92a27523de",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xba8530f97b4d45058bfeb5a1be601dadb54b3973",
+      "quantidade": "12204000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303330000000000000000000"
+      }
+    },
+    {
+      "id": "0xab9455cb998df330b5b0aba7d43305e3cecc91794c4257e3e24fd3709559fe9f:495",
+      "bloco": 12249894,
+      "logIndex": 495,
+      "timestamp": 1796124084,
+      "txHash": "0xab9455cb998df330b5b0aba7d43305e3cecc91794c4257e3e24fd3709559fe9f",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xfe39b91ba7466cb42e4dbb7e008306e6bcac382e",
+      "quantidade": "698000000"
+    },
+    {
+      "id": "0xab9455cb998df330b5b0aba7d43305e3cecc91794c4257e3e24fd3709559fe9f:496",
+      "bloco": 12249894,
+      "logIndex": 496,
+      "timestamp": 1796124084,
+      "txHash": "0xab9455cb998df330b5b0aba7d43305e3cecc91794c4257e3e24fd3709559fe9f",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xfe39b91ba7466cb42e4dbb7e008306e6bcac382e",
+      "quantidade": "698000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303331000000000000000000"
+      }
+    },
+    {
+      "id": "0x14fdc884373392600420570ccd01c7d28f6164ac4b155dd403b82c2caaeecfd8:274",
+      "bloco": 12249896,
+      "logIndex": 274,
+      "timestamp": 1796124108,
+      "txHash": "0x14fdc884373392600420570ccd01c7d28f6164ac4b155dd403b82c2caaeecfd8",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "300000000"
+    },
+    {
+      "id": "0x14fdc884373392600420570ccd01c7d28f6164ac4b155dd403b82c2caaeecfd8:275",
+      "bloco": 12249896,
+      "logIndex": 275,
+      "timestamp": 1796124108,
+      "txHash": "0x14fdc884373392600420570ccd01c7d28f6164ac4b155dd403b82c2caaeecfd8",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "300000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303332000000000000000000"
+      }
+    },
+    {
+      "id": "0xdd1d1936a8b4fbaafeca6fd5ffcd0d73fe416528a16bfcbf1cc40e7cace598c9:501",
+      "bloco": 12249898,
+      "logIndex": 501,
+      "timestamp": 1796124132,
+      "txHash": "0xdd1d1936a8b4fbaafeca6fd5ffcd0d73fe416528a16bfcbf1cc40e7cace598c9",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0x828596b39af028f4ddc334cba46d39d049dab0f0",
+      "quantidade": "10000000000"
+    },
+    {
+      "id": "0xdd1d1936a8b4fbaafeca6fd5ffcd0d73fe416528a16bfcbf1cc40e7cace598c9:502",
+      "bloco": 12249898,
+      "logIndex": 502,
+      "timestamp": 1796124132,
+      "txHash": "0xdd1d1936a8b4fbaafeca6fd5ffcd0d73fe416528a16bfcbf1cc40e7cace598c9",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0x828596b39af028f4ddc334cba46d39d049dab0f0",
+      "quantidade": "10000000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303333000000000000000000"
+      }
+    },
+    {
+      "id": "0x272ecb607ab522f0f42dc337973bc93af9ddb4d7c461891c1afbabba5c24fba0:293",
+      "bloco": 12249900,
+      "logIndex": 293,
+      "timestamp": 1796124168,
+      "txHash": "0x272ecb607ab522f0f42dc337973bc93af9ddb4d7c461891c1afbabba5c24fba0",
+      "tipo": "TRANSFERENCIA",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "250000000"
+    },
+    {
+      "id": "0x272ecb607ab522f0f42dc337973bc93af9ddb4d7c461891c1afbabba5c24fba0:294",
+      "bloco": 12249900,
+      "logIndex": 294,
+      "timestamp": 1796124168,
+      "txHash": "0x272ecb607ab522f0f42dc337973bc93af9ddb4d7c461891c1afbabba5c24fba0",
+      "tipo": "EMISSAO",
+      "de": null,
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "250000000",
+      "extra": {
+        "refPagamento": "0x504147414d454e544f2d464943544943494f2d30303334000000000000000000"
+      }
+    },
+    {
+      "id": "0x6fa1a4eb56fcd158e4567d2e36a2aa10066e0df366732496293ea548503cab2b:102",
+      "bloco": 12249903,
+      "logIndex": 102,
+      "timestamp": 1796124204,
+      "txHash": "0x6fa1a4eb56fcd158e4567d2e36a2aa10066e0df366732496293ea548503cab2b",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "para": "0x79deab43fc39c58e675a50afe693d81415381b0b",
+      "quantidade": "45000000"
+    },
+    {
+      "id": "0x3a89a1ff0b09e17d8ca560b16a8f1541573c5dfb3f34269ac37b1960ec63b8a3:419",
+      "bloco": 12249905,
+      "logIndex": 419,
+      "timestamp": 1796124228,
+      "txHash": "0x3a89a1ff0b09e17d8ca560b16a8f1541573c5dfb3f34269ac37b1960ec63b8a3",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "5000000"
+    },
+    {
+      "id": "0x04096f67b96b0183668e9ade53f6683fdeafdf391e23561dbb9b13721ea61c4c:98",
+      "bloco": 12249907,
+      "logIndex": 98,
+      "timestamp": 1796124252,
+      "txHash": "0x04096f67b96b0183668e9ade53f6683fdeafdf391e23561dbb9b13721ea61c4c",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xc832684baaa9cac4f1a48899bc86e8efcf054281",
+      "para": "0x6a870b5661d809f80c4a47d40a4e75521941706e",
+      "quantidade": "60000000"
+    },
+    {
+      "id": "0x02f324e8253069e87ec498b32d8053d1a48691393f75184ff6df5eea486082b9:43",
+      "bloco": 12249909,
+      "logIndex": 43,
+      "timestamp": 1796124276,
+      "txHash": "0x02f324e8253069e87ec498b32d8053d1a48691393f75184ff6df5eea486082b9",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xc832684baaa9cac4f1a48899bc86e8efcf054281",
+      "para": "0xaf76889c798db46a3ae5acd3753e3005f080d05c",
+      "quantidade": "40000000"
+    },
+    {
+      "id": "0x19940f1680e4f098a0fb1a3ad62dde51a0494a1f5ebb66cb36140ecc2e3e63d6:53",
+      "bloco": 12249911,
+      "logIndex": 53,
+      "timestamp": 1796124300,
+      "txHash": "0x19940f1680e4f098a0fb1a3ad62dde51a0494a1f5ebb66cb36140ecc2e3e63d6",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xaf76889c798db46a3ae5acd3753e3005f080d05c",
+      "para": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "quantidade": "25000000"
+    },
+    {
+      "id": "0x5c31d891ea92b7fa7d229e01d94707e86b861c4577ca352498e3358af2c03381:365",
+      "bloco": 12249914,
+      "logIndex": 365,
+      "timestamp": 1796124336,
+      "txHash": "0x5c31d891ea92b7fa7d229e01d94707e86b861c4577ca352498e3358af2c03381",
+      "tipo": "TRANSFERENCIA",
+      "de": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "para": "0x63fd25f31273247d5d05cd8034e3a232cc91170d",
+      "quantidade": "10000000"
+    },
+    {
+      "id": "0x9159b60405f9b820c215124f0f08c074100cb6cb92d286c58e3155c62ab1eb36:99",
+      "bloco": 12249916,
+      "logIndex": 99,
+      "timestamp": 1796124360,
+      "txHash": "0x9159b60405f9b820c215124f0f08c074100cb6cb92d286c58e3155c62ab1eb36",
+      "tipo": "TRANSFERENCIA",
+      "de": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "para": null,
+      "quantidade": "300000000"
+    },
+    {
+      "id": "0x9159b60405f9b820c215124f0f08c074100cb6cb92d286c58e3155c62ab1eb36:100",
+      "bloco": 12249916,
+      "logIndex": 100,
+      "timestamp": 1796124360,
+      "txHash": "0x9159b60405f9b820c215124f0f08c074100cb6cb92d286c58e3155c62ab1eb36",
+      "tipo": "RESGATE",
+      "de": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "para": null,
+      "quantidade": "300000000"
+    },
+    {
+      "id": "0xf829aebbfad2e4dd9598fe758413c483d46d73a8bd5bdc08d138603a116c3bd5:528",
+      "bloco": 12249918,
+      "logIndex": 528,
+      "timestamp": 1796124384,
+      "txHash": "0xf829aebbfad2e4dd9598fe758413c483d46d73a8bd5bdc08d138603a116c3bd5",
+      "tipo": "TRANSFERENCIA",
+      "de": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "para": null,
+      "quantidade": "500000000"
+    },
+    {
+      "id": "0xf829aebbfad2e4dd9598fe758413c483d46d73a8bd5bdc08d138603a116c3bd5:529",
+      "bloco": 12249918,
+      "logIndex": 529,
+      "timestamp": 1796124384,
+      "txHash": "0xf829aebbfad2e4dd9598fe758413c483d46d73a8bd5bdc08d138603a116c3bd5",
+      "tipo": "RESGATE",
+      "de": "0x3527c88c80ef9fb87607c373f981b24cb821fe91",
+      "para": null,
+      "quantidade": "500000000"
+    },
+    {
+      "id": "0xf0f11b42e3340b9b5dd0576efa3757817d34f1e7e61830d229ff0ace28321ad7:21",
+      "bloco": 12249920,
+      "logIndex": 21,
+      "timestamp": 1796124408,
+      "txHash": "0xf0f11b42e3340b9b5dd0576efa3757817d34f1e7e61830d229ff0ace28321ad7",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xaab63ac8e4595a14f6d5907a929c2d4003011f73",
+      "para": null,
+      "quantidade": "57250000"
+    },
+    {
+      "id": "0xf0f11b42e3340b9b5dd0576efa3757817d34f1e7e61830d229ff0ace28321ad7:22",
+      "bloco": 12249920,
+      "logIndex": 22,
+      "timestamp": 1796124408,
+      "txHash": "0xf0f11b42e3340b9b5dd0576efa3757817d34f1e7e61830d229ff0ace28321ad7",
+      "tipo": "RESGATE",
+      "de": "0xaab63ac8e4595a14f6d5907a929c2d4003011f73",
+      "para": null,
+      "quantidade": "57250000"
+    },
+    {
+      "id": "0x2e92e4d478da3cbcae83413fc6bb783726e4bab79cbf1672c5537f7cd81c9487:170",
+      "bloco": 12249922,
+      "logIndex": 170,
+      "timestamp": 1796124432,
+      "txHash": "0x2e92e4d478da3cbcae83413fc6bb783726e4bab79cbf1672c5537f7cd81c9487",
+      "tipo": "TRANSFERENCIA",
+      "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "para": null,
+      "quantidade": "5000000"
+    },
+    {
+      "id": "0x2e92e4d478da3cbcae83413fc6bb783726e4bab79cbf1672c5537f7cd81c9487:171",
+      "bloco": 12249922,
+      "logIndex": 171,
+      "timestamp": 1796124432,
+      "txHash": "0x2e92e4d478da3cbcae83413fc6bb783726e4bab79cbf1672c5537f7cd81c9487",
+      "tipo": "RESGATE",
+      "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "para": null,
+      "quantidade": "5000000"
+    },
+    {
+      "id": "0x69bc63ec4609aded4cad41b35cfb3496dbc6d1e7a00db8d4e9135156a88eb7d6:105",
+      "bloco": 12249924,
+      "logIndex": 105,
+      "timestamp": 1796124456,
+      "txHash": "0x69bc63ec4609aded4cad41b35cfb3496dbc6d1e7a00db8d4e9135156a88eb7d6",
+      "tipo": "BLOQUEIO",
+      "de": null,
+      "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "quantidade": "0",
+      "extra": {
+        "motivo": "Revisão cadastral pendente (dado fictício)"
+      }
+    },
+    {
+      "id": "0xc736ef37b667f6142d9a2c151ed656b1175dcf00c7c091c26235ee4569dc030c:113",
+      "bloco": 12249924,
+      "logIndex": 113,
+      "timestamp": 1796124456,
+      "txHash": "0xc736ef37b667f6142d9a2c151ed656b1175dcf00c7c091c26235ee4569dc030c",
+      "tipo": "BLOQUEIO",
+      "de": null,
+      "para": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "quantidade": "0",
+      "extra": {
+        "motivo": ""
+      }
+    },
+    {
+      "id": "0x98ba4e60d7f3f9b1b72c8b285ce9767d8adfa28861677624c24d452945d7300f:288",
+      "bloco": 12249937,
+      "logIndex": 288,
+      "timestamp": 1796124612,
+      "txHash": "0x98ba4e60d7f3f9b1b72c8b285ce9767d8adfa28861677624c24d452945d7300f",
+      "tipo": "DESBLOQUEIO",
+      "de": null,
+      "para": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "quantidade": "0"
+    }
+  ],
+  "carteiras": {
+    "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9": {
+      "saldoOnChain": "165000000",
+      "saldoReconstruido": "165000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2077d9a8d9325c7cbe41a875f668838e9a5d5467d3ba03d327e90eea0315a5f8"
+    },
+    "0x18935023bd91948be6625db16449cd91092076e5": {
+      "saldoOnChain": "389000000",
+      "saldoReconstruido": "389000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x1039a46dcd62d3df2a443ed0f86c6391e463257bd89bba36ef60f4c98a9c8269"
+    },
+    "0x2ea9071e76712176d8a9be0700afd306a58e1996": {
+      "saldoOnChain": "311750000",
+      "saldoReconstruido": "311750000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x15462dbbbc6531baacef6168303aa1ce9727404863d170939a896a017d6a7911"
+    },
+    "0x34582ed034b3e3740501d9d65b90b0717f834b3a": {
+      "saldoOnChain": "32951250000",
+      "saldoReconstruido": "32951250000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2594f908d30aa2e9bafc11867566acc0ae07cf57e65fb0b25629890aa1dbd3e2"
+    },
+    "0x3527c88c80ef9fb87607c373f981b24cb821fe91": {
+      "saldoOnChain": "0",
+      "saldoReconstruido": "0",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0d338ec5b32c18deb54125a14205486a65fe7f2d4c757f94238dda72f2059d62"
+    },
+    "0x35f9df79cb0f81e9734ab32459b174b143cc06b1": {
+      "saldoOnChain": "25000500000",
+      "saldoReconstruido": "25000500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x165ead52ed5e9c07728e131b9841119272c3c7932de559288cd5a6439064a607"
+    },
+    "0x47e649043f89a3ceef07d9aaba3c90290de07fa3": {
+      "saldoOnChain": "234500000",
+      "saldoReconstruido": "234500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0974877a3be2006ecc52cbcfddae77a18aa273c20321c8130623fcfdbecf45b6"
+    },
+    "0x5ad11b2d4c7e56840d1f793672ccbbbb0622e7c9": {
+      "saldoOnChain": "543500000",
+      "saldoReconstruido": "543500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0bb350b625c6003f58589550f92b66f54f7e2d094227dd5756a5be111ebd9755"
+    },
+    "0x63fd25f31273247d5d05cd8034e3a232cc91170d": {
+      "saldoOnChain": "10000000",
+      "saldoReconstruido": "10000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0x6a870b5661d809f80c4a47d40a4e75521941706e": {
+      "saldoOnChain": "60000000",
+      "saldoReconstruido": "60000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2ea8aac3d8399e29700ce3a538184578103120eef52fabd14fa84d361a877b36"
+    },
+    "0x79deab43fc39c58e675a50afe693d81415381b0b": {
+      "saldoOnChain": "1245000000",
+      "saldoReconstruido": "1245000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0eee962e5864f338c15cf50115c446f781b802bdacd2616e5a29fb8ec20a2467"
+    },
+    "0x828596b39af028f4ddc334cba46d39d049dab0f0": {
+      "saldoOnChain": "25000000000",
+      "saldoReconstruido": "25000000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x020a3c69833e5514b5ecbd8334eaccbe8e522471f436d22e04aa77a78cf5fe01"
+    },
+    "0x8368aa96a3a78406c18d3085f5a6adcc7a4a515b": {
+      "saldoOnChain": "22350250000",
+      "saldoReconstruido": "22350250000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0c4cce7c8349ef21bb0f1a90fc275d66092ea97c36fcfefb6d0c516bd8295185"
+    },
+    "0x88797fd02c5661435eb6d34f7e1da418a5d4073f": {
+      "saldoOnChain": "9453000000",
+      "saldoReconstruido": "9453000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x16372e785b5a7788c6169346b45e3a4eca8aa2b1b644b466528c88a028baadbc"
+    },
+    "0x8b059dad9d3e176a98e786057390d96dcb0d40b3": {
+      "saldoOnChain": "80000000",
+      "saldoReconstruido": "80000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0x8d8f05b4443caa446c12bd1a9c07b997513d4ab4": {
+      "saldoOnChain": "5326500000",
+      "saldoReconstruido": "5326500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2709f1206ba7a359046be10ecb567a50de37d6b2bb1396bd87e027da247674e9"
+    },
+    "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f": {
+      "saldoOnChain": "2000000000",
+      "saldoReconstruido": "2000000000",
+      "consistente": true,
+      "bloqueada": true,
+      "impressao": "0x0f55a2f890de4268f905fa4ae7be8b0e99b11ddeb254037c8443b1f012ce356b"
+    },
+    "0xa0a870a5cce74d0ede6842e4c6c6bccd45cfa1c6": {
+      "saldoOnChain": "35601500000",
+      "saldoReconstruido": "35601500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x07a891c90fab43433d978b003675148e0c1c90475ac74412ca958181d490373c"
+    },
+    "0xa67bd2e1befa9a406300d42f456cbd64446924b2": {
+      "saldoOnChain": "40902000000",
+      "saldoReconstruido": "40902000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2c375594ef0a07a17148fef2d3041c5eada152609776beada7eb66dc1af602d0"
+    },
+    "0xaa9971c950ec2c772de2b4670714f0d0eda3d6f6": {
+      "saldoOnChain": "38251750000",
+      "saldoReconstruido": "38251750000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2b5e615df9bcb5853cd3584169435e5db0dde84b0783e8ce1578a1d54cf47b43"
+    },
+    "0xaab63ac8e4595a14f6d5907a929c2d4003011f73": {
+      "saldoOnChain": "100000000",
+      "saldoReconstruido": "100000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x06457a644b22d1102ad433377bae4547d5491137390d014a7e93a87a1ed84f9e"
+    },
+    "0xaf76889c798db46a3ae5acd3753e3005f080d05c": {
+      "saldoOnChain": "15000000",
+      "saldoReconstruido": "15000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0xaf86f01b3e49979a083df522582951989ef086a4": {
+      "saldoOnChain": "466250000",
+      "saldoReconstruido": "466250000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x1c7a3cf83c29e5a51cad525aaab49ee92132703a7ce65251662031a38f6fcb89"
+    },
+    "0xb57008298531c3b24c2f747b43eac31e1d0eabcd": {
+      "saldoOnChain": "1500000000",
+      "saldoReconstruido": "1500000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x133f95f6c5a0a4f65a036dbf9e81dd2e544b2b4bf6823d8de125ba22895d445e"
+    },
+    "0xba8530f97b4d45058bfeb5a1be601dadb54b3973": {
+      "saldoOnChain": "12204000000",
+      "saldoReconstruido": "12204000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x287579aeeeeb1cb31b8426159eb683272d5e82b03e196ed0f258ad8aa45f6b68"
+    },
+    "0xc742c4c025132c0826804ab1c313462df8617620": {
+      "saldoOnChain": "620750000",
+      "saldoReconstruido": "620750000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x22c046161d0c35e10633ad5f5d0f49e6213342133672d8d5aac61e0d0685d26a"
+    },
+    "0xc832684baaa9cac4f1a48899bc86e8efcf054281": {
+      "saldoOnChain": "2475500000",
+      "saldoReconstruido": "2475500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0041e212de82b6cd16fa2ae1f7dfda8701952fc9f4c764eebde81a75b2a82aef"
+    },
+    "0xcf4f167a0980b999631f28e5815a7df3e2d0baec": {
+      "saldoOnChain": "3951000000",
+      "saldoReconstruido": "3951000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0xd5261a69dc1a99e26abd7d3e369cbb2c8555fec6": {
+      "saldoOnChain": "8077500000",
+      "saldoReconstruido": "8077500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x08e992f0b7fdb6fa94dc671dd6fd5887daccd1383ffc534041d1d827909421dc"
+    },
+    "0xe579ec80f5097a14c820d7bddd9f1b00db73e3e5": {
+      "saldoOnChain": "10828500000",
+      "saldoReconstruido": "10828500000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x0b3e417facc7e38741d905bee7486aabfea3d8ad6bfc16b2600c092c93675b49"
+    },
+    "0xee3361a8fd6d0d9546cf9b893d4a66251b97d432": {
+      "saldoOnChain": "6702000000",
+      "saldoReconstruido": "6702000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x07dd70430d49dfe75985ba9ba4522511cb3106ab973a19df45e8db275dc3270d"
+    },
+    "0xf559bc41ba814d1f03b8bc00639f6384fe21e94e": {
+      "saldoOnChain": "19700000000",
+      "saldoReconstruido": "19700000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2cc573a4b28b10626003228b921b97df7685f537c07bca84d24d1bd07a402dcd"
+    },
+    "0xf6cac206c4ad8cc8263750c49ca0e773d13944d2": {
+      "saldoOnChain": "27650750000",
+      "saldoReconstruido": "27650750000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x2bff33d3df841a9a7d1fd25a4b3bcd7aae5da12a4389f3329347a86bbeb64e1b"
+    },
+    "0xfd717e329ba48b9110c6880b42e4e5a9af501614": {
+      "saldoOnChain": "30301000000",
+      "saldoReconstruido": "30301000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": null
+    },
+    "0xfe39b91ba7466cb42e4dbb7e008306e6bcac382e": {
+      "saldoOnChain": "698000000",
+      "saldoReconstruido": "698000000",
+      "consistente": true,
+      "bloqueada": false,
+      "impressao": "0x242b0404de4c9ff6103546516b91ea8c1ce6b2a01d19529615171e93b0b9a515"
+    }
+  },
+  "valores": {
+    "1": {
+      "versao": 2,
+      "dataISO": "2026-12-01",
+      "precoCotaUSD6": "10200000",
+      "cambioBRLporUSD6": "5000000",
+      "corrigido": true,
+      "motivo": "Erro de digitação no preço da cota (dado fictício)"
+    },
+    "2": {
+      "versao": 1,
+      "dataISO": "2026-12-02",
+      "precoCotaUSD6": "10230000",
+      "cambioBRLporUSD6": "5020000",
+      "corrigido": false
+    }
+  },
+  "tentativasRecusadas": [
+    {
+      "txHash": "0x5cc065274d27e86fc461023fe083736f053628300d7fc0b56b25797e2386e633",
+      "bloco": 12249926,
+      "timestamp": 1796124480,
+      "de": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "10000000",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup"
+    },
+    {
+      "txHash": "0xef01a9ed94e4955226873811e7a1f79d378b6691a0cc885ee9e3b0108481858f",
+      "bloco": 12249929,
+      "timestamp": 1796124516,
+      "de": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "quantidade": "10000000",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup"
+    },
+    {
+      "txHash": "0x8f7946eeafd49176c02f28186de882a0cf232997616a9adcdfee01ac1c901710",
+      "bloco": 12249931,
+      "timestamp": 1796124540,
+      "de": null,
+      "para": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "quantidade": "100000000",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup"
+    },
+    {
+      "txHash": "0x5c0ec92ac85929ba0b96919662a8f08fca11ec7067ac2a8e91edca5565e4f009",
+      "bloco": 12249933,
+      "timestamp": 1796124564,
+      "de": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "para": null,
+      "quantidade": "50000000",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup"
+    },
+    {
+      "txHash": "0x7765c3b879264a9dcfe1e3f2cc34b2f0c648b40616374f83ced7a076ea28a206",
+      "bloco": 12249935,
+      "timestamp": 1796124588,
+      "de": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "para": "0xb57008298531c3b24c2f747b43eac31e1d0eabcd",
+      "quantidade": "5000000",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "motivo": "CARTEIRA_BLOQUEADA",
+      "fonte": "script de setup"
+    }
+  ],
+  "anomalias": [
+    {
+      "id": "A1",
+      "tipo": "EMISSAO_SEM_REFERENCIA",
+      "eventoId": "0xf33b77c636b2ecfbf52115799855cbe336ea286380bc4e2d99bed0decb3e1fcd:180",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "detalhe": ""
+    },
+    {
+      "id": "A2",
+      "tipo": "DESTINO_SEM_CADASTRO",
+      "eventoId": "0x02f324e8253069e87ec498b32d8053d1a48691393f75184ff6df5eea486082b9:43",
+      "carteira": "0xc832684baaa9cac4f1a48899bc86e8efcf054281",
+      "detalhe": "contraparte=0xaf76889c798db46a3ae5acd3753e3005f080d05c"
+    },
+    {
+      "id": "A3",
+      "tipo": "ORIGEM_DESCONHECIDA",
+      "eventoId": "0x19940f1680e4f098a0fb1a3ad62dde51a0494a1f5ebb66cb36140ecc2e3e63d6:53",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "detalhe": "contraparte=0xaf76889c798db46a3ae5acd3753e3005f080d05c"
+    },
+    {
+      "id": "A4",
+      "tipo": "DESTINO_SEM_CADASTRO",
+      "eventoId": "0x5c31d891ea92b7fa7d229e01d94707e86b861c4577ca352498e3358af2c03381:365",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "detalhe": "contraparte=0x63fd25f31273247d5d05cd8034e3a232cc91170d"
+    },
+    {
+      "id": "A5",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "detalhe": "txHash=0x5cc065274d27e86fc461023fe083736f053628300d7fc0b56b25797e2386e633;fonte=script de setup"
+    },
+    {
+      "id": "A6",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "detalhe": "txHash=0xef01a9ed94e4955226873811e7a1f79d378b6691a0cc885ee9e3b0108481858f;fonte=script de setup"
+    },
+    {
+      "id": "A7",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "detalhe": "txHash=0x8f7946eeafd49176c02f28186de882a0cf232997616a9adcdfee01ac1c901710;fonte=script de setup"
+    },
+    {
+      "id": "A8",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x98a8ba5a8a0dd27617026bd40cf296ec91ef462f",
+      "detalhe": "txHash=0x5c0ec92ac85929ba0b96919662a8f08fca11ec7067ac2a8e91edca5565e4f009;fonte=script de setup"
+    },
+    {
+      "id": "A9",
+      "tipo": "TENTATIVA_COM_BLOQUEIO",
+      "carteira": "0x0ad44747c2e77944d1302e52744bfd3d4e3dc3b9",
+      "detalhe": "txHash=0x7765c3b879264a9dcfe1e3f2cc34b2f0c648b40616374f83ced7a076ea28a206;fonte=script de setup"
+    },
+    {
+      "id": "A10",
+      "tipo": "VALOR_DESATUALIZADO",
+      "detalhe": "situacao=CORRIGIDO;snapshotId=1;versao=2"
+    }
+  ],
+  "papeis": {
+    "ADMIN": [
+      "0x065e1f7157b68c2bc290967ca11d0684c26d4157"
+    ],
+    "EMISSOR": [
+      "0x1633752eb840882ad5751000746bb64a7c26c2d4"
+    ],
+    "COMPLIANCE": [
+      "0xcfb9ecd654078468e6866c15ea95bd0543a3c145"
+    ]
+  },
+  "historicoValor": [
+    {
+      "id": "0xd72630f0c4fe625be54350e0f420e3a5deef487bdb2efe173df2d20a1c599e8b:167",
+      "tipo": "PUBLICADO",
+      "snapshotId": 1,
+      "versao": 1,
+      "dataISO": "2026-12-01",
+      "precoCotaUSD6": "10020000",
+      "cambioBRLporUSD6": "5000000",
+      "motivo": null,
+      "bloco": 12250377,
+      "logIndex": 167,
+      "timestamp": 1796130180,
+      "txHash": "0xd72630f0c4fe625be54350e0f420e3a5deef487bdb2efe173df2d20a1c599e8b"
+    },
+    {
+      "id": "0x7cca95a54e5c1bc964d8c23acf381d7fd411cd79af9eecc5b3be368e5f6b3fda:51",
+      "tipo": "CORRIGIDO",
+      "snapshotId": 1,
+      "versao": 2,
+      "dataISO": "2026-12-01",
+      "precoCotaUSD6": "10200000",
+      "cambioBRLporUSD6": "5000000",
+      "motivo": "Erro de digitação no preço da cota (dado fictício)",
+      "bloco": 12250379,
+      "logIndex": 51,
+      "timestamp": 1796130216,
+      "txHash": "0x7cca95a54e5c1bc964d8c23acf381d7fd411cd79af9eecc5b3be368e5f6b3fda"
+    },
+    {
+      "id": "0x209aa2398a13a66beee712977ce113ca8e6f3370227ed4260ecc5aa5ed02d3c3:550",
+      "tipo": "PUBLICADO",
+      "snapshotId": 2,
+      "versao": 1,
+      "dataISO": "2026-12-02",
+      "precoCotaUSD6": "10230000",
+      "cambioBRLporUSD6": "5020000",
+      "motivo": null,
+      "bloco": 12259953,
+      "logIndex": 550,
+      "timestamp": 1796258400,
+      "txHash": "0x209aa2398a13a66beee712977ce113ca8e6f3370227ed4260ecc5aa5ed02d3c3"
+    }
+  ]
+}
