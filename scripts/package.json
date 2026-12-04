@@ -11,6 +11,7 @@
     "indexador": "tsx --env-file=../.env indexador.ts",
     "snapshot": "tsx --env-file=../.env snapshot.ts",
     "auditar-raiz": "tsx --env-file=../.env auditar-raiz.ts",
+    "gestora": "tsx --env-file=../.env gestora.ts",
     "conferir-leitura": "tsx --env-file-if-exists=../.env conferir-leitura.ts",
     "dev-foto": "tsx dev-foto.ts",
     "dev-cache": "tsx dev-cache.ts",

@@ -21,6 +21,8 @@ export type EntradaDoCache = {
   saldosOnChain: Readonly<Record<string, bigint>>;
   /** Cadeado registrado de cada carteira (impressão em hexadecimal). Sem cadeado: ausente ou `null`. */
   impressoes?: Readonly<Record<string, string | null>>;
+  /** Impressão (minúsculas) -> aprovada pela gestora e não revogada (ADR 0028). Sem o campo, o cache sai sem `aprovada`. */
+  aprovacoes?: Readonly<Record<string, boolean>>;
   valores?: Cache["valores"];
   tentativasRecusadas?: readonly TentativaRecusada[];
   /** Quem pode mexer nas cotas (papeis.ts). Sem este campo, o cache sai sem `papeis`. */
@@ -71,6 +73,11 @@ export function montarCache(entrada: EntradaDoCache): Cache {
       bloqueada: bloqueios[carteira] ?? false,
       impressao: (impressoes.get(carteira) ?? null) as Endereco | null,
     };
+    const impressao = impressoes.get(carteira) ?? null;
+    if (entrada.aprovacoes !== undefined && impressao !== null) {
+      // Impressão que não veio na leitura não vira "aprovada": fica fora da foto.
+      carteiras[carteira].aprovada = entrada.aprovacoes[impressao] === true;
+    }
   }
 
   const valores = entrada.valores ?? {};

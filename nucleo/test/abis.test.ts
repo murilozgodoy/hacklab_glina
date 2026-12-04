@@ -25,7 +25,7 @@ import {
   type Hex,
 } from "viem";
 import { describe, expect, it } from "vitest";
-import { abiCadeados, abiCotaToken, abiValorCota, seletoresDeErro } from "../src/abis";
+import { abiAprovacaoGestora, abiCadeados, abiCotaToken, abiValorCota, seletoresDeErro } from "../src/abis";
 
 type Parametro = {
   name?: string;
@@ -47,6 +47,7 @@ const CONTRATOS = [
   { nome: "CotaToken", chave: "cotaToken", abi: abiCotaToken as readonly Item[] },
   { nome: "Cadeados", chave: "cadeados", abi: abiCadeados as readonly Item[] },
   { nome: "ValorCota", chave: "valorCota", abi: abiValorCota as readonly Item[] },
+  { nome: "AprovacaoGestora", chave: "aprovacao", abi: abiAprovacaoGestora as readonly Item[] },
 ] as const;
 
 /** ABI do contrato compilado pelo Foundry. Falha com instrução clara se o artefato não existe. */
@@ -132,6 +133,13 @@ const SECAO_6_1: Record<(typeof CONTRATOS)[number]["nome"], string[]> = {
     "function motivoDe(uint64 snapshotId, uint32 versao) view returns (string)",
     "function ultimoSnapshot() view returns (uint64)",
     "error SnapshotForaDeOrdem(uint64 snapshotId, uint64 esperado)",
+  ],
+  AprovacaoGestora: [
+    "event CadeadoAprovado(bytes32 indexed impressao)",
+    "event CadeadoRevogado(bytes32 indexed impressao, string motivo)",
+    "function aprovada(bytes32 impressao) view returns (bool)",
+    "function aprovar(bytes32[] impressoes)",
+    "function revogar(bytes32 impressao, string motivo)",
   ],
 };
 

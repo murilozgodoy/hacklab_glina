@@ -2,7 +2,7 @@
 // Para atualizar: cd contracts && forge build, depois npm run gerar-abis -w scripts
 // nucleo/test/abis.test.ts falha se este arquivo divergir dos contratos compilados ou da seção 6.1 do CLAUDE.md.
 //
-// ABIs inteiras dos três contratos (funções, eventos e erros), com `as const` para o viem inferir os tipos.
+// ABIs inteiras dos contratos (funções, eventos e erros), com `as const` para o viem inferir os tipos.
 // Dado puro: sem imports e sem APIs do Node. Uso: import { abiCadeados } from "@hacklab/nucleo/abis";
 
 /** ABI do CotaToken: 24 funções, 9 eventos, 13 erros. */
@@ -133,6 +133,39 @@ export const abiValorCota = [
   { type: "error", name: "ValorZero", inputs: [] },
 ] as const;
 
+/** ABI do AprovacaoGestora: 14 funções, 5 eventos, 9 erros. */
+export const abiAprovacaoGestora = [
+  { type: "constructor", inputs: [{ name: "gestora", type: "address", internalType: "address" }, { name: "cadeados_", type: "address", internalType: "address" }], stateMutability: "nonpayable" },
+  { type: "function", name: "ADMIN", inputs: [], outputs: [{ name: "", type: "bytes32", internalType: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "DEFAULT_ADMIN_ROLE", inputs: [], outputs: [{ name: "", type: "bytes32", internalType: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "EMISSOR", inputs: [], outputs: [{ name: "", type: "bytes32", internalType: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "aprovada", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }], outputs: [{ name: "", type: "bool", internalType: "bool" }], stateMutability: "view" },
+  { type: "function", name: "aprovar", inputs: [{ name: "impressoes", type: "bytes32[]", internalType: "bytes32[]" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "cadeados", inputs: [], outputs: [{ name: "", type: "address", internalType: "contract ICadeadosRegistro" }], stateMutability: "view" },
+  { type: "function", name: "getRoleAdmin", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32" }], outputs: [{ name: "", type: "bytes32", internalType: "bytes32" }], stateMutability: "view" },
+  { type: "function", name: "grantRole", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32" }, { name: "account", type: "address", internalType: "address" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "hasRole", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32" }, { name: "account", type: "address", internalType: "address" }], outputs: [{ name: "", type: "bool", internalType: "bool" }], stateMutability: "view" },
+  { type: "function", name: "renounceRole", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32" }, { name: "callerConfirmation", type: "address", internalType: "address" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "revogar", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }, { name: "motivo", type: "string", internalType: "string" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "revokeRole", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32" }, { name: "account", type: "address", internalType: "address" }], outputs: [], stateMutability: "nonpayable" },
+  { type: "function", name: "situacaoDe", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }], outputs: [{ name: "", type: "uint8", internalType: "enum AprovacaoGestora.Situacao" }], stateMutability: "view" },
+  { type: "function", name: "supportsInterface", inputs: [{ name: "interfaceId", type: "bytes4", internalType: "bytes4" }], outputs: [{ name: "", type: "bool", internalType: "bool" }], stateMutability: "view" },
+  { type: "event", name: "CadeadoAprovado", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32", indexed: true }], anonymous: false },
+  { type: "event", name: "CadeadoRevogado", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32", indexed: true }, { name: "motivo", type: "string", internalType: "string", indexed: false }], anonymous: false },
+  { type: "event", name: "RoleAdminChanged", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32", indexed: true }, { name: "previousAdminRole", type: "bytes32", internalType: "bytes32", indexed: true }, { name: "newAdminRole", type: "bytes32", internalType: "bytes32", indexed: true }], anonymous: false },
+  { type: "event", name: "RoleGranted", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32", indexed: true }, { name: "account", type: "address", internalType: "address", indexed: true }, { name: "sender", type: "address", internalType: "address", indexed: true }], anonymous: false },
+  { type: "event", name: "RoleRevoked", inputs: [{ name: "role", type: "bytes32", internalType: "bytes32", indexed: true }, { name: "account", type: "address", internalType: "address", indexed: true }, { name: "sender", type: "address", internalType: "address", indexed: true }], anonymous: false },
+  { type: "error", name: "AccessControlBadConfirmation", inputs: [] },
+  { type: "error", name: "AccessControlUnauthorizedAccount", inputs: [{ name: "account", type: "address", internalType: "address" }, { name: "neededRole", type: "bytes32", internalType: "bytes32" }] },
+  { type: "error", name: "EnderecoInvalido", inputs: [] },
+  { type: "error", name: "ImpressaoNaoRegistrada", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }] },
+  { type: "error", name: "JaAprovada", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }] },
+  { type: "error", name: "JaRevogada", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }] },
+  { type: "error", name: "ListaVazia", inputs: [] },
+  { type: "error", name: "MotivoVazio", inputs: [] },
+  { type: "error", name: "NaoAprovada", inputs: [{ name: "impressao", type: "bytes32", internalType: "bytes32" }] },
+] as const;
+
 /** Seletor (os 4 primeiros bytes do dado de um revert) → nome do erro, por contrato. Calculado com o toFunctionSelector do viem. */
 export const seletoresDeErro = {
   cotaToken: {
@@ -178,5 +211,16 @@ export const seletoresDeErro = {
     "0xd6e43fe4": "DataInvalida",
     "0xe2517d3f": "AccessControlUnauthorizedAccount",
     "0xead1bad2": "SnapshotNaoPublicado",
+  },
+  aprovacao: {
+    "0x03db91fa": "EnderecoInvalido",
+    "0x14f72738": "ListaVazia",
+    "0x40c4e539": "JaRevogada",
+    "0x40dc98ce": "ImpressaoNaoRegistrada",
+    "0x543db34b": "NaoAprovada",
+    "0x5fc9d09d": "JaAprovada",
+    "0x6697b232": "AccessControlBadConfirmation",
+    "0xb9e06526": "MotivoVazio",
+    "0xe2517d3f": "AccessControlUnauthorizedAccount",
   },
 } as const;

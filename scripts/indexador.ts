@@ -6,7 +6,7 @@
 // O RPC vem sempre do .env: SEPOLIA_RPC_URL e SEPOLIA_RPC_URL_RESERVA.
 // Rede, contratos e bloco inicial vêm de UM destes dois lugares:
 //   1. do .env: CHAIN_ID, EXPLORADOR_URL, COTA_TOKEN_ADDRESS, CADEADOS_ADDRESS,
-//      VALOR_COTA_ADDRESS, BLOCO_INICIAL (e REDE_NOME, padrão "Sepolia"); ou,
+//      VALOR_COTA_ADDRESS, BLOCO_INICIAL (APROVACAO_ADDRESS, opcional, ADR 0028) (e REDE_NOME, padrão "Sepolia"); ou,
 //   2. se COTA_TOKEN_ADDRESS não estiver no .env, do arquivo web/public/enderecos.json, que o
 //      script de setup grava:
 //      { "rede": { "chainId", "nome", "explorador" },
@@ -117,8 +117,20 @@ function lerCadastradas(chainId: number): string[] {
   }
 }
 
+/**
+ * AprovacaoGestora (ADR 0028), opcional: com APROVACAO_ADDRESS no .env, o cache diz de cada cadeado se a
+ * gestora aprovou, e o snapshot deixa de fora os não aprovados ou revogados. Sem ela, nada muda.
+ */
+function comAprovacao(implantacao: Implantacao): Implantacao {
+  if (!process.env["APROVACAO_ADDRESS"]?.trim()) return implantacao;
+  return { ...implantacao, contratos: { ...implantacao.contratos, aprovacao: endereco("APROVACAO_ADDRESS") } };
+}
+
+/** Os contratos de onde vêm os eventos. A AprovacaoGestora é lida a cada rodada e não muda a continuação. */
+const contratosDosEventos = (c: Cache["contratos"]) => JSON.stringify({ cotaToken: c.cotaToken, cadeados: c.cadeados, valorCota: c.valorCota });
+
 async function principal(): Promise<void> {
-  const { rede, contratos, blocoInicial } = lerImplantacao();
+  const { rede, contratos, blocoInicial } = comAprovacao(lerImplantacao());
   const cadastradas = lerCadastradas(rede.chainId);
   const urls = [variavel("SEPOLIA_RPC_URL"), process.env["SEPOLIA_RPC_URL_RESERVA"]?.trim()].filter((u): u is string => !!u);
   const confirmacoes = process.env["CONFIRMACOES"]?.trim() ? inteiro("CONFIRMACOES") : ("finalizado" as const);
@@ -132,7 +144,8 @@ async function principal(): Promise<void> {
     const mesmo =
       lido.rede?.chainId === rede.chainId &&
       lido.blocoInicial === blocoInicial &&
-      JSON.stringify(lido.contratos) === JSON.stringify(contratos);
+      lido.contratos !== undefined &&
+      contratosDosEventos(lido.contratos) === contratosDosEventos(contratos);
     if (mesmo) anterior = lido;
     else console.log("indexador: o cache existente é de outra rede ou de outros contratos; lendo do início");
   }
