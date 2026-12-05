@@ -24,7 +24,7 @@ O teste não é obrigatório no D-5, mas é a melhor evidência que temos para d
 | Site, perguntas frequentes | No repositório público, "nunca inclua dados pessoais" | Fichas sem nome, sem telefone, sem foto |
 | Edital, item 15 | A autorização de imagem, voz e nome vale só para os participantes do evento | Nada de rosto, voz ou nome de quem testou, no vídeo ou em qualquer lugar |
 
-Os 50 anos são escolha nossa (a Maria, de 55), não exigência da organização. O catálogo pede "5 pessoas"; o modelo dos outros desafios é "do público escolhido" e "fora do time".
+Os 50 anos são escolha nossa, não exigência da organização. O catálogo pede "5 pessoas"; o modelo dos outros desafios é "do público escolhido" e "fora do time".
 
 ---
 
