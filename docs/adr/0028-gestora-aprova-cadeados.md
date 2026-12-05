@@ -8,6 +8,8 @@
 ## Contexto
 Até aqui, qualquer carteira registrava um cadeado no `Cadeados` e entrava na foto do dia se tivesse saldo. Um comprovante aceito dizia "quem gerou conhece o segredo de um cadeado com pelo menos X cotas", mas não dizia que esse cadeado era de um cliente que a gestora conhece. Num produto de verdade, a gestora faz o cadastro (KYC) do cliente antes de ele investir.
 
+A decisão nasceu de uma conversa com um professor que dá aula de blockchain e usou a demo. Para um produto, ele recomendou ligar a identidade do cliente (CPF) à carteira, para ninguém se passar por outra pessoa, e trocar a chave de tempos em tempos.
+
 Também faltava um jeito de anular um segredo vazado quando o próprio cliente não consegue agir (celular perdido junto com a carteira).
 
 O caminho direto, mudar o `registrar` do `Cadeados` para só a gestora chamar, exige publicar outro `Cadeados`. Como o `ValorCota` anda em fila com as fotos (já na foto 2), ele também teria de ser republicado: 28 cadeados de novo, foto 1 de novo, cache, `/auditar`, variáveis da Vercel e o agendamento da foto do dia, na véspera da entrega e no dia do teste com pessoas.
