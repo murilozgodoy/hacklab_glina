@@ -2,7 +2,7 @@
 
 Textos da aba "Meu projeto" da plataforma do Hacklab Glina (Edital, item 9.2). Cada bloco abaixo é o conteúdo de um campo.
 
-Limites informados na live de abertura: resumo com até 1.500 caracteres e detalhes com até cerca de 15.000.
+Limites: resumo com até 1.500 caracteres, detalhes com até 15.000 e declaração de uso de IA com até 3.000.
 
 ## 1. Nome do projeto
 
@@ -167,7 +167,7 @@ Nosso código: licença MIT (arquivo LICENSE no repositório).
 ## 5. Declaração de uso de IA
 
 ```text
-Usamos IA no desenvolvimento. No site, nenhuma IA escreve frase nem calcula número. Há um conector opcional (padrão aberto MCP, código nosso) que entrega as mesmas frases do extrato ao assistente de IA que a pessoa escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta da pessoa. Abaixo, o que a IA fez e o que ficou com as pessoas.
+Usamos IA no desenvolvimento. No site, nenhuma IA escreve frase nem calcula número: as frases do extrato e do comprovante vêm de modelos fixos e testados. Há um conector opcional (padrão aberto MCP, código nosso) que entrega essas mesmas frases ao assistente de IA que a pessoa escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta da pessoa.
 
 FERRAMENTAS
 - Claude Code e Claude (claude.ai), da Anthropic, usados pelos três integrantes.
@@ -181,18 +181,15 @@ A IA escreveu código, testes e documentação sob a nossa direção, e revisou 
 - Telas. O extrato e a consulta foram redesenhados depois de o time usar a demo como um investidor usaria.
 
 PARA QUE USAMOS
-- Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do projeto (o arquivo CLAUDE.md do repositório).
+- Entender o desafio: ler e resumir o Edital, o enunciado e o guia do D-5, e manter o documento de contexto do projeto (CLAUDE.md, no repositório).
 - Escrever código, testes e documentação: contratos, circuito, núcleo em TypeScript e site. Os testes vêm antes da implementação.
-- Revisar: contratos e circuito passam por uma revisão independente, feita por uma sessão nova do Claude, sem o histórico de quem escreveu e instruída a tentar quebrar o código. Dois achados de revisão: o circuito fazia duas contas onde bastava uma (caiu de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira. A revisão do circuito não achou como comprovar o que não é verdade, e as duas lacunas de teste que apontou foram fechadas.
+- Revisar: contratos e circuito passam por uma sessão nova do Claude, sem o histórico de quem escreveu, instruída a tentar quebrar o código. Dois achados: o circuito fazia duas contas onde bastava uma (de 4.357 para 3.790 portas), e o contrato da cota deixava um estranho gravar uma transferência de valor zero no histórico de outra carteira.
 - Rascunhar os textos desta página e do README.
-- Produzir o vídeo, com uma skill de vídeo do Claude, a partir do roteiro e do planejamento feitos pelo time, e refinado com o retorno de quem viu a demo.
-- Traduzir o site para inglês e espanhol, a partir do texto em português e do glossário do projeto. A tradução é conferida por teste automático (mesmas chaves e parâmetros nos três idiomas). Uma segunda passada de revisão, também com IA, corrigiu 13 pontos no inglês e 24 no espanhol; não houve revisão humana linha a linha.
+- Produzir o vídeo, com uma skill de vídeo do Claude, a partir do roteiro e do planejamento do time, refinado com o retorno de quem viu a demo.
+- Traduzir o site para inglês e espanhol, a partir do português e do glossário do projeto. Um teste confere chaves e parâmetros nos três idiomas; uma segunda revisão, também com IA, corrigiu 13 pontos no inglês e 24 no espanhol. Não houve revisão humana linha a linha.
 
-O QUE FOI DECISÃO E VERIFICAÇÃO DAS PESSOAS
-- As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. Cada uma tem um registro em docs/adr/ no repositório, com o contexto e as alternativas descartadas. São 28 registros. A IA ajuda a redigir o registro; a decisão é de quem assina.
-- As 5 sessões com pessoas de fora do time, conduzidas pelos integrantes.
+O QUE FICOU COM AS PESSOAS
+- As decisões: o desafio, os casos de uso, a rede, o que entra e o que fica de fora, e cada escolha técnica. São 28 registros em docs/adr/, com contexto e alternativas descartadas. A IA ajuda a redigir; a decisão é de quem assina.
+- As 5 sessões com pessoas de fora do time.
 - A conferência final: cada integrante roda os testes da sua parte, confere os números desta página e sabe explicar o que entregou.
-
-O QUE A IA NÃO FAZ
-No site, nenhuma IA gera texto nem calcula números. As frases do extrato e do comprovante vêm de modelos fixos e testados.
 ```
