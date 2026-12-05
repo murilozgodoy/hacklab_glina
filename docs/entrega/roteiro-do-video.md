@@ -1,4 +1,4 @@
-# Roteiro do vídeo (rascunho para o selo, quarta à noite)
+# Roteiro do vídeo (base do planejamento)
 
 Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais de 3 min. Português, com legendas.
 
@@ -34,7 +34,7 @@ As falas são para ler em voz calma, cerca de 150 palavras por minuto. No vídeo
 
 ### 1. 0:00–0:20 · A Maria e o problema
 - **Tela:** a página inicial (`/pt`) com a Lina.
-- **Fala:** "A Maria tem 55 anos e investe em cotas de um fundo, registradas numa rede pública. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela: tudo o que tem, de onde veio e para onde foi."
+- **Fala:** "A Maria investe em cotas de um fundo, registradas numa rede pública. Ela foi alugar um apartamento, e a imobiliária pediu o extrato inteiro dela: tudo o que tem, de onde veio e para onde foi."
 - **Legenda de apoio:** "Para alugar, pediram o extrato inteiro."
 
 ### 2. 0:20–0:35 · O registro que ninguém consegue ler

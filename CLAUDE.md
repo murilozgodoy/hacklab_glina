@@ -556,7 +556,7 @@ Quem usa: `scripts/setup.ts`, `scripts/indexador.ts` (gera o `cache.json`), `scr
 | `viem` | MIT | Permitido |
 | `next` | MIT | Permitido |
 | `next-intl` 4.16.2 (idiomas) | MIT | Permitido, instalado |
-| `@modelcontextprotocol/server` e `core` 2.4.0, `zod` 4.6.7 (conector, ADR 0027) | Apache-2.0 e MIT | Permitido. Conferido no registro do npm em 02/12; só na branch `mcp/conector` |
+| `@modelcontextprotocol/server` e `core` 2.4.0, `zod` 4.6.7 (conector, ADR 0027) | Apache-2.0 e MIT | Permitido. Conferido no registro do npm em 02/12; na main desde 02/12 (PR 80) |
 | `@zk-kit/lean-imt` | MIT | Não usar: não completa a árvore até profundidade fixa (seção 5.2) |
 | nargo 1.0.0, bb 6.0.0, `@aztec-foundation/bb.js` 6.0.0 | MIT ou Apache-2.0 / MIT | Permitido. O bb.js 6.x sai em `@aztec-foundation/bb.js`, não em `@aztec/bb.js` (este parou na 5.3.0) |
 | Foundry 1.10.1, forge-std v1.17.0 | MIT ou Apache-2.0 | Permitido |
