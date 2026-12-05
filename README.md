@@ -233,6 +233,9 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 - **Na demonstração, as carteiras de exemplo já trazem o segredo embutido no site.** Não há conexão de carteira, de propósito: a demo roda sem instalar nada.
 - **O comprovante não é ligado à pessoa.** Quem tem o segredo pode gerar um comprovante para o pedido feito a outra pessoa.
 - **A repetição só é percebida no navegador de quem conferiu,** e só dentro do mesmo pedido.
+- **Quem pediu confere no mesmo navegador em que fez o pedido.** O pedido fica guardado ali por 24 horas; aberto em outro aparelho, ou depois de limpar os dados do site, o comprovante não é conferido.
+- **Quem pede pode estreitar o saldo com vários pedidos.** Cada comprovante mostra só que o saldo passa daquele valor, mas vários pedidos com valores diferentes, respondidos um a um, revelam mais. A pessoa vê o valor pedido e confere o pedido antes de gerar.
+- **O link de volta é longo** (cerca de 23,7 mil caracteres) e não cabe num QR code. A alternativa é copiar o comprovante e colar em `/verificar`.
 - **Vale para a data da foto,** não para agora. Carteira bloqueada não entra na foto.
 - **A gestora pode excluir alguém da foto.** Revogar um cadeado é público e não apaga fotos antigas, mas depende de a gestora agir de boa-fé, como já dependia a publicação da raiz.
 - **Risco quântico (próximo passo).** A prova usa a curva BN254, que um computador quântico grande o bastante quebraria, permitindo forjar provas no futuro. A saída é trocar o sistema de prova por um pós-quântico (baseado em hash, como os STARKs) quando houver ferramenta madura no Noir. Numa demo em rede de teste, não se aplica hoje.
@@ -435,6 +438,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em 1 a 2 segundos
 - **"Em outra moeda" usa um câmbio de fora.** É a taxa de mercado do dia (Banco Central Europeu, ou a ExchangeRate-API se a primeira falhar), não o câmbio da gestora nem algo comprovado pela blockchain. O valor em reais do topo e o comprovante continuam usando o câmbio publicado pela gestora no contrato. Se as duas fontes falharem, a tela diz que não conseguiu, sem inventar valor.
 - **O servidor vê o endereço consultado no extrato.** A tela `/cota` é montada no servidor, e a carteira vai no endereço da página, então fica nos registros de acesso da hospedagem (Vercel). A tela do comprovante não manda carteira nem segredo a servidor nenhum, mas quem lê esses registros poderia ligar os dois acessos do mesmo aparelho pelo IP.
 - **A página não descobre sozinha as transações recusadas.** Uma tentativa recusada por bloqueio não deixa evento. Elas vêm de uma lista publicada pelo script de setup, com link para a transação no explorador, e por isso levam o selo 🟡.
+- **A demo depende de terceiros:** a rede de teste, os dois RPCs públicos e a hospedagem. Se a rede não responder, a página mostra a cópia guardada, com a data.
 - **O extrato mostra o que já é definitivo.** Eventos dos últimos minutos, acima do bloco finalizado, ficam de fora do cache.
 - **"Carteira cadastrada" é uma regra nossa:** a que já recebeu emissão direta. O contrato não tem um cadastro de investidores.
 - **A divergência de saldo não acontece com o contrato correto.** A detecção é demonstrada nos testes, com dados adulterados de propósito.

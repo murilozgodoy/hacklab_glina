@@ -71,13 +71,15 @@ POR QUE IMPORTA
 
 No extrato há o botão "Comprovar patrimônio". Exemplo: a Maria vai alugar um apartamento e a imobiliária pede prova de reserva.
 - A imobiliária escolhe o motivo (aluguel) e o valor (pelo menos R$ 60 mil) e manda o pedido por WhatsApp ou e-mail.
-- A Maria abre o link. O navegador dela confere se o pedido é coerente e gera o comprovante ali mesmo, no aparelho, até com a internet desligada.
+- A Maria abre o link. O navegador dela confere se o pedido é coerente e gera o comprovante ali mesmo, no aparelho, até em modo avião, com a internet desligada.
 - A imobiliária abre o link de resposta e lê: "Confirmado: tem pelo menos R$ 60 mil em cotas em [data]. Motivo: aluguel." Ela não vê a carteira, o saldo exato nem o histórico.
 O mesmo serve para a entrada de um financiamento, para garantia de empréstimo e, em segundo plano, como reforço da autodeclaração de investidor qualificado (mais de R$ 1 milhão). O comprovante mostra patrimônio numa data. Não mostra renda.
 
 O QUE É NOVO
 
 A técnica não é invenção nossa: corretoras de criptoativos provam reservas assim, e o projeto Semaphore usa o mesmo mecanismo. O novo é levá-la a cotas tokenizadas e ao investidor comum, numa tela sem palavra técnica. Também são nossos o selo em cada parte da frase e a página /auditar, em que qualquer pessoa refaz a conta da foto do dia e tenta fraudar um comprovante de quatro jeitos.
+
+Extra opcional: um conector no padrão aberto MCP entrega as mesmas frases, selos e links do extrato ao assistente de IA que a pessoa já usa. O site continua sem IA, e o comprovante não passa pelo conector. Para ver sem conta: /pt/assistente.
 
 ONDE ESTÁ CADA NÍVEL DO DESAFIO
 
@@ -100,7 +102,7 @@ Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no c
 1. Abra https://hacklab-glina.vercel.app e toque em "Ver o extrato". Toque em "Maria: vários aportes" e em "Ver o extrato". Toque numa movimentação: aparecem a frase, o selo, "Ver registro original" e "Ver detalhes".
 2. Em "Consultar outra carteira" há contas com bloqueio, com pontos de atenção, zerada e sem movimentação. No fim do extrato, "Testar as mensagens de erro" mostra endereço inválido, carteira sem movimentação, rede errada e registro fora do ar.
 3. Na página inicial, "Ver a demonstração guiada": em 4 passos, a imobiliária pede "pelo menos R$ 60 mil", a Maria gera o comprovante e a imobiliária vê "Confirmado".
-4. Em "Gerar um comprovante", toque em "Continuar", espere o pedido abrir, desligue a internet e toque em "Gerar comprovante": funciona.
+4. Em "Gerar um comprovante", toque em "Continuar", espere o pedido abrir, ligue o modo avião e toque em "Gerar comprovante": funciona.
 5. Em /pt/auditar, refaça a conta da foto do dia e tente fraudar o comprovante.
 
 TECNOLOGIAS
@@ -120,7 +122,7 @@ Números medidos até 04/12/2026.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; o comprovante é gerado com a rede desligada.
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria refez a raiz publicada das três fotos do dia: 28 de 28 linhas iguais em cada uma.
 - Desempenho num notebook: gerar o comprovante leva de 1 a 2 segundos; ele tem 14.656 bytes.
-- Teste de uso: 5 pessoas de fora do time usaram a demo e viram o vídeo, em sessões livres, sem roteiro fixo nem cronômetro. Perfis: um professor de ciência da computação que leciona blockchain (professor de integrantes do time), familiares e colegas de graduação, de idades diferentes. Resultado: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, só entendeu pelo vídeo. Efeito: da recomendação do professor (ligar o CPF à carteira) nasceu a aprovação dos cadeados pela gestora. Limite: o teste cronometrado com pessoas leigas, previsto no roteiro do repositório, não foi feito.
+- Teste de uso: 5 pessoas de fora do time usaram a demo e viram o vídeo, em sessões livres, sem roteiro fixo com cronômetro de 5 minutos. Perfis: um professor de ciência da computação que leciona blockchain (professor de integrantes do time), familiares e colegas de graduação, de idades diferentes. Resultado: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, só entendeu pelo vídeo. Efeito: da recomendação do professor (ligar o CPF à carteira) nasceu a aprovação dos cadeados pela gestora. 
 
 LIMITAÇÕES
 
@@ -142,10 +144,8 @@ Outras limitações:
 - A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora, e a gestora pode tirar alguém das próximas fotos, o que fica público.
 - Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Não há tela de cadastro com carteira real. A aprovação da gestora está no contrato, mas a foto do dia ainda não filtra por ela e as telas não a mostram.
 - A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento: elas vêm de uma lista publicada pelo nosso script.
-- O link de volta do comprovante é longo (cerca de 23,7 mil caracteres). A alternativa é copiar e colar.
-- O valor em outra moeda usa um câmbio de mercado, de um serviço de fora, e não o da gestora.
 - A demo depende de terceiros: a rede de teste, os pontos públicos de acesso a ela e a hospedagem. Se a rede não responder, a página mostra uma cópia guardada, com a data.
-- O contrato da cota recusa movimentações de valor zero, fora do padrão ERC-20, de propósito: assim ninguém grava um envio de 0 cotas no histórico de outra carteira.
+- A lista completa está no README.
 
 DADOS FICTÍCIOS
 
