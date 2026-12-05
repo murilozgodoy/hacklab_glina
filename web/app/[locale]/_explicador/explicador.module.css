@@ -429,6 +429,20 @@
 .flutuante[data-compacto] .flutuanteTexto {
   display: none;
 }
+/* 05/12: em tela estreita (celular), o botão já nasce recolhido. Aberto, ele cobria "Pedir um
+   comprovante" e a borda de "Ver a demonstração guiada" na primeira tela. O nome completo continua
+   no aria-label e no title do link. */
+@media (max-width: 639.98px) {
+  .flutuante {
+    gap: var(--e2);
+  }
+  .flutuante .flutuanteSigla {
+    display: inline;
+  }
+  .flutuante .flutuanteTexto {
+    display: none;
+  }
+}
 .flutuanteIcone {
   display: grid;
   flex: none;
