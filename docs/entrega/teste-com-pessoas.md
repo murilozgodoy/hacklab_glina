@@ -289,9 +289,9 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 | O que mais ajudou a entender | A página inicial, com as suas seções, e o vídeo: quem olhou a plataforma antes e depois do vídeo entendeu melhor depois |
 | O que comentaram | Gostaram do vídeo; 2 de 5 destacaram o conector para assistentes de IA |
 | Recomendações do professor, para o caso de virar produto | (1) Ligar a identidade do cliente (CPF) à carteira, para ninguém se passar por outra pessoa. (2) Trocar a chave de tempos em tempos |
-| O que o projeto tem sobre isso | (1) A gestora aprova cada cadeado depois do cadastro do cliente, no contrato `AprovacaoGestora`; o CPF fica com a gestora e não vai para a blockchain (ADR 0028). (2) O cadeado pode ser trocado, e o antigo é revogado sem volta. A troca por prazo e o fluxo na tela não foram feitos (README, "Próximos passos") |
+| O que fizemos por causa disso | (1) Dessa conversa nasceu a aprovação dos cadeados pela gestora: ela aprova cada cadeado depois do cadastro do cliente, no contrato `AprovacaoGestora`, publicado em 03/12; o CPF fica com a gestora e não vai para a blockchain (ADR 0028). (2) O cadeado pode ser trocado, e o antigo é revogado sem volta. A troca por prazo não foi adotada, e o fluxo na tela não foi feito (README, "Próximos passos") |
 
-**O que mudou por causa das conversas.** Os retornos sobre o visual entraram no redesenho das telas, e os retornos sobre a explicação entraram no vídeo.
+**O que mudou por causa das conversas.** A recomendação do professor virou o contrato `AprovacaoGestora` (ADR 0028). Os retornos sobre o visual entraram no redesenho das telas, e os retornos sobre a explicação entraram no vídeo.
 
 **O que isso mostra e o que não mostra.** Mostra que 4 de 5 pessoas, de perfis e idades diferentes, entenderam a proposta e usaram a demo. Mostra também o limite de hoje: quem não conhece nada do assunto entendeu pelo vídeo, e não pela plataforma sozinha. Não é o teste deste roteiro: não houve tarefas com tempo marcado, e parte das pessoas é da área de computação. O teste cronometrado com 5 pessoas leigas continua como próximo passo.
 
