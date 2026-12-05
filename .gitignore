@@ -13,12 +13,6 @@ dist/
 .vercel/
 npm-debug.log*
 
-# Python (indexador)
-__pycache__/
-*.pyc
-.venv/
-venv/
-
 # Contratos e circuito (Foundry, Hardhat, Noir)
 cache/
 artifacts/

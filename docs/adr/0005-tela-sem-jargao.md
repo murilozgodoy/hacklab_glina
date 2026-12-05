@@ -6,7 +6,7 @@
 - **No CLAUDE.md:** seção 4.2
 
 ## Contexto
-O D-5 é sobre clareza para a Maria, de 55 anos. Uma demo técnica pareceria fuga do enunciado.
+O D-5 pede um extrato em português simples para o investidor comum, que não conhece blockchain (a Maria é o exemplo usado na demo). Uma demo técnica pareceria fuga do enunciado.
 
 ## Decisão
 - Palavras proibidas na tela principal: "zero-knowledge", "ZK", "Merkle", "prova", "hash", "nullifier", "circuito", "token", "wallet". No lugar: "comprovante", "confirmado", "cotas".
