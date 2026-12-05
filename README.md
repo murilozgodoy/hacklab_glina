@@ -21,7 +21,7 @@ VELO é a página "verifique sua cota". Ela lê as cotas de um fundo tokenizado 
 
 Telas da demo publicada, capturadas em 05/12/2026 num navegador com largura de celular.
 
-**Neste README:** [Como testar](#como-testar-em-1-minuto) · [O que o desafio pede](#o-que-o-desafio-pede-e-onde-está) · [Números](#números) · [English · Español](#summary-in-english--resumen-en-español) · [Estrutura](#estrutura) · [Como rodar](#como-rodar) · [Do registro à frase](#do-registro-à-frase-o-motor-de-dados) · [O comprovante](#o-comprovante-provar-sem-mostrar) · [Próximos passos](#próximos-passos-ainda-não-construídos) · [Rede e endereços](#rede-e-endereços) · [Audite e tente fraudar](#audite-e-tente-fraudar-no-navegador) · [Conector para assistentes](#pergunte-ao-seu-assistente-conector-opcional) · [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) · [Testes e resultados](#testes-e-resultados) · [Limitações](#limitações-do-extrato-e-da-foto) · [Time](#time) · [Licenças](#licença) · [Dados fictícios](#dados-fictícios) · [Uso de IA](#uso-de-ia) · [Fontes](#fontes)
+**Neste README:** [Como testar](#como-testar-em-1-minuto) · [O que o desafio pede](#o-que-o-desafio-pede-e-onde-está) · [Números](#números) · [O tamanho do problema](#o-tamanho-do-problema) · [English · Español](#summary-in-english--resumen-en-español) · [Estrutura](#estrutura) · [Como rodar](#como-rodar) · [Do registro à frase](#do-registro-à-frase-o-motor-de-dados) · [O comprovante](#o-comprovante-provar-sem-mostrar) · [Próximos passos](#próximos-passos-ainda-não-construídos) · [Rede e endereços](#rede-e-endereços) · [Audite e tente fraudar](#audite-e-tente-fraudar-no-navegador) · [Conector para assistentes](#pergunte-ao-seu-assistente-conector-opcional) · [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) · [Testes e resultados](#testes-e-resultados) · [Limitações](#limitações-do-extrato-e-da-foto) · [Time](#time) · [Licenças](#licença) · [Dados fictícios](#dados-fictícios) · [Uso de IA](#uso-de-ia) · [Fontes](#fontes)
 
 ## Como testar em 1 minuto
 
@@ -62,7 +62,14 @@ Telas da demo publicada, capturadas em 05/12/2026 num navegador com largura de c
 | Fotos do dia publicadas | 01/12 (com preço corrigido), 02/12 e 04/12; auditoria aprovada nas três, 28 de 28 linhas |
 | Testes automatizados (04/12) | contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268 no Linux; site 502 passam e 13 ficam pulados |
 | Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
-| Teste com pessoas | 5 sessões informais, em que cada pessoa usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, não conseguiu usar sozinha e entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain: da recomendação dele nasceu a aprovação dos cadeados pela gestora (ADR 0028). Não foi o teste cronometrado do roteiro (`docs/entrega/teste-com-pessoas.md`, seção 9) |
+| Teste de uso com pessoas | 5 pessoas de fora do time, em sessões livres, sem roteiro fixo nem cronômetro; cada uma usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, não conseguiu usar sozinha e entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain: da recomendação dele nasceu a aprovação dos cadeados pela gestora (ADR 0028). Não foi o teste cronometrado do roteiro (`docs/entrega/teste-com-pessoas.md`, seção 9) |
+
+## O tamanho do problema
+
+- **Quem aluga precisa comprovar reserva.** O Brasil tem 18,9 milhões de domicílios alugados, 23,8% do total e 54,1% a mais que em 2016 (IBGE, PNAD Contínua 2025, divulgada em 17/04/2026). Hoje, comprovar quer dizer mandar o extrato inteiro.
+- **Quem investe precisa entender o que tem.** 60,6 milhões de pessoas têm algum investimento financeiro, 36% da população com 16 anos ou mais (ANBIMA e Datafolha, Raio X do Investidor Brasileiro, 9ª edição, de 23/04/2026).
+
+Esses números medem o universo de quem aluga e de quem investe no país, não o de quem já tem cotas tokenizadas. O projeto roda só em rede de teste. As fontes estão em [Fontes](#fontes).
 
 ## Summary in English · Resumen en español
 
@@ -421,7 +428,7 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em 1 a 2 segundos
 
 **A foto 1 na Sepolia (01/12).** A foto 1 foi publicada pelo roteiro `docs/entrega/rodar-na-sepolia.md`: bloco 12249980, raiz `0x04ca7011c7ab175ef7c6a164221fce456a354ef1fe88145db45ab9abd56f5cc9`, 28 cadeados (ficaram fora 1 zerada, 5 sem cadeado e 1 bloqueada), 18 deles com pelo menos R$ 60 mil e 9 com mais de R$ 1 milhão. O preço da foto foi publicado com um erro de propósito (US$ 10,02) e corrigido para US$ 10,20, com o motivo, para a demo mostrar uma correção; o cache traz as duas versões em `historicoValor`. A auditoria, refeita só lendo a rede em outra máquina, aprovou: a raiz recalculada é a publicada e 28 de 28 linhas são iguais às refeitas a partir dos saldos e dos cadeados.
 
-**Fora dos testes automáticos:** o time abriu e usou a demo em celular, e ela funcionou; os tempos de gerar e de conferir o comprovante não foram medidos em celular. O teste cronometrado com 5 pessoas leigas, planejado em `docs/entrega/teste-com-pessoas.md`, não foi feito; no lugar, houve 5 sessões informais (seção 9 desse arquivo).
+**Fora dos testes automáticos:** o time abriu e usou a demo em celular, e ela funcionou; os tempos de gerar e de conferir o comprovante não foram medidos em celular. O teste cronometrado com 5 pessoas leigas, planejado em `docs/entrega/teste-com-pessoas.md`, não foi feito; no lugar, houve o teste de uso com 5 pessoas, em sessões livres, sem roteiro fixo nem cronômetro (seção 9 desse arquivo).
 
 ## Limitações do extrato e da foto
 
@@ -542,6 +549,8 @@ O que a IA fez, por parte:
 - ERC-20 (EIP-20): https://eips.ethereum.org/EIPS/eip-20
 - OpenZeppelin Contracts 5.x, controle de acesso: https://docs.openzeppelin.com/contracts/5.x/access-control
 - Semaphore, inspiração do padrão do comprovante: https://semaphore.pse.dev/
+- IBGE, PNAD Contínua 2025, características dos domicílios (domicílios alugados): https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/46449-domicilios-alugados-cresceram-mais-de-50-desde-2016.html. Os números foram lidos na reprodução do portal Bora Investir, da B3: https://borainvestir.b3.com.br/noticias/casa-alugada-e-a-principal-opcao-de-moradia-para-o-brasileiro-mostra-ibge/
+- ANBIMA e Datafolha, Raio X do Investidor Brasileiro, 9ª edição (23/04/2026): https://www.anbima.com.br/pt_br/noticias/anbima-lanca-a-nona-edicao-do-raio-x-do-investidor-brasileiro-36-da-populacao-aplica-em-produtos-financeiros.htm
 - Resolução CVM 30/2021, art. 12 (investidor qualificado) e Lei 8.245/1991, art. 37, IV (garantias de locação), citadas nos casos de uso.
 
 O contexto completo do projeto (o que o desafio pede, as decisões e as interfaces) está em [`CLAUDE.md`](CLAUDE.md), e cada decisão tem um registro em [`docs/adr/`](docs/adr/README.md).

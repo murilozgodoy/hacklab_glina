@@ -13,15 +13,15 @@ VELO
 ## 2. Resumo
 
 ```text
-"Cota tokenizada" ainda afasta mais do que atrai: o registro das cotas é público, mas está escrito em código, e o investidor não consegue conferir sozinho o que tem.
+"Cota tokenizada" afasta mais do que atrai: o registro das cotas é público, mas está escrito em código, e o investidor não consegue conferir sozinho o que tem.
 
 VELO é a página "verifique sua cota", em três idiomas. Ela lê o saldo e as movimentações de um contrato e conta a história em frases simples e datadas, a um toque da transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
 
-A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar um imóvel mostra que tem pelo menos R$ 60 mil em cotas, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
+A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar um imóvel (18,9 milhões de domicílios alugados no país; IBGE, 2025) mostra que tem pelo menos R$ 60 mil em cotas, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
 Por que importa: transparência que o investidor entende e privacidade que ele controla.
 
-Evidência: 4 contratos verificados; 791 de 791 testes na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante; qualquer pessoa refaz a conta do dia e tenta fraudar um comprovante; de 5 pessoas que usaram a demo, entre elas um professor de blockchain, 4 entenderam e conseguiram usar.
+Evidência: 4 contratos verificados; 1.810 testes passam (13 desligados); qualquer pessoa refaz a conta do dia e tenta fraudar um comprovante; de 5 pessoas que usaram a demo, entre elas um professor de blockchain, 4 entenderam e conseguiram usar.
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda; não prova lastro, pagamento nem quem é a pessoa.
 ```
@@ -39,7 +39,7 @@ Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, nã
 ```text
 O DESAFIO
 
-"Cota tokenizada" ainda afasta mais do que atrai. O registro das cotas é público, mas está escrito em código, e o investidor não consegue conferir sozinho o que tem. E quem precisa provar patrimônio, para alugar ou financiar um imóvel, hoje manda o extrato inteiro.
+"Cota tokenizada" afasta mais do que atrai. O registro das cotas é público, mas está escrito em código, e o investidor não consegue conferir sozinho o que tem. E quem precisa provar patrimônio, para alugar ou financiar um imóvel, hoje manda o extrato inteiro. São 18,9 milhões de domicílios alugados no país (IBGE, PNAD Contínua 2025) e 60,6 milhões de investidores (ANBIMA, Raio X 2026).
 
 A SOLUÇÃO, EM DUAS PARTES
 
@@ -54,7 +54,7 @@ POR QUE IMPORTA
 
 1. O EXTRATO: a página "verifique sua cota"
 
-- A pessoa digita o endereço de uma carteira ou escolhe uma conta de exemplo. A consulta acontece na mesma página.
+- A pessoa digita o endereço de uma carteira ou escolhe uma conta de exemplo.
 - A página lê o saldo e os eventos do contrato na rede de teste e monta uma linha do tempo em português simples: emissão, transferência, bloqueio, desbloqueio e resgate, com data, quantidade e contraparte.
 - Cada movimentação tem "Ver registro original", que abre a transação no explorador da rede, e "Ver detalhes", com o registro bruto, campo a campo.
 - Cada parte da frase leva um selo. Em "Sua carteira foi bloqueada", o fato sai comprovado e o motivo sai informado pela gestora:
@@ -116,11 +116,11 @@ TESTES FEITOS
 Números medidos até 04/12/2026.
 - Contratos: 209 de 209. Regras do comprovante (circuito): 40 de 40. Núcleo: 791 de 791. Scripts: 268 de 268. Site: 502 passam, e 13 ficam desligados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio).
 - O circuito aceita o saldo igual ao mínimo e recusa uma unidade abaixo, segredo errado, raiz de outra foto e caminho adulterado. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado.
-- Extrato: os testes cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
+- Extrato: os testes cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica.
 - Na demo publicada, num navegador em largura de celular, lendo a rede de teste: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Comprovante adulterado, saldo abaixo do pedido e pedido alterado são recusados; o comprovante é gerado com a rede desligada.
 - Na rede de teste, só lendo: o saldo refeito pelo histórico é igual ao do contrato em 35 de 35 carteiras, e a auditoria refez a raiz publicada das três fotos do dia: 28 de 28 linhas iguais em cada uma.
 - Desempenho num notebook: gerar o comprovante leva de 1 a 2 segundos; ele tem 14.656 bytes.
-- Teste com pessoas: 5 sessões informais, sem cronômetro. Cada pessoa usou a demo e viu o vídeo: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time), familiares e colegas de graduação, de idades diferentes. 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, só entendeu pelo vídeo. O professor recomendou, para um produto, ligar o CPF à carteira e trocar a chave; a aprovação dos cadeados pela gestora nasceu dessa conversa. O teste cronometrado com pessoas leigas, previsto no roteiro do repositório, não foi feito.
+- Teste de uso: 5 pessoas de fora do time usaram a demo e viram o vídeo, em sessões livres, sem roteiro fixo nem cronômetro. Perfis: um professor de ciência da computação que leciona blockchain (professor de integrantes do time), familiares e colegas de graduação, de idades diferentes. Resultado: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, só entendeu pelo vídeo. Efeito: da recomendação do professor (ligar o CPF à carteira) nasceu a aprovação dos cadeados pela gestora. Limite: o teste cronometrado com pessoas leigas, previsto no roteiro do repositório, não foi feito.
 
 LIMITAÇÕES
 
@@ -142,10 +142,10 @@ Outras limitações:
 - A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora, e a gestora pode tirar alguém das próximas fotos, o que fica público.
 - Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Não há tela de cadastro com carteira real. A aprovação da gestora está no contrato, mas a foto do dia ainda não filtra por ela e as telas não a mostram.
 - A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento: elas vêm de uma lista publicada pelo nosso script.
-- O link de volta do comprovante é longo (cerca de 23,7 mil caracteres) e não cabe num QR code. A alternativa é copiar e colar.
+- O link de volta do comprovante é longo (cerca de 23,7 mil caracteres). A alternativa é copiar e colar.
 - O valor em outra moeda usa um câmbio de mercado, de um serviço de fora, e não o da gestora.
 - A demo depende de terceiros: a rede de teste, os pontos públicos de acesso a ela e a hospedagem. Se a rede não responder, a página mostra uma cópia guardada, com a data.
-- O contrato da cota recusa movimentações de valor zero. Foge do padrão ERC-20, de propósito: impede que um estranho grave um envio de 0 cotas no histórico de outra carteira.
+- O contrato da cota recusa movimentações de valor zero, fora do padrão ERC-20, de propósito: assim ninguém grava um envio de 0 cotas no histórico de outra carteira.
 
 DADOS FICTÍCIOS
 
@@ -161,7 +161,7 @@ Nosso código: licença MIT (arquivo LICENSE no repositório).
 - No site e nos contratos: Next.js 16.4.6, React 19.3.1, next-intl 4.16.2, viem 2.58.8, zod 4.6.7, @aztec-foundation/bb.js 6.0.0 e OpenZeppelin Contracts 5.7.0 (MIT); @noir-lang/noir_js 1.0.0 (MIT ou Apache-2.0); noir-lang/poseidon v0.4.0 e @modelcontextprotocol/server 2.4.0, do conector opcional (Apache-2.0).
 - Só no desenvolvimento: forge-std 1.17.0, Foundry 1.10.1 e nargo 1.0.0 (MIT ou Apache-2.0); TypeScript 6.0.3 e bb 6.0.0 (Apache-2.0); vitest 5.1.2 e tsx 4.23.15 (MIT).
 - web/public/crs/ (bn254_g1.dat, 524.288 bytes, e bn254_g2.dat, 128 bytes; sha256 no README): parâmetros públicos de criptografia, servidos pelo site para a demo não depender de outro domínio. Origem: crs.aztec-cdn.foundation. Não têm licença escrita: se a organização preferir, apagamos a pasta e a demo volta a baixá-los de lá.
-- Lina (web/public/lina/): personagem da Glina, do kit oficial do evento. As imagens foram só reduzidas. Não é nossa nem está sob a licença do repositório.
+- Lina (web/public/lina/): personagem da Glina, do kit oficial do evento. Não é nossa nem está sob a licença do repositório.
 - Retirados da instalação por causa da licença: sharp (traz a libvips, LGPL) e lightningcss (MPL-2.0). O verificador de licenças não lista GPL, AGPL, LGPL nem MPL.
 ```
 

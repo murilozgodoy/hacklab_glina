@@ -1,6 +1,6 @@
 # Teste com 5 pessoas com mais de 50 anos: plano, roteiro e fichas
 
-**Situação em 04/12/2026.** Este roteiro foi preparado para 5 sessões cronometradas com pessoas leigas, de mais de 50 anos. Dentro do prazo do evento, o que aconteceu foram 5 sessões informais, sem as tarefas com tempo marcado: o resultado está na seção 9. O roteiro e a ficha ficam como plano para a próxima rodada.
+**Situação em 04/12/2026.** Este roteiro foi preparado para 5 sessões cronometradas com pessoas leigas, de mais de 50 anos. Dentro do prazo do evento, o que aconteceu foi um teste de uso em 5 sessões livres, sem roteiro fixo e sem as tarefas com tempo marcado: o resultado está na seção 9. O roteiro e a ficha ficam como plano para a próxima rodada.
 
 **Para quem é este documento.** Para quem vai conduzir uma sessão do teste. Dá para seguir de ponta a ponta, sem ter lido mais nada.
 
@@ -278,7 +278,7 @@ Erro ou tela quebrada que apareceu: ___________________________________________
 
 ## 9. Resultado (04/12/2026)
 
-**O que foi feito.** Cinco sessões informais. Cada pessoa usou a demo com as próprias mãos e viu o vídeo do projeto. Não houve roteiro fixo nem cronômetro, e a ficha da seção 7 não foi preenchida.
+**O que foi feito.** Um teste de uso em cinco sessões livres. Cada pessoa usou a demo com as próprias mãos e viu o vídeo do projeto. Não houve roteiro fixo nem cronômetro, e a ficha da seção 7 não foi preenchida.
 
 **Quem participou.** 5 pessoas de fora do time, de idades diferentes: um professor de ciência da computação que dá aula de blockchain (professor de integrantes do time), familiares e colegas de graduação em computação dos integrantes.
 
