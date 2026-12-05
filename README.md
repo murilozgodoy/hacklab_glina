@@ -557,7 +557,7 @@ O que a IA fez, por parte:
 - ANBIMA e Datafolha, Raio X do Investidor Brasileiro, 9ª edição (23/04/2026): https://www.anbima.com.br/pt_br/noticias/anbima-lanca-a-nona-edicao-do-raio-x-do-investidor-brasileiro-36-da-populacao-aplica-em-produtos-financeiros.htm
 - Resolução CVM 30/2021, art. 12 (investidor qualificado) e Lei 8.245/1991, art. 37, IV (garantias de locação), citadas nos casos de uso.
 
-O contexto completo do projeto (o que o desafio pede, as decisões e as interfaces) está em [`CLAUDE.md`](CLAUDE.md), e cada decisão tem um registro em [`docs/adr/`](docs/adr/README.md).
+O contexto completo do projeto (o que o desafio pede, as decisões e as interfaces) está em [`CLAUDE.md`](CLAUDE.md), e cada decisão tem um registro em [`docs/adr/`](docs/adr/README.md)
 
 ## Créditos
 
