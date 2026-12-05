@@ -25,18 +25,21 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Leitura em duas camadas | "Ver detalhes" em cada movimentação: o registro bruto, com o campo que vira cada trecho da frase e a conta das unidades mínimas (`decimals` 6) |
 | Quem pode mexer nas cotas | Papéis `ADMIN`, `EMISSOR` e `COMPLIANCE`, lidos dos eventos do contrato (OpenZeppelin 5.7.0) |
 | Id estável, bloco confirmado, repetidos e reorganizações | Id `txHash:logIndex`; o indexador só grava até o bloco final da rede; consulta repetida não duplica (testado) |
-| Pedido de comprovante em outra moeda e com o motivo "Outros" | Em "Gerar um comprovante" e em `/pedir`: o valor em euro, dólar etc. vira reais na hora do pedido (câmbio de mercado, arredondando para cima); o comprovante continua conferindo o valor em reais, e a tela mostra os dois |
-| Valor da posição na moeda que a pessoa escolher, conferido o tempo todo | Bloco "Em outra moeda" na `/cota`: preço e saldo relidos no contrato a cada minuto; câmbio de mercado real (Banco Central Europeu), com a fonte e a data |
 | Valor da cota (oráculo) com moeda, data, origem fictícia, histórico e correção auditável | Contrato `ValorCota`: uma foto por dia, preço e câmbio com data, correção com motivo e versão. Na linha do tempo, cada publicação e correção vira uma frase. A página avisa quando o preço tem mais de 1 dia útil |
 | chainId, endereços, ABI, bloco inicial, `decimals`; reproduzir sem chave privada | [Rede e endereços](#rede-e-endereços) e [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) |
 
 **Além do pedido:** o comprovante de patrimônio mínimo (prova de conhecimento zero gerada no navegador, conferida contra uma raiz publicada na rede), a auditoria no navegador e o site em três idiomas.
 
+| Extra | Onde ver |
+| --- | --- |
+| Pedido de comprovante em outra moeda e com o motivo "Outros" | Em "Gerar um comprovante" e em `/pedir`: o valor em euro, dólar etc. vira reais na hora do pedido (câmbio de mercado, arredondando para cima); o comprovante continua conferindo o valor em reais, e a tela mostra os dois |
+| Valor da posição na moeda que a pessoa escolher, conferido o tempo todo | Bloco "Em outra moeda" na `/cota`: preço e saldo relidos no contrato a cada minuto; câmbio de mercado real (Banco Central Europeu), com a fonte e a data |
+
 ## Números
 
 | O que | Resultado |
 | --- | --- |
-| Contratos na Sepolia | 4, com o código verificado no Etherscan; 36 carteiras de teste e 120 transações reais, 5 delas recusadas de propósito |
+| Contratos na Sepolia | 4, com o código verificado no Etherscan; 36 carteiras de teste e 122 transações reais, 5 delas recusadas de propósito |
 | Fotos do dia publicadas | 01/12 (com preço corrigido), 02/12 e 04/12; auditoria aprovada nas três, 28 de 28 linhas |
 | Testes automatizados (04/12) | contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268 no Linux; site 502 passam e 13 ficam pulados |
 | Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
@@ -50,7 +53,7 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 
 | Pasta | O que é | Tecnologia |
 | --- | --- | --- |
-| `contracts/` | `CotaToken`, `Cadeados`, `ValorCota` | Solidity, Foundry, OpenZeppelin 5.7.0 |
+| `contracts/` | `CotaToken`, `Cadeados`, `ValorCota`, `AprovacaoGestora` | Solidity, Foundry, OpenZeppelin 5.7.0 |
 | `circuits/` | circuito do comprovante | Noir 1.0.0 |
 | `nucleo/` | lógica compartilhada: eventos, saldos, anomalias, tradutor, árvore, conversão | TypeScript |
 | `scripts/` | setup, indexador, snapshot, auditar-raiz | TypeScript (tsx) |
@@ -63,6 +66,7 @@ Rede de teste Sepolia
   CotaToken   cotas, movimentações, bloqueios e papéis
   Cadeados    o cadeado de cada carteira e a raiz de cada foto
   ValorCota   preço da cota e câmbio de cada foto, com correções numeradas
+  AprovacaoGestora  cadeados aprovados e revogados pela gestora (ADR 0028)
       │ eventos e consultas
       ▼
 scripts/indexador.ts ──► web/public/cache.json ──► /cota: o extrato, que o navegador confere ao vivo na rede
@@ -142,7 +146,7 @@ Quantidades são gravadas em unidades mínimas. O contrato tem `decimals = 6`, e
 - **Emissão e resgate são dois logs e uma frase só.** O `Transfer` vem no índice k e o evento próprio no k+1; o tradutor junta os dois.
 - **Só o `Transfer` mexe no saldo.** Um registro de emissão sem o `Transfer` vizinho não soma e aparece com ⚠️.
 - **`Transfer` de valor zero é ignorado** no saldo, na linha do tempo e nas anomalias. O contrato já recusa esse movimento; esta é a segunda barreira.
-- As frases acima são as que o tradutor produz hoje nos testes, com o formatador do próprio site. A tela `/cota` ainda está em construção.
+- As frases acima são as que o tradutor produz hoje nos testes, com o formatador do próprio site.
 
 ### O que o registro comprova e o que não comprova
 
@@ -232,10 +236,11 @@ Nada desta seção está na demonstração. São os passos seguintes, com o que 
 | `CotaToken` | [`0xbd22b28d7c385d2beff628c93584759f0abee8b4`](https://sepolia.etherscan.io/address/0xbd22b28d7c385d2beff628c93584759f0abee8b4) |
 | `Cadeados` (cadeados e raízes das fotos) | [`0x76e7269f982f2a831fd6edaeab3e512d6bc24a71`](https://sepolia.etherscan.io/address/0x76e7269f982f2a831fd6edaeab3e512d6bc24a71) |
 | `ValorCota` (preço da cota e câmbio de cada foto) | [`0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004`](https://sepolia.etherscan.io/address/0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004) |
+| `AprovacaoGestora` (cadeados aprovados e revogados pela gestora) | [`0x3f4da56d3af960c502501d4e8ee3bfc948598a52`](https://sepolia.etherscan.io/address/0x3f4da56d3af960c502501d4e8ee3bfc948598a52) |
 | Bloco inicial (publicação do `CotaToken`) | 12249860 |
-| ABI | `nucleo/src/abis.ts` (`abiCotaToken`, `abiCadeados`, `abiValorCota`), gerado a partir do `forge build` por `npm run gerar-abis -w scripts` |
+| ABI | `nucleo/src/abis.ts` (`abiCotaToken`, `abiCadeados`, `abiValorCota`, `abiAprovacaoGestora`), gerado a partir do `forge build` por `npm run gerar-abis -w scripts` |
 
-Os três contratos foram publicados pelo script de setup em 01/12/2026, com o código-fonte verificado no Etherscan na publicação (dá para conferir pelos links). Num segundo explorador, independente, o Blockscout da Sepolia (`eth-sepolia.blockscout.com`), os três aparecem verificados com os nomes certos (conferido em 01/12). O setup criou 36 carteiras de teste e fez 120 transações, entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
+O `CotaToken`, o `Cadeados` e o `ValorCota` foram publicados pelo script de setup em 01/12/2026, e o `AprovacaoGestora` em 03/12/2026 (bloco 12262788). Os quatro têm o código-fonte verificado no Etherscan (dá para conferir pelos links; conferido de novo em 05/12). Num segundo explorador, independente, o Blockscout da Sepolia (`eth-sepolia.blockscout.com`), os três primeiros aparecem verificados com os nomes certos (conferido em 01/12). O setup criou 36 carteiras de teste e fez 122 transações (`transacoesMineradas` em `scripts/saida/11155111/setup.json`), entre elas 5 tentativas recusadas de propósito. Tudo o que ele gravou está em `scripts/saida/11155111/`: endereços, transações, a lista de tentativas recusadas, as carteiras da estrutura e as carteiras de exemplo. Antes disso, tudo foi testado numa rede local (Anvil, do Foundry), com os mesmos contratos.
 
 ## Audite e tente fraudar, no navegador
 

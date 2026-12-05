@@ -4,7 +4,7 @@
 
 **Regra de uso.** Quem muda uma decisão, uma interface ou o estado do projeto atualiza este arquivo no mesmo commit. Se o arquivo e o código discordarem, o arquivo está errado e deve ser corrigido.
 
-Versão final: 04/12/2026. Time: Gabriel Rosa, Murilo Godoy e Nader Taha. Entrega: **sexta, 04/12/2026, 23h59 (Brasília)**.
+Versão final: 05/12/2026. Time: Gabriel Rosa, Murilo Godoy e Nader Taha. Entrega: **sábado, 05/12/2026, 7h (Brasília)**, prorrogada pela organização; o prazo original era sexta, 04/12, 23h59.
 
 De onde vem cada informação:
 - **[Edital]** Edital nº 01/2026, versão 2, revisada em 30/11/2026 (a revisão só mudou o desafio D-10). Em caso de divergência, o Edital prevalece (item 19.7).
@@ -736,7 +736,7 @@ Pedido do verificador (vai no link para o investidor):
 }
 ```
 
-- `motivo`: `ALUGUEL`, `FINANCIAMENTO`, `EMPRESTIMO`, `INVESTIDOR_QUALIFICADO`.
+- `motivo`: `ALUGUEL`, `FINANCIAMENTO`, `EMPRESTIMO`, `INVESTIDOR_QUALIFICADO` e, desde 02/12, `OUTRO` (na tela, "outros"). Códigos no `desafio`: 1 a 5, em `CODIGO_MOTIVO` (`nucleo/src/constantes.ts`).
 - `minimo` segue a fórmula da seção 4.5, com o preço e o câmbio da `versaoValor`.
 - `desafio = Poseidon2(motivo, valorBRL6, snapshotId, versaoValor, aleatorio)`. Assim o motivo, o valor e a versão do preço ficam amarrados ao comprovante.
 - O pedido fica guardado no navegador de quem verifica. Não há servidor.
@@ -881,7 +881,7 @@ Funciona na demo publicada, em aba anônima, no celular, nos três idiomas, com 
 | Quando | O que ficou pronto |
 | --- | --- |
 | 30/11 | Desafio escolhido, interfaces da seção 6, os três contratos com testes, motor de dados, circuito e teste de vetor cruzado TypeScript × Noir |
-| 01/12 | Contratos na Sepolia, setup com 36 carteiras e 120 transações, demo no ar, foto 1 com preço corrigido, pedido por WhatsApp e e-mail, página `/auditar` |
+| 01/12 | Contratos na Sepolia, setup com 36 carteiras e 122 transações, demo no ar, foto 1 com preço corrigido, pedido por WhatsApp e e-mail, página `/auditar` |
 | 02/12 | Redesenho das telas, conector opcional para assistentes, foto 2, comprovante gerado sem rede, consulta no alto do extrato, valor em outras moedas, foto do dia automática |
 | 03/12 | Contrato `AprovacaoGestora` na Sepolia e cadeados aprovados (ADR 0028) |
 | 04/12 | Foto 3, documentação final e entrega |
@@ -1059,7 +1059,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | `ValorCota` | `0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004` |
 | `AprovacaoGestora` (ADR 0028) | `0x3f4da56d3af960c502501d4e8ee3bfc948598a52` |
 
-**Dados na rede.** 36 carteiras de teste e 120 transações, 5 delas recusadas de propósito. O histórico lido tem 87 eventos em 35 carteiras, sem nenhum saldo divergente, com 10 pontos de atenção e 5 tentativas recusadas.
+**Dados na rede.** 36 carteiras de teste e 122 transações (`transacoesMineradas` em `scripts/saida/11155111/setup.json`), 5 delas recusadas de propósito. O histórico lido tem 87 eventos em 35 carteiras, sem nenhum saldo divergente, com 10 pontos de atenção e 5 tentativas recusadas.
 
 **Fotos do dia.** Cada uma com 28 cadeados; no pedido de R$ 60 mil, o grupo tem 18 cadeados, e no de mais de R$ 1 milhão, 9.
 
@@ -1074,6 +1074,8 @@ A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três f
 **Testes automatizados (04/12).** Contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268; site 502 passam e 13 ficam pulados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio). Tipos e build sem erro.
 
 **Roteiros de navegador contra a demo (04/12),** num navegador sem janela, lendo a Sepolia: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16. Na página do assistente, 52 de 53: a conferência que falhou (o endereço do conector em espanhol) passou 3 de 3 ao ser repetida.
+
+**Conferência de 05/12, de madrugada, antes da entrega.** Tudo rodado de novo, com os mesmos resultados: as cinco suítes de teste, os seis roteiros de navegador contra a demo (no do assistente, nenhuma falha), a auditoria das três fotos (28 de 28 em cada) e os quatro contratos, que aparecem verificados no Etherscan. O circuito tem 3.790 portas (`bb gates`).
 
 **Teste com pessoas.** Foram 5 sessões informais, em que cada pessoa usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain, que recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave de tempos em tempos. Dessa conversa nasceu a aprovação dos cadeados pela gestora (ADR 0028). O teste cronometrado com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
 

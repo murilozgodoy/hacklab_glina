@@ -15,13 +15,13 @@ VELO
 ```text
 "Cota tokenizada" ainda afasta mais do que atrai: o registro das cotas é público, mas está escrito em código, e o investidor não consegue conferir sozinho o que tem.
 
-VELO é a página "verifique sua cota". Ela lê o saldo e as movimentações de um contrato e conta a história em frases simples e datadas, a um toque da transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
+VELO é a página "verifique sua cota", em três idiomas. Ela lê o saldo e as movimentações de um contrato e conta a história em frases simples e datadas, a um toque da transação original. Cada parte da frase leva um selo: comprovado pela blockchain, informado pela gestora ou não foi possível confirmar. A página diz o que o registro não prova (pagamento, lastro, rendimento) e avisa quando um dado falta ou não bate.
 
 A continuação: comprovar patrimônio sem mostrar o extrato. Quem vai alugar ou financiar um imóvel mostra que tem pelo menos R$ 60 mil em cotas, sem revelar a carteira, o saldo exato nem o histórico. O comprovante é gerado no próprio aparelho, e quem pediu confere contra o registro público, sem carta da gestora. A técnica já existe; o novo é levá-la ao investidor comum.
 
 Por que importa: transparência que o investidor entende e privacidade que ele controla.
 
-Evidência: 4 contratos publicados e verificados; 791 de 791 testes na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante; qualquer pessoa refaz a conta do dia e tenta fraudar um comprovante; de 5 pessoas que usaram a demo, entre elas um professor de blockchain, 4 entenderam e conseguiram usar.
+Evidência: 4 contratos verificados; 791 de 791 testes na lógica, 209 de 209 nos contratos e 40 de 40 nas regras do comprovante; qualquer pessoa refaz a conta do dia e tenta fraudar um comprovante; de 5 pessoas que usaram a demo, entre elas um professor de blockchain, 4 entenderam e conseguiram usar.
 
 Limites: rede de teste e dados fictícios. O comprovante mostra patrimônio, não renda; não prova lastro, pagamento nem quem é a pessoa.
 ```
@@ -61,8 +61,9 @@ POR QUE IMPORTA
   . Comprovado pela blockchain: o próprio contrato garante. Vale para saldo e movimentações.
   . Informado pela gestora: a gestora publicou e a blockchain só guardou. Vale para preço da cota, câmbio, motivo de bloqueio e valor em reais. Estar gravado não torna a informação verdadeira.
   . Não foi possível confirmar: algo falta ou não bate.
-- A página separa o que o registro prova (a carteira tem as cotas, e por onde elas passaram) do que ele não prova (que houve pagamento, que o fundo tem lastro, quanto vai render).
+- A página separa o que o registro prova (a carteira tem as cotas, e por onde elas passaram) do que ele não prova (que houve pagamento, que o fundo tem lastro, quanto vai render). Também explica o que é cota, registro, carteira e documento de direitos.
 - Dados ausentes ou inconsistentes aparecem e são explicados: emissão sem referência de pagamento, cotas vindas de endereço desconhecido, saldo que não bate com o histórico, tentativa recusada em carteira bloqueada, evento repetido, valor da cota desatualizado ou corrigido. Saldo zero e erro de consulta são respostas diferentes, e as mensagens de erro podem ser testadas na própria página.
+- O navegador relê o saldo e o bloqueio em duas fontes da rede e avisa se elas discordam da cópia.
 - O valor da cota é publicado por dia num contrato, com histórico e correção com motivo, e cada publicação vira uma frase na linha do tempo. A posição aparece em reais e, se a pessoa quiser, em outra moeda.
 - A página mostra quem pode emitir, bloquear e administrar as cotas. "Como a cota funciona" explica como a cota nasce, muda de mão e é resgatada, e cada passo abre uma consulta com a movimentação de verdade em evidência.
 
@@ -82,7 +83,7 @@ ONDE ESTÁ CADA NÍVEL DO DESAFIO
 
 - Fácil: o explicador "Como a cota funciona", com exemplos de verdade.
 - Médio: a página "verifique sua cota", lendo saldo e eventos do contrato a partir do endereço, com link para a transação original.
-- Difícil: indexador próprio com cache, saldo atual comparado ao histórico, inconsistências sinalizadas, testes da tradução de cada tipo de evento e o valor diário da cota num contrato, com histórico e correção auditável, refletido na linha do tempo.
+- Difícil: indexador próprio com cache, que só grava blocos finalizados, saldo atual comparado ao histórico, inconsistências sinalizadas, testes da tradução de cada tipo de evento e o valor diário da cota num contrato, com histórico e correção auditável, refletido na linha do tempo.
 
 COMO O COMPROVANTE FUNCIONA
 
@@ -96,7 +97,7 @@ COMO O COMPROVANTE FUNCIONA
 COMO TESTAR EM 1 MINUTO
 
 Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no celular e no computador.
-1. Abra https://hacklab-glina.vercel.app e toque em "Ver o extrato". Toque em "Maria: vários aportes" (o endereço dela vai para o campo) e em "Ver o extrato". Toque numa movimentação: aparecem a frase, o selo, "Ver registro original" e "Ver detalhes".
+1. Abra https://hacklab-glina.vercel.app e toque em "Ver o extrato". Toque em "Maria: vários aportes" e em "Ver o extrato". Toque numa movimentação: aparecem a frase, o selo, "Ver registro original" e "Ver detalhes".
 2. Em "Consultar outra carteira" há contas com bloqueio, com pontos de atenção, zerada e sem movimentação. No fim do extrato, "Testar as mensagens de erro" mostra endereço inválido, carteira sem movimentação, rede errada e registro fora do ar.
 3. Na página inicial, "Ver a demonstração guiada": em 4 passos, a imobiliária pede "pelo menos R$ 60 mil", a Maria gera o comprovante e a imobiliária vê "Confirmado".
 4. Em "Gerar um comprovante", toque em "Continuar", espere o pedido abrir, desligue a internet e toque em "Gerar comprovante": funciona.
@@ -104,15 +105,15 @@ Não precisa instalar nada, criar conta nem informar dado pessoal. Funciona no c
 
 TECNOLOGIAS
 
-- Quatro contratos em Solidity (OpenZeppelin Contracts 5.7.0, Foundry 1.10.1), publicados na rede de teste, com o código verificado no explorador. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço e câmbio por data, com correções numeradas. AprovacaoGestora: cadeados aprovados e revogados.
+- Quatro contratos em Solidity (OpenZeppelin Contracts, Foundry), publicados na rede de teste, com o código verificado no explorador. CotaToken: ERC-20 com 6 casas decimais, papéis EMISSOR, COMPLIANCE e ADMIN e eventos próprios de emissão, bloqueio, desbloqueio e resgate. Cadeados: os cadeados e as raízes das fotos. ValorCota: preço e câmbio por data, com correções numeradas. AprovacaoGestora: cadeados aprovados e revogados.
 - Rede de teste Sepolia, chainId 11155111, explorador sepolia.etherscan.io. CotaToken 0xbd22b28d7c385d2beff628c93584759f0abee8b4; Cadeados 0x76e7269f982f2a831fd6edaeab3e512d6bc24a71; ValorCota 0x368afce9cc7bfbd7f19acc38fa58b610cc4fd004; AprovacaoGestora 0x3f4da56d3af960c502501d4e8ee3bfc948598a52; bloco inicial 12249860.
 - Comprovante: circuito em Noir 1.0.0, com 3.790 portas, provado com Barretenberg (UltraHonk) pelo bb.js 6.0.0, dentro do navegador.
-- Núcleo único em TypeScript 6.0.3, com viem 2.58.8: a mesma lógica roda nos scripts (indexador, foto do dia, auditoria) e no site, e é testada uma vez só.
-- Site em Next.js 16.4.6, React 19.3.1 e next-intl 4.16.2, publicado na Vercel, em três idiomas.
+- Núcleo único em TypeScript, com viem: a mesma lógica roda nos scripts (indexador, foto do dia, auditoria) e no site, e é testada uma vez só.
+- Site em Next.js, React e next-intl, publicado na Vercel.
 
 TESTES FEITOS
 
-Números medidos até 04/12/2026. Nenhum é estimativa.
+Números medidos até 04/12/2026.
 - Contratos: 209 de 209. Regras do comprovante (circuito): 40 de 40. Núcleo: 791 de 791. Scripts: 268 de 268. Site: 502 passam, e 13 ficam desligados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio).
 - O circuito aceita o saldo igual ao mínimo e recusa uma unidade abaixo, segredo errado, raiz de outra foto e caminho adulterado. O principal: quem sabe a carteira, a impressão e o saldo, mas não o segredo, é recusado.
 - Extrato: os testes cobrem a tradução de cada evento, o saldo refeito pelo histórico, as anomalias, a foto do dia e a auditoria. Consultar de novo não duplica, e erro de consulta não vira zero.
@@ -149,9 +150,9 @@ Outras limitações:
 DADOS FICTÍCIOS
 
 Tudo é fictício e roda só em rede de teste.
-- As carteiras e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada: 36 carteiras e 120 transações, 5 delas recusadas de propósito. As datas são as reais da rede: a história acontece na semana do evento.
+- As carteiras e todas as movimentações foram criadas por nós. As transações existem de verdade na rede de teste, mas a história é inventada: 36 carteiras e 122 transações, 5 delas recusadas de propósito. As datas são as reais da rede: a história acontece na semana do evento.
 - O preço da cota, o câmbio, os motivos de bloqueio e as referências de pagamento são inventados e publicados por nós, no papel de gestora.
-- Os segredos de demonstração das carteiras de exemplo estão no site de propósito. As chaves privadas ficam fora do repositório.
+- As chaves privadas ficam fora do repositório.
 - Os exemplos não descrevem produtos, taxas ou políticas reais da Glina.
 
 COMPONENTES DE TERCEIROS E LICENÇAS
