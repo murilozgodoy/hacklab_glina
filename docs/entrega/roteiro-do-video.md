@@ -30,7 +30,7 @@ Dono: Gabriel (A). Base: seção 14 do `CLAUDE.md`. Meta: **2min40**, nunca mais
 
 **Revisão de 02/12 (auditoria do ponto de vista da banca).** O enunciado do D-5 pede o extrato, não o comprovante. Por isso o extrato ganhou tempo: as cenas 1 a 3 vão até 1:40 (cerca de 60% do vídeo), com os pontos de atenção e as mensagens de erro; o comprovante ficou com 35 s e a parte técnica com 20 s. Com a foto de 02/12, o valor da carteira "aportes" passou a cerca de **R$ 77 mil** (1.500 × US$ 10,23 × R$ 5,02); ler o número que aparecer na tela no dia da gravação.
 
-As falas são para ler em voz calma, cerca de 150 palavras por minuto. O tempo de cada cena já conta a fala.
+As falas são para ler em voz calma, cerca de 150 palavras por minuto. No vídeo entregue, a voz da Lina é sintética, gerada com o ElevenLabs, e o rodapé do vídeo avisa isso. O tempo de cada cena já conta a fala.
 
 ### 1. 0:00–0:20 · A Maria e o problema
 - **Tela:** a página inicial (`/pt`) com a Lina.

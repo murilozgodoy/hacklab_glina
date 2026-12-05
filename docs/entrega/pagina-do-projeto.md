@@ -139,7 +139,7 @@ Outras limitações:
 - Quem pediu confere no mesmo navegador em que fez o pedido, que fica guardado ali por 24 horas.
 - O extrato é montado no servidor: o endereço consultado fica nos registros da hospedagem.
 - A foto é feita pela gestora. Qualquer pessoa refaz a conta com os dados públicos, mas o comprovante vale para a data da foto, não para agora, e a gestora pode tirar alguém das próximas fotos, o que fica público.
-- Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Não há tela de cadastro com carteira real, e as telas ainda não mostram a aprovação da gestora.
+- Na demo, os segredos das carteiras de exemplo vêm embutidos no site, para o avaliador testar sem cadastro. Não há tela de cadastro com carteira real. A aprovação da gestora está no contrato (os 28 cadeados da foto de 04/12 estão aprovados), mas a foto do dia ainda não filtra por ela e as telas não a mostram.
 - A página não descobre sozinha tentativas recusadas, porque transação que falha não deixa evento: elas vêm de uma lista publicada pelo nosso script.
 - O link de volta do comprovante é longo (cerca de 23,7 mil caracteres) e não cabe num QR code. A alternativa é copiar e colar.
 - O valor em outra moeda usa um câmbio de mercado, de um serviço de fora, e não o da gestora.
@@ -171,6 +171,7 @@ Usamos IA no desenvolvimento. No site, nenhuma IA escreve frase nem calcula núm
 
 FERRAMENTAS
 - Claude Code e Claude (claude.ai), da Anthropic, usados pelos três integrantes.
+- ElevenLabs, só no vídeo: a voz da Lina é sintética. O vídeo avisa isso no rodapé.
 
 COMO TRABALHAMOS COM A IA
 A IA escreveu código, testes e documentação sob a nossa direção, e revisou o trabalho como auditora. As ideias, as decisões e a palavra final são nossas. Discordamos dela muitas vezes. Exemplos:

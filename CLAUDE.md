@@ -1069,7 +1069,7 @@ Cada decisão tem um registro com contexto, alternativas e consequências em [`d
 | 2 | 02/12 | 12259870 | US$ 10,23 | R$ 5,02 |
 | 3 | 04/12 | 12268302 | US$ 10,25 | R$ 5,01 |
 
-A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três foram auditadas em 04/12, só de leitura (`npm run auditar-raiz -w scripts -- <foto>`): a raiz refeita é a do contrato, e a foto refeita a partir dos saldos e dos cadeados dá 28 de 28 linhas iguais.
+A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três fotos foram geradas sem o filtro de aprovação da gestora (a foto automática ainda não tem a variável `APROVACAO_ADDRESS`); conferido em 04/12, só de leitura, os 28 cadeados da foto 3 estão aprovados no `AprovacaoGestora` (28 de 28). As três foram auditadas em 04/12, só de leitura (`npm run auditar-raiz -w scripts -- <foto>`): a raiz refeita é a do contrato, e a foto refeita a partir dos saldos e dos cadeados dá 28 de 28 linhas iguais.
 
 **Testes automatizados (04/12).** Contratos 209 de 209; circuito 40 de 40; núcleo 791 de 791; scripts 268 de 268; site 502 passam e 13 ficam pulados (5 pedem uma rede local preparada; 8 só valem para catálogo de idioma vazio). Tipos e build sem erro.
 
@@ -1083,7 +1083,7 @@ A foto 3 foi publicada pelo agendamento automático (GitHub Actions). As três f
 
 ## 14. Roteiro do vídeo
 
-O roteiro do vídeo, com as cenas, as falas e a fonte de cada número, está em `docs/entrega/roteiro-do-video.md`.
+O roteiro do vídeo, com as cenas, as falas e a fonte de cada número, está em `docs/entrega/roteiro-do-video.md`. O vídeo entregue tem 2 min 52 s e está no YouTube como não listado. A voz da Lina é sintética, gerada com o ElevenLabs, e o vídeo avisa isso no rodapé; a ferramenta está na declaração de uso de IA.
 
 ---
 
