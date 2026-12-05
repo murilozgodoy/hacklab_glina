@@ -455,7 +455,7 @@ No lugar deles há dois pacotes vazios em `vendor/`. Com isso, os testes, o buil
 
 ## Uso de IA
 
-O time usou o Claude Code (Anthropic) no desenvolvimento. No site, nenhuma IA gera texto nem calcula números: as frases vêm de modelos fixos e testados. Há um conector opcional (protocolo MCP, código nosso) que entrega essas mesmas frases ao assistente de IA que o usuário escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta do usuário, fora do que entregamos.
+O time usou o Claude Code (Anthropic) no desenvolvimento e o ElevenLabs para a voz da Lina no vídeo. No site, nenhuma IA gera texto nem calcula números: as frases vêm de modelos fixos e testados. Há um conector opcional (protocolo MCP, código nosso) que entrega essas mesmas frases ao assistente de IA que o usuário escolher; o nosso servidor não chama nenhum modelo, e o que o assistente responde é gerado na conta do usuário, fora do que entregamos.
 
 **Quem decide é o time.** A IA escreveu código, testes e documentação sob a nossa direção, e revisou o trabalho como auditora. As ideias, as decisões e a palavra final são nossas, e cada decisão tem um registro em [`docs/adr/`](docs/adr/README.md). Discordamos da IA muitas vezes. Alguns exemplos:
 
@@ -471,7 +471,7 @@ O que a IA fez, por parte:
 
 - **Telas `/provar` e `/verificar` (Murilo):** escritas com o Claude Code sobre a lógica do comprovante que já estava testada, e conferidas num navegador sem janela, com capturas de tela. Uma sessão independente do Claude revisou as telas tentando quebrar e achou 18 defeitos, todos corrigidos; o mais sério fazia um valor digitado com centavos virar cem vezes maior.
 - **Motor de dados, indexador, snapshot, auditoria e esta parte do README (Murilo):** código e testes escritos com o Claude Code, com os testes antes do código. Duas sessões independentes do Claude, sem o histórico de quem escreveu, revisaram o trabalho tentando quebrar; uma delas achou 9 pontos, dos quais 6 foram corrigidos. Uma terceira sessão independente tentou quebrar o indexador, o snapshot e a auditoria numa rede local, antes de eles rodarem na rede de teste, e achou 11 defeitos; todos foram corrigidos, com teste: 9 no mesmo dia e os 2 restantes (a leitura da lista de carteiras cadastradas e dois testes fracos) logo depois. As decisões de interface e de produto foram tomadas pelo time e estão em `docs/adr/`.
-- **Vídeo:** produzido com o Claude, por meio de uma skill de vídeo, a partir do roteiro e do planejamento feitos pelo time (`docs/entrega/roteiro-do-video.md`), e refinado com o retorno de quem viu a demo.
+- **Vídeo:** produzido com o Claude, por meio de uma skill de vídeo, a partir do roteiro e do planejamento feitos pelo time (`docs/entrega/roteiro-do-video.md`), e refinado com o retorno de quem viu a demo. A voz da Lina é sintética, gerada com o ElevenLabs, e o vídeo avisa isso no rodapé.
 - **Traduções (Nader e Murilo):** os catálogos em inglês e espanhol do site e os resumos em inglês e espanhol no topo deste README foram gerados com o Claude a partir do texto em português, seguindo o glossário do projeto (`CLAUDE.md`, seção 4.9). Nos catálogos, um teste confere que os três idiomas têm as mesmas chaves e os mesmos parâmetros; em 04/12, uma segunda passada de revisão, também feita com o Claude, corrigiu 13 pontos no inglês e 24 no espanhol (o principal: "conta", no sentido de cálculo, tinha virado "cuenta"). Não houve revisão humana linha a linha.
 
 ## Fontes
