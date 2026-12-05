@@ -1,8 +1,27 @@
-# Hacklab Glina 2026 · D-5 · "O que é a minha cota, afinal?"
+# VELO · "O que é a minha cota, afinal?"
 
-Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e conta a história em português simples: cada frase com data, com um selo que diz o que a blockchain comprova e o que ela não comprova, e com o link da transação original. No fim do extrato, a investidora pode comprovar a uma imobiliária que tem pelo menos um valor em cotas, sem mostrar o extrato. Todos os dados são **FICTÍCIOS**.
+**Hacklab Glina 2026 · Desafio D-5 · Time: Gabriel Rosa, Murilo Godoy e Nader Taha**
+
+VELO é a página "verifique sua cota". Ela lê as cotas de um fundo tokenizado na rede de teste Sepolia e conta a história em português simples: cada frase com data, com um selo que diz o que a blockchain comprova e o que ela não comprova, e com o link da transação original. No fim do extrato, a investidora pode comprovar a uma imobiliária que tem pelo menos um valor em cotas, sem mostrar o extrato. Todos os dados são **FICTÍCIOS**.
 
 > **Demo: https://hacklab-glina.vercel.app** · sem login, sem instalar nada, no celular ou no computador · português, inglês e espanhol.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/extrato.png" alt="Extrato da conta de exemplo: valor em reais com o selo de informado pela gestora e 1.500 cotas com o selo de comprovado pela blockchain" width="240"></td>
+    <td align="center"><img src="docs/img/movimentacao.png" alt="Uma emissão aberta: a frase, um selo para cada parte, o link do registro original e a explicação da Lina" width="240"></td>
+    <td align="center"><img src="docs/img/confirmado.png" alt="Último passo da demonstração guiada: a imobiliária vê só a confirmação" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>O extrato</b><br>o que a pessoa tem, com um selo em cada número</td>
+    <td align="center"><b>Cada movimentação</b><br>a frase, o selo de cada parte e o registro original</td>
+    <td align="center"><b>O comprovante</b><br>quem pediu vê só a confirmação</td>
+  </tr>
+</table>
+
+Telas da demo publicada, capturadas em 05/12/2026 num navegador com largura de celular.
+
+**Neste README:** [Como testar](#como-testar-em-1-minuto) · [O que o desafio pede](#o-que-o-desafio-pede-e-onde-está) · [Números](#números) · [English · Español](#summary-in-english--resumen-en-español) · [Estrutura](#estrutura) · [Como rodar](#como-rodar) · [Do registro à frase](#do-registro-à-frase-o-motor-de-dados) · [O comprovante](#o-comprovante-provar-sem-mostrar) · [Próximos passos](#próximos-passos-ainda-não-construídos) · [Rede e endereços](#rede-e-endereços) · [Audite e tente fraudar](#audite-e-tente-fraudar-no-navegador) · [Conector para assistentes](#pergunte-ao-seu-assistente-conector-opcional) · [Como reproduzir](#como-reproduzir-o-extrato-a-foto-e-a-auditoria) · [Testes e resultados](#testes-e-resultados) · [Limitações](#limitações-do-extrato-e-da-foto) · [Time](#time) · [Licenças](#licença) · [Dados fictícios](#dados-fictícios) · [Uso de IA](#uso-de-ia) · [Fontes](#fontes)
 
 ## Como testar em 1 minuto
 
@@ -45,6 +64,8 @@ Uma página que lê as cotas de um fundo tokenizado na rede de teste Sepolia e c
 | Comprovante | cerca de 19.700 caracteres, gerado em 1 a 2 segundos num computador; grupo de 18 pessoas no pedido de R$ 60 mil |
 | Teste com pessoas | 5 sessões informais, em que cada pessoa usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, não conseguiu usar sozinha e entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain: da recomendação dele nasceu a aprovação dos cadeados pela gestora (ADR 0028). Não foi o teste cronometrado do roteiro (`docs/entrega/teste-com-pessoas.md`, seção 9) |
 
+## Summary in English · Resumen en español
+
 **In English.** A plain-language statement for tokenized fund shares: the page reads balances and events from a contract on the Sepolia testnet and tells the story in dated sentences, each part labeled as proven by the blockchain, reported by the fund manager, or not confirmed, with a link to the original transaction. From the statement, the investor can prove to a landlord or a bank that she holds at least a given amount in fund shares on a date, without revealing her wallet, exact balance or history: a zero-knowledge proof generated in her own browser, checked against a root published on-chain. It proves holdings on a date, not income, payment or backing. Testnet only; all data is fictitious. The site is available in English at https://hacklab-glina.vercel.app/en.
 
 **En español.** Un extracto claro para cuotas tokenizadas: la página lee saldos y eventos de un contrato en la red de prueba Sepolia y cuenta la historia en frases con fecha, cada parte con un sello (comprobado por la blockchain, informado por la gestora o no se pudo confirmar) y un enlace a la transacción original. Desde el extracto, la inversora puede demostrar a una inmobiliaria o a un banco que tiene al menos cierto monto en cuotas en una fecha, sin revelar su cuenta, su saldo exacto ni su historial: una prueba de conocimiento cero generada en su propio navegador y verificada contra una raíz publicada en la red. Demuestra patrimonio en una fecha, no ingresos, pago ni respaldo. Solo red de prueba; todos los datos son ficticios. El sitio está en español en https://hacklab-glina.vercel.app/es.
@@ -85,7 +106,7 @@ A lógica fica num pacote só, `nucleo/`, usado pelos scripts e pelo site: o que
 Pré-requisitos: Node 22 ou mais novo, Foundry (`foundryup`), Noir 1.0.0 (`noirup`) e bb 6.0.0 (`bbup`).
 
 ```bash
-git clone --recurse-submodules <repo>
+git clone --recurse-submodules https://github.com/murilozgodoy/hacklab_glina.git && cd hacklab_glina
 cp .env.example .env        # preencher
 npm install
 npm run dev                 # site em http://localhost:3000
@@ -182,7 +203,7 @@ No fim do extrato, a pessoa pode comprovar que tem pelo menos um valor em cotas,
 
 **A gestora aprova os cadeados (ADR 0028).** O cliente faz o cadastro na gestora, fora da blockchain. O celular dele gera o segredo e mostra só o cadeado (a impressão); a gestora aprova esse cadeado no contrato `AprovacaoGestora`. A foto do dia só inclui cadeados aprovados e não revogados. Por isso, um comprovante aceito também quer dizer "cliente verificado pela gestora", sem nome, CPF ou documento na blockchain ou na prova. A tabela "cliente → cadeado" fica só com a gestora.
 
-**O que já está no ar e o que ainda não.** O contrato `AprovacaoGestora` está publicado e verificado na Sepolia desde 03/12 (`0x3f4da56d3af960c502501d4e8ee3bfc948598a52`), com os 30 cadeados do cache aprovados numa transação. As fotos 1 e 2 foram publicadas antes dele e não filtram por aprovação. O filtro vale a partir da primeira foto gerada com `APROVACAO_ADDRESS` configurado; a foto automática do dia ainda não tem essa variável. As telas ainda não mostram "verificado pela gestora".
+**O que já está no ar e o que ainda não.** O contrato `AprovacaoGestora` está publicado e verificado na Sepolia desde 03/12 (`0x3f4da56d3af960c502501d4e8ee3bfc948598a52`), com os 30 cadeados do cache aprovados numa transação. As fotos 1 e 2 foram publicadas antes dele e não filtram por aprovação. A foto 3 (04/12) também foi gerada sem o filtro; os 28 cadeados dela estão aprovados no contrato (28 de 28, conferido em 04/12, só lendo a rede). O filtro vale a partir da primeira foto gerada com `APROVACAO_ADDRESS` configurado; a foto automática do dia ainda não tem essa variável. As telas ainda não mostram "verificado pela gestora".
 
 **Modelo de confiança.** A gestora sabe qual cadeado é de qual cliente, mas não sabe quando, para quem nem para quê ele gera um comprovante: o comprovante é feito no aparelho dele e não passa por ela. Ela pode tirar um cliente das próximas fotos (revogando), e isso fica público. Ela já era de confiança para publicar a raiz e o preço; a aprovação torna explícito e auditável quem ela pôs na foto.
 
@@ -288,7 +309,7 @@ Limitações, ditas com todas as letras:
 - **Privacidade:** quem usa o conector mostra ao fornecedor do assistente e ao nosso servidor a conta consultada e as perguntas.
 - **Conferido em 02/12:** a rota no build de produção local, com a cópia real da Sepolia, e uma conversa no Claude Code ("mostre o extrato da Maria"), que repetiu o saldo, o valor e os selos da página. Depois, na Vercel: o conector ligado ao aplicativo do Claude no celular funcionou (02/12). O cartão dentro do chat é um experimento, só no endereço `/api/mcp?cartao=1`.
 
-Código em `web/lib/assistente/` e `web/app/api/mcp/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`: um deles compara, frase por frase e nos três idiomas, a saída da ferramenta com a da tela; outro garante que nenhuma resposta traz as palavras técnicas que a tela principal evita, nem os segredos de demonstração. Site: 491 testes passam e 13 pulados (02/12).
+Código em `web/lib/assistente/` e `web/app/api/mcp/`, textos em `web/messages/assistente/`, testes em `web/test/mcp/`: um deles compara, frase por frase e nos três idiomas, a saída da ferramenta com a da tela; outro garante que nenhuma resposta traz as palavras técnicas que a tela principal evita, nem os segredos de demonstração.
 
 ## Audite a foto você mesmo, no terminal
 
@@ -360,7 +381,7 @@ Entre os testes do núcleo, estes são os do motor de dados (contagem de 01/12):
 
 **Os comandos que publicam, rodados de verdade.** O teste `comandos.anvil.test.ts` roda `scripts/indexador.ts`, `scripts/snapshot.ts` e `scripts/auditar-raiz.ts` como quem opera rodaria, contra os três contratos numa rede local. Cada caso veio de um defeito achado por uma revisão independente em 01/12 (11 defeitos, 3 deles capazes de publicar uma foto errada, todos corrigidos: 9 no mesmo dia e os 2 que tinham ficado em parte, a leitura da lista de carteiras da estrutura e dois testes fracos, logo depois). O que ele confere: bloco inicial errado, endereço trocado e lista de tentativas malformada não gravam cache; cache com um saldo trocado à mão, cache lido além do bloco final, falta de preço e chave sem o papel no `ValorCota` não publicam nada; transação enviada e não confirmada a tempo não apaga a foto, e a rodada seguinte publica só o valor que faltou, sem publicar uma segunda foto; a auditoria aprova as 2 fotos publicadas (7 de 7 linhas iguais em cada uma) e reprova 3 de 3 cópias com bloco, data ou número trocados. A chave de teste nunca aparece na saída. Na Sepolia, os três rodaram em 01/12 (abaixo).
 
-**O ciclo do comprovante num navegador de verdade.** Dois roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`). O navegador fica numa pasta fora do repositório: `web/testes-navegador/preparar-navegador.sh <pasta>` instala o Playwright e o Chromium lá, sem `sudo`, e diz como rodar cada roteiro. Na última rodada, em 02/12, à noite, os quatro passaram no build local lendo a rede de teste (40 de 40, 8 de 8, 15 de 15 e 16 de 16, este último o `auditar-e-fraudar.mjs`):
+**As telas num navegador de verdade.** Os roteiros clicam nas telas num Chromium sem janela, com largura de celular, contra o build de produção do site (pasta `web/testes-navegador/`, fora do `npm test`). O navegador fica numa pasta fora do repositório: `web/testes-navegador/preparar-navegador.sh <pasta>` instala o Playwright e o Chromium lá, sem `sudo`, e diz como rodar cada roteiro. Na última rodada, em 02/12, à noite, os quatro passaram no build local lendo a rede de teste (40 de 40, 8 de 8, 15 de 15 e 16 de 16, este último o `auditar-e-fraudar.mjs`):
 
 | Roteiro | O que faz | Resultado |
 | --- | --- | --- |
@@ -370,11 +391,29 @@ Entre os testes do núcleo, estes são os do motor de dados (contagem de 01/12):
 | `pedido-de-comprovacao.mjs` | o pedido de comprovação por WhatsApp e e-mail (`/pedir`): mensagens prontas, link que o WhatsApp não quebra, contato que não vai a servidor, comprovante devolvido pelo mesmo canal, pedido já usado e pedido vencido dos dois lados | 15 de 15 |
 | `rede/rodar.sh` | o mesmo ciclo com as telas lendo os três contratos de verdade numa rede local, com a foto e a raiz publicadas pelo snapshot; RPC fora do ar | 13 de 13, mais o caso do RPC fora do ar |
 
-**Na demo publicada.** Com `DADOS=rede`, os roteiros rodam contra o site lendo os contratos (`web/testes-navegador/dados-do-site.mjs` acha as carteiras de exemplo e a data da foto mais recente). Em 01/12, contra https://hacklab-glina.vercel.app, lendo a Sepolia: `ciclo-comprovante.mjs` 36 de 36 e `jornada-do-extrato.mjs` 6 de 6. O ciclo ganhou depois dois passos (outro link aberto na mesma aba troca o resultado; o atalho `#conteudo` não recarrega) e passou a ter 38 conferências. Depois da integração do pedido por WhatsApp e e-mail (01/12, tarde), os três roteiros rodaram de novo contra a demo, lendo a Sepolia: ciclo 38 de 38, jornada 6 de 6 e `pedido-de-comprovacao.mjs` 15 de 15. Na `/cota` da carteira de aportes, as 11 movimentações mostravam o selo e o link do registro original sem abrir nada. **Em 02/12, depois do redesenho das telas** (o pedido passou a nascer em `/pedir`, e `/verificar` só confere), os roteiros foram atualizados e rodaram de novo contra a demo, lendo a Sepolia: ciclo 37 de 37, jornada 8 de 8, `pedido-de-comprovacao.mjs` 15 de 15 e `auditar-e-fraudar.mjs` 16 de 16. O ciclo perdeu uma conferência: a tela `/pedir` não traz de volta o último pedido quando a página é recarregada, como o `/verificar` antigo fazia. No extrato novo, a linha fechada mostra o título, a hora e a quantidade; a frase e o link do registro original aparecem depois de um toque na linha. **Comprovante sem rede (02/12, noite):** ao abrir o pedido, a tela guarda a foto pública já conferida e carrega o motor; depois disso, "Gerar comprovante" funciona com a internet desligada. Contra a demo, lendo a Sepolia, com a foto 2: ciclo 40 de 40, e gerar sem rede não tentou nenhum pedido de rede. **Em 04/12, na versão final,** contra a demo e lendo a Sepolia: consulta do extrato 28 de 28, do extrato ao confirmado 8 de 8, ciclo do comprovante 40 de 40, pedido por WhatsApp e e-mail 15 de 15, auditar e tentar fraudar 16 de 16; na página do assistente, 52 de 53 (a conferência que falhou, o endereço do conector em espanhol, passou 3 de 3 ao ser repetida). O comprovante (19.692 caracteres) foi gerado em 1,8 segundo, com grupo de anonimato de 18 cadeados. Dos 697 pedidos de rede, nenhum levou carteira ou segredo, nem no endereço nem no corpo das chamadas ao RPC, e nenhum saiu do site além dos dois RPCs públicos.
+**Na demo publicada.** Com `DADOS=rede`, os roteiros rodam contra o site lendo os contratos (`web/testes-navegador/dados-do-site.mjs` acha as carteiras de exemplo e a data da foto mais recente). Na versão final, contra https://hacklab-glina.vercel.app, lendo a Sepolia:
+
+| Roteiro | 04/12 | 05/12, antes da entrega |
+| --- | --- | --- |
+| `consulta-do-extrato.mjs` | 28 de 28 | 28 de 28 |
+| `jornada-do-extrato.mjs` (do extrato ao confirmado) | 8 de 8 | 8 de 8 |
+| `ciclo-comprovante.mjs` | 40 de 40 | 40 de 40 |
+| `pedido-de-comprovacao.mjs` (WhatsApp e e-mail) | 15 de 15 | 15 de 15 |
+| `auditar-e-fraudar.mjs` | 16 de 16 | 16 de 16 |
+| `assistente.mjs` | 52 de 53: a conferência que falhou, o endereço do conector em espanhol, passou 3 de 3 ao ser repetida | 53 de 53 |
+
+Em 04/12, o comprovante (19.692 caracteres) foi gerado em 1,8 segundo, com grupo de anonimato de 18 cadeados. Dos 697 pedidos de rede, nenhum levou carteira ou segredo, nem no endereço nem no corpo das chamadas ao RPC, e nenhum saiu do site além dos dois RPCs públicos.
+
+<details>
+<summary>Rodadas anteriores contra a demo (01/12 e 02/12)</summary>
+
+Em 01/12, contra https://hacklab-glina.vercel.app, lendo a Sepolia: `ciclo-comprovante.mjs` 36 de 36 e `jornada-do-extrato.mjs` 6 de 6. O ciclo ganhou depois dois passos (outro link aberto na mesma aba troca o resultado; o atalho `#conteudo` não recarrega) e passou a ter 38 conferências. Depois da integração do pedido por WhatsApp e e-mail (01/12, tarde), os três roteiros rodaram de novo contra a demo, lendo a Sepolia: ciclo 38 de 38, jornada 6 de 6 e `pedido-de-comprovacao.mjs` 15 de 15. Na `/cota` da carteira de aportes, as 11 movimentações mostravam o selo e o link do registro original sem abrir nada. **Em 02/12, depois do redesenho das telas** (o pedido passou a nascer em `/pedir`, e `/verificar` só confere), os roteiros foram atualizados e rodaram de novo contra a demo, lendo a Sepolia: ciclo 37 de 37, jornada 8 de 8, `pedido-de-comprovacao.mjs` 15 de 15 e `auditar-e-fraudar.mjs` 16 de 16. O ciclo perdeu uma conferência: a tela `/pedir` não traz de volta o último pedido quando a página é recarregada, como o `/verificar` antigo fazia. No extrato novo, a linha fechada mostra o título, a hora e a quantidade; a frase e o link do registro original aparecem depois de um toque na linha. **Comprovante sem rede (02/12, noite):** ao abrir o pedido, a tela guarda a foto pública já conferida e carrega o motor; depois disso, "Gerar comprovante" funciona com a internet desligada. Contra a demo, lendo a Sepolia, com a foto 2: ciclo 40 de 40, e gerar sem rede não tentou nenhum pedido de rede.
+
+</details>
 
 **Acessibilidade.** O axe-core (WCAG 2.1 A e AA) rodou na demo publicada, num navegador de 390 px, em 6 páginas (inicial, extrato com e sem carteira, `/provar`, `/verificar`, `/pedir`) e em 5 estados de uso (pedido pronto, pedido aberto, comprovante pronto, "Confirmado" com os detalhes abertos, extrato com os detalhes abertos). Em 01/12: 0 problemas, depois de corrigir o único achado, o nome acessível do seletor de idioma. A ferramenta (licença MPL-2.0) ficou só na pasta temporária, fora do projeto.
 
-Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 segundo num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
+Medido nesses testes: comprovante de 19.692 caracteres, gerado em 1 a 2 segundos num computador. No modo de rede, a página só chama `eth_chainId` e `eth_call` no RPC, e nenhuma chamada leva carteira, segredo ou cadeado.
 
 **Leitura na rede de teste, só para conferência.** `npm run conferir-leitura -w scripts` lê eventos pelos dois RPCs públicos, sem chave e sem transação. Em 01/12, com um contrato ERC-20 público da Sepolia, as duas fontes devolveram os mesmos 1.163 eventos, parando no bloco finalizado (72 blocos atrás da ponta). No mesmo dia, uma consulta de estado em bloco antigo (`totalSupply` de um contrato público) foi respondida pelo publicnode no bloco final e em 200 blocos atrás, e recusada em 1.000 blocos atrás; o thirdweb respondeu até 100.000 blocos atrás. O indexador e o snapshot leem o estado no bloco final, que os dois RPCs respondem.
 
@@ -394,6 +433,18 @@ Medido nesses testes: comprovante de 19.692 caracteres, gerado em cerca de 1 seg
 - **A divergência de saldo não acontece com o contrato correto.** A detecção é demonstrada nos testes, com dados adulterados de propósito.
 - **A foto vale para o bloco em que foi tirada,** não para agora. Carteira bloqueada não entra na foto, e a tela do extrato não oferece o comprovante a ela.
 - **O contrato recusa movimentação de valor zero,** o que foge do padrão ERC-20. Foi de propósito, para ninguém gravar "enviou 0 cotas" no histórico de outra carteira.
+
+## Time
+
+Três pessoas, com a divisão registrada no ADR 0020 e na seção 5.1 do [`CLAUDE.md`](CLAUDE.md):
+
+| Quem | O que fez |
+| --- | --- |
+| Gabriel Rosa | Contratos `CotaToken`, `Cadeados` e `ValorCota`; script de setup (carteiras, transações e cadeados); extrato (`/cota`) e explicador do ciclo da cota; árvore de Merkle em TypeScript e o teste cruzado com o circuito; conferência do saldo em dois RPCs; conector para assistentes |
+| Murilo Godoy | Motor de dados (`nucleo/`): leitura de eventos, saldos, anomalias e tradutor; indexador e `cache.json`; foto do dia, publicação da raiz e `auditar-raiz`; telas `/provar` e `/verificar`; página `/auditar`; deploy |
+| Nader Taha | Circuito do comprovante em Noir, conversão de reais para cotas e motor da prova no navegador; contrato `AprovacaoGestora`; `/pedir` (pedido por WhatsApp e e-mail); foto do dia automática; redesenho das telas; catálogos em inglês e espanhol |
+
+Vídeo, página do projeto e conversas com pessoas de fora do time: os três.
 
 ## Licença
 
@@ -424,11 +475,13 @@ A Lina não é do time. Usamos 6 das 10 poses do kit, reduzidas para WebP, sem c
 
 ## Dados fictícios
 
-Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepolia, com os segredos de demonstração de cada uma, estão em `web/public/exemplos.json`: esses segredos vão embutidos no site de propósito, para a banca gerar um comprovante sem instalar nada, e só foram publicados depois de os cadeados estarem registrados na rede. Enquanto o site não aponta para os contratos publicados, as telas de `/provar` e `/verificar` leem dados de desenvolvimento em `web/public/dev/` (gerados por `scripts/dev-foto.ts`), que incluem os segredos de demonstração das carteiras de exemplo. Preço da cota e câmbio também são fictícios. O arquivo `web/public/dev/cache.json` (gerado por `scripts/dev-cache.ts`) traz um histórico inventado para as mesmas carteiras de exemplo, com transações, endereços de contrato e hashes que não existem na rede.
+Tudo é fictício e roda só em rede de teste. As carteiras de exemplo da Sepolia, com os segredos de demonstração de cada uma, estão em `web/public/exemplos.json`: esses segredos vão embutidos no site de propósito, para a banca gerar um comprovante sem instalar nada, e só foram publicados depois de os cadeados estarem registrados na rede. Preço da cota, câmbio, motivos de bloqueio e referências de pagamento também são fictícios, publicados por nós no papel de gestora. As datas são as reais da rede de teste: a história foi gravada na semana do evento.
+
+A demo publicada lê os contratos da Sepolia. Só no modo de desenvolvimento, sem os endereços dos contratos configurados, as telas leem os arquivos de `web/public/dev/` (gerados por `scripts/dev-foto.ts` e `scripts/dev-cache.ts`): um histórico inventado, com transações, endereços de contrato e hashes que não existem na rede, e segredos de demonstração de carteiras de exemplo.
 
 ## Licenças: saída do verificador
 
-`npx license-checker --summary`, em 02/12/2026, no Linux, já com os três pacotes do conector (`@modelcontextprotocol/server` e `core`, Apache-2.0, e `zod`, MIT):
+`npx license-checker --summary`, em 02/12/2026 e de novo em 05/12/2026 (mesmo resultado), no Linux, já com os três pacotes do conector (`@modelcontextprotocol/server` e `core`, Apache-2.0, e `zod`, MIT):
 
 ```
 ├─ MIT: 92
