@@ -867,9 +867,9 @@ Funciona na demo publicada, em aba anônima, no celular, nos três idiomas, com 
 
 | Critério [Edital, Anexo III] | Onde está a evidência |
 | --- | --- |
-| Impacto | Quem precisa comprovar reserva para alugar ou financiar hoje manda o extrato inteiro (seção 4.3). Site em português, inglês e espanhol. O mecanismo está descrito como padrão aberto (`docs/padrao-do-comprovante.md`) |
+| Impacto | Quem precisa comprovar reserva para alugar ou financiar hoje manda o extrato inteiro (seção 4.3). O tamanho do problema: 18,9 milhões de domicílios alugados, 23,8% do total (IBGE, PNAD Contínua 2025), e 60,6 milhões de investidores, 36% da população com 16 anos ou mais (ANBIMA, Raio X do Investidor, 9ª edição); é o universo de quem aluga e de quem investe, não o de quem já tem cota tokenizada. Site em português, inglês e espanhol. O mecanismo está descrito como padrão aberto (`docs/padrao-do-comprovante.md`) |
 | Criatividade | Um selo para cada parte da frase (seção 4.1). Comprovante de patrimônio mínimo sem revelar a carteira, gerado no aparelho, inclusive com a internet desligada. Página `/auditar`, em que qualquer pessoa refaz a conta da foto e tenta fraudar um comprovante |
-| Validação | Contratos publicados e verificados na rede de teste, fotos do dia auditáveis (`auditar-raiz`), testes automatizados com números no README, roteiros de navegador contra a demo, 5 sessões informais com pessoas de fora do time, limitações declaradas (seção 11) |
+| Validação | Contratos publicados e verificados na rede de teste, fotos do dia auditáveis (`auditar-raiz`), testes automatizados com números no README, roteiros de navegador contra a demo, teste de uso em 5 sessões livres com pessoas de fora do time, limitações declaradas (seção 11) |
 | Relevância | Os cinco itens do Anexo I e os três níveis do enunciado (seção 3), com a tabela "O que o desafio pede e onde está" no README. Tela sem jargão, contas de exemplo sem login |
 | Apresentação | README, página do projeto e vídeo (`docs/entrega/`) |
 | Extra (+10) | Check-in feito ao vivo na live de abertura de 27/11 por um integrante do time |
@@ -1077,7 +1077,7 @@ A raiz da foto 3 foi publicada pelo agendamento automático (GitHub Actions), qu
 
 **Conferência da noite de 04/12 para 05/12, antes da entrega.** Tudo rodado de novo, com os mesmos resultados: as cinco suítes de teste (04/12, perto da meia-noite), os seis roteiros de navegador contra a demo (05/12; no do assistente, 53 de 53), a auditoria das três fotos (28 de 28 em cada) e os quatro contratos, que aparecem verificados no Etherscan. Em 05/12 o botão do conector passou a nascer recolhido no celular (só estilo), e o README ganhou o nome VELO, três telas da demo e a seção "Time". O circuito tem 3.790 portas (`bb gates`).
 
-**Teste com pessoas.** Foram 5 sessões informais, em que cada pessoa usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain, que recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave de tempos em tempos. Dessa conversa nasceu a aprovação dos cadeados pela gestora (ADR 0028). O teste cronometrado com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
+**Teste de uso com pessoas.** Foram 5 sessões livres, sem roteiro fixo nem cronômetro, em que cada pessoa usou a demo e viu o vídeo: 4 de 5 entenderam a proposta e usaram a plataforma; a quinta, sem contato anterior com o assunto, entendeu pelo vídeo. Entre as 5, um professor que dá aula de blockchain, que recomendou, para um produto, ligar o CPF do cliente à carteira e trocar a chave de tempos em tempos. Dessa conversa nasceu a aprovação dos cadeados pela gestora (ADR 0028). O teste cronometrado com 5 pessoas leigas, com roteiro e ficha em `docs/entrega/teste-com-pessoas.md`, não foi feito dentro do prazo.
 
 **Limitações.** As do comprovante e as do extrato estão na seção 11 e no README.
 
@@ -1117,4 +1117,6 @@ O roteiro do vídeo, com as cenas, as falas e a fonte de cada número, está em 
 - Live de abertura (27/11): https://www.youtube.com/watch?v=yF94j4iYmbs
 - Glina: https://glina.tech/
 - Redes de teste do Ethereum: https://blog.ethereum.org/2025/03/18/hoodi-holesky e https://blog.ethereum.org/category/protocol
+- IBGE, PNAD Contínua 2025, domicílios alugados: https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/46449-domicilios-alugados-cresceram-mais-de-50-desde-2016.html (lido em 05/12 na reprodução do portal Bora Investir, da B3: https://borainvestir.b3.com.br/noticias/casa-alugada-e-a-principal-opcao-de-moradia-para-o-brasileiro-mostra-ibge/; a página do IBGE recusou a leitura automática)
+- ANBIMA, Raio X do Investidor Brasileiro, 9ª edição: https://www.anbima.com.br/pt_br/noticias/anbima-lanca-a-nona-edicao-do-raio-x-do-investidor-brasileiro-36-da-populacao-aplica-em-produtos-financeiros.htm (lido em 05/12)
 - Referências técnicas do guia: https://eips.ethereum.org/EIPS/eip-20 e https://docs.openzeppelin.com/contracts/5.x/access-control
